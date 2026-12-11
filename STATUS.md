@@ -641,3 +641,88 @@ scripts/evidence-manifest.py` regenerated, `--check` up to date.
 - The runner is GTK-only (no libadwaita), so its look differs slightly from the Workbench.
 - The demo video was not re-recorded and does not show the Export menu.
 
+
+## MCP tool bridge: `openui-gtk-run --mcp` (`feat/mcp`, 2026-12-12)
+
+- **What:** `openui-gtk-run screen.oui --mcp "inventory-mcp --db stock.sqlite"` serves the
+  tools a `.oui` screen calls from any stdio MCP server, with no code. Repeatable `--mcp`,
+  `--mcp-allow a,b`, `--mcp-env KEY`, `--mcp-timeout SECS`. Servers are started and listed
+  before the window opens; a broken server, an unsupported protocol version or two servers
+  offering the same referenced tool is a command-line error (exit 1).
+- **Client** (`crates/openui-gtk-run/src/mcp.rs`, no GTK): hand-written stdio JSON-RPC 2.0
+  (initialize/initialized, paginated tools/list, tools/call, ping answers, notifications
+  counted, other server requests refused, `notifications/cancelled`, shutdown = close stdin,
+  1.5 s, kill). Reader/writer/stderr threads, bounded write queue (64, `mcp-busy`), 8 MiB
+  message cap (`mcp-payload-too-large` for the call it answers), malformed lines skipped,
+  server exit fails every pending call. `rmcp` was not used (needs tokio and a large tree;
+  D-024); one new direct dependency, `futures-channel` (already in the lock through glib).
+- **Bridge** (`mcp_bridge.rs`): only referenced tools (`program_tools`), narrowed by
+  `--mcp-allow`; `inputSchema` → `with_input_schema`; kinds from the call sites; per-call
+  timeout; `destructiveHint: true` or a destructive-looking name on a tool not marked
+  read-only → `ToolOptions::destructive()` + a `GtkAlertDialog` (Cancel default, closing
+  denies). Results: `structuredContent`, else one JSON text, else the text; `isError` →
+  `ToolError` `mcp-tool-error`. Answers reach the main loop through one-shot channels; calls
+  the view abandons are cancelled on the server. Unknown tools keep the "not provided" banner.
+  Cleared child environment (`HOME LOGNAME PATH SHELL TERM USER` + `--mcp-env` keys, values
+  registered as secrets and redacted in stderr lines and diagnostics).
+- **Runner:** `runner::build_with` (a provider registers first), an info line naming the
+  server and served tools, `--dump-tree` summary gains `provided_tools`, `info`, `mcp`,
+  `labels`. The "not provided" message now suggests `--mcp` too.
+- **Demo server:** `inventory-mcp` (bin of `examples/inventory`): the seven inventory tools
+  with input/output schemas and annotations (`discontinue_item` destructive), structured
+  results; `inventory::call_tool` now holds the tool bodies shared with `register_tools`.
+  Shipped by `package.sh` with `inventory-editor.oui`; dist command in `packaging/INSTALL.md`.
+- **Generated Rust apps:** README paragraph only (pointing at `--mcp`); no MCP code in
+  exported projects (it would depend on the unpublished runner crate).
+- Docs: README "Export and use", QUICKSTART §6 step 4, API (runner crate table + binary),
+  SECURITY "MCP servers" (host picks the server, never the model), DECISIONS D-024,
+  CHANGELOG, INSTALL, submission DESCRIPTION + TECHNICAL_HIGHLIGHTS (one bullet each).
+- Screenshots (looked at): `artifacts/screenshots/mcp/01-restock-light.png`,
+  `02-restock-dark.png` (the restock board filled from the MCP server after a restock),
+  `03-confirm-dialog.png`, `04-editor-after-confirm-light.png`.
+
+### Actual Test Results
+
+- `mcp-protocol` **28/0** (fake server = the test binary re-run with `--fake-mcp-server MODE`):
+  handshake, two-page tools/list, result mapping, JSON-RPC and tool errors, out-of-order
+  answers, malformed lines, server notifications and requests, timeout (+ server saw the
+  cancel, late answer dropped), cancel(), environment allowlist + redaction, shutdown leaves
+  no process, crash mid-call fails all pending calls, 2 MiB answer over a 1 MiB cap, failed
+  starts (missing program, exit at start, silent server stopped, bad version, no tools), the
+  bridge plan (referenced only, kinds, schema, destructive rules, `--mcp-allow`, collisions).
+  Plus 3 `mcp` unit tests (command splitting, result mapping, limited lines) in `export-unit`.
+- `mcp_gtk` **18/0** (Xvfb, real `inventory-mcp` over a temp DB): the inventory-restock
+  recording exported to `.oui`, all 12 `list_items` rows and the summary badge from the
+  server; restock through the native Select + Restock button: DB +25 and one movement
+  (separate connection before/after), screen shows the answer and the refreshed summary;
+  editor: `discontinue_item` dialog names tool and server, closing it denies (DB unchanged),
+  "Run" approves (DB changed, screen says so); unknown `supplier_lookup` keeps the banner;
+  binary `--dump-tree --mcp` (real rows, no diagnostics, no server process left), `--mcp-allow`,
+  collision exit 1, start/argument errors.
+- `CARGO_BUILD_JOBS=2 ./scripts/test-all.sh`: **exit 0, 44 steps, "all suites passed"**; GTK
+  totals 18 suites, 484 checks, 0 failed (evidence manifest headline now also counts the
+  runner, export and MCP GTK suites). Two earlier full runs failed and were fixed or explained:
+  (1) `gtk_walkthrough` once typed "日本" as "€€" through xdotool under load (SDK untouched;
+  the suite alone passed 12/0 right after); (2) `mcp_gtk` crashed with SIGSEGV at exit after
+  all checks passed: the test held the alert dialog's window past its parent's destruction
+  (GTK 4.14 `gtk_window_set_transient_for` on dispose); fixed in the test, 5/5 clean runs
+  under gdb, then the full run above.
+- `CARGO_BUILD_JOBS=2 ./scripts/package.sh` exit 0 (release build of 8 binaries incl.
+  `inventory-mcp`, SHA256SUMS verified). From the unpacked package, under Xvfb with
+  `--dump-tree`: `./bin/openui-gtk-run share/openui-gtk/examples/inventory-restock.oui --mcp
+  "./bin/inventory-mcp --db /tmp/openui-inventory-mcp.sqlite"` settled with
+  `list_items, restock_item, stock_summary` served, real rows, 0 diagnostics; the same with
+  `inventory-editor.oui` served 5 tools, 0 diagnostics; no server process left afterwards.
+- `python3 -I scripts/evidence-manifest.py` regenerated; `--check` up to date.
+
+### Open
+
+- Only the stdio transport and tools; no resources, prompts, sampling, elicitation,
+  Streamable HTTP or OAuth. Server-to-client requests other than `ping` are refused.
+- The SDK's schema subset is looser than full JSON Schema (`$ref`, `oneOf`, `pattern`, ...
+  are ignored); the server still validates its own input.
+- Annotations are hints: a server that marks a destructive tool read-only with a harmless
+  name is trusted (the server is host-chosen code).
+- Connection happens before the window opens (blocking, 10 s per server); a slow server
+  delays the window. No reconnect after a server exits (calls fail with `mcp-server-exited`).
+- No `--mcp` in `--desktop` launchers or generated Rust apps.
