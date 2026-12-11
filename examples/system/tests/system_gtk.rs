@@ -138,7 +138,6 @@ fn main() {
     // Expected values read independently of the tools.
     let cores = read("/proc/cpuinfo").lines().filter(|l| l.starts_with("processor")).count();
     let mem_total = procfs::parse_meminfo(&read("/proc/meminfo")).get("MemTotal").copied().unwrap_or(0);
-    let hostname = read("/proc/sys/kernel/hostname").trim().to_string();
     let mounts = procfs::parse_block_mounts(&read("/proc/mounts"));
     let own_comm = procfs::parse_pid_stat(&read("/proc/self/stat")).map(|p| p.comm).unwrap_or_default();
 
@@ -176,9 +175,9 @@ fn main() {
                 let want_cores = format!("{cores} logical cores");
                 let want_mem = format!("of {}", procfs::format_bytes(mem_total));
                 r.check(
-                    "overview: shows the real core count, memory total and host name",
-                    cores > 0 && has(&want_cores) && has(&want_mem) && has(&hostname),
-                    format!("want {want_cores:?}, {want_mem:?} and the host name"),
+                    "overview: shows the real core count and memory total (no host name)",
+                    cores > 0 && has(&want_cores) && has(&want_mem),
+                    format!("want {want_cores:?} and {want_mem:?}"),
                 );
                 let core_badges = t.iter().filter(|x| x.starts_with("CPU ") && x[4..].parse::<u32>().is_ok()).count();
                 r.check("overview: one per-core cell per logical core", core_badges == cores, format!("{core_badges}"));

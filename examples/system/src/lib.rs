@@ -57,11 +57,11 @@ fn tool_specs() -> Vec<ToolSpec> {
     vec![
         ToolSpec {
             name: "system_overview",
-            description: "Host name, OS, kernel release, uptime, load averages, CPU model and logical core count.",
+            description: "OS, kernel release, uptime, load averages, CPU model and logical core count.",
             input: no_args(),
             output: json!({"type": "object", "properties": {
                 "available": flag, "note": note,
-                "hostname": s("host name"), "os": s("OS pretty name"), "kernel": s("kernel release"),
+                "os": s("OS pretty name"), "kernel": s("kernel release"),
                 "uptimeSeconds": n("seconds since boot"), "uptime": s("uptime like \"3d 4h 12m\""),
                 "cpuModel": s("CPU model name"), "cores": n("logical cores"),
                 "load1": n("1-minute load average"), "load5": n("5-minute load average"),
@@ -201,7 +201,6 @@ fn system_overview() -> Value {
         }
         v
     };
-    let hostname = get("/proc/sys/kernel/hostname").map(|s| s.trim().to_string());
     let kernel = get("/proc/sys/kernel/osrelease").map(|s| s.trim().to_string());
     let uptime = get("/proc/uptime").as_deref().and_then(procfs::parse_uptime);
     let load = get("/proc/loadavg").as_deref().and_then(procfs::parse_loadavg);
@@ -214,7 +213,6 @@ fn system_overview() -> Value {
     json!({
         "available": missing.is_empty(),
         "note": if missing.is_empty() { String::new() } else { format!("could not read {}", missing.join(", ")) },
-        "hostname": hostname.unwrap_or_else(|| "unknown".into()),
         "os": os.unwrap_or_else(|| "Linux".into()),
         "kernel": kernel.unwrap_or_else(|| "unknown".into()),
         "uptimeSeconds": uptime.map(f64::round),
