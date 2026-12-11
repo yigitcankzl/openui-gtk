@@ -1456,8 +1456,185 @@
     }
   },
   "dist": {
-    "built": false,
-    "how": "./scripts/package.sh"
+    "built": true,
+    "files": [
+      {
+        "file": "dist/openui-gtk-0.1.0-src.tar.gz",
+        "sha256": "931482b2b06ea3731eb2c0c4d12798eb1c74544807a13e10c2474b3e3c094859",
+        "verified": true,
+        "bytes": 21114767
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64.tar.gz",
+        "sha256": "9181b1e42ce5c679d66239c7fa73e0200b86e058648be92d457c7d6e9e83b701",
+        "verified": true,
+        "bytes": 19727653
+      },
+      {
+        "file": "dist/INSTALL.md",
+        "sha256": "325c1b615542b44d19ac65c20988ea6a64550c1d7f6cc494a3458cfba7caa7a4",
+        "verified": true,
+        "bytes": 2752
+      },
+      {
+        "file": "dist/BUILD-INFO.json",
+        "sha256": "da714d32a4e1ad70703ddb3ff38de29596384f720174d3c329270c649a37224e",
+        "verified": true,
+        "bytes": 867
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/custom-component",
+        "sha256": "54aeff3e7b633518df638678bd6941ba2cfd8f2bd9a4ab7ae19da8562df71f00",
+        "verified": true,
+        "bytes": 6993192
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/hello",
+        "sha256": "1596aefac9eff1b2a038db0b8ac7b42ec84fa2ece705b56c9d0daeab191c5a93",
+        "verified": true,
+        "bytes": 6952800
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/inventory",
+        "sha256": "1293bf24c51c0c4effc707a990a00bacc30ee659c74edbb42eab1cfb15d6c870",
+        "verified": true,
+        "bytes": 9197152
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-demo",
+        "sha256": "520730678c37b2a77b3b22a271a75002a9667f9d1489185118a82632a9695faf",
+        "verified": true,
+        "bytes": 10648672
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/system",
+        "sha256": "104af0c677148e7fe3fe987576a76f3061647e6749dd6dd1d44ec5895f522596",
+        "verified": true,
+        "bytes": 7168232
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/triage",
+        "sha256": "30f13a0411b1e7b86346427b04321ca5509438fbaf23a249e412acc5434fa245",
+        "verified": true,
+        "bytes": 9245968
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/INSTALL.md",
+        "sha256": "325c1b615542b44d19ac65c20988ea6a64550c1d7f6cc494a3458cfba7caa7a4",
+        "verified": true,
+        "bytes": 2752
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/LICENSE",
+        "sha256": "ab629c2bd390a66d2ab3d204e7ae3d2268af4983ee5e903c4b1e340c02418ed9",
+        "verified": true,
+        "bytes": 1071
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/openui-gtk-workbench",
+        "sha256": "3ae5a985100611df04fbe00d2b4881627c46335a382ad5552b711b4225b1b5eb",
+        "verified": true,
+        "bytes": 243
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-dashboard.json",
+        "sha256": "c19591e6aa170362e57aaa3119e3558d2ef9a2982d7315ec621636bfcbb74b48",
+        "verified": true,
+        "bytes": 6513
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-editor.json",
+        "sha256": "131d11f1a4b19bd224b3eb4d0f3cbe789d10e9219363112c9e015455dad9dd7e",
+        "verified": true,
+        "bytes": 14593
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-restock.json",
+        "sha256": "3777fef8ef5051a1b1d3d8655f5686901d6e6d551d517e41c7fcaa545d578f97",
+        "verified": true,
+        "bytes": 16607
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-overview.json",
+        "sha256": "0484e797d0bf9a80120cbfaa1737d31f20fc981001aa3c374216eee44b64e83b",
+        "verified": true,
+        "bytes": 11821
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-processes.json",
+        "sha256": "b3d2c7251033d23c64614788ac80e0a821b059b311d7216212080ad50373ea84",
+        "verified": true,
+        "bytes": 9317
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-storage.json",
+        "sha256": "209ae720112b2bcea4623e13dc966d03a48d5b07d2b4c105ab318ea3e076238a",
+        "verified": true,
+        "bytes": 8203
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-board.json",
+        "sha256": "03ecbfa09e5fff25bb244c8158ed293e19657ce506c4db32db97cc5d196c0fa8",
+        "verified": true,
+        "bytes": 25235
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-issue.json",
+        "sha256": "3c77072ac1bce48bbe83820acf6ca7266dc3a6068fdb4eb19e849a33c89ede9b",
+        "verified": true,
+        "bytes": 19076
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-workload.json",
+        "sha256": "cf7632dd5a10ce72c3bb405ed3a2f604dd7d9375c4aa8edf624aab99b2ef6d65",
+        "verified": true,
+        "bytes": 11296
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/THIRD_PARTY_NOTICES",
+        "sha256": "8742ee688a4836673f470ff1c8d1044a0d4d4e0d7d13f24a195b9ebc5750573f",
+        "verified": true,
+        "bytes": 2476
+      }
+    ],
+    "build_info": {
+      "commit": "115c7d96dc376621b9b05be6a0b9df493fff819e",
+      "built_at": "2026-12-11T17:59:42+00:00",
+      "profile": "release (stripped)",
+      "target": "x86_64-unknown-linux-gnu",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "built_against": {
+        "gtk4": "4.14.5",
+        "libadwaita-1": "1.5.0"
+      },
+      "build_seconds": 127,
+      "binaries": [
+        "openui-gtk-demo",
+        "hello",
+        "inventory",
+        "system",
+        "custom-component",
+        "triage"
+      ],
+      "dynamic_libraries_needed": [
+        "ld-linux-x86-64.so.2",
+        "libadwaita-1.so.0",
+        "libcairo.so.2",
+        "libcrypto.so.3",
+        "libc.so.6",
+        "libgcc_s.so.1",
+        "libgdk_pixbuf-2.0.so.0",
+        "libgio-2.0.so.0",
+        "libglib-2.0.so.0",
+        "libgobject-2.0.so.0",
+        "libgraphene-1.0.so.0",
+        "libgtk-4.so.1",
+        "libm.so.6",
+        "libpango-1.0.so.0",
+        "libpangocairo-1.0.so.0",
+        "libssl.so.3"
+      ]
+    }
   },
   "blockers": [
     {
