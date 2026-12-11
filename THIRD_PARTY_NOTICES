@@ -19,6 +19,10 @@ Third-party material in this repository
    gtk4-rs / libadwaita-rs / pangocairo (MIT), pulldown-cmark (MIT), serde_json, indexmap, regex,
    url, icu_collator, sha2
    (MIT and/or Apache-2.0, Unicode-3.0 for ICU data). Their licenses ship with the crates.
+   Audit: `python3 -I scripts/license-audit.py` checks every crate in the build graph against a
+   permissive allowlist and writes artifacts/licenses.json. M5 run: 121 third-party crates,
+   0 problems (MIT OR Apache-2.0: 61, MIT: 33, Unicode-3.0: 22, Unlicense OR MIT: 2, Zlib: 1,
+   Apache-2.0 WITH LLVM-exception: 1, (MIT OR Apache-2.0) AND Unicode-3.0: 1).
 
 4. Lucide icons 0.575.0 (path data derived from lucide-static)
    Source: https://lucide.dev (npm package lucide-static@0.575.0)
