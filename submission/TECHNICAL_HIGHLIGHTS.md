@@ -55,6 +55,13 @@ source size, statements, nesting, evaluation steps, nodes, depth, list items, im
 pixels keep the last good UI and report a diagnostic. Model colors become CSS classes from
 parsed numbers only; markup is escaped; secrets are redacted from diagnostics.
 
+- **Export and use.** A generated screen leaves the Workbench as a `.oui` file that
+  `openui-gtk-run` opens in its own window (missing tools reported, never a crash), or as a
+  ready Cargo project: template-generated, the program only ever a string literal (escaping
+  checked by compiling a `rustc` probe), one typed stub per tool, destructive mutations behind
+  a confirmation. Tested: 9/9 recordings round-trip with equal render trees; generated projects
+  build offline and open a window.
+
 ## 6. Tooling a judge can run
 
 `./scripts/test-all.sh` (one command, all suites, GTK under Xvfb), `./scripts/fuzz.sh`,

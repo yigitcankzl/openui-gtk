@@ -50,6 +50,7 @@ and Rust >= 1.92 ([rustup](https://rustup.rs)). Then, in a clone of this reposit
 ./scripts/check-env.sh                    # toolchain + GTK/libadwaita versions
 cargo run --locked -p openui-gtk-demo     # the Workbench: no network, no API key
 ./scripts/test-all.sh                     # every suite (GTK ones need xvfb-run)
+cargo run --locked -p openui-gtk-run -- screen.oui   # open an exported program in its own window
 ```
 
 In the Workbench open **Recordings**, play *Inventory: Restock board*, type into Search while
@@ -58,6 +59,26 @@ a second host, an issue tracker on its own SQLite file, where closing an issue a
 Walkthrough, live
 mode and embedding: [docs/QUICKSTART.md](docs/QUICKSTART.md). Prebuilt Linux x86_64 binaries:
 `./scripts/package.sh` → `dist/` ([install notes](packaging/INSTALL.md)).
+
+## Export and use
+
+A screen the model (or a replay) built in the Workbench is not stuck there. **Export →
+Save program (.oui)…** writes the OpenUI Lang program with a provenance header (generator,
+recording or live model, date, tools it calls); **Export → Export as Rust app…** writes a
+ready Cargo project: the program embedded as a string literal, one typed stub per
+`Query`/`Mutation` tool answering a documented placeholder (`// TODO: connect your data`),
+destructive-looking mutations behind a confirmation dialog, and a README.
+
+```bash
+openui-gtk-run screen.oui                   # its own native window; missing tools say so, no crash
+openui-gtk-run --export-app my-app screen.oui && cd my-app && cargo run
+openui-gtk-demo --replay inventory-restock --export-oui s.oui --export-app app   # headless (Xvfb)
+```
+
+Tested end to end: all 9 recordings round-trip through `.oui` into the runner with equal render
+trees, and generated projects for an inventory and a triage screen build with `cargo build
+--offline` and open a real window ([`export-gtk.json`](artifacts/test-results/export-gtk.json),
+[screenshots](artifacts/screenshots/export/)). Details: [QUICKSTART](docs/QUICKSTART.md#6-export-and-use).
 
 ## Minimal host
 

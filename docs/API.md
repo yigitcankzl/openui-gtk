@@ -328,3 +328,31 @@ Every component of the pinned Intelligent UI library has a built-in factory exce
 `docs/COVERAGE.md` and `artifacts/coverage.json`. No public signature changed in M7; the
 Workbench gained `openui-gtk-demo --tour MARKERS [--size WxH]` (demo binary only, not SDK API),
 used by `scripts/capture-demo.sh`.
+
+## Export and use additions (additive; nothing above changed meaning)
+
+**Program introspection (`openui_gtk::program_tools`).** `program_tools(source: &str) ->
+Vec<ProgramTool>` lists the host tools a program calls, without a view or GTK: it parses with
+the pinned parser (fences and comments ignored, an unfinished tail closed, a later definition
+replacing an earlier one) and never evaluates. `ProgramTool { name, kind: ToolKind, statements:
+Vec<String>, args: Vec<ProgramToolArg>, defaults: Option<Value> }` (`#[non_exhaustive]`), one
+per tool name and kind in first-use order; `ProgramToolArg { key, sample: Option<Value> }` is
+the union of argument keys over the call sites, with the literal written there or the
+`$state`'s initial value as sample. `defaults` is a query's literal third argument. Tool
+names that are not string literals are not listed (a host learns of them through
+`tool-not-registered`).
+
+**Runner crate (`crates/openui-gtk-run`, not part of the SDK contract).** Library
+`openui_gtk_run`:
+
+| Item | Meaning |
+| --- | --- |
+| `oui::{write, parse, Header, OuiFile, MAGIC, EXTENSION}` | the `.oui` file: program text, optionally after `#` comment lines `# openui-gtk program v1`, `# title:`, `# generated-by:`, `# source:`, `# date:`, `# tools:` and one blank line; `parse(write(p, h)).program == p` byte for byte; text without the header is a program as is |
+| `runner::{build, settle, tree_dump, NOT_PROVIDED}` | the runner surface: an `OpenUiView` whose discovered tools fail with `ToolError` code `tool-not-provided` and a banner naming every missing tool (also tools refused as `tool-not-registered`) |
+| `app::{generate, write, AppOptions, SdkDependency, default_sdk, rust_string_literal, ident, crate_name, is_destructive_name}` | "Export as Rust app": template-based files (`Cargo.toml`, `src/main.rs`, `src/tools.rs`, `README.md`, `.gitignore`); program text reaches Rust only as string literals, identifiers are rebuilt from `[a-z0-9_]`; `write` refuses a non-empty folder |
+| `desktop::{install, entry, data_home}` | `.desktop` launcher in `$XDG_DATA_HOME/applications` (quoted `Exec`) |
+
+Binary `openui-gtk-run [--title T] [--export-app DIR | --desktop | --dump-tree OUT |
+--screenshot PNG] FILE.oui` (exit 2 on bad arguments or an unreadable file). The Workbench
+binary adds `--replay ID|FILE [--export-oui FILE] [--export-app DIR] [--dump-tree FILE]` and
+`--export-screenshots DIR` (demo binary only, not SDK API).
