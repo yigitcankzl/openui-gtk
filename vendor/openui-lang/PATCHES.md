@@ -24,3 +24,14 @@ Evidence: this repository's conformance runner, run against unpatched crates.io 
 (`artifacts/evaluation/openui-lang-0.1.1-unpatched-conformance-l1.json`). With the patch: 59/59.
 
 Upstreamable: yes; a PR to wenod/openui-lang can be drafted later (not sent).
+
+## 0002-runtime-step-budget.patch (M5, `feat/hardening`)
+
+The evaluator stops after `eval::MAX_STEPS` (1,000,000) steps per evaluation and reports a
+`too-large` problem; the budget was a constant. The patch adds `Eval::with_max_steps` and
+`Runtime::set_max_steps`, and every evaluation the `Runtime` starts (page tree, query
+arguments and defaults, refresh intervals, action plans) uses the runtime's budget. The default
+is unchanged (`MAX_STEPS`), so behaviour without `set_max_steps` is identical. Evaluations
+outside `Runtime` (`parse.rs` constant folding, `check.rs`) keep `MAX_STEPS`.
+
+Used by `openui-gtk`'s `Limits::max_eval_steps` (configurable per view). Upstreamable: yes.
