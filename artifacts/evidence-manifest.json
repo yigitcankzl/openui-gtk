@@ -9,7 +9,7 @@
   "build": {
     "commit": "ee27e2d5f2e3ea8181dc2e96c453c377f6bc141a",
     "commit_note": "last commit that changed anything outside artifacts/",
-    "branch": "feat/export",
+    "branch": "main",
     "source_tree_dirty": false,
     "workspace_version": "0.1.0"
   },
