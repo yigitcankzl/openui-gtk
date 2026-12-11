@@ -934,8 +934,11 @@ name = "openui-gtk-demo"
 version = "0.1.0"
 dependencies = [
  "gtk4",
+ "inventory",
  "libadwaita",
  "openui-gtk",
+ "serde_json",
+ "system",
 ]
 
 [[package]]

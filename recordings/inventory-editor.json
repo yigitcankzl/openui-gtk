@@ -1,0 +1,888 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "inventory-editor",
+  "title": "Inventory: Item editor",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "Let me pick an item, change its reorder level and bin location, see recent stock movements, and discontinue it if needed.",
+  "library": "intelligent-ui",
+  "tools": [
+    "list_items",
+    "get_item",
+    "stock_summary",
+    "recent_movements",
+    "restock_item",
+    "update_item",
+    "discontinue_item"
+  ],
+  "created": "2026-12-11",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root = Col([header, "
+    },
+    {
+      "t_ms": 26,
+      "text": "Row([picke"
+    },
+    {
+      "t_ms": 52,
+      "text": "r, d"
+    },
+    {
+      "t_ms": 109,
+      "text": "etail], 4, \"sta"
+    },
+    {
+      "t_ms": 159,
+      "text": "rt\"), hist"
+    },
+    {
+      "t_ms": 205,
+      "text": "ory"
+    },
+    {
+      "t_ms": 239,
+      "text": "], 4)\nheader"
+    },
+    {
+      "t_ms": 281,
+      "text": " = Row([Title(\"Item ed"
+    },
+    {
+      "t_ms": 322,
+      "text": "itor\", \"xl\"), Spacer(),"
+    },
+    {
+      "t_ms": 388,
+      "text": " Badge(\"Write"
+    },
+    {
+      "t_ms": 428,
+      "text": "s to the demo database\""
+    },
+    {
+      "t_ms": 482,
+      "text": ", \""
+    },
+    {
+      "t_ms": 549,
+      "text": "info"
+    },
+    {
+      "t_ms": 587,
+      "text": "\", \"database\")"
+    },
+    {
+      "t_ms": 632,
+      "text": "], "
+    },
+    {
+      "t_ms": 693,
+      "text": "3, \"center\")\n$sku = "
+    },
+    {
+      "t_ms": 755,
+      "text": "\"TOO-105\"\n$reor"
+    },
+    {
+      "t_ms": 778,
+      "text": "der ="
+    },
+    {
+      "t_ms": 815,
+      "text": " 20\n$location = \"\"\na"
+    },
+    {
+      "t_ms": 877,
+      "text": "ll = Query("
+    },
+    {
+      "t_ms": 911,
+      "text": "\"list_items\", {status: \""
+    },
+    {
+      "t_ms": 931,
+      "text": "all\", limit: 100}, {r"
+    },
+    {
+      "t_ms": 989,
+      "text": "ows: []})\nitem = Query(\""
+    },
+    {
+      "t_ms": 1031,
+      "text": "get_item\", {sku: $"
+    },
+    {
+      "t_ms": 1048,
+      "text": "sku}, {name:"
+    },
+    {
+      "t_ms": 1063,
+      "text": " \"\""
+    },
+    {
+      "t_ms": 1091,
+      "text": ", sku: \"\","
+    },
+    {
+      "t_ms": 1122,
+      "text": " cate"
+    },
+    {
+      "t_ms": 1150,
+      "text": "gory: \"\", locati"
+    },
+    {
+      "t_ms": 1207,
+      "text": "on: \"\", on_hand: 0, "
+    },
+    {
+      "t_ms": 1236,
+      "text": "reorder"
+    },
+    {
+      "t_ms": 1258,
+      "text": "_level: 0, s"
+    },
+    {
+      "t_ms": 1297,
+      "text": "tatus_label: \"\", sta"
+    },
+    {
+      "t_ms": 1314,
+      "text": "tus_tone"
+    },
+    {
+      "t_ms": 1345,
+      "text": ": \"neutral\", "
+    },
+    {
+      "t_ms": 1372,
+      "text": "value_label: \"\"})\n"
+    },
+    {
+      "t_ms": 1432,
+      "text": "picker = Box([Card([T"
+    },
+    {
+      "t_ms": 1466,
+      "text": "itle(\"Pick an item\", \"m"
+    },
+    {
+      "t_ms": 1512,
+      "text": "d\"), Select"
+    },
+    {
+      "t_ms": 1579,
+      "text": "($sku, @"
+    },
+    {
+      "t_ms": 1619,
+      "text": "Each(al"
+    },
+    {
+      "t_ms": 1653,
+      "text": "l.rows, \"r\", {value"
+    },
+    {
+      "t_ms": 1714,
+      "text": ": r.sku, lab"
+    },
+    {
+      "t_ms": 1762,
+      "text": "el: r.name}),"
+    },
+    {
+      "t_ms": 1822,
+      "text": " \"Ite"
+    },
+    {
+      "t_ms": 1841,
+      "text": "m\"), Caption"
+    },
+    {
+      "t_ms": 1905,
+      "text": "(@Count(all.rows) +"
+    },
+    {
+      "t_ms": 1969,
+      "text": " \" active items\")], \""
+    },
+    {
+      "t_ms": 2005,
+      "text": "sof"
+    },
+    {
+      "t_ms": 2030,
+      "text": "t\", 3, 4)], \"col\", "
+    },
+    {
+      "t_ms": 2053,
+      "text": "0, null, null, null, fal"
+    },
+    {
+      "t_ms": 2117,
+      "text": "se, null, "
+    },
+    {
+      "t_ms": 2167,
+      "text": "null, 1)\ndet"
+    },
+    {
+      "t_ms": 2223,
+      "text": "ail = Box([Card([Row"
+    },
+    {
+      "t_ms": 2287,
+      "text": "([Col([Title(it"
+    },
+    {
+      "t_ms": 2353,
+      "text": "em."
+    },
+    {
+      "t_ms": 2387,
+      "text": "name, \"l"
+    },
+    {
+      "t_ms": 2455,
+      "text": "g\""
+    },
+    {
+      "t_ms": 2471,
+      "text": "), Capti"
+    },
+    {
+      "t_ms": 2496,
+      "text": "on(item."
+    },
+    {
+      "t_ms": 2565,
+      "text": "sku + \" · "
+    },
+    {
+      "t_ms": 2630,
+      "text": "\" + item.category)]"
+    },
+    {
+      "t_ms": 2666,
+      "text": ", 1), Spacer(), Badge"
+    },
+    {
+      "t_ms": 2685,
+      "text": "(item.status_label, "
+    },
+    {
+      "t_ms": 2755,
+      "text": "item.status_tone"
+    },
+    {
+      "t_ms": 2784,
+      "text": ")], 2, \"cen"
+    },
+    {
+      "t_ms": 2804,
+      "text": "ter\"), sta"
+    },
+    {
+      "t_ms": 2840,
+      "text": "ts, Divider(), Form("
+    },
+    {
+      "t_ms": 2870,
+      "text": "[Slider($reorder, 0, 200"
+    },
+    {
+      "t_ms": 2917,
+      "text": ", 5, \"New reo"
+    },
+    {
+      "t_ms": 2977,
+      "text": "rder level\", \" units\"), "
+    },
+    {
+      "t_ms": 3015,
+      "text": "Input($lo"
+    },
+    {
+      "t_ms": 3047,
+      "text": "cation, \"New "
+    },
+    {
+      "t_ms": 3076,
+      "text": "bin"
+    },
+    {
+      "t_ms": 3115,
+      "text": " location\", \"text\""
+    },
+    {
+      "t_ms": 3132,
+      "text": ", item.location, {maxL"
+    },
+    {
+      "t_ms": 3162,
+      "text": "ength: 12}), Row([Bu"
+    },
+    {
+      "t_ms": 3207,
+      "text": "tton(\""
+    },
+    {
+      "t_ms": 3265,
+      "text": "Save changes\", Action([@"
+    },
+    {
+      "t_ms": 3281,
+      "text": "Run(save), @Run(item),"
+    },
+    {
+      "t_ms": 3311,
+      "text": " @Run(movements)]),"
+    },
+    {
+      "t_ms": 3340,
+      "text": " \"soli"
+    },
+    {
+      "t_ms": 3377,
+      "text": "d\", \"primary\", \"md\","
+    },
+    {
+      "t_ms": 3442,
+      "text": " \"check\"), Button(\""
+    },
+    {
+      "t_ms": 3512,
+      "text": "Discontinue\", Action"
+    },
+    {
+      "t_ms": 3573,
+      "text": "(["
+    },
+    {
+      "t_ms": 3614,
+      "text": "@Ru"
+    },
+    {
+      "t_ms": 3677,
+      "text": "n(discon"
+    },
+    {
+      "t_ms": 3694,
+      "text": "tinue), @Run(all), @Run("
+    },
+    {
+      "t_ms": 3729,
+      "text": "item), "
+    },
+    {
+      "t_ms": 3751,
+      "text": "@Run(mo"
+    },
+    {
+      "t_ms": 3780,
+      "text": "vements)]), \"soft\", \"da"
+    },
+    {
+      "t_ms": 3834,
+      "text": "nger\", \"md\","
+    },
+    {
+      "t_ms": 3884,
+      "text": " \""
+    },
+    {
+      "t_ms": 3904,
+      "text": "trash-2\")], 2)"
+    },
+    {
+      "t_ms": 3951,
+      "text": "]), outcome], \"ou"
+    },
+    {
+      "t_ms": 3986,
+      "text": "tline\", 3, 5)], \"col\", "
+    },
+    {
+      "t_ms": 4024,
+      "text": "0, null, null,"
+    },
+    {
+      "t_ms": 4078,
+      "text": " null, false, null, n"
+    },
+    {
+      "t_ms": 4111,
+      "text": "ull, 2)"
+    },
+    {
+      "t_ms": 4130,
+      "text": "\nst"
+    },
+    {
+      "t_ms": 4151,
+      "text": "ats = Grid([Box"
+    },
+    {
+      "t_ms": 4211,
+      "text": "([Caption(\"On hand\"), T"
+    },
+    {
+      "t_ms": 4239,
+      "text": "ext(it"
+    },
+    {
+      "t_ms": 4271,
+      "text": "em."
+    },
+    {
+      "t_ms": 4286,
+      "text": "on_hand "
+    },
+    {
+      "t_ms": 4314,
+      "text": "+ \" units\", \"md\", nu"
+    },
+    {
+      "t_ms": 4348,
+      "text": "ll, \"semibold\")"
+    },
+    {
+      "t_ms": 4416,
+      "text": "], \"col\", 1, 3"
+    },
+    {
+      "t_ms": 4440,
+      "text": ", \"surface\", \"md\")"
+    },
+    {
+      "t_ms": 4507,
+      "text": ", Box([C"
+    },
+    {
+      "t_ms": 4576,
+      "text": "aption(\"Reord"
+    },
+    {
+      "t_ms": 4629,
+      "text": "er at\"), Text(item.re"
+    },
+    {
+      "t_ms": 4660,
+      "text": "order_level + \""
+    },
+    {
+      "t_ms": 4710,
+      "text": " units"
+    },
+    {
+      "t_ms": 4766,
+      "text": "\", \"m"
+    },
+    {
+      "t_ms": 4806,
+      "text": "d\", "
+    },
+    {
+      "t_ms": 4874,
+      "text": "null, \"semibold\""
+    },
+    {
+      "t_ms": 4930,
+      "text": ")]"
+    },
+    {
+      "t_ms": 4993,
+      "text": ", \"col\", 1, 3,"
+    },
+    {
+      "t_ms": 5032,
+      "text": " \""
+    },
+    {
+      "t_ms": 5062,
+      "text": "surface\", \"md\"), Box("
+    },
+    {
+      "t_ms": 5130,
+      "text": "[Caption"
+    },
+    {
+      "t_ms": 5174,
+      "text": "(\"Bin\"), Tex"
+    },
+    {
+      "t_ms": 5198,
+      "text": "t(item.location,"
+    },
+    {
+      "t_ms": 5223,
+      "text": " \"md\", n"
+    },
+    {
+      "t_ms": 5275,
+      "text": "ull, \"semibold\")], \""
+    },
+    {
+      "t_ms": 5343,
+      "text": "col\", 1, 3, \"su"
+    },
+    {
+      "t_ms": 5366,
+      "text": "rface\", \"md\"), Box([Ca"
+    },
+    {
+      "t_ms": 5384,
+      "text": "ption(\"Stock valu"
+    },
+    {
+      "t_ms": 5400,
+      "text": "e\"), Text(item.val"
+    },
+    {
+      "t_ms": 5428,
+      "text": "ue_labe"
+    },
+    {
+      "t_ms": 5478,
+      "text": "l, \"md\", nu"
+    },
+    {
+      "t_ms": 5496,
+      "text": "ll, \"semibold\")],"
+    },
+    {
+      "t_ms": 5530,
+      "text": " \"col\", 1, 3, \"surfa"
+    },
+    {
+      "t_ms": 5599,
+      "text": "ce\", \"md\")], 4, 120,"
+    },
+    {
+      "t_ms": 5623,
+      "text": " 2)\nsave = Mut"
+    },
+    {
+      "t_ms": 5660,
+      "text": "ation(\"update_item\", {"
+    },
+    {
+      "t_ms": 5730,
+      "text": "sku: $sku, r"
+    },
+    {
+      "t_ms": 5789,
+      "text": "eorder_le"
+    },
+    {
+      "t_ms": 5837,
+      "text": "vel: $reorder"
+    },
+    {
+      "t_ms": 5860,
+      "text": ", location: $locat"
+    },
+    {
+      "t_ms": 5898,
+      "text": "ion})\ndiscon"
+    },
+    {
+      "t_ms": 5966,
+      "text": "tinue = M"
+    },
+    {
+      "t_ms": 5998,
+      "text": "ut"
+    },
+    {
+      "t_ms": 6033,
+      "text": "ation(\"disco"
+    },
+    {
+      "t_ms": 6049,
+      "text": "ntinue_item\", "
+    },
+    {
+      "t_ms": 6073,
+      "text": "{sku: $sku})\noutcome "
+    },
+    {
+      "t_ms": 6093,
+      "text": "= discontin"
+    },
+    {
+      "t_ms": 6110,
+      "text": "ue.status =="
+    },
+    {
+      "t_ms": 6147,
+      "text": " \"error\""
+    },
+    {
+      "t_ms": 6199,
+      "text": " ? "
+    },
+    {
+      "t_ms": 6268,
+      "text": "Text(discon"
+    },
+    {
+      "t_ms": 6327,
+      "text": "tinue.error, \"sm\", \"da"
+    },
+    {
+      "t_ms": 6381,
+      "text": "nger\") : disc"
+    },
+    {
+      "t_ms": 6400,
+      "text": "ontin"
+    },
+    {
+      "t_ms": 6424,
+      "text": "ue.status == \"success\" "
+    },
+    {
+      "t_ms": 6484,
+      "text": "? Text"
+    },
+    {
+      "t_ms": 6531,
+      "text": "(disconti"
+    },
+    {
+      "t_ms": 6584,
+      "text": "nue.data.na"
+    },
+    {
+      "t_ms": 6632,
+      "text": "me + "
+    },
+    {
+      "t_ms": 6664,
+      "text": "\" discontinued, \" + d"
+    },
+    {
+      "t_ms": 6712,
+      "text": "iscont"
+    },
+    {
+      "t_ms": 6757,
+      "text": "inue.da"
+    },
+    {
+      "t_ms": 6817,
+      "text": "ta.written_off + "
+    },
+    {
+      "t_ms": 6884,
+      "text": "\" unit"
+    },
+    {
+      "t_ms": 6911,
+      "text": "s written o"
+    },
+    {
+      "t_ms": 6928,
+      "text": "ff\", \"sm\", "
+    },
+    {
+      "t_ms": 6946,
+      "text": "\"warning\""
+    },
+    {
+      "t_ms": 7006,
+      "text": ") : sav"
+    },
+    {
+      "t_ms": 7056,
+      "text": "e.status == \"success\""
+    },
+    {
+      "t_ms": 7123,
+      "text": " ? Text"
+    },
+    {
+      "t_ms": 7164,
+      "text": "(\"Saved. R"
+    },
+    {
+      "t_ms": 7234,
+      "text": "eorder leve"
+    },
+    {
+      "t_ms": 7251,
+      "text": "l is now \" + save.data.r"
+    },
+    {
+      "t_ms": 7266,
+      "text": "eorder_level + \", bin \""
+    },
+    {
+      "t_ms": 7300,
+      "text": " + save.data.location"
+    },
+    {
+      "t_ms": 7342,
+      "text": " + \".\", \"sm\", \""
+    },
+    {
+      "t_ms": 7387,
+      "text": "success\") : sa"
+    },
+    {
+      "t_ms": 7435,
+      "text": "ve.statu"
+    },
+    {
+      "t_ms": 7470,
+      "text": "s == \"e"
+    },
+    {
+      "t_ms": 7525,
+      "text": "rror\" ? Text(save.err"
+    },
+    {
+      "t_ms": 7586,
+      "text": "or, \"sm\", \"d"
+    },
+    {
+      "t_ms": 7656,
+      "text": "anger\") : Cap"
+    },
+    {
+      "t_ms": 7722,
+      "text": "tion(\"Discontinuing asks"
+    },
+    {
+      "t_ms": 7762,
+      "text": " for confirmation fi"
+    },
+    {
+      "t_ms": 7806,
+      "text": "rst.\")\nmovem"
+    },
+    {
+      "t_ms": 7875,
+      "text": "ents"
+    },
+    {
+      "t_ms": 7892,
+      "text": " = Query(\"re"
+    },
+    {
+      "t_ms": 7958,
+      "text": "cent_movem"
+    },
+    {
+      "t_ms": 8019,
+      "text": "ents\", {limit: 6}, "
+    },
+    {
+      "t_ms": 8077,
+      "text": "{row"
+    },
+    {
+      "t_ms": 8113,
+      "text": "s: []})\nh"
+    },
+    {
+      "t_ms": 8146,
+      "text": "isto"
+    },
+    {
+      "t_ms": 8194,
+      "text": "ry ="
+    },
+    {
+      "t_ms": 8246,
+      "text": " Card("
+    },
+    {
+      "t_ms": 8261,
+      "text": "[Titl"
+    },
+    {
+      "t_ms": 8302,
+      "text": "e(\"Recent movemen"
+    },
+    {
+      "t_ms": 8360,
+      "text": "ts\", \""
+    },
+    {
+      "t_ms": 8379,
+      "text": "md"
+    },
+    {
+      "t_ms": 8410,
+      "text": "\"), List(@Each(movemen"
+    },
+    {
+      "t_ms": 8477,
+      "text": "ts.rows, \"m\", Lis"
+    },
+    {
+      "t_ms": 8547,
+      "text": "tItem(m.name"
+    },
+    {
+      "t_ms": 8600,
+      "text": " + \" (\" + "
+    },
+    {
+      "t_ms": 8636,
+      "text": "m.sku"
+    },
+    {
+      "t_ms": 8653,
+      "text": " + \")\", m.reason +"
+    },
+    {
+      "t_ms": 8715,
+      "text": " \" "
+    },
+    {
+      "t_ms": 8784,
+      "text": "· \" + ("
+    },
+    {
+      "t_ms": 8841,
+      "text": "m.de"
+    },
+    {
+      "t_ms": 8879,
+      "text": "lta > 0"
+    },
+    {
+      "t_ms": 8926,
+      "text": " ? \"+\" : \"\") + m."
+    },
+    {
+      "t_ms": 8967,
+      "text": "de"
+    },
+    {
+      "t_ms": 9029,
+      "text": "lta + \" · \" + m.at"
+    },
+    {
+      "t_ms": 9063,
+      "text": "))"
+    },
+    {
+      "t_ms": 9080,
+      "text": ", \"none\", true)], \"outl"
+    },
+    {
+      "t_ms": 9099,
+      "text": "ine\", 2, 4)\n"
+    }
+  ],
+  "final_sha256": "21fa4ca1dbdfa1997ac1d9a94d71b5842ef7c0387565ce4e9ab641cec70cf738"
+}

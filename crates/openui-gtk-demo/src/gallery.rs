@@ -142,19 +142,3 @@ pub fn page(library: &Library, component: &str, theme: Theme) -> (gtk::Widget, V
     }
     (page.upcast(), views)
 }
-
-/// Demo chrome CSS (the frame around examples). The views here sit on the window's own
-/// background, whose color the demo keeps in step with the view theme.
-pub const CHROME_CSS: &str = "
-.gallery-page .openui-view { background-color: transparent; }
-.gallery-frame { border: 1px solid alpha(currentColor, 0.12); border-radius: 12px; }
-.gallery-example { padding: 20px; border-radius: 12px; }
-";
-
-pub fn install_chrome_css() {
-    if let Some(display) = gtk::gdk::Display::default() {
-        let provider = gtk::CssProvider::new();
-        provider.load_from_string(CHROME_CSS);
-        gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
-    }
-}

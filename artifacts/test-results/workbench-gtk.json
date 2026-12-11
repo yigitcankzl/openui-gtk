@@ -1,0 +1,100 @@
+{
+  "suite": "workbench-gtk",
+  "passed": 18,
+  "failed": 0,
+  "skipped": 0,
+  "gsk_renderer": "cairo",
+  "note": "live checks use a local mock SSE server; no real model was called",
+  "checks": [
+    {
+      "check": "recordings: every file verifies (format, timing, SHA-256) and is labelled",
+      "status": "PASS",
+      "detail": "6 files"
+    },
+    {
+      "check": "recordings: authored fixtures are labelled authored and regenerate byte for byte",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "replay: pause stops delivery; the view holds exactly the delivered chunks",
+      "status": "PASS",
+      "detail": "126/252 chunks"
+    },
+    {
+      "check": "inspector: every tree node's native type is the mounted widget's GType",
+      "status": "PASS",
+      "detail": "23 nodes, e.g. Some((\"Row\", Some(\"OpenUiLayout\")))"
+    },
+    {
+      "check": "inspector: per-node outcomes add up to the SDK's RenderStats",
+      "status": "PASS",
+      "detail": "inspector Totals { renders: 120, created: 23, updated: 222, reused: 1457, replaced: 0, disposed: 0, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 23, updated: 222, reused: 1457, replaced: 0, disposed: 0 }"
+    },
+    {
+      "check": "inspector: selecting a node highlights its native widget (and only it)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "replay: finished text equals the recording (hash) and renders with no problems",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "inspector: effect history records the real tool calls",
+      "status": "PASS",
+      "detail": "4 records"
+    },
+    {
+      "check": "theme: dark/high contrast keep the same widgets and state",
+      "status": "PASS",
+      "detail": "@root/children/@filters/children.0/children/@searchBox/children.0"
+    },
+    {
+      "check": "inspector toggle hides and shows the panel",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "copy source puts the program on the clipboard",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "reset demo database restores the seed",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "cancel stops the replay where it is",
+      "status": "PASS",
+      "detail": "129 bytes kept"
+    },
+    {
+      "check": "reset view drops program, widgets and records",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "live: mock SSE stream renders through the same pipeline",
+      "status": "PASS",
+      "detail": "119 bytes"
+    },
+    {
+      "check": "live: request carries the generated system prompt, the user prompt and the key header",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "live: recording is labelled live with the model id, verifies, and never contains the key",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "live: saved recording appears in the Recordings list",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

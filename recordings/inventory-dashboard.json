@@ -1,0 +1,416 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "inventory-dashboard",
+  "title": "Inventory: Stock dashboard (Table + Chart)",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "Give me a stock table with status badges and a bar chart of units per category, filterable by category.",
+  "library": "intelligent-ui",
+  "tools": [
+    "list_items",
+    "get_item",
+    "stock_summary",
+    "recent_movements",
+    "restock_item",
+    "update_item",
+    "discontinue_item"
+  ],
+  "created": "2026-12-11",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root = Col([head"
+    },
+    {
+      "t_ms": 59,
+      "text": "er, filters, "
+    },
+    {
+      "t_ms": 121,
+      "text": "Ro"
+    },
+    {
+      "t_ms": 168,
+      "text": "w("
+    },
+    {
+      "t_ms": 185,
+      "text": "[tableCard, chartCar"
+    },
+    {
+      "t_ms": 204,
+      "text": "d], 4, \"s"
+    },
+    {
+      "t_ms": 244,
+      "text": "tart\")], 4)\nheade"
+    },
+    {
+      "t_ms": 310,
+      "text": "r = "
+    },
+    {
+      "t_ms": 361,
+      "text": "Row([T"
+    },
+    {
+      "t_ms": 387,
+      "text": "itle(\"Stock das"
+    },
+    {
+      "t_ms": 405,
+      "text": "hboard\", \"x"
+    },
+    {
+      "t_ms": 475,
+      "text": "l\"), Spac"
+    },
+    {
+      "t_ms": 504,
+      "text": "er(), B"
+    },
+    {
+      "t_ms": 566,
+      "text": "adge(summary.tota"
+    },
+    {
+      "t_ms": 634,
+      "text": "ls.units + \" units ·"
+    },
+    {
+      "t_ms": 700,
+      "text": " \" + summary.totals.va"
+    },
+    {
+      "t_ms": 745,
+      "text": "lue_label, "
+    },
+    {
+      "t_ms": 793,
+      "text": "\"info\", \"warehouse\""
+    },
+    {
+      "t_ms": 826,
+      "text": ")], 3, \""
+    },
+    {
+      "t_ms": 886,
+      "text": "center\")\n$ca"
+    },
+    {
+      "t_ms": 944,
+      "text": "tegory"
+    },
+    {
+      "t_ms": 971,
+      "text": " = \"all\"\nfilters"
+    },
+    {
+      "t_ms": 1025,
+      "text": " ="
+    },
+    {
+      "t_ms": 1076,
+      "text": " SegmentedControl("
+    },
+    {
+      "t_ms": 1138,
+      "text": "$category, [{value: \"all"
+    },
+    {
+      "t_ms": 1196,
+      "text": "\", labe"
+    },
+    {
+      "t_ms": 1244,
+      "text": "l: \"All\"}, \"Fas"
+    },
+    {
+      "t_ms": 1293,
+      "text": "teners\", \"Electri"
+    },
+    {
+      "t_ms": 1351,
+      "text": "cal\", \"Plumbing\", \""
+    },
+    {
+      "t_ms": 1377,
+      "text": "Safe"
+    },
+    {
+      "t_ms": 1444,
+      "text": "ty\", \"Tools\"]"
+    },
+    {
+      "t_ms": 1485,
+      "text": ")\nitems"
+    },
+    {
+      "t_ms": 1540,
+      "text": " = Query(\"list_item"
+    },
+    {
+      "t_ms": 1593,
+      "text": "s\", {category: $cat"
+    },
+    {
+      "t_ms": 1653,
+      "text": "egory, limit"
+    },
+    {
+      "t_ms": 1711,
+      "text": ": "
+    },
+    {
+      "t_ms": 1738,
+      "text": "15},"
+    },
+    {
+      "t_ms": 1795,
+      "text": " {rows: []})\ns"
+    },
+    {
+      "t_ms": 1844,
+      "text": "ummary "
+    },
+    {
+      "t_ms": 1902,
+      "text": "= Query(\""
+    },
+    {
+      "t_ms": 1930,
+      "text": "stock_summary"
+    },
+    {
+      "t_ms": 2000,
+      "text": "\", {}, {cate"
+    },
+    {
+      "t_ms": 2068,
+      "text": "gories: [], totals"
+    },
+    {
+      "t_ms": 2135,
+      "text": ": {units: 0, value_la"
+    },
+    {
+      "t_ms": 2188,
+      "text": "bel: \"\"}})\ntableC"
+    },
+    {
+      "t_ms": 2235,
+      "text": "ard"
+    },
+    {
+      "t_ms": 2264,
+      "text": " = Box([Card("
+    },
+    {
+      "t_ms": 2284,
+      "text": "[Title(\"Lowes"
+    },
+    {
+      "t_ms": 2318,
+      "text": "t stock first\", "
+    },
+    {
+      "t_ms": 2354,
+      "text": "\"md\")"
+    },
+    {
+      "t_ms": 2378,
+      "text": ", table], \"o"
+    },
+    {
+      "t_ms": 2447,
+      "text": "utline\", 2"
+    },
+    {
+      "t_ms": 2477,
+      "text": ", 4)], \""
+    },
+    {
+      "t_ms": 2496,
+      "text": "col\""
+    },
+    {
+      "t_ms": 2539,
+      "text": ", 0, null, nul"
+    },
+    {
+      "t_ms": 2566,
+      "text": "l, null, fals"
+    },
+    {
+      "t_ms": 2619,
+      "text": "e, null, null"
+    },
+    {
+      "t_ms": 2635,
+      "text": ", 3"
+    },
+    {
+      "t_ms": 2661,
+      "text": ")\ntable = Table([\"SKU"
+    },
+    {
+      "t_ms": 2711,
+      "text": "\", \"I"
+    },
+    {
+      "t_ms": 2736,
+      "text": "tem\", \"Bin\", \"On ha"
+    },
+    {
+      "t_ms": 2759,
+      "text": "nd\", \"Reorde"
+    },
+    {
+      "t_ms": 2811,
+      "text": "r at\", \"Status"
+    },
+    {
+      "t_ms": 2862,
+      "text": "\"], @Each(items.r"
+    },
+    {
+      "t_ms": 2909,
+      "text": "ow"
+    },
+    {
+      "t_ms": 2958,
+      "text": "s, \"r\", [r.sku,"
+    },
+    {
+      "t_ms": 3018,
+      "text": " r.na"
+    },
+    {
+      "t_ms": 3044,
+      "text": "me,"
+    },
+    {
+      "t_ms": 3096,
+      "text": " r.location, r.o"
+    },
+    {
+      "t_ms": 3156,
+      "text": "n_hand, r"
+    },
+    {
+      "t_ms": 3184,
+      "text": ".reor"
+    },
+    {
+      "t_ms": 3224,
+      "text": "der_level, Badge("
+    },
+    {
+      "t_ms": 3290,
+      "text": "r.status_label, r.sta"
+    },
+    {
+      "t_ms": 3326,
+      "text": "tus_"
+    },
+    {
+      "t_ms": 3360,
+      "text": "tone)]))\nchartCard = Box"
+    },
+    {
+      "t_ms": 3389,
+      "text": "([Card([Title(\"Uni"
+    },
+    {
+      "t_ms": 3416,
+      "text": "ts per cat"
+    },
+    {
+      "t_ms": 3449,
+      "text": "egory\", \"md\"), c"
+    },
+    {
+      "t_ms": 3478,
+      "text": "hart, Caption(summa"
+    },
+    {
+      "t_ms": 3498,
+      "text": "ry"
+    },
+    {
+      "t_ms": 3536,
+      "text": ".tota"
+    },
+    {
+      "t_ms": 3569,
+      "text": "ls.low + \" items a"
+    },
+    {
+      "t_ms": 3616,
+      "text": "t or bel"
+    },
+    {
+      "t_ms": 3632,
+      "text": "ow their reorder le"
+    },
+    {
+      "t_ms": 3676,
+      "text": "vel\")], \"ou"
+    },
+    {
+      "t_ms": 3741,
+      "text": "tline\", 2, 4)], \"co"
+    },
+    {
+      "t_ms": 3761,
+      "text": "l\""
+    },
+    {
+      "t_ms": 3807,
+      "text": ", 0, null"
+    },
+    {
+      "t_ms": 3840,
+      "text": ", null, null, "
+    },
+    {
+      "t_ms": 3904,
+      "text": "false, null, nu"
+    },
+    {
+      "t_ms": 3951,
+      "text": "ll, "
+    },
+    {
+      "t_ms": 3970,
+      "text": "2)\nchart = Chart(\"ba"
+    },
+    {
+      "t_ms": 4025,
+      "text": "r\", s"
+    },
+    {
+      "t_ms": 4082,
+      "text": "ummary.categories,"
+    },
+    {
+      "t_ms": 4129,
+      "text": " \"cat"
+    },
+    {
+      "t_ms": 4175,
+      "text": "egory\", [\"u"
+    },
+    {
+      "t_ms": 4199,
+      "text": "nits\"], \"number\", f"
+    },
+    {
+      "t_ms": 4239,
+      "text": "alse, 220)\n"
+    }
+  ],
+  "final_sha256": "6c5011fb9e2daa9ebe75c7d6dc558b6caa5c2e04880416d0f547e5357791fec8"
+}

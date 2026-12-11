@@ -1,6 +1,6 @@
 [package]
 name = "openui-gtk-demo"
-description = "libadwaita showcase for openui-gtk (placeholder until M6)."
+description = "OpenUI GTK Workbench: a libadwaita showcase for openui-gtk (gallery, live SSE and labelled replays, inspector)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,6 +8,14 @@ license.workspace = true
 publish = false
 
 [dependencies]
-openui-gtk = { path = "../openui-gtk", features = ["adwaita"] }
+openui-gtk = { path = "../openui-gtk", features = ["adwaita", "live"] }
 gtk.workspace = true
 adw.workspace = true
+serde_json.workspace = true
+# Host examples whose tools the Workbench registers (demos stay outside the SDK).
+inventory = { path = "../../examples/inventory" }
+system = { path = "../../examples/system" }
+
+[[test]]
+name = "workbench_gtk"
+harness = false
