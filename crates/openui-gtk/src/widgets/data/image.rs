@@ -294,6 +294,40 @@ pub struct ImageState {
     pub contain: Cell<bool>,
     /// Bumped per load so late answers for an old `src` are dropped.
     generation: Cell<u64>,
+    /// Frame time (µs) of the shimmer while loading; `None` draws it at rest (no animations).
+    pub(super) shimmer_at: Cell<Option<i64>>,
+}
+
+/// One sweep of the loading shimmer (upstream: 1.4s linear, infinite).
+const SHIMMER_US: i64 = 1_400_000;
+
+/// Animates the shimmer while the photo loads (upstream `::before` on a loading photo);
+/// stops on its own once the phase changes. Reduced motion (GTK animations off): a still band.
+fn start_shimmer(area: &DataArea, st: &Rc<ImageState>) {
+    st.shimmer_at.set(None);
+    if !area.settings().is_gtk_enable_animations() {
+        return;
+    }
+    let weak = Rc::downgrade(st);
+    area.add_tick_callback(move |a, clock| {
+        let Some(st) = weak.upgrade() else { return glib::ControlFlow::Break };
+        if *st.phase.borrow() != Phase::Loading {
+            st.shimmer_at.set(None);
+            return glib::ControlFlow::Break;
+        }
+        st.shimmer_at.set(Some(clock.frame_time()));
+        a.queue_draw();
+        glib::ControlFlow::Continue
+    });
+}
+
+/// The shimmer band's center as a fraction of the width: from 1.2 to -0.2 per sweep, right to
+/// left like upstream's `background-position: 120% -> -120%`; at rest, the middle.
+pub fn shimmer_center(frame_us: Option<i64>) -> f64 {
+    match frame_us {
+        Some(t) => 1.2 - 1.4 * (t.rem_euclid(SHIMMER_US) as f64 / SHIMMER_US as f64),
+        None => 0.5,
+    }
 }
 
 /// Upstream rule: 0.2 < ratio < 5, else 1.5.
@@ -387,6 +421,7 @@ fn load(area: &DataArea, st: &Rc<ImageState>, policy: &ImagePolicy) {
         Source::Web(url) => {
             *st.phase.borrow_mut() = Phase::Loading;
             *st.pixbuf.borrow_mut() = None;
+            start_shimmer(area, st);
             let Some(fetch) = policy.fetcher.clone() else { return };
             let (timeout, max_bytes, max_pixels) = (policy.timeout, policy.max_bytes, policy.max_pixels);
             let gate = policy.gate.clone();
@@ -428,7 +463,7 @@ fn load(area: &DataArea, st: &Rc<ImageState>, policy: &ImagePolicy) {
     }
 }
 
-fn paint(area: &DataArea, cr: &gtk::cairo::Context, w: f64, h: f64, st: &ImageState) {
+pub(super) fn paint(area: &DataArea, cr: &gtk::cairo::Context, w: f64, h: f64, st: &ImageState) {
     let pal = Palette::of(area);
     let r = st.radius.get().min(w / 2.0).min(h / 2.0);
     rounded_rect(cr, 0.0, 0.0, w, h, r);
@@ -446,7 +481,19 @@ fn paint(area: &DataArea, cr: &gtk::cairo::Context, w: f64, h: f64, st: &ImageSt
             cr.source().set_filter(gtk::cairo::Filter::Good);
             let _ = cr.paint();
         }
-        (Phase::Loading, _) => {}
+        (Phase::Loading, _) => {
+            // A soft canvas-colored band sweeping across (upstream: 55% canvas at its middle).
+            let x = shimmer_center(st.shimmer_at.get()) * w;
+            let band = w * 0.45;
+            let g = gtk::cairo::LinearGradient::new(x - band, 0.0, x + band, h * 0.18);
+            let c = pal.canvas();
+            let (r, gr, b) = (c.red() as f64, c.green() as f64, c.blue() as f64);
+            g.add_color_stop_rgba(0.0, r, gr, b, 0.0);
+            g.add_color_stop_rgba(0.5, r, gr, b, 0.55);
+            g.add_color_stop_rgba(1.0, r, gr, b, 0.0);
+            let _ = cr.set_source(&g);
+            let _ = cr.paint();
+        }
         _ => {
             let size = (w.min(h) * 0.22).clamp(20.0, 44.0);
             icon::draw(cr, "image", (w - size) / 2.0, (h - size) / 2.0, size, &pal.ink_alpha(0.22), 1.5);
@@ -500,6 +547,7 @@ impl ComponentFactory for ImageFactory {
             radius: Cell::new(12.0),
             contain: Cell::new(false),
             generation: Cell::new(0),
+            shimmer_at: Cell::new(None),
         });
         area.set_state(st.clone());
         let weak = Rc::downgrade(&st);

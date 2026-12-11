@@ -842,6 +842,10 @@ fn media_checks(r: &mut Report) {
     ));
     let info = |k: &str| stage.key(&format!("@root/children/@{k}")).and_then(|w| hooks::image_info(&w)).map(|i| i.0);
     let (a, b, c) = (info("a"), info("b"), info("c"));
+    // Loading: a still shimmer band (animations are off in this suite), brightest in the middle.
+    let shimmer = |k: &str| stage.key(&format!("@root/children/@{k}")).and_then(|w| hooks::image_shimmer(&w, 200, 100));
+    let loading_still = shimmer("d");
+    let band = loading_still.as_ref().map(|(t, row)| (*t, row[100], row[5], row[195]));
     // Answer the first fetch; leave the second to time out.
     let first = pending.borrow_mut().drain(..1).next();
     if let Some((_, done)) = first {
@@ -850,6 +854,11 @@ fn media_checks(r: &mut Report) {
     pump_for(Duration::from_millis(450));
     let (d, e2) = (info("d"), info("e"));
     r.check(
+        "image: a web image shows a shimmer band while it loads (still with animations off)",
+        band.is_some_and(|(t, mid, l, rt)| t.is_none() && mid > l.saturating_add(20) && mid > rt.saturating_add(20)),
+        format!("{band:?}"),
+    );
+    r.check(
         "image policy: asset dir confined, pixel limit before decode, host fetcher used, timeout leaves placeholder",
         a.as_deref() == Some("Loaded")
             && b.as_deref().is_some_and(|s| s.contains("outside the asset directory"))
@@ -857,6 +866,35 @@ fn media_checks(r: &mut Report) {
             && d.as_deref() == Some("Loaded")
             && e2.as_deref().is_some_and(|s| s.contains("timed out")),
         format!("{a:?} {b:?} {c:?} {d:?} {e2:?}"),
+    );
+    // With animations on, the band sweeps (frame times advance) until the photo loads (answered
+    // well inside the 300 ms fetch timeout).
+    if let Some(st) = gtk::Settings::default() {
+        st.set_gtk_enable_animations(true);
+    }
+    stage.program("root = Col([f])\nf = Image(\"https://example.com/later.png\", \"web later\")\n");
+    pump_for(Duration::from_millis(70));
+    let t1 = shimmer("f").and_then(|x| x.0);
+    let m1 = shimmer("f").map(|x| x.1);
+    pump_for(Duration::from_millis(70));
+    let t2 = shimmer("f").and_then(|x| x.0);
+    let m2 = shimmer("f").map(|x| x.1);
+    let last = pending.borrow_mut().pop();
+    if let Some((_, done)) = last {
+        done(Ok(png.clone()));
+    }
+    pump_for(Duration::from_millis(60));
+    let after = shimmer("f").map(|x| x.0);
+    if let Some(st) = gtk::Settings::default() {
+        st.set_gtk_enable_animations(false);
+    }
+    r.check(
+        "image: with animations on the shimmer moves while loading and stops once loaded",
+        t1.zip(t2).is_some_and(|(a, b)| b > a)
+            && m1 != m2
+            && after == Some(None)
+            && info("f").as_deref() == Some("Loaded"),
+        format!("{t1:?} {t2:?} after={after:?} {:?}", info("f")),
     );
     stage.close();
     let _ = std::fs::remove_dir_all(&dir);

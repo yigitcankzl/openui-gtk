@@ -1,9 +1,9 @@
 {
   "suite": "gtk-data-widgets",
-  "display": ":101",
+  "display": ":99",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
-  "passed": 42,
+  "passed": 44,
   "failed": 0,
   "checks": [
     {
@@ -99,7 +99,7 @@
     {
       "check": "table: 10,000 rows are virtualized (cells built for at most 300 rows)",
       "status": "PASS",
-      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 306.959729ms"
+      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 286.595899ms"
     },
     {
       "check": "table: empty table shows its headers and 'No rows'",
@@ -212,9 +212,19 @@
       "detail": "Some((2, false))"
     },
     {
+      "check": "image: a web image shows a shimmer band while it loads (still with animations off)",
+      "status": "PASS",
+      "detail": "Some((None, 192, 124, 123))"
+    },
+    {
       "check": "image policy: asset dir confined, pixel limit before decode, host fetcher used, timeout leaves placeholder",
       "status": "PASS",
       "detail": "Some(\"Loaded\") Some(\"Empty(\\\"outside the asset directory\\\")\") Some(\"Empty(\\\"image has too many pixels\\\")\") Some(\"Loaded\") Some(\"Empty(\\\"timed out\\\")\")"
+    },
+    {
+      "check": "image: with animations on the shimmer moves while loading and stops once loaded",
+      "status": "PASS",
+      "detail": "Some(178373853424) Some(178373936759) after=Some(None) Some(\"Loaded\")"
     }
   ],
   "screenshots": [

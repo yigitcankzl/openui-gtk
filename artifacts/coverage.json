@@ -2257,9 +2257,9 @@
       "native_widget": "GtkDrawingArea (Cairo, gdk-pixbuf)",
       "tests": [
         "crates/openui-gtk/src/widgets/data/image.rs::tests (source policy, asset-dir confinement, aspect ratio, YouTube ids)",
-        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (data: URI, placeholder and alt, height from ratio, host policy: asset dir, pixel limit, host fetcher, timeout) + screenshots media-light/dark"
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (data: URI, placeholder and alt, height from ratio, loading shimmer still and animated, host policy: asset dir, pixel limit, host fetcher, timeout) + screenshots media-light/dark"
       ],
-      "notes": "data: URIs load by default; local files only under a host asset directory; http(s) only through a host fetcher (ImagePolicy), otherwise the empty photo placeholder shows (upstream loads web URLs directly). Byte, pixel (checked before decoding) and time limits. cover/contain, radius tokens, aspectRatio 0.2-5 (default 1.5), alt as the accessible label. No loading shimmer.",
+      "notes": "Partial by design: http(s) images load only through a host fetcher (ImagePolicy::with_http_fetcher), never from the SDK itself; without one a web URL shows the empty photo placeholder, while upstream loads web URLs directly. data: URIs load by default; local files only under a host asset directory. Byte, pixel (checked before decoding) and time limits. A shimmer band sweeps while a fetch is pending (still with GTK animations off, as upstream under reduced motion). cover/contain, radius tokens or pixels, aspectRatio 0.2-5 (default 1.5), alt as the accessible label.",
       "props": [
         {
           "name": "src",
@@ -2283,7 +2283,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "aspectRatio",
@@ -2295,7 +2295,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "radius",
@@ -2307,7 +2307,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "fit",
@@ -2322,7 +2322,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         }
       ]
     },
