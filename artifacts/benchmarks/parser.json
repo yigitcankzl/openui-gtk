@@ -1,0 +1,1585 @@
+{
+  "bench": "parser",
+  "label": "headless, no GTK: vendored openui-lang Stream + Runtime only",
+  "machine": {
+    "cpu": "AMD Ryzen 9 7940HS with Radeon 780M Graphics",
+    "logical_cpus": 16,
+    "mem_total_kib": "15528932",
+    "kernel": "7.0.0-44-generic",
+    "loadavg": "3.93 6.97 8.05 4/2470 1725962",
+    "commit": "89ecdf9",
+    "profile": "release",
+    "display": null,
+    "gsk_renderer": "cairo"
+  },
+  "repeats": 3,
+  "warmup": "one batch parse per workload before timing",
+  "chunking": "4-byte chunks (about one token), split on UTF-8 boundaries",
+  "token_cost_by_position": "the text up to each of 10 evenly spaced positions is pushed in one call (not timed), then 5 single-token pushes are timed (mean per token): the cost of one more token as the program grows",
+  "full_stream": "every token pushed and parsed separately; only run when it finishes within about 40 s",
+  "results": [
+    {
+      "workload": "flat-20",
+      "shape": "flat",
+      "statements": 20,
+      "bytes": 951,
+      "chunks_4b": 238,
+      "batch_ms": {
+        "parse": 0.08904999999999999,
+        "eval_set_program": 0.0011870000000000001,
+        "tree": 0.010686000000000001
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.003562,
+        "statements": 0.02256,
+        "map": 0.004749,
+        "clone_done": 0.007124,
+        "build": 0.059367
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.0092616,
+          "eval_set_program": 0.0018992000000000002,
+          "tree": 0.0014253999999999998
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.0135356,
+          "eval_set_program": 0.0023746,
+          "tree": 0.0018998
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.0189972,
+          "eval_set_program": 0.0021372,
+          "tree": 0.0023748000000000003
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.026595999999999998,
+          "eval_set_program": 0.002375,
+          "tree": 0.0028492000000000005
+        },
+        {
+          "position_pct": 50,
+          "parse": 0.0375198,
+          "eval_set_program": 0.0026122,
+          "tree": 0.003562
+        },
+        {
+          "position_pct": 60,
+          "parse": 0.0396568,
+          "eval_set_program": 0.0033245999999999996,
+          "tree": 0.0030872
+        },
+        {
+          "position_pct": 70,
+          "parse": 0.046306,
+          "eval_set_program": 0.0028498000000000004,
+          "tree": 0.0037994
+        },
+        {
+          "position_pct": 80,
+          "parse": 0.0496304,
+          "eval_set_program": 0.004274399999999999,
+          "tree": 0.009973800000000001
+        },
+        {
+          "position_pct": 90,
+          "parse": 0.0543798,
+          "eval_set_program": 0.0028493999999999998,
+          "tree": 0.010686000000000001
+        },
+        {
+          "position_pct": 100,
+          "parse": 0.06411580000000001,
+          "eval_set_program": 0.0030870000000000003,
+          "tree": 0.015910200000000003
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 238,
+          "p50": 0.034,
+          "p95": 0.061,
+          "p99": 0.063,
+          "max": 0.071,
+          "mean": 0.033
+        },
+        "eval_set_program": {
+          "n": 238,
+          "p50": 0.002,
+          "p95": 0.004,
+          "p99": 0.004,
+          "max": 0.009,
+          "mean": 0.003
+        },
+        "tree": {
+          "n": 238,
+          "p50": 0.004,
+          "p95": 0.011,
+          "p99": 0.012,
+          "max": 0.012,
+          "mean": 0.004
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 9.822,
+        "p95": 10.527,
+        "p99": 10.527,
+        "max": 10.527,
+        "mean": 10.048
+      },
+      "stream_total_ms_16_tokens_per_parse": 0.8168850000000001,
+      "stream_total_ms_per_line": 0.972425
+    },
+    {
+      "workload": "nested-20",
+      "shape": "nested",
+      "statements": 20,
+      "bytes": 676,
+      "chunks_4b": 169,
+      "batch_ms": {
+        "parse": 0.094987,
+        "eval_set_program": 0.0011870000000000001,
+        "tree": 0.004749
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.003562,
+        "statements": 0.023746,
+        "map": 0.003562,
+        "clone_done": 0.00475,
+        "build": 0.07124
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.0066489999999999995,
+          "eval_set_program": 0.0018996000000000002,
+          "tree": 0.0011874000000000001
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.0147228,
+          "eval_set_program": 0.0016622000000000002,
+          "tree": 0.0018998
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.0230344,
+          "eval_set_program": 0.0023748000000000003,
+          "tree": 0.0021368000000000003
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.029920800000000004,
+          "eval_set_program": 0.0023746,
+          "tree": 0.0026119999999999997
+        },
+        {
+          "position_pct": 50,
+          "parse": 0.0413192,
+          "eval_set_program": 0.0026120000000000006,
+          "tree": 0.0030872000000000004
+        },
+        {
+          "position_pct": 60,
+          "parse": 0.045831,
+          "eval_set_program": 0.0026122,
+          "tree": 0.0033243999999999995
+        },
+        {
+          "position_pct": 70,
+          "parse": 0.056279600000000006,
+          "eval_set_program": 0.0026122,
+          "tree": 0.0037994
+        },
+        {
+          "position_pct": 80,
+          "parse": 0.0645908,
+          "eval_set_program": 0.0026119999999999997,
+          "tree": 0.004512
+        },
+        {
+          "position_pct": 90,
+          "parse": 0.08548819999999999,
+          "eval_set_program": 0.0033243999999999995,
+          "tree": 0.0045118
+        },
+        {
+          "position_pct": 100,
+          "parse": 0.0840632,
+          "eval_set_program": 0.003562,
+          "tree": 0.004511599999999999
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 169,
+          "p50": 0.04,
+          "p95": 0.08,
+          "p99": 0.082,
+          "max": 0.085,
+          "mean": 0.041
+        },
+        "eval_set_program": {
+          "n": 169,
+          "p50": 0.002,
+          "p95": 0.004,
+          "p99": 0.012,
+          "max": 0.012,
+          "mean": 0.003
+        },
+        "tree": {
+          "n": 169,
+          "p50": 0.004,
+          "p95": 0.005,
+          "p99": 0.006,
+          "max": 0.02,
+          "mean": 0.003
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 8.254,
+        "p95": 8.259,
+        "p99": 8.259,
+        "max": 8.259,
+        "mean": 8.251
+      },
+      "stream_total_ms_16_tokens_per_parse": 0.695777,
+      "stream_total_ms_per_line": 1.059101
+    },
+    {
+      "workload": "form-18",
+      "shape": "form",
+      "statements": 18,
+      "bytes": 542,
+      "chunks_4b": 136,
+      "batch_ms": {
+        "parse": 0.097361,
+        "eval_set_program": 0.0023740000000000002,
+        "tree": 0.014248
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.003562,
+        "statements": 0.026121,
+        "map": 0.003562,
+        "clone_done": 0.007124,
+        "build": 0.06411599999999999
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.0071238,
+          "eval_set_program": 0.0016624,
+          "tree": 0.0018996
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.0106858,
+          "eval_set_program": 0.0018998,
+          "tree": 0.0018996000000000002
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.0170976,
+          "eval_set_program": 0.0023746,
+          "tree": 0.0033245999999999996
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.0227968,
+          "eval_set_program": 0.0023746,
+          "tree": 0.0049868000000000004
+        },
+        {
+          "position_pct": 50,
+          "parse": 0.0282584,
+          "eval_set_program": 0.0030872,
+          "tree": 0.0064118000000000005
+        },
+        {
+          "position_pct": 60,
+          "parse": 0.047256200000000005,
+          "eval_set_program": 0.0028492000000000005,
+          "tree": 0.0083116
+        },
+        {
+          "position_pct": 70,
+          "parse": 0.0524802,
+          "eval_set_program": 0.0030870000000000003,
+          "tree": 0.010686000000000001
+        },
+        {
+          "position_pct": 80,
+          "parse": 0.0577044,
+          "eval_set_program": 0.003562,
+          "tree": 0.0135356
+        },
+        {
+          "position_pct": 90,
+          "parse": 0.0653032,
+          "eval_set_program": 0.0037995999999999993,
+          "tree": 0.012110800000000001
+        },
+        {
+          "position_pct": 100,
+          "parse": 0.07693900000000001,
+          "eval_set_program": 0.004512,
+          "tree": 0.014485399999999999
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 136,
+          "p50": 0.033,
+          "p95": 0.074,
+          "p99": 0.077,
+          "max": 0.088,
+          "mean": 0.035
+        },
+        "eval_set_program": {
+          "n": 136,
+          "p50": 0.002,
+          "p95": 0.005,
+          "p99": 0.005,
+          "max": 0.005,
+          "mean": 0.003
+        },
+        "tree": {
+          "n": 136,
+          "p50": 0.007,
+          "p95": 0.014,
+          "p99": 0.015,
+          "max": 0.015,
+          "mean": 0.007
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 6.48,
+        "p95": 6.483,
+        "p99": 6.483,
+        "max": 6.483,
+        "mean": 6.477
+      },
+      "stream_total_ms_16_tokens_per_parse": 0.628099,
+      "stream_total_ms_per_line": 1.0009210000000002
+    },
+    {
+      "workload": "table-like-20",
+      "shape": "table-like",
+      "statements": 20,
+      "bytes": 1920,
+      "chunks_4b": 480,
+      "batch_ms": {
+        "parse": 0.298021,
+        "eval_set_program": 0.0011870000000000001,
+        "tree": 0.039182
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.020185,
+        "statements": 0.052242,
+        "map": 0.00475,
+        "clone_done": 0.010686000000000001,
+        "build": 0.222031
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.018047600000000004,
+          "eval_set_program": 0.0023746,
+          "tree": 0.0023748000000000003
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.046780999999999996,
+          "eval_set_program": 0.0028496,
+          "tree": 0.0047492
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.08168859999999999,
+          "eval_set_program": 0.004036799999999999,
+          "tree": 0.0059370000000000004
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.0997356,
+          "eval_set_program": 0.0045122,
+          "tree": 0.009023600000000001
+        },
+        {
+          "position_pct": 50,
+          "parse": 0.1263322,
+          "eval_set_program": 0.005699,
+          "tree": 0.0094988
+        },
+        {
+          "position_pct": 60,
+          "parse": 0.152216,
+          "eval_set_program": 0.0056992,
+          "tree": 0.011398400000000001
+        },
+        {
+          "position_pct": 70,
+          "parse": 0.18023740000000002,
+          "eval_set_program": 0.006886600000000001,
+          "tree": 0.013297800000000002
+        },
+        {
+          "position_pct": 80,
+          "parse": 0.1997096,
+          "eval_set_program": 0.012585599999999999,
+          "tree": 0.029920999999999996
+        },
+        {
+          "position_pct": 90,
+          "parse": 0.23224220000000004,
+          "eval_set_program": 0.0113984,
+          "tree": 0.038232
+        },
+        {
+          "position_pct": 100,
+          "parse": 0.2505272,
+          "eval_set_program": 0.0113984,
+          "tree": 0.043931200000000004
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 480,
+          "p50": 0.139,
+          "p95": 0.237,
+          "p99": 0.26,
+          "max": 0.626,
+          "mean": 0.133
+        },
+        "eval_set_program": {
+          "n": 480,
+          "p50": 0.006,
+          "p95": 0.011,
+          "p99": 0.025,
+          "max": 0.063,
+          "mean": 0.006
+        },
+        "tree": {
+          "n": 480,
+          "p50": 0.011,
+          "p95": 0.042,
+          "p99": 0.05,
+          "max": 0.115,
+          "mean": 0.016
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 74.124,
+        "p95": 75.526,
+        "p99": 75.526,
+        "max": 75.526,
+        "mean": 73.978
+      },
+      "stream_total_ms_16_tokens_per_parse": 5.029541,
+      "stream_total_ms_per_line": 3.3637129999999997
+    },
+    {
+      "workload": "chart-like-20",
+      "shape": "chart-like",
+      "statements": 20,
+      "bytes": 1917,
+      "chunks_4b": 480,
+      "batch_ms": {
+        "parse": 0.41556600000000005,
+        "eval_set_program": 0.0011870000000000001,
+        "tree": 0.14485499999999998
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.032057999999999996,
+        "statements": 0.055805,
+        "map": 0.0059359999999999994,
+        "clone_done": 0.015436,
+        "build": 0.317017
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.0113986,
+          "eval_set_program": 0.0014248,
+          "tree": 0.0014248000000000004
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.052717599999999996,
+          "eval_set_program": 0.0037995999999999993,
+          "tree": 0.019234800000000003
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.09474919999999999,
+          "eval_set_program": 0.0052242,
+          "tree": 0.0384698
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.1460416,
+          "eval_set_program": 0.0068868,
+          "tree": 0.0591288
+        },
+        {
+          "position_pct": 50,
+          "parse": 0.17311300000000002,
+          "eval_set_program": 0.007124,
+          "tree": 0.073852
+        },
+        {
+          "position_pct": 60,
+          "parse": 0.20754579999999997,
+          "eval_set_program": 0.0116358,
+          "tree": 0.092137
+        },
+        {
+          "position_pct": 70,
+          "parse": 0.2429284,
+          "eval_set_program": 0.0104486,
+          "tree": 0.1101842
+        },
+        {
+          "position_pct": 80,
+          "parse": 0.29612079999999996,
+          "eval_set_program": 0.012585599999999999,
+          "tree": 0.13084400000000002
+        },
+        {
+          "position_pct": 90,
+          "parse": 0.3246168,
+          "eval_set_program": 0.013060800000000001,
+          "tree": 0.14176760000000002
+        },
+        {
+          "position_pct": 100,
+          "parse": 0.364036,
+          "eval_set_program": 0.020184800000000003,
+          "tree": 0.15815240000000003
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 480,
+          "p50": 0.175,
+          "p95": 0.338,
+          "p99": 0.357,
+          "max": 0.367,
+          "mean": 0.171
+        },
+        "eval_set_program": {
+          "n": 480,
+          "p50": 0.008,
+          "p95": 0.015,
+          "p99": 0.039,
+          "max": 0.051,
+          "mean": 0.009
+        },
+        "tree": {
+          "n": 480,
+          "p50": 0.072,
+          "p95": 0.151,
+          "p99": 0.169,
+          "max": 0.176,
+          "mean": 0.074
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 122.742,
+        "p95": 122.83,
+        "p99": 122.83,
+        "max": 122.83,
+        "mean": 122.656
+      },
+      "stream_total_ms_16_tokens_per_parse": 8.552357,
+      "stream_total_ms_per_line": 5.933101
+    },
+    {
+      "workload": "flat-200",
+      "shape": "flat",
+      "statements": 200,
+      "bytes": 10257,
+      "chunks_4b": 2565,
+      "batch_ms": {
+        "parse": 0.744457,
+        "eval_set_program": 0.001188,
+        "tree": 0.079551
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.043932,
+        "statements": 0.143667,
+        "map": 0.01781,
+        "clone_done": 0.034433,
+        "build": 0.484431
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.0524802,
+          "eval_set_program": 0.0042742,
+          "tree": 0.0014252000000000002
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.088575,
+          "eval_set_program": 0.006411399999999999,
+          "tree": 0.018047399999999998
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.15387840000000003,
+          "eval_set_program": 0.0080736,
+          "tree": 0.0356204
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.20992040000000003,
+          "eval_set_program": 0.0094988,
+          "tree": 0.04321900000000001
+        },
+        {
+          "position_pct": 50,
+          "parse": 0.2787858,
+          "eval_set_program": 0.012823200000000002,
+          "tree": 0.057467000000000004
+        },
+        {
+          "position_pct": 60,
+          "parse": 0.3303158,
+          "eval_set_program": 0.014010400000000001,
+          "tree": 0.062929
+        },
+        {
+          "position_pct": 70,
+          "parse": 0.3970442,
+          "eval_set_program": 0.0151976,
+          "tree": 0.0800262
+        },
+        {
+          "position_pct": 80,
+          "parse": 0.49416779999999993,
+          "eval_set_program": 0.0208972,
+          "tree": 0.0933244
+        },
+        {
+          "position_pct": 90,
+          "parse": 0.5682574,
+          "eval_set_program": 0.04060660000000001,
+          "tree": 0.0994986
+        },
+        {
+          "position_pct": 100,
+          "parse": 0.5863044000000001,
+          "eval_set_program": 0.0220846,
+          "tree": 0.1063852
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 2565,
+          "p50": 0.271,
+          "p95": 0.556,
+          "p99": 0.6,
+          "max": 0.623,
+          "mean": 0.279
+        },
+        "eval_set_program": {
+          "n": 2565,
+          "p50": 0.013,
+          "p95": 0.058,
+          "p99": 0.072,
+          "max": 0.091,
+          "mean": 0.018
+        },
+        "tree": {
+          "n": 2565,
+          "p50": 0.044,
+          "p95": 0.101,
+          "p99": 0.11,
+          "max": 0.126,
+          "mean": 0.047
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 884.085,
+        "p95": 906.267,
+        "p99": 906.267,
+        "max": 906.267,
+        "mean": 890.456
+      },
+      "stream_total_ms_16_tokens_per_parse": 57.504886,
+      "stream_total_ms_per_line": 76.955766
+    },
+    {
+      "workload": "nested-200",
+      "shape": "nested",
+      "statements": 200,
+      "bytes": 7292,
+      "chunks_4b": 1823,
+      "batch_ms": {
+        "parse": 1.016356,
+        "eval_set_program": 0.0011870000000000001,
+        "tree": 0.042744000000000004
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.12110800000000001,
+        "statements": 0.121107,
+        "map": 0.01781,
+        "clone_done": 0.029684,
+        "build": 0.818072
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.07052739999999999,
+          "eval_set_program": 0.0049868000000000004,
+          "tree": 0.0054616
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.1249074,
+          "eval_set_program": 0.0092614,
+          "tree": 0.0094986
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.21039539999999998,
+          "eval_set_program": 0.0118732,
+          "tree": 0.013536000000000001
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.31393079999999995,
+          "eval_set_program": 0.011635800000000002,
+          "tree": 0.0175726
+        },
+        {
+          "position_pct": 50,
+          "parse": 0.42838940000000003,
+          "eval_set_program": 0.013060800000000001,
+          "tree": 0.022559199999999998
+        },
+        {
+          "position_pct": 60,
+          "parse": 0.5357244,
+          "eval_set_program": 0.015435600000000002,
+          "tree": 0.027071
+        },
+        {
+          "position_pct": 70,
+          "parse": 0.6245372,
+          "eval_set_program": 0.0168602,
+          "tree": 0.03277
+        },
+        {
+          "position_pct": 80,
+          "parse": 0.7420826,
+          "eval_set_program": 0.036094799999999996,
+          "tree": 0.0415566
+        },
+        {
+          "position_pct": 90,
+          "parse": 0.8432438,
+          "eval_set_program": 0.025883800000000002,
+          "tree": 0.042506600000000005
+        },
+        {
+          "position_pct": 100,
+          "parse": 0.9795491999999999,
+          "eval_set_program": 0.0256466,
+          "tree": 0.048918
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 1823,
+          "p50": 0.432,
+          "p95": 0.898,
+          "p99": 0.969,
+          "max": 2.081,
+          "mean": 0.446
+        },
+        "eval_set_program": {
+          "n": 1823,
+          "p50": 0.014,
+          "p95": 0.031,
+          "p99": 0.083,
+          "max": 0.215,
+          "mean": 0.017
+        },
+        "tree": {
+          "n": 1823,
+          "p50": 0.024,
+          "p95": 0.046,
+          "p99": 0.056,
+          "max": 0.18,
+          "mean": 0.024
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 894.452,
+        "p95": 905.685,
+        "p99": 905.685,
+        "max": 905.685,
+        "mean": 897.431
+      },
+      "stream_total_ms_16_tokens_per_parse": 61.34946,
+      "stream_total_ms_per_line": 95.630119
+    },
+    {
+      "workload": "form-198",
+      "shape": "form",
+      "statements": 198,
+      "bytes": 6163,
+      "chunks_4b": 1541,
+      "batch_ms": {
+        "parse": 0.945116,
+        "eval_set_program": 0.051054999999999996,
+        "tree": 0.166226
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.0843,
+        "statements": 0.161478,
+        "map": 0.016622,
+        "clone_done": 0.043931,
+        "build": 0.6518459999999999
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.053667200000000005,
+          "eval_set_program": 0.0042746,
+          "tree": 0.0075988
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.10211060000000001,
+          "eval_set_program": 0.0064118000000000005,
+          "tree": 0.0216094
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.1778624,
+          "eval_set_program": 0.0094986,
+          "tree": 0.061979000000000006
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.26192579999999993,
+          "eval_set_program": 0.014484999999999998,
+          "tree": 0.0871502
+        },
+        {
+          "position_pct": 50,
+          "parse": 0.3353026,
+          "eval_set_program": 0.0147228,
+          "tree": 0.10994700000000002
+        },
+        {
+          "position_pct": 60,
+          "parse": 0.4264896,
+          "eval_set_program": 0.0187598,
+          "tree": 0.14176779999999997
+        },
+        {
+          "position_pct": 70,
+          "parse": 0.518864,
+          "eval_set_program": 0.0251718,
+          "tree": 0.16195199999999998
+        },
+        {
+          "position_pct": 80,
+          "parse": 0.6045898000000001,
+          "eval_set_program": 0.0296834,
+          "tree": 0.1992342
+        },
+        {
+          "position_pct": 90,
+          "parse": 0.6577818000000001,
+          "eval_set_program": 0.029920800000000004,
+          "tree": 0.22013120000000003
+        },
+        {
+          "position_pct": 100,
+          "parse": 0.757518,
+          "eval_set_program": 0.0325328,
+          "tree": 0.2429284
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 1541,
+          "p50": 0.351,
+          "p95": 0.716,
+          "p99": 0.766,
+          "max": 0.837,
+          "mean": 0.355
+        },
+        "eval_set_program": {
+          "n": 1541,
+          "p50": 0.017,
+          "p95": 0.038,
+          "p99": 0.075,
+          "max": 0.094,
+          "mean": 0.019
+        },
+        "tree": {
+          "n": 1541,
+          "p50": 0.114,
+          "p95": 0.233,
+          "p99": 0.255,
+          "max": 0.296,
+          "mean": 0.112
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 758.876,
+        "p95": 761.415,
+        "p99": 761.415,
+        "max": 761.415,
+        "mean": 756.867
+      },
+      "stream_total_ms_16_tokens_per_parse": 49.289721,
+      "stream_total_ms_per_line": 108.072161
+    },
+    {
+      "workload": "table-like-200",
+      "shape": "table-like",
+      "statements": 200,
+      "bytes": 20562,
+      "chunks_4b": 5141,
+      "batch_ms": {
+        "parse": 2.8531590000000002,
+        "eval_set_program": 0.0011870000000000001,
+        "tree": 0.32651600000000003
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.150791,
+        "statements": 0.472559,
+        "map": 0.020183999999999997,
+        "clone_done": 0.08904999999999999,
+        "build": 2.8531590000000002
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.1640894,
+          "eval_set_program": 0.0090238,
+          "tree": 0.015198
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.42102760000000006,
+          "eval_set_program": 0.016623,
+          "tree": 0.0771764
+        },
+        {
+          "position_pct": 30,
+          "parse": 0.6701304,
+          "eval_set_program": 0.025884,
+          "tree": 0.11540860000000001
+        },
+        {
+          "position_pct": 40,
+          "parse": 0.9303936,
+          "eval_set_program": 0.050105199999999996,
+          "tree": 0.1576776
+        },
+        {
+          "position_pct": 50,
+          "parse": 1.1730842,
+          "eval_set_program": 0.045118399999999996,
+          "tree": 0.2080206
+        },
+        {
+          "position_pct": 60,
+          "parse": 1.4844028,
+          "eval_set_program": 0.1006856,
+          "tree": 0.2054086
+        },
+        {
+          "position_pct": 70,
+          "parse": 1.7662754,
+          "eval_set_program": 0.11588379999999998,
+          "tree": 0.2517146
+        },
+        {
+          "position_pct": 80,
+          "parse": 2.7004686,
+          "eval_set_program": 0.32770340000000003,
+          "tree": 0.3179678
+        },
+        {
+          "position_pct": 90,
+          "parse": 2.3250338,
+          "eval_set_program": 0.1799998,
+          "tree": 0.33340279999999994
+        },
+        {
+          "position_pct": 100,
+          "parse": 2.5389912,
+          "eval_set_program": 0.17097579999999998,
+          "tree": 0.35572480000000006
+        }
+      ],
+      "per_chunk_ms_full_stream": {
+        "parse": {
+          "n": 5141,
+          "p50": 1.273,
+          "p95": 3.503,
+          "p99": 4.861,
+          "max": 7.738,
+          "mean": 1.518
+        },
+        "eval_set_program": {
+          "n": 5141,
+          "p50": 0.074,
+          "p95": 0.451,
+          "p99": 0.72,
+          "max": 1.571,
+          "mean": 0.134
+        },
+        "tree": {
+          "n": 5141,
+          "p50": 0.21,
+          "p95": 0.753,
+          "p99": 1.281,
+          "max": 3.404,
+          "mean": 0.278
+        }
+      },
+      "stream_total_ms_4b": {
+        "n": 3,
+        "p50": 8175.175,
+        "p95": 9934.611,
+        "p99": 9934.611,
+        "max": 9934.611,
+        "mean": 8663.053
+      },
+      "stream_total_ms_16_tokens_per_parse": 514.590419,
+      "stream_total_ms_per_line": 332.11901700000004
+    },
+    {
+      "workload": "chart-like-200",
+      "shape": "chart-like",
+      "statements": 200,
+      "bytes": 21375,
+      "chunks_4b": 5344,
+      "batch_ms": {
+        "parse": 13.594939,
+        "eval_set_program": 0.003562,
+        "tree": 4.945233
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.051054999999999996,
+        "statements": 0.54736,
+        "map": 0.020185,
+        "clone_done": 0.116358,
+        "build": 13.902458
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.13725520000000002,
+          "eval_set_program": 0.014248,
+          "tree": 0.0558046
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.9978328000000001,
+          "eval_set_program": 0.0904744,
+          "tree": 0.7382826
+        },
+        {
+          "position_pct": 30,
+          "parse": 2.1889632,
+          "eval_set_program": 0.21276960000000003,
+          "tree": 1.1092047999999999
+        },
+        {
+          "position_pct": 40,
+          "parse": 3.2672972000000002,
+          "eval_set_program": 0.3141676,
+          "tree": 1.6370919999999998
+        },
+        {
+          "position_pct": 50,
+          "parse": 4.5367914,
+          "eval_set_program": 0.4502358,
+          "tree": 2.3231314000000003
+        },
+        {
+          "position_pct": 60,
+          "parse": 5.841193199999999,
+          "eval_set_program": 0.5962774,
+          "tree": 2.9210718
+        },
+        {
+          "position_pct": 70,
+          "parse": 7.714089000000001,
+          "eval_set_program": 0.5404730000000001,
+          "tree": 3.871886
+        },
+        {
+          "position_pct": 80,
+          "parse": 8.5115002,
+          "eval_set_program": 0.7273586,
+          "tree": 4.186766400000001
+        },
+        {
+          "position_pct": 90,
+          "parse": 10.0645294,
+          "eval_set_program": 0.8995217999999999,
+          "tree": 4.9255236
+        },
+        {
+          "position_pct": 100,
+          "parse": 10.9600142,
+          "eval_set_program": 0.9522394000000001,
+          "tree": 5.6913518
+        }
+      ],
+      "per_chunk_ms_full_stream": null,
+      "stream_total_ms_4b": null,
+      "stream_total_ms_16_tokens_per_parse": null,
+      "stream_total_ms_per_line": 1663.945633
+    },
+    {
+      "workload": "flat-2000",
+      "shape": "flat",
+      "statements": 2000,
+      "bytes": 108113,
+      "chunks_4b": 27029,
+      "batch_ms": {
+        "parse": 13.108132,
+        "eval_set_program": 0.004749,
+        "tree": 0.495117
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.43100099999999997,
+        "statements": 1.395114,
+        "map": 0.185223,
+        "clone_done": 0.28258500000000003,
+        "build": 11.905366
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.3982308,
+          "eval_set_program": 0.0489178,
+          "tree": 0.0021374000000000002
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.757042,
+          "eval_set_program": 0.0961738,
+          "tree": 0.0579416
+        },
+        {
+          "position_pct": 30,
+          "parse": 1.4986491999999998,
+          "eval_set_program": 0.1695508,
+          "tree": 0.09878579999999999
+        },
+        {
+          "position_pct": 40,
+          "parse": 2.3993579999999994,
+          "eval_set_program": 0.22179319999999997,
+          "tree": 0.1469916
+        },
+        {
+          "position_pct": 50,
+          "parse": 3.2751332,
+          "eval_set_program": 0.3666478,
+          "tree": 0.1880734
+        },
+        {
+          "position_pct": 60,
+          "parse": 4.664547799999999,
+          "eval_set_program": 0.30134439999999996,
+          "tree": 0.3182046
+        },
+        {
+          "position_pct": 70,
+          "parse": 6.126864199999998,
+          "eval_set_program": 0.5727688,
+          "tree": 0.4101038
+        },
+        {
+          "position_pct": 80,
+          "parse": 6.9133522,
+          "eval_set_program": 0.38493299999999997,
+          "tree": 0.463059
+        },
+        {
+          "position_pct": 90,
+          "parse": 8.1301288,
+          "eval_set_program": 0.6145624,
+          "tree": 0.4673337999999999
+        },
+        {
+          "position_pct": 100,
+          "parse": 11.9158144,
+          "eval_set_program": 0.5442722,
+          "tree": 0.6252485999999999
+        }
+      ],
+      "per_chunk_ms_full_stream": null,
+      "stream_total_ms_4b": null,
+      "stream_total_ms_16_tokens_per_parse": null,
+      "stream_total_ms_per_line": 11795.086303
+    },
+    {
+      "workload": "nested-2000",
+      "shape": "nested",
+      "statements": 2000,
+      "bytes": 78315,
+      "chunks_4b": 19579,
+      "batch_ms": {
+        "parse": 18.352563999999997,
+        "eval_set_program": 0.003562,
+        "tree": 0.472557
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.20778300000000002,
+        "statements": 1.175457,
+        "map": 0.178099,
+        "clone_done": 0.248152,
+        "build": 17.037001999999998
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.6779654,
+          "eval_set_program": 0.0605536,
+          "tree": 0.04678120000000001
+        },
+        {
+          "position_pct": 20,
+          "parse": 1.2842166,
+          "eval_set_program": 0.1655138,
+          "tree": 0.09831100000000001
+        },
+        {
+          "position_pct": 30,
+          "parse": 2.3608876,
+          "eval_set_program": 0.2220306,
+          "tree": 0.1574402
+        },
+        {
+          "position_pct": 40,
+          "parse": 3.8621476,
+          "eval_set_program": 0.2564636,
+          "tree": 0.2253552
+        },
+        {
+          "position_pct": 50,
+          "parse": 6.2092621999999995,
+          "eval_set_program": 0.5411851999999999,
+          "tree": 0.385645
+        },
+        {
+          "position_pct": 60,
+          "parse": 8.0439252,
+          "eval_set_program": 0.4241148,
+          "tree": 0.3210542
+        },
+        {
+          "position_pct": 70,
+          "parse": 10.101093600000002,
+          "eval_set_program": 0.553296,
+          "tree": 0.4288636
+        },
+        {
+          "position_pct": 80,
+          "parse": 11.7859148,
+          "eval_set_program": 0.549971,
+          "tree": 0.5620820000000001
+        },
+        {
+          "position_pct": 90,
+          "parse": 14.2643478,
+          "eval_set_program": 0.6079131999999999,
+          "tree": 0.70005
+        },
+        {
+          "position_pct": 100,
+          "parse": 17.2162882,
+          "eval_set_program": 0.8299435999999998,
+          "tree": 0.5475966000000001
+        }
+      ],
+      "per_chunk_ms_full_stream": null,
+      "stream_total_ms_4b": null,
+      "stream_total_ms_16_tokens_per_parse": null,
+      "stream_total_ms_per_line": 17302.98055
+    },
+    {
+      "workload": "form-1998",
+      "shape": "form",
+      "statements": 1998,
+      "bytes": 67064,
+      "chunks_4b": 16766,
+      "batch_ms": {
+        "parse": 12.541762,
+        "eval_set_program": 0.165038,
+        "tree": 1.72519
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.318204,
+        "statements": 1.437856,
+        "map": 0.19353499999999998,
+        "clone_done": 0.288521,
+        "build": 11.143087
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 0.41817780000000004,
+          "eval_set_program": 0.0327702,
+          "tree": 0.083113
+        },
+        {
+          "position_pct": 20,
+          "parse": 0.9037950000000002,
+          "eval_set_program": 0.0574668,
+          "tree": 0.18522339999999998
+        },
+        {
+          "position_pct": 30,
+          "parse": 1.7909678000000002,
+          "eval_set_program": 0.2588376,
+          "tree": 0.3913438
+        },
+        {
+          "position_pct": 40,
+          "parse": 2.893522,
+          "eval_set_program": 0.26429939999999996,
+          "tree": 0.587253
+        },
+        {
+          "position_pct": 50,
+          "parse": 3.8657076000000004,
+          "eval_set_program": 0.41010339999999995,
+          "tree": 0.8285186
+        },
+        {
+          "position_pct": 60,
+          "parse": 5.0473376000000005,
+          "eval_set_program": 0.5029528,
+          "tree": 1.0158787999999999
+        },
+        {
+          "position_pct": 70,
+          "parse": 6.9606004,
+          "eval_set_program": 0.5039024,
+          "tree": 1.2692556
+        },
+        {
+          "position_pct": 80,
+          "parse": 8.016611000000001,
+          "eval_set_program": 0.7629781999999999,
+          "tree": 1.7501235999999998
+        },
+        {
+          "position_pct": 90,
+          "parse": 9.5330684,
+          "eval_set_program": 0.8088086000000001,
+          "tree": 1.974529
+        },
+        {
+          "position_pct": 100,
+          "parse": 11.141424599999999,
+          "eval_set_program": 1.0344016,
+          "tree": 2.259488
+        }
+      ],
+      "per_chunk_ms_full_stream": null,
+      "stream_total_ms_4b": null,
+      "stream_total_ms_16_tokens_per_parse": null,
+      "stream_total_ms_per_line": 16332.638082
+    },
+    {
+      "workload": "table-like-2000",
+      "shape": "table-like",
+      "statements": 2000,
+      "bytes": 210448,
+      "chunks_4b": 52612,
+      "batch_ms": {
+        "parse": 51.249859,
+        "eval_set_program": 0.004749,
+        "tree": 5.106701
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.449998,
+        "statements": 4.736254,
+        "map": 0.24577699999999997,
+        "clone_done": 1.923473,
+        "build": 45.532871
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 1.2994126,
+          "eval_set_program": 0.134643,
+          "tree": 0.1082846
+        },
+        {
+          "position_pct": 20,
+          "parse": 4.5826142,
+          "eval_set_program": 0.4416861999999999,
+          "tree": 0.43479979999999996
+        },
+        {
+          "position_pct": 30,
+          "parse": 8.7268662,
+          "eval_set_program": 0.9453512,
+          "tree": 0.9251663999999999
+        },
+        {
+          "position_pct": 40,
+          "parse": 13.749029799999999,
+          "eval_set_program": 1.2447953999999999,
+          "tree": 0.8928714
+        },
+        {
+          "position_pct": 50,
+          "parse": 18.226920999999997,
+          "eval_set_program": 1.2141626,
+          "tree": 1.7859798000000002
+        },
+        {
+          "position_pct": 60,
+          "parse": 24.527362,
+          "eval_set_program": 1.7185397999999998,
+          "tree": 2.2758718
+        },
+        {
+          "position_pct": 70,
+          "parse": 32.1400386,
+          "eval_set_program": 2.5510948,
+          "tree": 3.677632
+        },
+        {
+          "position_pct": 80,
+          "parse": 38.6900562,
+          "eval_set_program": 2.5710418,
+          "tree": 4.383142599999999
+        },
+        {
+          "position_pct": 90,
+          "parse": 41.1955574,
+          "eval_set_program": 3.2252596000000002,
+          "tree": 4.3767312
+        },
+        {
+          "position_pct": 100,
+          "parse": 50.519648000000004,
+          "eval_set_program": 3.5294534000000004,
+          "tree": 6.1311279999999995
+        }
+      ],
+      "per_chunk_ms_full_stream": null,
+      "stream_total_ms_4b": null,
+      "stream_total_ms_16_tokens_per_parse": null,
+      "stream_total_ms_per_line": null
+    },
+    {
+      "workload": "chart-like-2000",
+      "shape": "chart-like",
+      "statements": 2000,
+      "bytes": 223278,
+      "chunks_4b": 55820,
+      "batch_ms": {
+        "parse": 52.211592,
+        "eval_set_program": 0.004749,
+        "tree": 18.155443
+      },
+      "full_buffer_parse_breakdown_ms": {
+        "prepare": 0.670841,
+        "statements": 9.018948,
+        "map": 0.566356,
+        "clone_done": 3.7329619999999997,
+        "build": 65.658089
+      },
+      "token_cost_by_position_ms": [
+        {
+          "position_pct": 10,
+          "parse": 4.2024314,
+          "eval_set_program": 0.4219764,
+          "tree": 2.8707234
+        },
+        {
+          "position_pct": 20,
+          "parse": 34.1207388,
+          "eval_set_program": 3.15212,
+          "tree": 18.506891600000003
+        },
+        {
+          "position_pct": 30,
+          "parse": 37.450244999999995,
+          "eval_set_program": 3.6469988,
+          "tree": 21.0411258
+        },
+        {
+          "position_pct": 40,
+          "parse": 30.2809174,
+          "eval_set_program": 2.3618339999999995,
+          "tree": 19.001295199999998
+        },
+        {
+          "position_pct": 50,
+          "parse": 31.018485399999996,
+          "eval_set_program": 2.7731246,
+          "tree": 18.438026
+        },
+        {
+          "position_pct": 60,
+          "parse": 32.5316166,
+          "eval_set_program": 2.7669504,
+          "tree": 19.4009496
+        },
+        {
+          "position_pct": 70,
+          "parse": 33.663377999999994,
+          "eval_set_program": 3.0224638,
+          "tree": 19.7994168
+        },
+        {
+          "position_pct": 80,
+          "parse": 34.66049540000001,
+          "eval_set_program": 3.1357350000000004,
+          "tree": 20.3294396
+        },
+        {
+          "position_pct": 90,
+          "parse": 34.33065560000001,
+          "eval_set_program": 3.3466042000000003,
+          "tree": 19.0901062
+        },
+        {
+          "position_pct": 100,
+          "parse": 35.3479586,
+          "eval_set_program": 3.3910101999999993,
+          "tree": 19.4930854
+        }
+      ],
+      "per_chunk_ms_full_stream": null,
+      "stream_total_ms_4b": null,
+      "stream_total_ms_16_tokens_per_parse": null,
+      "stream_total_ms_per_line": null
+    }
+  ]
+}

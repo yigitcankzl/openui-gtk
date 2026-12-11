@@ -122,10 +122,13 @@ fn replay(win: &gtk::Window, w: &Workload, rebuild_all: bool, mode: &str) -> Run
     let edit_stats = renders.borrow().get(n_before_edit).map(|(_, s)| *s);
     tick.remove();
     let (rss, hwm) = rss_kib();
-    let mut created = 0;
+    // Mounted widgets after each render: + created, - disposed, - replaced (a replacement
+    // is counted in `created` too). The first useful widget is the first render that shows
+    // the root and at least one child.
+    let mut mounted_now: isize = 0;
     let first_useful_ms = renders.borrow().iter().find_map(|(t, s)| {
-        created += s.created;
-        (created > 1).then(|| (*t - t0).as_secs_f64() * 1e3)
+        mounted_now += s.created as isize - s.disposed as isize - s.replaced as isize;
+        (mounted_now > 1).then(|| (*t - t0).as_secs_f64() * 1e3)
     });
     let mounted = view.mounted_count();
     win.set_child(None::<&gtk::Widget>);
@@ -295,7 +298,7 @@ fn main() {
         "definitions": {
             "apply_ms": "per render: keyed render tree build + reconcile with all GTK calls",
             "flush_ms": "per render: apply plus the runtime parse of the text since the last render (one main-thread flush)",
-            "first_useful_widget_ms": "first push to the render that created the root and at least one child",
+            "first_useful_widget_ms": "first push to the first render after which the root and at least one child widget are mounted",
             "total_settle_ms": "first push to the end of the render after finish()",
             "missed_frames": "frames skipped on the window's frame clock (gaps over 1.5 frames, counted in frames)",
             "edit": "one statement edited with apply_patch after the stream",

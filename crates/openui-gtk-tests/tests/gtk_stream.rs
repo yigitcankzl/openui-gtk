@@ -187,11 +187,11 @@ fn scheduler(r: &mut Report) {
         ordered && seqs.last() == Some(&view.stream_sequence()),
         format!("sequences {seqs:?}, stream {}", view.stream_sequence()),
     );
-    // The first render with content (root + at least one child widget created so far).
-    let mut created = 0;
+    // The first render after which the root and at least one child are mounted.
+    let mut mounted_now: isize = 0;
     let first_useful = all.iter().position(|(_, s)| {
-        created += s.created;
-        created > 1
+        mounted_now += s.created as isize - s.disposed as isize - s.replaced as isize;
+        mounted_now > 1
     });
     r.check(
         "scheduler: the first useful widget does not wait for the stream to end",
