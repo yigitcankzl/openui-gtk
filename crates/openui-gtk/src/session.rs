@@ -19,7 +19,8 @@ use gtk::prelude::*;
 use crate::bindings::{self, Annotation};
 use crate::diagnostics::{Diagnostic, DiagnosticSource, Severity};
 use crate::effects::{
-    HostEvent, QueryStatus, ToolCall, ToolError, ToolHandler, ToolKind, ToolOptions, ToolResponder, ViewEvent,
+    HostEvent, QueryStatus, ToolActivity, ToolCall, ToolError, ToolHandler, ToolKind, ToolOptions, ToolPhase,
+    ToolResponder, ViewEvent,
 };
 use crate::node::{PropValue, RenderNode, WidgetKey};
 use crate::reconcile::{Env, Reconciler};
@@ -325,6 +326,17 @@ impl Session {
         self.enqueue(fx);
     }
 
+    /// Reports a tool call step to listeners ([`ViewEvent::Tool`]).
+    fn emit_tool(&self, call: &ToolCall, phase: ToolPhase) {
+        self.emit(ViewEvent::Tool(ToolActivity {
+            request_id: call.request_id,
+            tool: call.tool.clone(),
+            kind: Some(call.kind),
+            statement: Some(call.statement.clone()),
+            phase,
+        }));
+    }
+
     fn emit(&self, event: ViewEvent) {
         let listeners: Vec<Listener> = self.listeners.borrow().iter().map(|(_, l)| l.clone()).collect();
         for l in listeners {
@@ -419,6 +431,8 @@ impl Session {
                 Some(call.statement.clone()),
             ));
             self.replies.borrow_mut().push_back((call.request_id, Err(ToolFailure::NotFound { registered })));
+            let message = format!("`{}` is not registered", call.tool);
+            self.emit_tool(&call, ToolPhase::Refused { code: "tool-not-registered".into(), message });
             return;
         };
         let allowed = match call.kind {
@@ -434,7 +448,8 @@ impl Session {
                 message.clone(),
                 Some(call.statement.clone()),
             ));
-            self.replies.borrow_mut().push_back((call.request_id, Err(ToolFailure::Failed(message))));
+            self.replies.borrow_mut().push_back((call.request_id, Err(ToolFailure::Failed(message.clone()))));
+            self.emit_tool(&call, ToolPhase::Refused { code: "tool-not-allowed".into(), message });
             return;
         }
         if let Some(schema) = &tool.options.input_schema
@@ -447,12 +462,14 @@ impl Session {
                 message.clone(),
                 Some(call.statement.clone()),
             ));
-            self.replies.borrow_mut().push_back((call.request_id, Err(ToolFailure::Failed(message))));
+            self.replies.borrow_mut().push_back((call.request_id, Err(ToolFailure::Failed(message.clone()))));
+            self.emit_tool(&call, ToolPhase::Refused { code: "tool-invalid-arguments".into(), message });
             return;
         }
         let limit = tool.options.max_concurrent;
         let in_flight = self.pending.borrow().values().filter(|p| p.tool == call.tool).count();
         if limit > 0 && in_flight >= limit {
+            self.emit_tool(&call, ToolPhase::Queued { args: call.args.clone() });
             self.waiting.borrow_mut().entry(call.tool.clone()).or_default().push_back(call);
             return;
         }
@@ -519,6 +536,7 @@ impl Session {
             cancelled,
         };
         let handler = tool.handler.clone();
+        self.emit_tool(&call, ToolPhase::Started { args: call.args.clone() });
         handler.call(call, responder);
     }
 
@@ -542,7 +560,14 @@ impl Session {
         p.cancelled.set(true);
         let message = format!("`{}` did not answer within {} ms", p.tool, after.as_millis());
         self.add_diagnostic(tool_diag(Severity::Error, "tool-timeout", message.clone(), Some(p.statement.clone())));
-        self.replies.borrow_mut().push_back((id, Err(ToolFailure::Failed(message))));
+        self.replies.borrow_mut().push_back((id, Err(ToolFailure::Failed(message.clone()))));
+        self.emit(ViewEvent::Tool(ToolActivity {
+            request_id: id,
+            tool: p.tool.clone(),
+            kind: Some(p.kind),
+            statement: Some(p.statement.clone()),
+            phase: ToolPhase::Failed { code: "tool-timeout".into(), message },
+        }));
         self.schedule_flush();
         self.start_next(&p.tool);
     }
@@ -561,11 +586,13 @@ impl Session {
                 format!("A reply from `{tool}` (request {id}) arrived after reset/cancel and was ignored."),
                 None,
             ));
+            self.emit_ignored(id, tool, "tool-stale-reply");
             return;
         }
         let pending = self.pending.borrow_mut().remove(&id);
         let Some(p) = pending else {
-            if !self.abandoned.borrow_mut().remove(&id) {
+            let superseded = self.abandoned.borrow_mut().remove(&id);
+            if !superseded {
                 self.add_diagnostic(tool_diag(
                     Severity::Warning,
                     "tool-late-reply",
@@ -573,11 +600,16 @@ impl Session {
                     None,
                 ));
             }
+            self.emit_ignored(id, tool, if superseded { "superseded" } else { "tool-late-reply" });
             return;
         };
         if let Some(src) = p.timeout {
             src.remove();
         }
+        let phase = match &result {
+            Ok(v) => ToolPhase::Succeeded { result: v.clone() },
+            Err(e) => ToolPhase::Failed { code: e.code.clone(), message: e.message.clone() },
+        };
         let result = match result {
             Ok(v) => Ok(v),
             Err(e) => {
@@ -593,8 +625,25 @@ impl Session {
             }
         };
         self.replies.borrow_mut().push_back((id, result));
+        self.emit(ViewEvent::Tool(ToolActivity {
+            request_id: id,
+            tool: tool.to_string(),
+            kind: Some(p.kind),
+            statement: Some(p.statement.clone()),
+            phase,
+        }));
         self.schedule_flush();
         self.start_next(&p.tool);
+    }
+
+    fn emit_ignored(&self, id: u64, tool: &str, code: &str) {
+        self.emit(ViewEvent::Tool(ToolActivity {
+            request_id: id,
+            tool: tool.to_string(),
+            kind: None,
+            statement: None,
+            phase: ToolPhase::Ignored { code: code.to_string() },
+        }));
     }
 
     /// Cancels every call in flight or waiting (reset, cancel, drop).

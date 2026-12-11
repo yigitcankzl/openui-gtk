@@ -30,21 +30,25 @@ mod diagnostics;
 mod effects;
 mod error;
 pub mod functions;
+pub mod inspect;
 mod library;
 mod node;
+pub mod prompt;
 mod reconcile;
 mod registry;
 mod runtime_adapter;
 mod session;
 mod theme;
+#[cfg(feature = "transport")]
+pub mod transport;
 mod view;
 mod widgets;
 
 pub use bindings::{ERROR_PROP, FORM_PROP, STREAMING_PROP};
 pub use diagnostics::{Diagnostic, DiagnosticSource, Severity};
 pub use effects::{
-    HostEvent, QueryStatus, RenderStats, ToolCall, ToolError, ToolHandler, ToolKind, ToolOptions, ToolResponder,
-    ViewEvent, sync_tool,
+    Confirmation, HostEvent, QueryStatus, RenderStats, ToolActivity, ToolCall, ToolError, ToolHandler, ToolKind,
+    ToolOptions, ToolPhase, ToolResponder, ViewEvent, sync_tool, with_confirmation,
 };
 pub use error::{Error, ErrorKind, Result};
 pub use library::{FunctionImpl, Library};
