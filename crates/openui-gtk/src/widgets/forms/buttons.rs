@@ -34,7 +34,8 @@ fn content(button: &gtk::Button) -> (gtk::Image, gtk::Label) {
     }
     let b = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     b.set_halign(gtk::Align::Center);
-    let img = gtk::Image::new();
+    // Decorative: the button's label names it (M5 AT-SPI check).
+    let img: gtk::Image = crate::widgets::decorative();
     img.set_visible(false);
     let label = gtk::Label::new(None);
     label.set_use_markup(false);
@@ -120,7 +121,8 @@ impl IconButtonFactory {
         match icon::resolve(icon) {
             Some(_) => {
                 let img = b.child().and_downcast::<gtk::Image>().unwrap_or_else(|| {
-                    let img = gtk::Image::new();
+                    // Decorative: the IconButton's accessible label names it.
+                    let img: gtk::Image = crate::widgets::decorative();
                     b.set_child(Some(&img));
                     img
                 });

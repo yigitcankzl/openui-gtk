@@ -758,7 +758,7 @@ fn fill_table(revealer: &gtk::Revealer, m: &ChartModel) {
         for (c, v) in row.iter().enumerate() {
             let l = gtk::Label::new(Some(v));
             l.set_xalign(if c == 0 { 0.0 } else { 1.0 });
-            l.set_selectable(true);
+            crate::widgets::set_selectable(&l, false);
             grid.attach(&l, c as i32, r as i32 + 1, 1, 1);
         }
     }

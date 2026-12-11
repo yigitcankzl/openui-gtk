@@ -343,7 +343,7 @@ pub fn markup_label(markup: &str, handle: &NodeHandle) -> gtk::Label {
     l.set_wrap(true);
     l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     l.set_xalign(0.0);
-    l.set_selectable(true);
+    crate::widgets::set_selectable(&l, markup.contains("<a "));
     l.set_markup(markup);
     let h = handle.clone();
     l.connect_activate_link(move |_, uri| {
@@ -360,7 +360,7 @@ fn heading_label(level: u8, markup: &str, handle: &NodeHandle) -> gtk::Label {
     l.set_wrap(true);
     l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     l.set_xalign(0.0);
-    l.set_selectable(true);
+    crate::widgets::set_selectable(&l, markup.contains("<a "));
     l.set_markup(markup);
     l.add_css_class("openui-md-heading");
     l.add_css_class(&format!("openui-md-h{}", level.clamp(1, 4)));
@@ -418,7 +418,7 @@ pub fn block_widget(b: &Block, handle: &NodeHandle) -> gtk::Widget {
             let l = gtk::Label::new(Some(text));
             l.set_xalign(0.0);
             l.set_yalign(0.0);
-            l.set_selectable(true);
+            crate::widgets::set_selectable(&l, false);
             l.add_css_class("openui-md-code");
             let sc = gtk::ScrolledWindow::new();
             sc.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Never);

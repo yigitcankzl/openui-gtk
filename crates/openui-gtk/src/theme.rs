@@ -324,13 +324,15 @@ pub(crate) enum RawRule {
 /// At most this many generated classes; later ones are ignored (the prop has no effect).
 /// Form controls (M2): field frames, button variants, choice groups, slider, timer. Native
 /// GTK/libadwaita widgets underneath; only the openui-specific parts are styled here.
+/// White text on filled controls sits on #1c71d8 (4.8:1), not the 3.8:1 accent #3584e4
+/// (M5 contrast check). No CSS comments in templates: `S ` prefixes every line.
 const FORMS_CSS: &str = r#"
 S .openui-form { padding: 2px 0; }
 S .openui-field-label { font-weight: 600; font-size: 0.92em; }
 S .openui-required { color: {danger}; font-weight: 700; }
 S .openui-field-error { color: {danger}; font-size: 0.86em; }
 S .openui-field-description { font-size: 0.86em; opacity: 0.7; }
-S .openui-placeholder { opacity: 0.55; }
+S .openui-placeholder { opacity: 0.7; }
 S .openui-textarea { border-radius: 8px; border: 1px solid alpha(currentColor, 0.15); background: alpha(currentColor, 0.04); }
 S .openui-textarea textview, S .openui-textarea textview text { background: transparent; }
 S .openui-textarea.error { border-color: {danger}; }
@@ -348,9 +350,10 @@ S button.openui-pressable:hover { background: alpha(currentColor, 0.08); }
 S button.openui-pressable.openui-selected { background: alpha({accent}, 0.14); box-shadow: inset 0 0 0 2px {accent}; }
 S button.openui-pressable { font-weight: normal; }
 S .openui-segmented button { padding: 4px 14px; }
-S .openui-segmented button:checked { background: {accent}; color: #ffffff; }
+S .openui-segmented button:checked { background: #1c71d8; color: #ffffff; }
 S .openui-radio-pills button { border-radius: 9999px; padding: 4px 14px; }
-S .openui-radio-pills button:checked { background: {accent}; color: #ffffff; }
+S .openui-radio-pills button:checked { background: #1c71d8; color: #ffffff; }
+S button.openui-btn-solid.suggested-action { background: #1c71d8; color: #ffffff; }
 S .openui-radio-card { border-radius: 12px; padding: 10px 14px; background: alpha(currentColor, 0.03); box-shadow: inset 0 0 0 1px alpha(currentColor, 0.14); }
 S .openui-radio-card:checked { background: alpha({accent}, 0.12); box-shadow: inset 0 0 0 2px {accent}; color: inherit; }
 S .openui-radio-card label { font-weight: normal; }
@@ -361,6 +364,14 @@ S .openui-timer-clock { font-size: 2.1em; font-weight: 700; font-feature-setting
 S .openui-timer.openui-timer-running .openui-timer-clock { color: {accent_text}; }
 S .openui-timer.openui-timer-done .openui-timer-clock { color: {success}; }
 S checkbutton .openui-strike { opacity: 0.6; }
+"#;
+
+/// High contrast only (M5): placeholders and dimmed text at full strength and filled buttons on
+/// the scheme's accent, so body text reaches WCAG AAA (7:1) on the rendered pixels.
+const HC_CSS: &str = r#"
+S .openui-placeholder, S .openui-field-description, S .openui-slider-readout { opacity: 1; }
+S text > placeholder, S textview > text > placeholder { opacity: 1; color: {muted}; }
+S button.openui-btn-solid.suggested-action, S .openui-segmented button:checked, S .openui-radio-pills button:checked { background: {accent}; color: {canvas}; }
 "#;
 
 const MAX_RAW_RULES: usize = 256;
@@ -448,6 +459,9 @@ pub(crate) fn stylesheet() -> String {
         let scope = format!(".openui-view.{}", scheme.class());
         css.push_str(&fill(COMPONENT_CSS, &scope, &p));
         css.push_str(&fill(FORMS_CSS, &scope, &p));
+        if matches!(scheme, Scheme::HcLight | Scheme::HcDark) {
+            css.push_str(&fill(HC_CSS, &scope, &p));
+        }
         let fg = [
             ("ink", p.ink),
             ("muted", p.muted),

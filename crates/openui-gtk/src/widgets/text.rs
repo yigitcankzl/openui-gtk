@@ -50,15 +50,7 @@ fn text_label() -> gtk::Label {
     l
 }
 
-/// Selectable text that does not join the Tab order unless it holds links (keyboard users
-/// then reach the links); avoids every paragraph becoming a focus stop.
-fn set_selectable(l: &gtk::Label, has_links: bool) {
-    if !l.is_selectable() {
-        l.set_selectable(true);
-    }
-    l.set_focusable(has_links);
-    l.set_focus_on_click(false);
-}
+use super::set_selectable;
 
 /// Sets markup only when it changed (keeps selection and avoids relayout).
 fn set_markup_if_changed(l: &gtk::Label, markup: &str) {
@@ -417,10 +409,9 @@ impl ComponentFactory for BadgeFactory {
         b.add_css_class("openui-badge");
         b.set_halign(gtk::Align::Start);
         b.set_valign(gtk::Align::Center);
-        let icon = gtk::Image::new();
-        icon.set_pixel_size(14);
         // Decorative: the badge text names it.
-        icon.update_state(&[gtk::accessible::State::Hidden(true)]);
+        let icon: gtk::Image = super::decorative();
+        icon.set_pixel_size(14);
         b.append(&icon);
         let label = gtk::Label::new(None);
         label.set_ellipsize(gtk::pango::EllipsizeMode::End);
@@ -511,12 +502,21 @@ impl ComponentFactory for LinkFactory {
         let b = gtk::LinkButton::new(&url);
         b.add_css_class("openui-link");
         b.set_halign(gtk::Align::Start);
-        let label = gtk::Label::new(Some(&format!("{} \u{2197}", Self::text(node, &url))));
+        let label = gtk::Label::new(Some(&Self::text(node, &url)));
         label.set_wrap(true);
         label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
         label.set_xalign(0.0);
-        b.set_child(Some(&label));
+        // The arrow is visual. GTK 4.14 ignores the label property on links, so the link is
+        // named by its text label (M5 AT-SPI check).
+        let arrow: gtk::Label = super::decorative();
+        arrow.set_text("\u{2197}");
+        arrow.set_valign(gtk::Align::Start);
+        let content = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        content.append(&label);
+        content.append(&arrow);
+        b.set_child(Some(&content));
         b.set_tooltip_text(Some(&url));
+        b.update_relation(&[gtk::accessible::Relation::LabelledBy(&[label.upcast_ref()])]);
         let handle = ctx.handle().clone();
         b.connect_activate_link(move |b| {
             handle.open_url(&b.uri());
@@ -533,8 +533,8 @@ impl ComponentFactory for LinkFactory {
                     b.set_uri(&url);
                     b.set_tooltip_text(Some(&url));
                 }
-                if let Some(l) = b.child().and_downcast::<gtk::Label>() {
-                    set_text_if_changed(&l, &format!("{} \u{2197}", Self::text(new, &url)));
+                if let Some(l) = b.child().and_then(|c| c.first_child()).and_downcast::<gtk::Label>() {
+                    set_text_if_changed(&l, &Self::text(new, &url));
                 }
                 UpdateOutcome::Updated
             }
@@ -667,8 +667,7 @@ impl ComponentFactory for CodeFactory {
         body.set_xalign(0.0);
         body.set_yalign(0.0);
         body.set_use_markup(false);
-        body.set_selectable(true);
-        body.set_focusable(false);
+        set_selectable(&body, false);
         let scroller = gtk::ScrolledWindow::new();
         scroller.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Never);
         scroller.set_propagate_natural_height(true);
@@ -741,9 +740,8 @@ impl RowParts {
         row.add_css_class("openui-list-row");
         let marker_col = gtk::Box::new(gtk::Orientation::Vertical, 0);
         marker_col.add_css_class("openui-list-marker");
-        let marker = gtk::Label::new(None);
+        let marker: gtk::Label = super::decorative();
         marker.set_valign(gtk::Align::Start);
-        marker.update_state(&[gtk::accessible::State::Hidden(true)]);
         marker_col.append(&marker);
         let line = gtk::Box::new(gtk::Orientation::Vertical, 0);
         line.add_css_class("openui-list-line");
