@@ -533,14 +533,9 @@ impl TimSort<'_> {
                     if len_b == 1 {
                         break 'merge Err(());
                     }
-                    let k = self.gallop_left(
-                        Arr::Temp,
-                        &temp,
-                        self.a[ca as usize],
-                        0,
-                        len_b as usize,
-                        len_b as usize - 1,
-                    ) as isize;
+                    let k =
+                        self.gallop_left(Arr::Temp, &temp, self.a[ca as usize], 0, len_b as usize, len_b as usize - 1)
+                            as isize;
                     wins_b = len_b - k;
                     if wins_b > 0 {
                         dest -= wins_b;
@@ -616,8 +611,10 @@ pub fn call(name: &str, args: &Map) -> Option<Value> {
                 v => js::to_string(v) == "desc",
             };
             // Keys once per element; the comparator itself is upstream's.
-            let keys: Vec<Value> =
-                items.iter().map(|v| if f.is_empty() { v.clone() } else { field(v, &f).unwrap_or(Value::Null) }).collect();
+            let keys: Vec<Value> = items
+                .iter()
+                .map(|v| if f.is_empty() { v.clone() } else { field(v, &f).unwrap_or(Value::Null) })
+                .collect();
             let texts: Vec<String> =
                 keys.iter().map(|v| if v.is_null() { String::new() } else { js::to_string(v) }).collect();
             let cmp = |a: usize, b: usize| -> f64 {

@@ -1,6 +1,6 @@
 diff -ru a/src/builtins.rs b/src/builtins.rs
---- a/src/builtins.rs	2026-12-11 19:58:22.348341110 +0300
-+++ b/src/builtins.rs	2026-12-11 19:58:22.700880605 +0300
+--- a/src/builtins.rs	2026-12-11 20:15:32.726590438 +0300
++++ b/src/builtins.rs	2026-12-11 20:15:32.731628193 +0300
 @@ -21,18 +21,33 @@
      args.get(name).unwrap_or(&Value::Null)
  }
@@ -55,7 +55,7 @@ diff -ru a/src/builtins.rs b/src/builtins.rs
  /// A number, or each element of a list (nested lists too).
  fn elementwise(v: &Value, f: &dyn Fn(f64) -> f64) -> Value {
      match v {
-@@ -60,27 +80,510 @@
+@@ -60,27 +80,505 @@
      }
  }
  
@@ -528,14 +528,9 @@ diff -ru a/src/builtins.rs b/src/builtins.rs
 +                    if len_b == 1 {
 +                        break 'merge Err(());
 +                    }
-+                    let k = self.gallop_left(
-+                        Arr::Temp,
-+                        &temp,
-+                        self.a[ca as usize],
-+                        0,
-+                        len_b as usize,
-+                        len_b as usize - 1,
-+                    ) as isize;
++                    let k =
++                        self.gallop_left(Arr::Temp, &temp, self.a[ca as usize], 0, len_b as usize, len_b as usize - 1)
++                            as isize;
 +                    wins_b = len_b - k;
 +                    if wins_b > 0 {
 +                        dest -= wins_b;
@@ -584,7 +579,7 @@ diff -ru a/src/builtins.rs b/src/builtins.rs
  }
  
  /// Runs built-in `name` on its named args; None when it is not one (or is `@Each`).
-@@ -89,25 +592,14 @@
+@@ -89,25 +587,14 @@
          "Count" => Value::Num(numbers(arg(args, "array")).map_or(0, <[Value]>::len) as f64),
          "First" => numbers(arg(args, "array")).and_then(|a| a.first()).cloned().unwrap_or(Value::Null),
          "Last" => numbers(arg(args, "array")).and_then(|a| a.last()).cloned().unwrap_or(Value::Null),
@@ -613,7 +608,7 @@ diff -ru a/src/builtins.rs b/src/builtins.rs
                  a.iter().map(to_number).fold(to_number(&a[0]), pick)
              }
              _ => 0.0,
-@@ -123,23 +615,22 @@
+@@ -123,23 +610,24 @@
                  Value::Null => false,
                  v => js::to_string(v) == "desc",
              };
@@ -626,8 +621,10 @@ diff -ru a/src/builtins.rs b/src/builtins.rs
 -                    let d = to_number(&av) - to_number(&bv);
 -                    if d.is_nan() { 0.0 } else { d }
 +            // Keys once per element; the comparator itself is upstream's.
-+            let keys: Vec<Value> =
-+                items.iter().map(|v| if f.is_empty() { v.clone() } else { field(v, &f).unwrap_or(Value::Null) }).collect();
++            let keys: Vec<Value> = items
++                .iter()
++                .map(|v| if f.is_empty() { v.clone() } else { field(v, &f).unwrap_or(Value::Null) })
++                .collect();
 +            let texts: Vec<String> =
 +                keys.iter().map(|v| if v.is_null() { String::new() } else { js::to_string(v) }).collect();
 +            let cmp = |a: usize, b: usize| -> f64 {
@@ -649,7 +646,7 @@ diff -ru a/src/builtins.rs b/src/builtins.rs
          }
          "Filter" => {
              let Value::List(items) = arg(args, "array") else { return Some(Value::List(Vec::new())) };
-@@ -153,7 +644,7 @@
+@@ -153,7 +641,7 @@
              };
              let value = arg(args, "value");
              let keep = |item: &Value| -> bool {
@@ -659,8 +656,8 @@ diff -ru a/src/builtins.rs b/src/builtins.rs
                      "==" => loose_eq(&v, value),
                      "!=" => !loose_eq(&v, value),
 diff -ru a/src/eval.rs b/src/eval.rs
---- a/src/eval.rs	2026-12-11 19:58:22.363340933 +0300
-+++ b/src/eval.rs	2026-12-11 19:58:22.701010021 +0300
+--- a/src/eval.rs	2026-12-11 20:15:32.727401371 +0300
++++ b/src/eval.rs	2026-12-11 20:15:32.731740987 +0300
 @@ -342,7 +342,8 @@
          }
          let Value::List(items) = self.eval(&args[0], false) else { return Value::List(Vec::new()) };
@@ -672,8 +669,8 @@ diff -ru a/src/eval.rs b/src/eval.rs
          };
          let out = items
 diff -ru a/src/js.rs b/src/js.rs
---- a/src/js.rs	2026-12-11 19:58:22.378340756 +0300
-+++ b/src/js.rs	2026-12-11 19:58:22.701063449 +0300
+--- a/src/js.rs	2026-12-11 20:15:32.727573530 +0300
++++ b/src/js.rs	2026-12-11 20:15:32.731789667 +0300
 @@ -240,13 +240,41 @@
      }
  }
@@ -730,8 +727,8 @@ diff -ru a/src/js.rs b/src/js.rs
      }
  }
 diff -ru a/src/value.rs b/src/value.rs
---- a/src/value.rs	2026-12-11 19:58:22.697336995 +0300
-+++ b/src/value.rs	2026-12-11 19:58:22.701799577 +0300
+--- a/src/value.rs	2026-12-11 20:15:32.729160963 +0300
++++ b/src/value.rs	2026-12-11 20:15:32.732956792 +0300
 @@ -66,8 +66,10 @@
          match self {
              Value::Null | Value::Expr(_) => J::Null,
