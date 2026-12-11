@@ -721,6 +721,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "openui-gtk-bench"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "indexmap",
+ "openui-gtk",
+ "openui-lang",
+ "serde_json",
+]
+
+[[package]]
 name = "openui-gtk-demo"
 version = "0.1.0"
 dependencies = [
