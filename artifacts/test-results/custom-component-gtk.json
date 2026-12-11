@@ -1,0 +1,44 @@
+{
+  "suite": "custom-component-gtk",
+  "display": ":101",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 6,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "screenshot": "artifacts/screenshots/custom-component/service-health.png"
+  },
+  "checks": [
+    {
+      "check": "library: the spec with StatusPill and ResourceMeter loads",
+      "status": "PASS",
+      "detail": "None"
+    },
+    {
+      "check": "render: StatusPill is a gtk::Button pill, ResourceMeter a gtk::Box with a gtk::LevelBar, no diagnostics",
+      "status": "PASS",
+      "detail": "mem labels=Some([\"Memory\", \"11.6 / 16 GiB\"]) diags=[]"
+    },
+    {
+      "check": "captured artifacts/screenshots/custom-component/service-health.png",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "update: changed props update the same StatusPill and ResourceMeter instances in place",
+      "status": "PASS",
+      "detail": "updated=2 replaced=0"
+    },
+    {
+      "check": "callback: one pill click is one host event; a pill without action sends its label",
+      "status": "PASS",
+      "detail": "[(\"continue_conversation\", \"Why is the API healthy?\"), (\"continue_conversation\", \"Queue\")]"
+    },
+    {
+      "check": "robustness: an unknown status, a negative value, max 0 and a string value render without a crash",
+      "status": "PASS",
+      "detail": "db classes=Some([\"openui-node\", \"status-pill\", \"status-ok\"]) mem labels=Some([\"Memory\", \"0 / 100 GiB\"]) diags=[\"type-mismatch: field \\\"/status\\\" expects one of [\\\"ok\\\", \\\"degraded\\\", \\\"down\\\"] but got \\\"exploded\\\"\", \"type-mismatch: field \\\"/value\\\" expects number but got string\"]"
+    }
+  ]
+}

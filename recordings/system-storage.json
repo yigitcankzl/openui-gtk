@@ -1,0 +1,498 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "system-storage",
+  "title": "System: Storage",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "Show how full each disk is, with a meter per file system, and memory and swap usage.",
+  "library": "intelligent-ui",
+  "tools": [
+    "system_overview",
+    "cpu_usage",
+    "memory",
+    "disks",
+    "processes"
+  ],
+  "created": "2026-12-11",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "disks = Que"
+    },
+    {
+      "t_ms": 21,
+      "text": "ry(\"disks\", {}, {ava"
+    },
+    {
+      "t_ms": 58,
+      "text": "ilable: false,"
+    },
+    {
+      "t_ms": 96,
+      "text": " n"
+    },
+    {
+      "t_ms": 146,
+      "text": "ote: \"\", co"
+    },
+    {
+      "t_ms": 207,
+      "text": "unt: 0, rows: []}, 3"
+    },
+    {
+      "t_ms": 263,
+      "text": "0)\n"
+    },
+    {
+      "t_ms": 287,
+      "text": "mem = Query(\"memor"
+    },
+    {
+      "t_ms": 340,
+      "text": "y\", {}, {ava"
+    },
+    {
+      "t_ms": 366,
+      "text": "ila"
+    },
+    {
+      "t_ms": 427,
+      "text": "ble:"
+    },
+    {
+      "t_ms": 458,
+      "text": " fals"
+    },
+    {
+      "t_ms": 523,
+      "text": "e, note: "
+    },
+    {
+      "t_ms": 579,
+      "text": "\"\", tot"
+    },
+    {
+      "t_ms": 638,
+      "text": "al"
+    },
+    {
+      "t_ms": 691,
+      "text": ": \"...\", used:"
+    },
+    {
+      "t_ms": 745,
+      "text": " \"...\""
+    },
+    {
+      "t_ms": 814,
+      "text": ", percent: 0, pe"
+    },
+    {
+      "t_ms": 836,
+      "text": "rc"
+    },
+    {
+      "t_ms": 854,
+      "text": "ent"
+    },
+    {
+      "t_ms": 879,
+      "text": "Label: \""
+    },
+    {
+      "t_ms": 931,
+      "text": "...\", swap: {enab"
+    },
+    {
+      "t_ms": 950,
+      "text": "led: false, "
+    },
+    {
+      "t_ms": 969,
+      "text": "total: \"...\","
+    },
+    {
+      "t_ms": 1019,
+      "text": " used: \"...\", perce"
+    },
+    {
+      "t_ms": 1066,
+      "text": "nt: 0,"
+    },
+    {
+      "t_ms": 1113,
+      "text": " percentL"
+    },
+    {
+      "t_ms": 1164,
+      "text": "abel: \"."
+    },
+    {
+      "t_ms": 1212,
+      "text": "..\"}"
+    },
+    {
+      "t_ms": 1250,
+      "text": "}, 10"
+    },
+    {
+      "t_ms": 1282,
+      "text": ")\nroot "
+    },
+    {
+      "t_ms": 1325,
+      "text": "= Col([header, Gr"
+    },
+    {
+      "t_ms": 1344,
+      "text": "id(cards, 2, 320,"
+    },
+    {
+      "t_ms": 1378,
+      "text": " 3), ramCard, Capt"
+    },
+    {
+      "t_ms": 1417,
+      "text": "io"
+    },
+    {
+      "t_ms": 1461,
+      "text": "n(disks"
+    },
+    {
+      "t_ms": 1508,
+      "text": ".note)], 4)\nh"
+    },
+    {
+      "t_ms": 1573,
+      "text": "eader = Row(["
+    },
+    {
+      "t_ms": 1612,
+      "text": "Title(\"Storage"
+    },
+    {
+      "t_ms": 1647,
+      "text": "\", \"xl\"), Spacer(), Ba"
+    },
+    {
+      "t_ms": 1706,
+      "text": "dge(disks.count +"
+    },
+    {
+      "t_ms": 1751,
+      "text": " \" file systems\", \"in"
+    },
+    {
+      "t_ms": 1810,
+      "text": "fo\", \""
+    },
+    {
+      "t_ms": 1863,
+      "text": "hard-d"
+    },
+    {
+      "t_ms": 1898,
+      "text": "rive\")], 3, \"cente"
+    },
+    {
+      "t_ms": 1963,
+      "text": "r\")\ncards = @Eac"
+    },
+    {
+      "t_ms": 2000,
+      "text": "h(di"
+    },
+    {
+      "t_ms": 2043,
+      "text": "sks.rows, \"d\", Car"
+    },
+    {
+      "t_ms": 2102,
+      "text": "d([Row([Col([Title("
+    },
+    {
+      "t_ms": 2139,
+      "text": "d.mount, \"md\"), Caption"
+    },
+    {
+      "t_ms": 2182,
+      "text": "(d.dev"
+    },
+    {
+      "t_ms": 2201,
+      "text": "ice + \" · \" + "
+    },
+    {
+      "t_ms": 2252,
+      "text": "d.fsType)], 0), Spacer()"
+    },
+    {
+      "t_ms": 2288,
+      "text": ", Badge(d.percent"
+    },
+    {
+      "t_ms": 2353,
+      "text": "Label, d.percent "
+    },
+    {
+      "t_ms": 2382,
+      "text": ">= "
+    },
+    {
+      "t_ms": 2406,
+      "text": "90 ? \"dan"
+    },
+    {
+      "t_ms": 2441,
+      "text": "ger\" : d.percen"
+    },
+    {
+      "t_ms": 2507,
+      "text": "t >= 75 ? "
+    },
+    {
+      "t_ms": 2528,
+      "text": "\"warning\" : \"succes"
+    },
+    {
+      "t_ms": 2580,
+      "text": "s\")], 2, \"s"
+    },
+    {
+      "t_ms": 2598,
+      "text": "tar"
+    },
+    {
+      "t_ms": 2635,
+      "text": "t\"), Box"
+    },
+    {
+      "t_ms": 2653,
+      "text": "([Box([],"
+    },
+    {
+      "t_ms": 2700,
+      "text": " \"row\", 0, null, "
+    },
+    {
+      "t_ms": 2726,
+      "text": "d."
+    },
+    {
+      "t_ms": 2789,
+      "text": "percent >= 90 ? \"#e01b2"
+    },
+    {
+      "t_ms": 2826,
+      "text": "4\" : d.percent >"
+    },
+    {
+      "t_ms": 2888,
+      "text": "= "
+    },
+    {
+      "t_ms": 2923,
+      "text": "75 ? \"#e"
+    },
+    {
+      "t_ms": 2964,
+      "text": "5a5"
+    },
+    {
+      "t_ms": 3003,
+      "text": "0a\" : \"#"
+    },
+    {
+      "t_ms": 3061,
+      "text": "26a269\", "
+    },
+    {
+      "t_ms": 3084,
+      "text": "\"full\", false, d"
+    },
+    {
+      "t_ms": 3114,
+      "text": ".percent + \"%\", "
+    },
+    {
+      "t_ms": 3133,
+      "text": "8)], \"ro"
+    },
+    {
+      "t_ms": 3148,
+      "text": "w\","
+    },
+    {
+      "t_ms": 3213,
+      "text": " 0, nul"
+    },
+    {
+      "t_ms": 3270,
+      "text": "l, \"s"
+    },
+    {
+      "t_ms": 3319,
+      "text": "urface-strong\","
+    },
+    {
+      "t_ms": 3360,
+      "text": " \"full\", false, \"100%\", "
+    },
+    {
+      "t_ms": 3422,
+      "text": "8), Row([Text(d.used +"
+    },
+    {
+      "t_ms": 3471,
+      "text": " \" used\","
+    },
+    {
+      "t_ms": 3506,
+      "text": " \"sm\", null, \"medium\")"
+    },
+    {
+      "t_ms": 3547,
+      "text": ", Spacer(),"
+    },
+    {
+      "t_ms": 3615,
+      "text": " Text(d.free + \" free o"
+    },
+    {
+      "t_ms": 3683,
+      "text": "f \" + d.size, \"s"
+    },
+    {
+      "t_ms": 3715,
+      "text": "m\")], 2)],"
+    },
+    {
+      "t_ms": 3777,
+      "text": " \"outline\", 3, 4))"
+    },
+    {
+      "t_ms": 3809,
+      "text": "\nramCard = Ca"
+    },
+    {
+      "t_ms": 3868,
+      "text": "rd([Title(\"Memory"
+    },
+    {
+      "t_ms": 3905,
+      "text": " for comparison"
+    },
+    {
+      "t_ms": 3941,
+      "text": "\", \"md\"), R"
+    },
+    {
+      "t_ms": 3998,
+      "text": "ow([Text(\"RAM \" + mem."
+    },
+    {
+      "t_ms": 4036,
+      "text": "used + \" of \" + mem."
+    },
+    {
+      "t_ms": 4087,
+      "text": "total,"
+    },
+    {
+      "t_ms": 4132,
+      "text": " \"sm\"), Badge(mem"
+    },
+    {
+      "t_ms": 4168,
+      "text": ".percentLabel, mem"
+    },
+    {
+      "t_ms": 4192,
+      "text": ".percent >= 90 ? \"da"
+    },
+    {
+      "t_ms": 4235,
+      "text": "nger\" : m"
+    },
+    {
+      "t_ms": 4261,
+      "text": "em.percent >= 75 ? \"wa"
+    },
+    {
+      "t_ms": 4309,
+      "text": "rning"
+    },
+    {
+      "t_ms": 4351,
+      "text": "\" : \"info\"), Spac"
+    },
+    {
+      "t_ms": 4401,
+      "text": "er(),"
+    },
+    {
+      "t_ms": 4458,
+      "text": " T"
+    },
+    {
+      "t_ms": 4495,
+      "text": "ext(m"
+    },
+    {
+      "t_ms": 4561,
+      "text": "em.swap.enabled ?"
+    },
+    {
+      "t_ms": 4585,
+      "text": " \"Swap \" "
+    },
+    {
+      "t_ms": 4611,
+      "text": "+ mem.swap.used +"
+    },
+    {
+      "t_ms": 4638,
+      "text": " \" of \" + mem.swap.to"
+    },
+    {
+      "t_ms": 4705,
+      "text": "tal : \""
+    },
+    {
+      "t_ms": 4771,
+      "text": "No swap\", "
+    },
+    {
+      "t_ms": 4838,
+      "text": "\"sm\"), Badge(mem.s"
+    },
+    {
+      "t_ms": 4908,
+      "text": "wap.enabled ? mem.swa"
+    },
+    {
+      "t_ms": 4968,
+      "text": "p.perc"
+    },
+    {
+      "t_ms": 5025,
+      "text": "entLa"
+    },
+    {
+      "t_ms": 5044,
+      "text": "bel : \"off\", \"neutra"
+    },
+    {
+      "t_ms": 5100,
+      "text": "l\")], 2, \"center\")], "
+    },
+    {
+      "t_ms": 5134,
+      "text": "\"soft\", 2, 3)\n"
+    }
+  ],
+  "final_sha256": "dba05a84784d01bf6fc56fa764afdea0c7140f99d594ef9d428a28fc91434d82"
+}

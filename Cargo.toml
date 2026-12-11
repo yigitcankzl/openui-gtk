@@ -5,6 +5,9 @@ members = [
     "crates/openui-gtk-demo",
     "crates/openui-gtk-tests",
     "examples/hello",
+    "examples/custom-component",
+    "examples/inventory",
+    "examples/system",
     "vendor/openui-lang",
 ]
 default-members = [
@@ -12,6 +15,9 @@ default-members = [
     "crates/openui-gtk-demo",
     "crates/openui-gtk-tests",
     "examples/hello",
+    "examples/custom-component",
+    "examples/inventory",
+    "examples/system",
 ]
 
 [workspace.package]

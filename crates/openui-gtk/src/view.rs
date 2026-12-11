@@ -255,4 +255,12 @@ impl OpenUiView {
     pub fn mounted_count(&self) -> usize {
         self.session.mounted_count()
     }
+
+    pub(crate) fn session(&self) -> &Rc<Session> {
+        &self.session
+    }
+
+    pub(crate) fn from_session(session: Rc<Session>) -> Self {
+        Self { session }
+    }
 }

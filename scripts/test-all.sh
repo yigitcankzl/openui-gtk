@@ -23,13 +23,19 @@ run() { # name, command...
   if nice -n 10 "$@" >"$out/$name.log" 2>&1; then echo "    ok"; else echo "    FAILED (see artifacts/test-results/$name.log)"; tail -n 30 "$out/$name.log"; exit 1; fi
 }
 run fmt cargo fmt --all --check
-run clippy cargo clippy --workspace --all-targets --locked -- -D warnings
+run clippy cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 run build-gtk-only cargo build -p openui-gtk --locked
 run build-adwaita cargo build -p openui-gtk --features adwaita --locked
+run build-live cargo build -p openui-gtk --features live --locked
 run build-workspace cargo build --workspace --all-targets --locked
-run unit cargo test -p openui-gtk --lib --locked
+run unit cargo test -p openui-gtk --features live --lib --locked
 run doctest cargo test -p openui-gtk --doc --locked
 run functions-goldens cargo test -p openui-gtk --test functions_golden --locked
+run prompt-goldens cargo test -p openui-gtk --test prompt_golden --locked
+# Live transport against local mock SSE servers (no real model call).
+run transport-live cargo test -p openui-gtk --features live --test transport_live --locked
+run inventory-db cargo test -p inventory --test inventory_db --locked
+run system-unit cargo test -p system --lib --locked
 run conformance cargo test -p openui-gtk-tests --test conformance --locked
 run fixture-hashes cargo test -p openui-gtk-tests --test fixture_hashes --locked
 run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check
@@ -43,8 +49,12 @@ if command -v xvfb-run >/dev/null; then
   for t in "${gtk_suites[@]}"; do
     run "${t//_/-}" "${session[@]}" xvfb-run -a -s "-screen 0 1400x1100x24" cargo test -p openui-gtk-tests --test "$t" --locked
   done
+  # Example hosts and the Workbench (replay, inspector, live stream from a mock server).
+  for pt in inventory:inventory_gtk system:system_gtk custom-component:custom_gtk openui-gtk-demo:workbench_gtk; do
+    run "${pt#*:}" "${session[@]}" xvfb-run -a -s "-screen 0 1600x1000x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
+  done
 else
-  echo "==> ${gtk_suites[*]}: SKIPPED (xvfb-run not installed)"
+  echo "==> ${gtk_suites[*]} and the example/Workbench GTK suites: SKIPPED (xvfb-run not installed)"
 fi
 run doc cargo doc -p openui-gtk --no-deps --locked
 echo "all suites passed"

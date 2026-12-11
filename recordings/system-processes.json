@@ -1,0 +1,554 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "system-processes",
+  "title": "System: Processes",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "List the processes using the most memory or CPU, with a search box and a sort switch.",
+  "library": "intelligent-ui",
+  "tools": [
+    "system_overview",
+    "cpu_usage",
+    "memory",
+    "disks",
+    "processes"
+  ],
+  "created": "2026-12-11",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "$search = \"\"\n$s"
+    },
+    {
+      "t_ms": 52,
+      "text": "ort = \"mem"
+    },
+    {
+      "t_ms": 109,
+      "text": "ory\"\n$limit = 15\nprocs"
+    },
+    {
+      "t_ms": 146,
+      "text": " = Query(\"processes\", {"
+    },
+    {
+      "t_ms": 181,
+      "text": "search: $search, "
+    },
+    {
+      "t_ms": 220,
+      "text": "so"
+    },
+    {
+      "t_ms": 238,
+      "text": "rt: $sort, limit: "
+    },
+    {
+      "t_ms": 281,
+      "text": "$limit}, {available: fa"
+    },
+    {
+      "t_ms": 306,
+      "text": "lse, note: \"Loading"
+    },
+    {
+      "t_ms": 340,
+      "text": " processes\", samp"
+    },
+    {
+      "t_ms": 408,
+      "text": "led"
+    },
+    {
+      "t_ms": 444,
+      "text": "Since"
+    },
+    {
+      "t_ms": 493,
+      "text": ": \"\", total: 0, mat"
+    },
+    {
+      "t_ms": 538,
+      "text": "ched: 0, rows: []}, "
+    },
+    {
+      "t_ms": 578,
+      "text": "3)\nroot = Col([hea"
+    },
+    {
+      "t_ms": 644,
+      "text": "de"
+    },
+    {
+      "t_ms": 665,
+      "text": "r, controls, list"
+    },
+    {
+      "t_ms": 721,
+      "text": ", Capti"
+    },
+    {
+      "t_ms": 750,
+      "text": "on(procs.no"
+    },
+    {
+      "t_ms": 818,
+      "text": "te)], 3)"
+    },
+    {
+      "t_ms": 838,
+      "text": "\nheader = Row"
+    },
+    {
+      "t_ms": 864,
+      "text": "([Title"
+    },
+    {
+      "t_ms": 880,
+      "text": "(\""
+    },
+    {
+      "t_ms": 904,
+      "text": "Processes\", \"xl\"), S"
+    },
+    {
+      "t_ms": 947,
+      "text": "pacer(), Badge(procs.m"
+    },
+    {
+      "t_ms": 993,
+      "text": "atched + \" of \" +"
+    },
+    {
+      "t_ms": 1054,
+      "text": " procs.total"
+    },
+    {
+      "t_ms": 1110,
+      "text": " + \" match\", \"info\", \"s"
+    },
+    {
+      "t_ms": 1147,
+      "text": "earch\")], 3, \"ce"
+    },
+    {
+      "t_ms": 1181,
+      "text": "nter\")\ncontrols = Car"
+    },
+    {
+      "t_ms": 1222,
+      "text": "d([Row([search, sort]"
+    },
+    {
+      "t_ms": 1264,
+      "text": ", 3, \"end\"), limit], \"s"
+    },
+    {
+      "t_ms": 1333,
+      "text": "oft\", 3, 3)\nsearch = Box"
+    },
+    {
+      "t_ms": 1398,
+      "text": "([Input($search, "
+    },
+    {
+      "t_ms": 1445,
+      "text": "\"Sea"
+    },
+    {
+      "t_ms": 1463,
+      "text": "rch b"
+    },
+    {
+      "t_ms": 1497,
+      "text": "y command name\", \""
+    },
+    {
+      "t_ms": 1517,
+      "text": "text\", \"e"
+    },
+    {
+      "t_ms": 1540,
+      "text": ".g. b"
+    },
+    {
+      "t_ms": 1594,
+      "text": "ash\")], \"col\","
+    },
+    {
+      "t_ms": 1648,
+      "text": " 0, null, null, null"
+    },
+    {
+      "t_ms": 1697,
+      "text": ", false, null,"
+    },
+    {
+      "t_ms": 1762,
+      "text": " null, 1)\nsort = "
+    },
+    {
+      "t_ms": 1801,
+      "text": "SegmentedCon"
+    },
+    {
+      "t_ms": 1868,
+      "text": "trol($sort, [{value: \"m"
+    },
+    {
+      "t_ms": 1895,
+      "text": "emory\", label: \"Memory"
+    },
+    {
+      "t_ms": 1926,
+      "text": "\"}, {value: \"cp"
+    },
+    {
+      "t_ms": 1963,
+      "text": "u\", label: \"CPU\"}, {va"
+    },
+    {
+      "t_ms": 2005,
+      "text": "lue"
+    },
+    {
+      "t_ms": 2050,
+      "text": ": \"name\""
+    },
+    {
+      "t_ms": 2090,
+      "text": ", label: \"Name\"}])\nl"
+    },
+    {
+      "t_ms": 2136,
+      "text": "imit = Slider($limit, 5,"
+    },
+    {
+      "t_ms": 2163,
+      "text": " 50, 5, \"Rows show"
+    },
+    {
+      "t_ms": 2214,
+      "text": "n\")"
+    },
+    {
+      "t_ms": 2238,
+      "text": "\nlist = Card([head, Di"
+    },
+    {
+      "t_ms": 2286,
+      "text": "vider(), Col"
+    },
+    {
+      "t_ms": 2326,
+      "text": "(rows, 1)], \"outlin"
+    },
+    {
+      "t_ms": 2375,
+      "text": "e\", 2, 3)\nhead = R"
+    },
+    {
+      "t_ms": 2400,
+      "text": "ow([Box([Label(\""
+    },
+    {
+      "t_ms": 2448,
+      "text": "Comm"
+    },
+    {
+      "t_ms": 2479,
+      "text": "and\""
+    },
+    {
+      "t_ms": 2542,
+      "text": ")], \"col\", 0, null, nul"
+    },
+    {
+      "t_ms": 2596,
+      "text": "l, null"
+    },
+    {
+      "t_ms": 2631,
+      "text": ", false, null, null, 1)"
+    },
+    {
+      "t_ms": 2689,
+      "text": ", Box([Label(\"State\")]"
+    },
+    {
+      "t_ms": 2710,
+      "text": ", \"col\", 0, nu"
+    },
+    {
+      "t_ms": 2757,
+      "text": "ll, null, null, false, 1"
+    },
+    {
+      "t_ms": 2796,
+      "text": "00), Box(["
+    },
+    {
+      "t_ms": 2849,
+      "text": "Label(\"T"
+    },
+    {
+      "t_ms": 2866,
+      "text": "hreads\")], \"col\", 0, "
+    },
+    {
+      "t_ms": 2898,
+      "text": "null, null, null, fal"
+    },
+    {
+      "t_ms": 2955,
+      "text": "se, 70), "
+    },
+    {
+      "t_ms": 2990,
+      "text": "Box([Label(\"Mem"
+    },
+    {
+      "t_ms": 3027,
+      "text": "ory\")], \"col\""
+    },
+    {
+      "t_ms": 3052,
+      "text": ", 0, null, null, null"
+    },
+    {
+      "t_ms": 3084,
+      "text": ", false, 100), "
+    },
+    {
+      "t_ms": 3124,
+      "text": "Box([La"
+    },
+    {
+      "t_ms": 3193,
+      "text": "bel(\""
+    },
+    {
+      "t_ms": 3234,
+      "text": "CPU\")], \"col\", 0, null,"
+    },
+    {
+      "t_ms": 3284,
+      "text": " null, null, false, 7"
+    },
+    {
+      "t_ms": 3320,
+      "text": "0)]"
+    },
+    {
+      "t_ms": 3369,
+      "text": ", 2, \"cente"
+    },
+    {
+      "t_ms": 3409,
+      "text": "r\")\nr"
+    },
+    {
+      "t_ms": 3464,
+      "text": "ows = @E"
+    },
+    {
+      "t_ms": 3518,
+      "text": "ach(procs.rows,"
+    },
+    {
+      "t_ms": 3545,
+      "text": " \"p\", R"
+    },
+    {
+      "t_ms": 3563,
+      "text": "ow([Box([Text(p."
+    },
+    {
+      "t_ms": 3581,
+      "text": "na"
+    },
+    {
+      "t_ms": 3614,
+      "text": "me, \"sm\", null, \"semibol"
+    },
+    {
+      "t_ms": 3671,
+      "text": "d\""
+    },
+    {
+      "t_ms": 3726,
+      "text": "),"
+    },
+    {
+      "t_ms": 3767,
+      "text": " Capt"
+    },
+    {
+      "t_ms": 3785,
+      "text": "ion(\"PID \" + p.pid)"
+    },
+    {
+      "t_ms": 3801,
+      "text": "], \"col\", "
+    },
+    {
+      "t_ms": 3860,
+      "text": "0, null, nu"
+    },
+    {
+      "t_ms": 3893,
+      "text": "ll, null, false, n"
+    },
+    {
+      "t_ms": 3909,
+      "text": "ull, null, 1), B"
+    },
+    {
+      "t_ms": 3942,
+      "text": "ox([Badge(p.stateLab"
+    },
+    {
+      "t_ms": 3992,
+      "text": "el, p.state == \"R\" ? \"su"
+    },
+    {
+      "t_ms": 4061,
+      "text": "ccess\""
+    },
+    {
+      "t_ms": 4087,
+      "text": " : p.state == \"D\" ? \"w"
+    },
+    {
+      "t_ms": 4132,
+      "text": "arning\""
+    },
+    {
+      "t_ms": 4160,
+      "text": " : p.state == \"Z\" ?"
+    },
+    {
+      "t_ms": 4216,
+      "text": " \"danger\" : \"neu"
+    },
+    {
+      "t_ms": 4232,
+      "text": "tral"
+    },
+    {
+      "t_ms": 4280,
+      "text": "\")], \"col\", 0"
+    },
+    {
+      "t_ms": 4329,
+      "text": ", null, null, null, f"
+    },
+    {
+      "t_ms": 4382,
+      "text": "alse, 1"
+    },
+    {
+      "t_ms": 4426,
+      "text": "00), Box([Text(p.t"
+    },
+    {
+      "t_ms": 4453,
+      "text": "hreads + \"\", \"sm\", n"
+    },
+    {
+      "t_ms": 4514,
+      "text": "ull, n"
+    },
+    {
+      "t_ms": 4534,
+      "text": "ull, false, false, t"
+    },
+    {
+      "t_ms": 4567,
+      "text": "rue)], \"col\", 0, nu"
+    },
+    {
+      "t_ms": 4599,
+      "text": "ll, null, n"
+    },
+    {
+      "t_ms": 4658,
+      "text": "ull, fals"
+    },
+    {
+      "t_ms": 4723,
+      "text": "e, 70), Box"
+    },
+    {
+      "t_ms": 4755,
+      "text": "([Text"
+    },
+    {
+      "t_ms": 4814,
+      "text": "(p.rss, \"sm\", "
+    },
+    {
+      "t_ms": 4848,
+      "text": "null,"
+    },
+    {
+      "t_ms": 4916,
+      "text": " null, false, false"
+    },
+    {
+      "t_ms": 4955,
+      "text": ", true)], \"col\", 0, null"
+    },
+    {
+      "t_ms": 4987,
+      "text": ", null, null, false"
+    },
+    {
+      "t_ms": 5028,
+      "text": ", 1"
+    },
+    {
+      "t_ms": 5056,
+      "text": "00"
+    },
+    {
+      "t_ms": 5085,
+      "text": "), Box([Text("
+    },
+    {
+      "t_ms": 5102,
+      "text": "p.cp"
+    },
+    {
+      "t_ms": 5148,
+      "text": "uLabel, \"sm\", nu"
+    },
+    {
+      "t_ms": 5189,
+      "text": "ll, null, false, false, "
+    },
+    {
+      "t_ms": 5240,
+      "text": "true)],"
+    },
+    {
+      "t_ms": 5308,
+      "text": " \"c"
+    },
+    {
+      "t_ms": 5325,
+      "text": "ol\", 0, null, null, n"
+    },
+    {
+      "t_ms": 5368,
+      "text": "ull, false,"
+    },
+    {
+      "t_ms": 5396,
+      "text": " 70)], 2, \"center\"))\n"
+    }
+  ],
+  "final_sha256": "2b86a5d3f9c3653f5ce3c8cd0775eba2ba1c7c686de4a03bd53fbc98b1f810fd"
+}

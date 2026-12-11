@@ -1,0 +1,60 @@
+{
+  "tools": [
+    {
+      "name": "odd_tool",
+      "description": "",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "2": {
+            "type": "boolean"
+          },
+          "10": {
+            "type": "number"
+          },
+          "b": {
+            "type": "string"
+          },
+          "a": {
+            "type": "string",
+            "enum": [
+              "x",
+              1,
+              2.5,
+              true,
+              null
+            ]
+          },
+          "__proto__": {
+            "type": "string"
+          }
+        },
+        "required": "b"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "1": {
+            "type": "integer"
+          },
+          "z": {
+            "type": "array",
+            "items": false
+          },
+          "__proto__": {
+            "type": "string"
+          },
+          "q\"uote": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "name_only"
+    },
+    "bare_tool"
+  ],
+  "examples": [],
+  "additionalRules": []
+}

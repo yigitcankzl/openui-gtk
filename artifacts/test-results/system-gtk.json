@@ -1,0 +1,124 @@
+{
+  "suite": "system-gtk",
+  "display": ":99",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 19,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "provenance": "authored fixture",
+    "programs": [
+      "overview",
+      "processes",
+      "storage"
+    ],
+    "screenshots": [
+      "artifacts/screenshots/system/overview.png",
+      "artifacts/screenshots/system/processes.png",
+      "artifacts/screenshots/system/storage.png"
+    ],
+    "expected": {
+      "cores": 16,
+      "memTotalBytes": 15901626368,
+      "blockMounts": 2
+    }
+  },
+  "checks": [
+    {
+      "check": "overview: program sets and every query resolves",
+      "status": "PASS",
+      "detail": "queries=[\"sys\", \"cpu\", \"mem\"]"
+    },
+    {
+      "check": "overview: zero diagnostics after the queries resolve",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "overview: shows the real core count and memory total (no host name)",
+      "status": "PASS",
+      "detail": "want \"16 logical cores\" and \"of 14.8 GiB\""
+    },
+    {
+      "check": "overview: one per-core cell per logical core",
+      "status": "PASS",
+      "detail": "16"
+    },
+    {
+      "check": "overview: captured artifacts/screenshots/system/overview.png (Overview)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "processes: program sets and every query resolves",
+      "status": "PASS",
+      "detail": "queries=[\"procs\"]"
+    },
+    {
+      "check": "processes: zero diagnostics after the queries resolve",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "processes: the default limit shows 15 rows",
+      "status": "PASS",
+      "detail": "rows=15"
+    },
+    {
+      "check": "processes: typing a search re-queries and finds this test process",
+      "status": "PASS",
+      "detail": "search=\"system_gtk-2949\" want \"PID 1758686\", rows=1 diags=[]"
+    },
+    {
+      "check": "processes: captured artifacts/screenshots/system/processes.png (Processes)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "storage: program sets and every query resolves",
+      "status": "PASS",
+      "detail": "queries=[\"disks\", \"mem\"]"
+    },
+    {
+      "check": "storage: zero diagnostics after the queries resolve",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "storage: one card per real mounted block file system, root included",
+      "status": "PASS",
+      "detail": "want \"2 file systems\", mounts=[\"/\", \"/boot/efi\"]"
+    },
+    {
+      "check": "storage: captured artifacts/screenshots/system/storage.png (Storage)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "mutation calling system_overview is refused with tool-not-allowed",
+      "status": "PASS",
+      "detail": "[\"tool-not-allowed: Tool `system_overview` may not be called from a Mutation; it was not run.\"]"
+    },
+    {
+      "check": "mutation calling cpu_usage is refused with tool-not-allowed",
+      "status": "PASS",
+      "detail": "[\"tool-not-allowed: Tool `cpu_usage` may not be called from a Mutation; it was not run.\"]"
+    },
+    {
+      "check": "mutation calling memory is refused with tool-not-allowed",
+      "status": "PASS",
+      "detail": "[\"tool-not-allowed: Tool `memory` may not be called from a Mutation; it was not run.\"]"
+    },
+    {
+      "check": "mutation calling disks is refused with tool-not-allowed",
+      "status": "PASS",
+      "detail": "[\"tool-not-allowed: Tool `disks` may not be called from a Mutation; it was not run.\"]"
+    },
+    {
+      "check": "mutation calling processes is refused with tool-not-allowed",
+      "status": "PASS",
+      "detail": "[\"tool-not-allowed: Tool `processes` may not be called from a Mutation; it was not run.\"]"
+    }
+  ]
+}

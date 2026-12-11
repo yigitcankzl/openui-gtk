@@ -61,6 +61,9 @@ impl SelectFactory {
             placeholder.set_text(text);
         }
         placeholder.set_visible(want == gtk::INVALID_LIST_POSITION);
+        // GTK 4.14 draws "(None)" in the button when nothing is selected; the placeholder
+        // overlay replaces it.
+        super::css::toggle_class(&dd, "openui-select-empty", want == gtk::INVALID_LIST_POSITION);
         if label_of(node).is_none() {
             dd.update_property(&[gtk::accessible::Property::Label(text)]);
         }

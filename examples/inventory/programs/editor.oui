@@ -1,0 +1,15 @@
+root = Col([header, Row([picker, detail], 4, "start"), history], 4)
+header = Row([Title("Item editor", "xl"), Spacer(), Badge("Writes to the demo database", "info", "database")], 3, "center")
+$sku = "TOO-105"
+$reorder = 20
+$location = ""
+all = Query("list_items", {status: "all", limit: 100}, {rows: []})
+item = Query("get_item", {sku: $sku}, {name: "", sku: "", category: "", location: "", on_hand: 0, reorder_level: 0, status_label: "", status_tone: "neutral", value_label: ""})
+picker = Box([Card([Title("Pick an item", "md"), Select($sku, @Each(all.rows, "r", {value: r.sku, label: r.name}), "Item"), Caption(@Count(all.rows) + " active items")], "soft", 3, 4)], "col", 0, null, null, null, false, null, null, 1)
+detail = Box([Card([Row([Col([Title(item.name, "lg"), Caption(item.sku + " · " + item.category)], 1), Spacer(), Badge(item.status_label, item.status_tone)], 2, "center"), stats, Divider(), Form([Slider($reorder, 0, 200, 5, "New reorder level", " units"), Input($location, "New bin location", "text", item.location, {maxLength: 12}), Row([Button("Save changes", Action([@Run(save), @Run(item), @Run(movements)]), "solid", "primary", "md", "check"), Button("Discontinue", Action([@Run(discontinue), @Run(all), @Run(item), @Run(movements)]), "soft", "danger", "md", "trash-2")], 2)]), outcome], "outline", 3, 5)], "col", 0, null, null, null, false, null, null, 2)
+stats = Grid([Box([Caption("On hand"), Text(item.on_hand + " units", "md", null, "semibold")], "col", 1, 3, "surface", "md"), Box([Caption("Reorder at"), Text(item.reorder_level + " units", "md", null, "semibold")], "col", 1, 3, "surface", "md"), Box([Caption("Bin"), Text(item.location, "md", null, "semibold")], "col", 1, 3, "surface", "md"), Box([Caption("Stock value"), Text(item.value_label, "md", null, "semibold")], "col", 1, 3, "surface", "md")], 4, 120, 2)
+save = Mutation("update_item", {sku: $sku, reorder_level: $reorder, location: $location})
+discontinue = Mutation("discontinue_item", {sku: $sku})
+outcome = discontinue.status == "error" ? Text(discontinue.error, "sm", "danger") : discontinue.status == "success" ? Text(discontinue.data.name + " discontinued, " + discontinue.data.written_off + " units written off", "sm", "warning") : save.status == "success" ? Text("Saved. Reorder level is now " + save.data.reorder_level + ", bin " + save.data.location + ".", "sm", "success") : save.status == "error" ? Text(save.error, "sm", "danger") : Caption("Discontinuing asks for confirmation first.")
+movements = Query("recent_movements", {limit: 6}, {rows: []})
+history = Card([Title("Recent movements", "md"), List(@Each(movements.rows, "m", ListItem(m.name + " (" + m.sku + ")", m.reason + " · " + (m.delta > 0 ? "+" : "") + m.delta + " · " + m.at)), "none", true)], "outline", 2, 4)

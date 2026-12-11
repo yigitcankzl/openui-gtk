@@ -1,0 +1,13 @@
+$search = ""
+$sort = "memory"
+$limit = 15
+procs = Query("processes", {search: $search, sort: $sort, limit: $limit}, {available: false, note: "Loading processes", sampledSince: "", total: 0, matched: 0, rows: []}, 3)
+root = Col([header, controls, list, Caption(procs.note)], 3)
+header = Row([Title("Processes", "xl"), Spacer(), Badge(procs.matched + " of " + procs.total + " match", "info", "search")], 3, "center")
+controls = Card([Row([search, sort], 3, "end"), limit], "soft", 3, 3)
+search = Box([Input($search, "Search by command name", "text", "e.g. bash")], "col", 0, null, null, null, false, null, null, 1)
+sort = SegmentedControl($sort, [{value: "memory", label: "Memory"}, {value: "cpu", label: "CPU"}, {value: "name", label: "Name"}])
+limit = Slider($limit, 5, 50, 5, "Rows shown")
+list = Card([head, Divider(), Col(rows, 1)], "outline", 2, 3)
+head = Row([Box([Label("Command")], "col", 0, null, null, null, false, null, null, 1), Box([Label("State")], "col", 0, null, null, null, false, 100), Box([Label("Threads")], "col", 0, null, null, null, false, 70), Box([Label("Memory")], "col", 0, null, null, null, false, 100), Box([Label("CPU")], "col", 0, null, null, null, false, 70)], 2, "center")
+rows = @Each(procs.rows, "p", Row([Box([Text(p.name, "sm", null, "semibold"), Caption("PID " + p.pid)], "col", 0, null, null, null, false, null, null, 1), Box([Badge(p.stateLabel, p.state == "R" ? "success" : p.state == "D" ? "warning" : p.state == "Z" ? "danger" : "neutral")], "col", 0, null, null, null, false, 100), Box([Text(p.threads + "", "sm", null, null, false, false, true)], "col", 0, null, null, null, false, 70), Box([Text(p.rss, "sm", null, null, false, false, true)], "col", 0, null, null, null, false, 100), Box([Text(p.cpuLabel, "sm", null, null, false, false, true)], "col", 0, null, null, null, false, 70)], 2, "center"))

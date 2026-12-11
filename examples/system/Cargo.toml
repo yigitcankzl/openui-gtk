@@ -1,0 +1,19 @@
+[package]
+name = "system"
+description = "Read-only system inspector: /proc tools and authored OpenUI Lang programs for openui-gtk."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openui-gtk = { path = "../../crates/openui-gtk" }
+gtk.workspace = true
+serde_json.workspace = true
+libc = "0.2"
+
+# GTK must run on the main thread, so the GTK suite has its own `main`.
+[[test]]
+name = "system_gtk"
+harness = false
