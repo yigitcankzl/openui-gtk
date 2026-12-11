@@ -766,7 +766,7 @@ fn buttons(r: &mut Report, win: &gtk::Window) {
     let s = Scene::new(
         win,
         r#"$c = 0
-root = Col([b1, b2, b3, b4, ib, ib2, pr, pr2])
+root = Col([b1, b2, b3, b4, ib, ib2, pr, pr2, pr3, pr4, pr5])
 b1 = Button("Save", null, "solid", "primary", "lg", "check")
 b2 = Button("Delete", @Set($c, $c + 1), "outline", "danger", "sm", null, false, true)
 b3 = Button("Off", @Set($c, 100), "soft", null, null, null, true)
@@ -775,6 +775,9 @@ ib = IconButton("plus", @Set($c, $c + 1), "Add one")
 ib2 = IconButton("nonexistent-icon", null, "Mystery")
 pr = Pressable([Text("Tile A"), Text("12 items")], @ToAssistant("picked"), true, 2, "info", "lg")
 pr2 = Pressable([Text("Tile B")])
+pr3 = Pressable([Text("Swatch")], null, false, 1, "rgb(253, 230, 138)", 20)
+pr4 = Pressable([Text("Dark")], null, false, 1, "rgb(20, 30, 60)", "18px")
+pr5 = Pressable([Text("Bad")], null, false, 1, "red; } * { color: red", "1e9; }")
 "#,
     );
     let b = |id: &str| s.w(id).downcast::<gtk::Button>().unwrap();
@@ -844,6 +847,30 @@ pr2 = Pressable([Text("Tile B")])
             && inner.margin_top() == 8
             && s.events.borrow().last().is_some_and(|e| e.message == "picked"),
         format!("{:?}", pr.css_classes()),
+    );
+    let (pr3, pr4, pr5) = (b("pr3"), b("pr4"), b("pr5"));
+    let ink = |w: &gtk::Button| {
+        let c = w.color();
+        (c.red() + c.green() + c.blue()) / 3.0
+    };
+    r.check(
+        "Pressable: a CSS color background and a numeric radius become generated rules, with readable ink",
+        pr3.has_css_class("openui-raw-bg-fde68aff")
+            && pr3.has_css_class("openui-raw-radius-20")
+            && pr3.has_css_class("openui-on-light")
+            && ink(&pr3) < 0.2
+            && pr4.has_css_class("openui-raw-bg-141e3cff")
+            && pr4.has_css_class("openui-raw-radius-18")
+            && pr4.has_css_class("openui-on-dark")
+            && ink(&pr4) > 0.8,
+        format!("{:?} {:?} ink {} {}", pr3.css_classes(), pr4.css_classes(), ink(&pr3), ink(&pr4)),
+    );
+    r.check(
+        "Pressable: text that is not a color or a length adds no class (no model text reaches CSS)",
+        !pr5.css_classes()
+            .iter()
+            .any(|c| c.starts_with("openui-raw-") || c.starts_with("openui-bg-") || c.starts_with("openui-radius-")),
+        format!("{:?}", pr5.css_classes()),
     );
 }
 

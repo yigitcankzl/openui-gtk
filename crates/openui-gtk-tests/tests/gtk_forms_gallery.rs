@@ -48,7 +48,7 @@ budget = Slider($budget, 0, 5000, 100, "Monthly budget", "$")
 notify = Checkbox($notify, "Email me a weekly summary")
 timer = Card([Title("Focus timer", "md"), Timer($left, "Deep work")], "outline", 3, 5)
 actions = Card([Title("Actions", "md"), buttons], "outline", 3, 5)
-buttons = Col([Row([Button("Save", null, "solid", "success", "sm", "check"), Button("Outline", null, "outline"), Button("Soft", null, "soft"), Button("Delete", null, "soft", "danger", "sm", "trash-2"), Button("Off", null, "solid", null, null, null, true)], 2, "center", "start", true), Row([IconButton("plus", @Set($left, $left + 60), "Add a minute"), IconButton("settings", @Set($left, 300), "Settings", "ghost"), IconButton("heart", @Set($left, 0), "Like", "solid"), Pressable([Title("12", "md"), Text("open tasks", "sm")], @Set($view, "day"), true, 3, "info", "lg"), Pressable([Title("3", "md"), Text("reviews", "sm")], @Set($view, "month"), false, 3, "surface", "lg")], 3, "center")], 3)
+buttons = Col([Row([Button("Save", null, "solid", "success", "sm", "check"), Button("Outline", null, "outline"), Button("Soft", null, "soft"), Button("Delete", null, "soft", "danger", "sm", "trash-2"), Button("Off", null, "solid", null, null, null, true)], 2, "center", "start", true), Row([IconButton("plus", @Set($left, $left + 60), "Add a minute"), IconButton("settings", @Set($left, 300), "Settings", "ghost"), IconButton("heart", @Set($left, 0), "Like", "solid"), Pressable([Title("12", "md"), Text("open tasks", "sm")], @Set($view, "day"), true, 3, "info", "lg"), Pressable([Title("3", "md"), Text("reviews", "sm")], @Set($view, "month"), false, 3, "rgb(253, 230, 138)", 20)], 3, "center")], 3)
 "#;
 
 fn main() {

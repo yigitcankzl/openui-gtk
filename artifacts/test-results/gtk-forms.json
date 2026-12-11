@@ -1,9 +1,9 @@
 {
   "suite": "gtk-forms",
-  "display": ":99",
+  "display": ":101",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
-  "passed": 95,
+  "passed": 97,
   "failed": 0,
   "skipped": 0,
   "extra": {
@@ -364,6 +364,16 @@
       "check": "Pressable: selected/background/radius/padding styling and its plan runs",
       "status": "PASS",
       "detail": "[\"openui-radius-lg\", \"openui-pressable\", \"openui-selected\", \"openui-node\", \"openui-bg-info\"]"
+    },
+    {
+      "check": "Pressable: a CSS color background and a numeric radius become generated rules, with readable ink",
+      "status": "PASS",
+      "detail": "[\"openui-on-light\", \"openui-pressable\", \"openui-node\", \"openui-raw-bg-fde68aff\", \"openui-raw-radius-20\"] [\"openui-on-dark\", \"openui-pressable\", \"openui-node\", \"openui-raw-bg-141e3cff\", \"openui-raw-radius-18\"] ink 0.050980393 1"
+    },
+    {
+      "check": "Pressable: text that is not a color or a length adds no class (no model text reaches CSS)",
+      "status": "PASS",
+      "detail": "[\"openui-pressable\", \"openui-node\"]"
     },
     {
       "check": "Streaming: action controls are disabled and refuse actions; no speculative mutation",

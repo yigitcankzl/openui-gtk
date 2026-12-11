@@ -30,9 +30,9 @@
     "builtin_actions": 5,
     "reserved_forms": 3,
     "status_counts": {
-      "full": 125,
+      "full": 126,
       "missing": 2,
-      "partial": 6
+      "partial": 5
     }
   },
   "components": [
@@ -1477,13 +1477,13 @@
       "root": false,
       "signature": "Pressable(children: Node[], action?: ActionExpression, selected?: boolean, padding?: number, background?: Color, radius?: Radius)",
       "description": "Makes any content clickable, such as a tile or a swatch. Needs an action.",
-      "status": "partial",
+      "status": "full",
       "native_widget": "GtkButton with a vertical Box of the child nodes",
       "tests": [
-        "crates/openui-gtk-tests/tests/gtk_forms.rs",
-        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+        "crates/openui-gtk-tests/tests/gtk_forms.rs (tokens, CSS color and numeric radius as generated rules with readable ink, rejected CSS-like text adds no class, selected, padding, action)",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs (screenshots forms/gallery-light, gallery-dark: token and CSS-color tiles)"
       ],
-      "notes": "background accepts the library color tokens only (free CSS colors are ignored by design); a numeric radius maps to the nearest radius token.",
+      "notes": "background takes the library color tokens or a CSS color (hex, rgb/rgba, hsl, named) that is parsed into an RGBA and written by the renderer into a generated class (the model text never reaches CSS), with dark or light ink chosen for contrast; radius takes the tokens, a number of pixels or a CSS length, as Box does (upstream shares the bg/onColor/radius helpers between them).",
       "props": [
         {
           "name": "children",
@@ -1545,7 +1545,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "radius",
@@ -1557,7 +1557,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         }
       ]
     },
