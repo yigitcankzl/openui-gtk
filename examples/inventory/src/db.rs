@@ -382,7 +382,7 @@ fn money(v: f64) -> String {
     let whole = (cents / 100).to_string();
     let mut grouped = String::new();
     for (i, ch) in whole.chars().enumerate() {
-        if i > 0 && (whole.len() - i) % 3 == 0 {
+        if i > 0 && (whole.len() - i).is_multiple_of(3) {
             grouped.push(',');
         }
         grouped.push(ch);
@@ -512,7 +512,7 @@ fn seed_items() -> Vec<SeedItem> {
                 _ => reorder + 5 + next(180) as i64,
             };
             out.push(SeedItem {
-                sku: format!("{}-{:03}", &cat[..3].to_uppercase(), 101 + i),
+                sku: format!("{}-{:03}", cat[..3].to_uppercase(), 101 + i),
                 name: name.to_string(),
                 category: cat,
                 location: format!("{}{}-{:02}", ["A", "B"][(ci + i) % 2], 1 + ci, 1 + next(24)),
