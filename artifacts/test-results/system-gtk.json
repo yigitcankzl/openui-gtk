@@ -36,9 +36,9 @@
       "detail": "[]"
     },
     {
-      "check": "overview: shows the real core count, memory total and host name",
+      "check": "overview: shows the real core count and memory total (no host name)",
       "status": "PASS",
-      "detail": "want \"16 logical cores\", \"of 14.8 GiB\" and the host name"
+      "detail": "want \"16 logical cores\" and \"of 14.8 GiB\""
     },
     {
       "check": "overview: one per-core cell per logical core",
@@ -68,7 +68,7 @@
     {
       "check": "processes: typing a search re-queries and finds this test process",
       "status": "PASS",
-      "detail": "search=\"system_gtk-e36f\" want \"PID 1686008\", rows=1 diags=[]"
+      "detail": "search=\"system_gtk-2949\" want \"PID 1758686\", rows=1 diags=[]"
     },
     {
       "check": "processes: captured artifacts/screenshots/system/processes.png (Processes)",
