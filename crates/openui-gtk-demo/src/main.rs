@@ -5,8 +5,11 @@
 //! cargo run -p openui-gtk-demo -- --db FILE                      # another demo database
 //! cargo run -p openui-gtk-demo -- --screenshots DIR              # gallery pages as PNG
 //! cargo run -p openui-gtk-demo -- --workbench-screenshots DIR    # Workbench states as PNG
+//! cargo run -p openui-gtk-demo -- --export-screenshots DIR       # Export menu + runner window (Xvfb)
 //! cargo run -p openui-gtk-demo -- --author-recordings recordings # rewrite the authored fixtures
 //! cargo run -p openui-gtk-demo -- --tour MARKERS [--size WxH]     # scripted demo tour (Xvfb, see scripts/capture-demo.sh)
+//! cargo run -p openui-gtk-demo -- --replay ID [--export-oui FILE] [--export-app DIR] [--dump-tree FILE]
+//!                                                  # headless export after a replay (Xvfb)
 //! ```
 //!
 //! Live mode reads `OPENUI_MODEL`, `OPENAI_BASE_URL` and `OPENAI_API_KEY` from the
@@ -17,7 +20,7 @@ use std::time::Duration;
 
 use adw::prelude::*;
 use openui_gtk::{Library, Theme};
-use openui_gtk_demo::{chrome, gallery, pump_until, recordings, save_png, shots, tour, workbench};
+use openui_gtk_demo::{chrome, export, gallery, pump_until, recordings, save_png, shots, tour, workbench};
 
 fn arg_value(args: &[String], flag: &str) -> Option<String> {
     args.iter().position(|a| a == flag).and_then(|i| args.get(i + 1)).cloned()
@@ -51,6 +54,9 @@ fn main() -> gtk::glib::ExitCode {
             PathBuf::from(arg_value(&args, "--screenshots").unwrap_or_else(|| "artifacts/screenshots/gallery".into()));
         return screenshots(&dir, arg_value(&args, "--only").as_deref());
     }
+    if let Some(dir) = arg_value(&args, "--export-screenshots") {
+        return shots::export_shots(Path::new(&dir), &db_path(&args));
+    }
     if let Some(dir) = arg_value(&args, "--workbench-screenshots") {
         return shots::run(Path::new(&dir), &db_path(&args));
     }
@@ -59,6 +65,15 @@ fn main() -> gtk::glib::ExitCode {
             .and_then(|s| s.split_once('x').and_then(|(w, h)| Some((w.parse().ok()?, h.parse().ok()?))))
             .unwrap_or((1920, 980));
         return tour::run(Path::new(&markers), &db_path(&args), w, h);
+    }
+    if let Some(replay) = arg_value(&args, "--replay") {
+        let opts = export::CliExport {
+            replay,
+            oui: arg_value(&args, "--export-oui").map(PathBuf::from),
+            app: arg_value(&args, "--export-app").map(PathBuf::from),
+            tree: arg_value(&args, "--dump-tree").map(PathBuf::from),
+        };
+        return export::run_cli(&db_path(&args), &opts);
     }
     let db = db_path(&args);
     let app = adw::Application::builder().application_id("dev.openui.gtk.Workbench").build();
