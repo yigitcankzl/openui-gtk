@@ -59,7 +59,7 @@
     {
       "check": "Export as Rust app writes Cargo.toml, src/main.rs, src/tools.rs, README.md and refuses a non-empty folder",
       "status": "PASS",
-      "detail": "Err(\"/tmp/openui-export-gtk-2582969/inventory-restock-app exists and is not empty; choose a new folder\")"
+      "detail": "Err(\"/tmp/openui-export-gtk-2657772/inventory-restock-app exists and is not empty; choose a new folder\")"
     },
     {
       "check": "CLI --replay triage-board --export-oui --export-app --dump-tree: exit 0, same program, same tree",
@@ -79,7 +79,7 @@
     {
       "check": "inventory restock app: cargo build --offline of the generated project succeeds with no warnings",
       "status": "PASS",
-      "detail": "25.4 s"
+      "detail": "0.9 s"
     },
     {
       "check": "inventory restock app --check: window mapped with its title, root widget is the OpenUiView, root component Col, every tool registered (no error diagnostics)",
@@ -94,7 +94,7 @@
     {
       "check": "triage board app: cargo build --offline of the generated project succeeds with no warnings",
       "status": "PASS",
-      "detail": "0.9 s"
+      "detail": "0.8 s"
     },
     {
       "check": "triage board app --check: window mapped with its title, root widget is the OpenUiView, root component Col, every tool registered (no error diagnostics)",

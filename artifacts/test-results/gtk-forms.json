@@ -1,6 +1,6 @@
 {
   "suite": "gtk-forms",
-  "display": ":99",
+  "display": ":101",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
   "passed": 97,

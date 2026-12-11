@@ -1,6 +1,6 @@
 {
   "suite": "gtk-stream",
-  "display": ":99",
+  "display": ":101",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
   "passed": 51,
@@ -13,29 +13,29 @@
       "bytes": 109573,
       "chunks": 27,
       "renders_while_streaming": 8,
-      "max_main_thread_flush_ms": 278.716,
+      "max_main_thread_flush_ms": 262.16,
       "flush_ms_all": [
-        1.199,
-        27.134,
-        21.601,
-        38.991,
-        103.676,
-        81.845,
-        278.716,
-        274.534,
-        42.705
+        1.271,
+        27.765,
+        20.787,
+        33.432,
+        92.109,
+        85.842,
+        262.16,
+        232.952,
+        28.181
       ],
       "finish": {
         "runtime_finalize_ms": 0.017,
-        "tree_build_ms": 27.636,
-        "gtk_apply_ms": 15.052,
+        "tree_build_ms": 20.403,
+        "gtk_apply_ms": 7.761,
         "created": 0,
         "updated": 0,
         "reused": 3998,
         "skipped": 3998
       },
-      "total_settle_ms": 1637.662331,
-      "batch_set_program_and_flush_ms": 326.05186000000003,
+      "total_settle_ms": 1481.002701,
+      "batch_set_program_and_flush_ms": 302.001736,
       "label": "debug build (test profile), Xvfb + Cairo renderer; release numbers are in docs/BENCH.md"
     },
     "gtk_fuzz_subset": {
@@ -49,9 +49,9 @@
       "widgets_tracked": 2160,
       "widgets_alive_after": 0,
       "counters_after": "Counters { live_sessions: 0, scheduled_renders: 0, wake_timers: 0, timer_sources: 0, child_moves: 12376 }",
-      "rss_kib_first10_avg": 250320.0,
-      "rss_kib_last10_avg": 250320.0,
-      "rss_growth_kib_per_cycle": 0.0,
+      "rss_kib_first10_avg": 250592.8,
+      "rss_kib_last10_avg": 250596.0,
+      "rss_growth_kib_per_cycle": 0.029090909091014923,
       "note": "RSS is reported only as context; the leak checks are the instance counts and weak references"
     }
   },
@@ -69,17 +69,17 @@
     {
       "check": "scheduler: fast chunks render at most once per 16.7 ms frame",
       "status": "PASS",
-      "detail": "99 chunks over 546 ms → 22 renders (bound 34), min gap 17.2 ms"
+      "detail": "99 chunks over 547 ms → 19 renders (bound 34), min gap 17.6 ms"
     },
     {
       "check": "scheduler: ordered stream generations (sequence never decreases, last = all chunks)",
       "status": "PASS",
-      "detail": "sequences [1, 5, 9, 16, 23, 30, 36, 39, 43, 47, 50, 57, 64, 67, 74, 80, 83, 87, 90, 93, 97, 99], stream 99"
+      "detail": "sequences [1, 5, 9, 16, 23, 30, 36, 42, 49, 52, 59, 65, 71, 74, 77, 80, 87, 93, 99], stream 99"
     },
     {
       "check": "scheduler: the first useful widget does not wait for the stream to end",
       "status": "PASS",
-      "detail": "first render creating content: Some(5) of 22"
+      "detail": "first render creating content: Some(5) of 19"
     },
     {
       "check": "scheduler: finish flushes at the next idle (no frame wait) with every chunk",
@@ -109,12 +109,12 @@
     {
       "check": "change analysis: an unchanged sibling subtree is skipped as a whole",
       "status": "PASS",
-      "detail": "RenderStats { created: 0, updated: 1, reused: 8, replaced: 0, disposed: 0, skipped: 6, parse_us: 269, build_us: 68, apply_us: 98, sequence: 0 }"
+      "detail": "RenderStats { created: 0, updated: 1, reused: 8, replaced: 0, disposed: 0, skipped: 6, parse_us: 283, build_us: 83, apply_us: 108, sequence: 0 }"
     },
     {
       "check": "change analysis: an identical program touches no widget",
       "status": "PASS",
-      "detail": "RenderStats { created: 0, updated: 0, reused: 9, replaced: 0, disposed: 0, skipped: 9, parse_us: 165, build_us: 53, apply_us: 22, sequence: 0 }, mounted 9"
+      "detail": "RenderStats { created: 0, updated: 0, reused: 9, replaced: 0, disposed: 0, skipped: 9, parse_us: 153, build_us: 42, apply_us: 22, sequence: 0 }, mounted 9"
     },
     {
       "check": "reorder: rotating five children moves exactly one widget and keeps all instances",
@@ -284,12 +284,12 @@
     {
       "check": "stress 2000 statements: finish reuses the streamed widgets (no full rebuild)",
       "status": "PASS",
-      "detail": "finish pass RenderStats { created: 0, updated: 0, reused: 3998, replaced: 0, disposed: 0, skipped: 3998, parse_us: 17, build_us: 27636, apply_us: 15052, sequence: 27 }"
+      "detail": "finish pass RenderStats { created: 0, updated: 0, reused: 3998, replaced: 0, disposed: 0, skipped: 3998, parse_us: 17, build_us: 20403, apply_us: 7761, sequence: 27 }"
     },
     {
       "check": "stress 2000 statements: main-thread flush times measured (target 16.7 ms is reported, not asserted)",
       "status": "PASS",
-      "detail": "max flush 278.7 ms over 9 renders; finish: finalize 0.0 ms, build 27.6 ms, apply 15.1 ms"
+      "detail": "max flush 262.2 ms over 9 renders; finish: finalize 0.0 ms, build 20.4 ms, apply 7.8 ms"
     },
     {
       "check": "GTK-integrated stream fuzz subset: 249 seeded runs through real widgets equal batch",

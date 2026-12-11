@@ -1,0 +1,148 @@
+{
+  "suite": "mcp-protocol",
+  "passed": 28,
+  "failed": 0,
+  "skipped": 0,
+  "checks": [
+    {
+      "check": "initialize: handshake with a fake server, version negotiated, serverInfo kept",
+      "status": "PASS",
+      "detail": "None"
+    },
+    {
+      "check": "tools/list follows nextCursor (two pages) and keeps schemas and annotations",
+      "status": "PASS",
+      "detail": "[\"echo\", \"text_json\", \"plain\", \"fail\", \"rpc_error\", \"slow\", \"crash\", \"garbage\", \"huge\", \"notify\", \"env\", \"cancelled_ids\", \"wipe_cache\", \"zap\", \"delete_thing\", \"refresh_feed\"]"
+    },
+    {
+      "check": "tools/call: structuredContent is preferred over text",
+      "status": "PASS",
+      "detail": "Ok(Object {\"echo\": Object {\"x\": Number(7)}})"
+    },
+    {
+      "check": "tools/call: a single JSON text content is parsed",
+      "status": "PASS",
+      "detail": "Ok(Object {\"rows\": Array [Number(1), Number(2), Number(3)]})"
+    },
+    {
+      "check": "tools/call: other text is passed as a string",
+      "status": "PASS",
+      "detail": "Ok(String(\"just words\"))"
+    },
+    {
+      "check": "tools/call: isError becomes an mcp-tool-error with the tool's message",
+      "status": "PASS",
+      "detail": "Err(McpError { code: \"mcp-tool-error\", message: \"quantity out of range\" })"
+    },
+    {
+      "check": "a JSON-RPC error answer becomes mcp-error with code and message",
+      "status": "PASS",
+      "detail": "Err(McpError { code: \"mcp-error\", message: \"Unknown tool: rpc_error (JSON-RPC -32602)\" })"
+    },
+    {
+      "check": "answers out of order are matched to their requests by id",
+      "status": "PASS",
+      "detail": "Ok(\"echo\") Ok((\"slow\", Ok(Object {\"slept\": Number(300)})))"
+    },
+    {
+      "check": "malformed stdout lines are skipped and counted; the next answer still arrives",
+      "status": "PASS",
+      "detail": "Ok(Object {\"after_garbage\": Bool(true)}) ClientStats { malformed_lines: 0, oversize_messages: 0, notifications: 0, server_requests: 0, late_answers: 0 } -> ClientStats { malformed_lines: 3, oversize_messages: 0, notifications: 0, server_requests: 0, late_answers: 0 }"
+    },
+    {
+      "check": "server notifications are counted; server ping is answered and other requests get method-not-found",
+      "status": "PASS",
+      "detail": "Ok(Object {\"ping_ok\": Bool(true), \"roots_error\": Number(-32601)}) ClientStats { malformed_lines: 3, oversize_messages: 0, notifications: 2, server_requests: 2, late_answers: 0 }"
+    },
+    {
+      "check": "a timed-out call fails with mcp-timeout, notifications/cancelled reaches the server, the late answer is dropped",
+      "status": "PASS",
+      "detail": "Err(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-5c62081584cbeba7 did not answer tools/call within 150ms\" }) after 150.248113ms; late true; cancelled ids {\"ids\":[13]}"
+    },
+    {
+      "check": "cancel(): the callback never runs and the server is told which request was cancelled",
+      "status": "PASS",
+      "detail": "id 15; server saw {\"ids\":[13,15]}"
+    },
+    {
+      "check": "the server gets a cleared environment: the default set plus --mcp-env keys only",
+      "status": "PASS",
+      "detail": "[\"HOME\", \"LOGNAME\", \"OPENUI_MCP_TEST_TOKEN\", \"PATH\", \"SHELL\", \"TERM\", \"USER\"]"
+    },
+    {
+      "check": "values of passed variables are redacted in the kept stderr lines and in SDK redaction",
+      "status": "PASS",
+      "detail": "fake: my token is [REDACTED]"
+    },
+    {
+      "check": "shutdown closes stdin and the server process exits; later calls fail at once",
+      "status": "PASS",
+      "detail": "pid 2650381"
+    },
+    {
+      "check": "a server crash mid-call fails that call and every pending one with mcp-server-exited, quickly",
+      "status": "PASS",
+      "detail": "Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output (last stderr line: fake: crashing mid-call)\" }) / Ok(Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output (last stderr line: fake: crashing mid-call)\" }))"
+    },
+    {
+      "check": "after a crash new calls fail immediately",
+      "status": "PASS",
+      "detail": "Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output (last stderr line: fake: crashing mid-call)\" })"
+    },
+    {
+      "check": "an answer over the size limit fails its call with mcp-payload-too-large; the connection keeps working",
+      "status": "PASS",
+      "detail": "Err(McpError { code: \"mcp-payload-too-large\", message: \"MCP server mcp_protocol-5c62081584cbeba7 sent an answer over the 1048576-byte limit\" }) then Ok(Object {\"echo\": Object {\"x\": Number(2)}})"
+    },
+    {
+      "check": "a missing server program fails with mcp-spawn-failed",
+      "status": "PASS",
+      "detail": "Some(McpError { code: \"mcp-spawn-failed\", message: \"cannot start MCP server mcp-server (/nonexistent/mcp-server): No such file or directory (os error 2)\" })"
+    },
+    {
+      "check": "a server that exits at start fails the handshake with mcp-server-exited",
+      "status": "PASS",
+      "detail": "Some(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output (last stderr line: fake: cannot open my database)\" })"
+    },
+    {
+      "check": "a server that never answers initialize times out (connect timeout) and is stopped",
+      "status": "PASS",
+      "detail": "Some(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-5c62081584cbeba7 did not answer initialize within 300ms\" }) after 310.683343ms"
+    },
+    {
+      "check": "an unsupported protocol version or a server without tools fails with mcp-protocol",
+      "status": "PASS",
+      "detail": "Some(McpError { code: \"mcp-protocol\", message: \"MCP server mcp_protocol-5c62081584cbeba7 answered protocol version \\\"1999-01-01\\\"; supported: [\\\"2025-11-25\\\", \\\"2025-06-18\\\", \\\"2025-03-26\\\", \\\"2024-11-05\\\"]\" }) / Some(McpError { code: \"mcp-protocol\", message: \"MCP server mcp_protocol-5c62081584cbeba7 offers no tools\" })"
+    },
+    {
+      "check": "plan: only referenced tools that a server offers are bound (not_offered stays not provided)",
+      "status": "PASS",
+      "detail": "[\"echo\", \"wipe_cache\", \"zap\", \"delete_thing\", \"refresh_feed\"]"
+    },
+    {
+      "check": "plan: kinds follow the call sites and the server's inputSchema becomes the argument schema",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "plan: destructiveHint, or a destructive-looking name not marked read-only, needs confirmation",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "plan: --mcp-allow narrows the bound tools further",
+      "status": "PASS",
+      "detail": "[\"zap\"]"
+    },
+    {
+      "check": "plan: two servers offering a referenced tool is an error naming it; unreferenced overlaps are fine",
+      "status": "PASS",
+      "detail": "Err(\"tool \\\"echo\\\" is offered by more than one MCP server (mcp_protocol-5c62081584cbeba7, mcp_protocol-5c62081584cbeba7#2); the runner does not pick one. Remove one --mcp, or use --mcp-allow to leave the tool out\")"
+    },
+    {
+      "check": "connect: one failing server fails the whole --mcp setup with its error",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

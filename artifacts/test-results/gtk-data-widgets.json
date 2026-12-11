@@ -1,6 +1,6 @@
 {
   "suite": "gtk-data-widgets",
-  "display": ":101",
+  "display": ":99",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
   "passed": 44,
@@ -99,7 +99,7 @@
     {
       "check": "table: 10,000 rows are virtualized (cells built for at most 300 rows)",
       "status": "PASS",
-      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 296.341563ms"
+      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 291.986778ms"
     },
     {
       "check": "table: empty table shows its headers and 'No rows'",
@@ -224,7 +224,7 @@
     {
       "check": "image: with animations on the shimmer moves while loading and stops once loaded",
       "status": "PASS",
-      "detail": "Some(192754697033) Some(192754780368) after=Some(None) Some(\"Loaded\")"
+      "detail": "Some(196893722524) Some(196893789192) after=Some(None) Some(\"Loaded\")"
     }
   ],
   "screenshots": [
