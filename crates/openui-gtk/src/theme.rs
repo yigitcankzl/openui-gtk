@@ -313,6 +313,7 @@ S .openui-required { color: {danger}; font-weight: 700; }
 S .openui-field-error { color: {danger}; font-size: 0.86em; }
 S .openui-field-description { font-size: 0.86em; opacity: 0.7; }
 S .openui-placeholder { opacity: 0.55; }
+S dropdown.openui-select-empty > button > box > stack { opacity: 0; }
 S .openui-textarea { border-radius: 8px; border: 1px solid alpha(currentColor, 0.15); background: alpha(currentColor, 0.04); }
 S .openui-textarea textview, S .openui-textarea textview text { background: transparent; }
 S .openui-textarea.error { border-color: {danger}; }
