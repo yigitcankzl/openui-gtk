@@ -32,3 +32,10 @@ Third-party material in this repository
             Cole Bemis 2013-2026 (Feather)
    Full text: crates/openui-gtk/src/widgets/data/lucide.LICENSE
 
+
+5. Demo media (artifacts/demo/)
+   The demo video, GIF and frames are screen recordings of this project's Workbench. Captions
+   and cards are rendered with the DejaVu Sans font (Bitstream Vera license / public domain
+   changes; the font files are not redistributed). The recordings show the system's GTK and
+   libadwaita Adwaita style and cursor theme (LGPL-2.1-or-later / CC-BY-SA-3.0), which are not
+   redistributed either. The inventory data shown is synthetic (examples/inventory/src/db.rs).
