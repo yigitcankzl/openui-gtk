@@ -5,8 +5,10 @@
 //!   `queries_only`, so a `Mutation` can never call them.
 //! - Write tools (`restock_item`, `update_item`) are `mutations_only` with an argument schema;
 //!   each write is one SQLite transaction.
-//! - `discontinue_item` is destructive: it is wrapped in [`openui_gtk::with_confirmation`], so
-//!   the host asks a person first and a denial fails the mutation with `tool-denied`.
+//! - `discontinue_item` is [`ToolOptions::destructive`]: the view asks the host's confirm
+//!   handler ([`openui_gtk::OpenUiView::set_confirm_handler`]) before every call; with no
+//!   handler, or when the person declines, it never runs (`tool-confirmation-required` /
+//!   `tool-confirmation-denied`).
 //!
 //! The authored programs in [`PROGRAMS`] are hand-written fixtures (not model output) that a
 //! model could produce for the same request.
@@ -17,7 +19,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-use openui_gtk::{Confirmation, OpenUiView, ToolCall, ToolError, ToolOptions, ToolResponder, with_confirmation};
+use openui_gtk::{OpenUiView, ToolCall, ToolError, ToolOptions, ToolResponder};
 use serde_json::{Value, json};
 
 pub use db::{DbError, Filter, Inventory};
@@ -78,13 +80,9 @@ fn read() -> ToolOptions {
     ToolOptions::default().queries_only().with_timeout(Duration::from_secs(5))
 }
 
-/// Registers every inventory tool on `view`. `confirm` is asked before `discontinue_item`
-/// runs (approve or deny the [`Confirmation`]; dropping it denies).
-pub fn register_tools(
-    view: &OpenUiView,
-    db: &SharedInventory,
-    confirm: impl Fn(&ToolCall, Confirmation) + 'static,
-) -> openui_gtk::Result<()> {
+/// Registers every inventory tool on `view`. `discontinue_item` is destructive: set a
+/// confirm handler on the view (see [`confirmation_text`]) or every call is refused.
+pub fn register_tools(view: &OpenUiView, db: &SharedInventory) -> openui_gtk::Result<()> {
     let schemas = schemas();
     view.register_tool_with(
         "list_items",
@@ -134,16 +132,27 @@ pub fn register_tools(
         }),
         write().with_input_schema(schemas["update_item"].clone()),
     )?;
-    // No timeout: a person answers the confirmation.
+    // Destructive: the view asks its confirm handler first. The timeout starts after approval.
     view.register_tool_with(
         "discontinue_item",
-        with_confirmation(tool(db, |inv, a| inv.discontinue(text(a, "sku"))), confirm),
-        ToolOptions::default()
-            .mutations_only()
-            .with_max_concurrent(1)
-            .with_input_schema(schemas["discontinue_item"].clone()),
+        tool(db, |inv, a| inv.discontinue(text(a, "sku"))),
+        write().destructive().with_input_schema(schemas["discontinue_item"].clone()),
     )?;
     Ok(())
+}
+
+/// `(heading, body, approve label)` for a confirmation dialog about a destructive inventory
+/// tool call, or `None` when `tool` is not one of them.
+pub fn confirmation_text(tool: &str, args: &Value) -> Option<(String, String, String)> {
+    if tool != "discontinue_item" {
+        return None;
+    }
+    let sku = args.get("sku").and_then(Value::as_str).unwrap_or("this item");
+    Some((
+        format!("Discontinue {sku}?"),
+        "Its remaining stock is written off. This changes the demo database.".into(),
+        "Discontinue".into(),
+    ))
 }
 
 fn schemas() -> serde_json::Map<String, Value> {

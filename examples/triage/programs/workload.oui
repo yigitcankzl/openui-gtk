@@ -1,0 +1,13 @@
+root = Col([header, Grid([statusCard, priorityCard], 2, 320, 4), workloadCard, waitingCard], 4)
+header = Row([Col([Title("Team workload", "xl"), Caption("Open issues per person, status and priority")], 1), Spacer(), Badge(summary.totals.active + " active · " + summary.totals.closed + " closed", "info", "list-checks")], 3, "center")
+summary = Query("triage_summary", {}, {statuses: [], priorities: [], people: [], workload: [], totals: {active: 0, closed: 0, unassigned: 0}})
+statusCard = Card([Title("By status", "md"), Chart("donut", summary.statuses, "label", ["count"], "number")], "outline", 2, 4)
+priorityCard = Card([Title("Active by priority", "md"), Chart("bar", summary.priorities, "label", ["count"], "number", false, 290)], "outline", 2, 4)
+workloadCard = Card([Title("Open issues per person", "md"), Chart("bar", summary.workload, "name", ["Urgent or high", "Normal or low"], "number", true, 220)], "outline", 2, 4)
+$area = "all"
+$owner = "Avery"
+$pick = ""
+waiting = Query("list_issues", {status: "active", assignee: "unassigned", area: $area, limit: 20}, {rows: [], count: 0})
+waitingCard = Card([Row([Col([Title("Waiting for an owner", "md"), Caption(waiting.count + " unassigned")], 1), Box([Select($area, [{value: "all", label: "All areas"}, "Editor", "Sync", "Accounts", "Search", "Docs"], "Area")], "col", 0, null, null, null, false, 180), Box([Select($owner, @Each(summary.people, "p", {value: p.value, label: p.label}), "Assign to")], "col", 0, null, null, null, false, 200)], 3, "end"), Table(["Issue", "Title", "Area", "Priority", "Opened", ""], @Each(waiting.rows, "r", [r.id, r.title, r.area, Badge(r.priority_label, r.priority_tone), r.opened_label, Button("Assign", Action([@Set($pick, r.id), @Run(assign), @Run(waiting), @Run(summary)]), "outline", null, "sm", "user-plus")])), assigned], "outline", 3, 4)
+assign = Mutation("update_issue", {id: $pick, assignee: $owner, status: "triaged"})
+assigned = assign.status == "success" ? Text(assign.data.id + ": " + assign.data.change_text, "sm", "success") : assign.status == "error" ? Text(assign.error, "sm", "danger") : Caption("Assigning also marks the issue triaged.")

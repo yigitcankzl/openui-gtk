@@ -14,7 +14,7 @@ use adw::prelude::*;
 use gtk::glib;
 use openui_gtk::inspect::{Inspector, NodeOutcome};
 use openui_gtk::transport::StreamEvent;
-use openui_gtk::{Library, OpenUiView, Severity, Theme, ToolCall, ViewOptions};
+use openui_gtk::{ConfirmRequest, ConfirmResponder, Library, OpenUiView, Severity, Theme, ViewOptions};
 
 /// Where the stream is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -935,26 +935,28 @@ fn fmt_int(n: u64) -> String {
     out
 }
 
-/// A confirmation dialog for destructive tools, parented to `widget`'s window.
-pub fn confirm_with_dialog(widget: &gtk::Widget) -> impl Fn(&ToolCall, openui_gtk::Confirmation) + 'static {
+/// The view's confirm handler: a dialog for destructive tools, parented to `widget`'s window.
+/// The text comes from the host example that owns the tool.
+pub fn confirm_with_dialog(widget: &gtk::Widget) -> impl Fn(ConfirmRequest, ConfirmResponder) + 'static {
     let widget = widget.downgrade();
-    move |call: &ToolCall, answer: openui_gtk::Confirmation| {
-        let sku = call.args.get("sku").and_then(|s| s.as_str()).unwrap_or("this item").to_string();
+    move |request: ConfirmRequest, answer: ConfirmResponder| {
+        let (heading, body, approve) = inventory::confirmation_text(&request.tool, &request.args)
+            .or_else(|| triage::confirmation_text(&request.tool, &request.args))
+            .unwrap_or_else(|| {
+                (format!("Run {}?", request.tool), "The program asked to run a destructive tool.".into(), "Run".into())
+            });
         let dialog = adw::AlertDialog::new(
-            Some(&format!("Discontinue {sku}?")),
-            Some(&format!(
-                "The program asked to run `{}`. Its remaining stock is written off in the demo database.",
-                call.tool
-            )),
+            Some(&heading),
+            Some(&format!("{body}\nRequested by the `{}` statement.", request.statement)),
         );
-        dialog.add_responses(&[("cancel", "Cancel"), ("approve", "Discontinue")]);
+        dialog.add_responses(&[("cancel", "Cancel"), ("approve", approve.as_str())]);
         dialog.set_response_appearance("approve", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
         let answer = RefCell::new(Some(answer));
         dialog.connect_response(None, move |_, response| {
             if let Some(a) = answer.borrow_mut().take() {
-                if response == "approve" { a.approve() } else { a.deny("cancelled in the dialog") }
+                if response == "approve" { a.approve() } else { a.deny() }
             }
         });
         dialog.present(widget.upgrade().as_ref());

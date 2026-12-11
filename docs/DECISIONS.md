@@ -316,8 +316,8 @@ rendering. A `rebuild_all` option exists only as the benchmark baseline.
   wrapping because a policy flag cannot be bypassed by registering a handler without the
   wrapper, and the default without a host UI is to refuse. The question is asked before the
   call takes a concurrency slot or starts its timeout.
-- M6 added `with_confirmation` (handler wrapper) in parallel. Both stay: the wrapper is useful
-  for hosts that confirm inside their own handler logic. Folding them into one API is open.
+- M6 added `with_confirmation` (handler wrapper) in parallel. Both stayed at first; D-022
+  folds them into this one.
 
 ## D-020 Image cache and decoder safety (M5)
 
@@ -338,3 +338,39 @@ rendering. A `rebuild_all` option exists only as the benchmark baseline.
 - Dark-mode screenshots set the GTK dark preference as well as `Theme::Dark` (what a dark
   desktop does); `set_theme(Dark)` alone leaves stock controls on the GTK theme (documented in
   ACCESSIBILITY.md/LIMITATIONS.md).
+
+## D-022 One confirmation API: the destructive policy flag (T6.5 follow-up)
+
+- Two APIs confirmed destructive tools: M6's handler wrapper (`with_confirmation(handler,
+  confirm)` with `Confirmation::approve/deny(reason)`, code `tool-denied`) and M5's policy flag
+  (`ToolOptions::destructive()` + `OpenUiView::set_confirm_handler`, codes
+  `tool-confirmation-required` / `tool-confirmation-denied`). They overlapped completely and
+  differed in failure semantics, so hosts had to pick and tests had to know which.
+- **Kept: the policy flag.** It denies by default (no handler set means no run), it is part of
+  the tool's registration so a handler registered without the wrapper cannot skip it, the
+  timeout and concurrency slot start only after approval, and one view-level handler serves
+  every destructive tool (`ConfirmRequest.tool`/`args` tell them apart). Hosts write less code:
+  one `.destructive()` per tool and one dialog per view.
+- **Removed: `with_confirmation` and `Confirmation`** (no alias). The churn was three call sites
+  (inventory, its GTK test, the Workbench dialog); an alias would have kept a second code path
+  with a different error code. The `reason` string of `deny(reason)` is gone; the denial
+  diagnostic names the tool. Hosts that need custom text keep it in their dialog
+  (`inventory::confirmation_text`, `triage::confirmation_text`).
+- The SDK frozen-API rule (API.md header) is met by this entry; the removal is listed under
+  "M6 additions" in API.md with the migration.
+
+## D-023 Third host: issue triage on its own SQLite tracker (T6.5)
+
+- `examples/triage` is a separate crate with its own data (a seeded synthetic tracker of 30
+  issues, comments and a change history), its own tools (`list_issues`, `get_issue`,
+  `triage_summary`, `update_issue`, `add_comment`, `close_issue`) and its own authored programs;
+  it shares nothing with `examples/inventory` but the public SDK API. SQLite (rusqlite, already
+  in the tree for inventory) over a JSON file: transactions and CHECK constraints give the same
+  before/after and failure guarantees as inventory with no new dependency.
+- `get_issue` with an empty id answers `{found: false}` instead of an error, so a program can show
+  a "pick an issue" placeholder before anything is chosen without a tool diagnostic.
+- Closing is only possible through the destructive `close_issue` (`update_issue` refuses
+  `closed`), so the confirmation cannot be bypassed through another tool.
+- The Workbench registers the triage tools next to the inventory and system tools; the triage
+  tracker lives next to the inventory database (`workbench::triage_path`) and "Reset demo
+  database" restores both.

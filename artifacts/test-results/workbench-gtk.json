@@ -1,6 +1,6 @@
 {
   "suite": "workbench-gtk",
-  "passed": 18,
+  "passed": 20,
   "failed": 0,
   "skipped": 0,
   "gsk_renderer": "cairo",
@@ -9,7 +9,7 @@
     {
       "check": "recordings: every file verifies (format, timing, SHA-256) and is labelled",
       "status": "PASS",
-      "detail": "6 files"
+      "detail": "9 files"
     },
     {
       "check": "recordings: authored fixtures are labelled authored and regenerate byte for byte",
@@ -19,7 +19,7 @@
     {
       "check": "replay: pause stops delivery; the view holds exactly the delivered chunks",
       "status": "PASS",
-      "detail": "126/252 chunks"
+      "detail": "124/248 chunks"
     },
     {
       "check": "inspector: every tree node's native type is the mounted widget's GType",
@@ -29,7 +29,7 @@
     {
       "check": "inspector: per-node outcomes add up to the SDK's RenderStats",
       "status": "PASS",
-      "detail": "inspector Totals { renders: 56, created: 23, updated: 141, reused: 608, replaced: 0, disposed: 0, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 23, updated: 141, reused: 608, replaced: 0, disposed: 0, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
+      "detail": "inspector Totals { renders: 61, created: 23, updated: 146, reused: 612, replaced: 0, disposed: 0, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 23, updated: 146, reused: 612, replaced: 0, disposed: 0, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
     },
     {
       "check": "inspector: selecting a node highlights its native widget (and only it)",
@@ -65,6 +65,16 @@
       "check": "reset demo database restores the seed",
       "status": "PASS",
       "detail": ""
+    },
+    {
+      "check": "triage: the three triage recordings replay with real tool results and no problems",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "reset demo database also restores the triage tracker",
+      "status": "PASS",
+      "detail": "in_progress"
     },
     {
       "check": "cancel stops the replay where it is",
