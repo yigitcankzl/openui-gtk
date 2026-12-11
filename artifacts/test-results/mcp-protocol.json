@@ -57,7 +57,7 @@
     {
       "check": "a timed-out call fails with mcp-timeout, notifications/cancelled reaches the server, the late answer is dropped",
       "status": "PASS",
-      "detail": "Err(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-5c62081584cbeba7 did not answer tools/call within 150ms\" }) after 150.248113ms; late true; cancelled ids {\"ids\":[13]}"
+      "detail": "Err(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-5c62081584cbeba7 did not answer tools/call within 150ms\" }) after 150.168866ms; late true; cancelled ids {\"ids\":[13]}"
     },
     {
       "check": "cancel(): the callback never runs and the server is told which request was cancelled",
@@ -77,7 +77,7 @@
     {
       "check": "shutdown closes stdin and the server process exits; later calls fail at once",
       "status": "PASS",
-      "detail": "pid 2650381"
+      "detail": "pid 2701927"
     },
     {
       "check": "a server crash mid-call fails that call and every pending one with mcp-server-exited, quickly",
@@ -102,12 +102,12 @@
     {
       "check": "a server that exits at start fails the handshake with mcp-server-exited",
       "status": "PASS",
-      "detail": "Some(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output (last stderr line: fake: cannot open my database)\" })"
+      "detail": "Some(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output\" })"
     },
     {
       "check": "a server that never answers initialize times out (connect timeout) and is stopped",
       "status": "PASS",
-      "detail": "Some(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-5c62081584cbeba7 did not answer initialize within 300ms\" }) after 310.683343ms"
+      "detail": "Some(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-5c62081584cbeba7 did not answer initialize within 300ms\" }) after 310.69703ms"
     },
     {
       "check": "an unsupported protocol version or a server without tools fails with mcp-protocol",

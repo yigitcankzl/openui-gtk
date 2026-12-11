@@ -19,7 +19,7 @@
     {
       "check": "replay: pause stops delivery; the view holds exactly the delivered chunks",
       "status": "PASS",
-      "detail": "124/248 chunks"
+      "detail": "125/248 chunks"
     },
     {
       "check": "inspector: every tree node's native type is the mounted widget's GType",
@@ -29,7 +29,7 @@
     {
       "check": "inspector: per-node outcomes add up to the SDK's RenderStats",
       "status": "PASS",
-      "detail": "inspector Totals { renders: 57, created: 23, updated: 174, reused: 559, replaced: 0, disposed: 0, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 23, updated: 174, reused: 559, replaced: 0, disposed: 0, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
+      "detail": "inspector Totals { renders: 60, created: 23, updated: 129, reused: 660, replaced: 0, disposed: 0, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 23, updated: 129, reused: 660, replaced: 0, disposed: 0, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
     },
     {
       "check": "inspector: selecting a node highlights its native widget (and only it)",
