@@ -62,11 +62,13 @@ def run(*cmd):
 
 
 def build_info():
-    commit = run("git", "rev-parse", "HEAD")
+    # The last commit outside artifacts/, so committing this file does not make it stale.
+    commit = run("git", "log", "-1", "--format=%H", "--", ".", ":!artifacts", ":!dist")
     # Generated outputs do not count as source changes.
     status = run("git", "status", "--porcelain", "--", ".", ":!artifacts", ":!dist") or ""
     return {
         "commit": commit,
+        "commit_note": "last commit that changed anything outside artifacts/",
         "branch": run("git", "rev-parse", "--abbrev-ref", "HEAD"),
         "source_tree_dirty": bool(status.strip()),
         "workspace_version": re.search(r'^version = "([^"]+)"', open(path("Cargo.toml")).read(), re.M).group(1),
