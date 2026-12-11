@@ -1,0 +1,75 @@
+{
+  "suite": "gtk-walkthrough-xdotool",
+  "display": ":101",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "mode": "real X11 input via xdotool under Xvfb (keyboard + mouse); separate from the signal-level suites",
+    "events": 3
+  },
+  "checks": [
+    {
+      "check": "mouse click focuses the Email entry",
+      "status": "PASS",
+      "detail": "focus=Some(\"GtkText\")"
+    },
+    {
+      "check": "typed keys reach the entry and the form state",
+      "status": "PASS",
+      "detail": "\"nope\""
+    },
+    {
+      "check": "Tab leaves the field and shows its rule error",
+      "status": "PASS",
+      "detail": "Some(\"Please enter a valid email\")"
+    },
+    {
+      "check": "editing again clears the error; the corrected value is stored",
+      "status": "PASS",
+      "detail": "\"ada@example.com\" None"
+    },
+    {
+      "check": "Unicode text typed through the input method is stored exactly",
+      "status": "PASS",
+      "detail": "\"Zoë ñandú ✓ 日本 €\" entry=\"Zoë ñandú ✓ 日本 €\""
+    },
+    {
+      "check": "Select: keyboard opens the popup, Down + Return picks an option",
+      "status": "PASS",
+      "detail": "focus on dropdown=true plan=\"free\" selected=0"
+    },
+    {
+      "check": "Checkbox: Space toggles it",
+      "status": "PASS",
+      "detail": "true"
+    },
+    {
+      "check": "Slider: Right arrow keys move it by its step",
+      "status": "PASS",
+      "detail": "focus=true Some(50.0) -> Some(60.0)"
+    },
+    {
+      "check": "Button: Return sends exactly one event",
+      "status": "PASS",
+      "detail": "0 -> 1"
+    },
+    {
+      "check": "Button: Space sends exactly one event",
+      "status": "PASS",
+      "detail": "1 -> 2"
+    },
+    {
+      "check": "Button: a mouse click sends exactly one event",
+      "status": "PASS",
+      "detail": "2 -> 3"
+    },
+    {
+      "check": "Button outside the form: three mouse clicks run the plan three times",
+      "status": "PASS",
+      "detail": "$c=Some(3.0)"
+    }
+  ]
+}

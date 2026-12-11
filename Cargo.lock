@@ -733,6 +733,7 @@ name = "openui-gtk-tests"
 version = "0.1.0"
 dependencies = [
  "gtk4",
+ "libadwaita",
  "openui-gtk",
  "openui-lang",
  "serde_json",

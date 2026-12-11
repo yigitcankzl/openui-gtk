@@ -180,7 +180,7 @@ pub fn capture(window: &gtk::Window, rel_path: &str) -> bool {
     let path = openui_gtk_tests::fixtures::repo_root().join(rel_path);
     let _ = std::fs::create_dir_all(path.parent().unwrap());
     let status = std::process::Command::new("ffmpeg")
-        .args(["-loglevel", "error", "-y", "-f", "x11grab", "-video_size", &format!("{w}x{h}")])
+        .args(["-loglevel", "error", "-y", "-f", "x11grab", "-draw_mouse", "0", "-video_size", &format!("{w}x{h}")])
         .args(["-i", &format!("{display}+0,0"), "-frames:v", "1"])
         .arg(&path)
         .status();

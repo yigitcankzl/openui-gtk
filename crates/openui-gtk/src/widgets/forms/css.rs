@@ -28,7 +28,7 @@ const FORMS_CSS: &str = "
 .openui-view button.openui-pressable { padding: 0; background: alpha(currentColor, 0.04); border-radius: 12px; box-shadow: inset 0 0 0 1px alpha(currentColor, 0.10); }
 .openui-view button.openui-pressable:hover { background: alpha(currentColor, 0.08); }
 .openui-view button.openui-pressable.openui-selected { background: alpha(@accent_bg_color, 0.14); box-shadow: inset 0 0 0 2px @accent_bg_color; }
-.openui-view button.openui-pressable label { font-weight: normal; }
+.openui-view button.openui-pressable { font-weight: normal; }
 .openui-view .openui-radius-sm { border-radius: 4px; }
 .openui-view .openui-radius-md { border-radius: 8px; }
 .openui-view .openui-radius-lg { border-radius: 12px; }
