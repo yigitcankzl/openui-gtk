@@ -13,6 +13,10 @@ categories = ["gui"]
 default = []
 # Optional libadwaita integration (style manager follow, Adw widgets). GTK-only hosts leave it off.
 adwaita = ["dep:adw"]
+# Replay recordings (raw chunks, timing, provenance, SHA-256) and the SSE stream decoder.
+transport = ["dep:sha2"]
+# Optional OpenAI-compatible SSE client over HTTP/1.1 (TLS via the system OpenSSL).
+live = ["transport", "dep:native-tls"]
 
 [dependencies]
 gtk.workspace = true
@@ -21,7 +25,13 @@ openui-lang.workspace = true
 serde_json.workspace = true
 indexmap.workspace = true
 regex = "1"
+sha2 = { version = "0.10", optional = true }
+native-tls = { version = "0.2.18", optional = true }
 
 [dev-dependencies]
 # Exact float parsing for the golden comparison (the default parser can be 1 ULP off).
 serde_json = { workspace = true, features = ["float_roundtrip"] }
+
+[[test]]
+name = "transport_live"
+required-features = ["live"]
