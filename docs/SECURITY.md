@@ -1,0 +1,136 @@
+# Security
+
+The renderer shows programs written by a model. The model is treated as untrusted input: it can
+ask for anything the language allows, but it can only reach what the host registered, inside
+the limits below. This page covers what is enforced, how it is tested and what is not covered.
+Test evidence is in `crates/openui-gtk-tests/tests/gtk_security.rs` (M5) and the M2 suites
+(`gtk_forms`, `gtk_go_gate`). Results are in STATUS.md.
+
+## Threat model
+
+| Input | Trust | Reaches |
+| --- | --- | --- |
+| Program text (stream chunks, patches) | untrusted | parser, evaluator, widgets |
+| Tool calls (`Query`, `Mutation`) made by the program | untrusted requests | host tool handlers, only by name |
+| Tool results and errors from the host | trusted host data, rendered as text | diagnostics, UI |
+| URLs and image sources in the program | untrusted | URL policy, image policy |
+| LibrarySpec, registered tools, components, confirm handler | trusted host code | everything |
+
+There is no code execution path from the program. Model text is never compiled, never run as
+Rust/CSS/shell, never rendered as HTML (no WebKit), and never used as a file path or a CSS
+selector.
+
+## Tools
+
+- **Allowlist.** A program can only call tools the host registered on that view
+  (`register_tool`, `register_tool_with`). Unknown names fail with `tool-not-found` and nothing
+  runs. Tools live on one view: other views never see them.
+- **Query vs mutation.** `ToolOptions::queries_only()` / `mutations_only()`; a call of the wrong
+  kind fails with `tool-not-allowed`.
+- **Arguments.** An optional JSON Schema subset (`ToolOptions::with_input_schema`) is checked before
+  the handler runs (`tool-invalid-arguments`).
+- **Timeouts, concurrency, stale replies.** Per-tool timeout (`tool-timeout`) and
+  `max_concurrent`; a view-wide cap `Limits::max_tool_calls_in_flight` (default 16) holds across
+  all tools. Replies after `cancel()`, `reset()` or a new program are dropped
+  (`tool-stale-reply`); replies after the view is dropped are ignored. `NodeHandle` calls after
+  the view is dropped are no-ops.
+- **Destructive mutations need confirmation (M5).** `ToolOptions::destructive()` marks a
+  mutation as destructive. Before each call the view asks the host's handler
+  (`OpenUiView::set_confirm_handler`) with a `ConfirmRequest` (tool, arguments, statement,
+  request id). **Default deny:** with no handler the call fails with
+  `tool-confirmation-required`; a denial or a dropped `ConfirmResponder` fails it with
+  `tool-confirmation-denied`. A destructive tool cannot run from a `Query`. An answer that
+  arrives after `cancel()`/`reset()` is ignored; an approval for a tool that was unregistered
+  meanwhile does not run anything. Double clicks while a confirmation is open do not ask twice
+  or run twice.
+- **Failed validation.** A form submit with invalid fields runs no action plan, asks for no
+  confirmation and calls no tool.
+
+## Limits
+
+All limits are per view, configurable with `ViewOptions::with_limits(Limits::default()...)` and
+`ViewOptions::with_max_source_bytes`. Exceeding one never crashes: the view keeps its last good
+UI, records an Error diagnostic with the code below and (for source limits) refuses the input
+with `ErrorKind::LimitExceeded`.
+
+| Limit | Default | Code | Effect |
+| --- | --- | --- | --- |
+| Source bytes (`max_source_bytes`) | 1 MiB | `limit-source-bytes` | chunk/program refused, stream cancelled |
+| Statements (`max_statements`) | 10,000 | `limit-statements` | chunk/program refused |
+| Bracket nesting in the source (`max_source_depth`) | 48 | `limit-source-depth` | chunk/program refused |
+| Evaluation work (`max_eval_steps`) | 1,000,000 | `too-large` (runtime) | evaluation stops, last tree kept |
+| Rendered depth (`max_depth`) | 48 | `limit-depth` | deeper nodes dropped |
+| Rendered nodes (`max_nodes`) | 20,000 | `limit-nodes` | later nodes dropped |
+| List/table items (`max_list_items`) | 10,000 | `limit-list-size` | lists truncated |
+| Tool calls in flight (`max_tool_calls_in_flight`) | 16 | (queued) | later calls wait |
+| Image bytes (`ImagePolicy::with_max_bytes`) | 8 MiB | image error text | image refused |
+| Image pixels (`ImagePolicy::with_max_pixels`) | 24 MP | image error text | refused from the header, before decoding |
+| Image fetches at once (`with_max_concurrent_fetches`) | 4 | (queued) | later fetches wait |
+| Image fetch time (`with_timeout`) | 10 s | image error text | fetch abandoned |
+
+The evaluation budget needed a patch to the vendored runtime
+(`vendor/openui-lang/PATCHES.md`, 0002). The source scan is incremental: streaming a program
+one byte at a time costs the same as pushing it at once.
+
+## URLs, files and images
+
+- **Links and `@OpenUrl`.** Only `http`/`https` URLs with a host leave the view, and only as a
+  host event (`open_url`); the SDK never opens a browser itself. `javascript:`, `file:`,
+  `data:`, relative and malformed URLs are dropped with an `unsafe-url` warning (M5: this
+  covered `Link` already; `@OpenUrl` in action plans was not filtered before).
+- **Images.** By default only `data:` URIs load. Local files need
+  `ImagePolicy::with_asset_dir` and must stay inside that directory after resolving symlinks
+  and `..`. Web images need a host fetcher (`with_http_fetcher`); the SDK opens no sockets.
+- **Image cache (M5 fix).** The shared decode cache is consulted only after the asking view's
+  own policy accepted the source and is keyed by the resolved source; a cached image larger
+  than the asking view's byte or pixel limit is not reused. Before M5 a view without file
+  access could show a local file another view had loaded.
+- **Decoder memory (M5 fix).** Pixel limits are checked from the image header before any
+  pixel buffer exists; bytes are fed in 16 KiB pieces and feeding stops at the first refusal.
+  Before M5 a 60000 x 60000 PNG header made the PNG loader allocate the full image (the test
+  process was OOM-killed).
+
+## Text, markup and CSS
+
+- All model text is shown literally (GTK labels with markup off, or markup built by the SDK
+  with every model string escaped). Markdown is rendered natively; HTML in it is shown as text.
+  The security suite feeds markup, entities and `<a href="javascript:">` through 11 text
+  components and checks nothing is interpreted and no link can open.
+- CSS comes only from the SDK's own stylesheet with palette tokens. Model colors are validated
+  as colors and turned into generated class names (`openui-raw-fg-<hex>`), at most 256 of them;
+  model text never reaches a selector or a declaration. The suite checks every CSS class in an
+  injected page matches `[a-z0-9_-]+`.
+
+## Secrets
+
+- `redact_secrets(text)` masks common credential shapes (OpenAI/Anthropic `sk-` keys, AWS,
+  GitHub, Slack, Google, Hugging Face tokens, JWTs, PEM private keys, `Bearer`/`Basic` values,
+  and `api_key=` / `"password":` style assignments) and every value registered with
+  `register_secret` (process-wide).
+- `OpenUiView::diagnostics()` returns redacted diagnostics, so tool error messages with keys in
+  them do not reach logs or recordings through the SDK. Hosts that log their own strings should
+  call `redact_secrets` themselves.
+- `scripts/secret-scan.sh --history` scans tracked files and the branch history for
+  credentials and tracked `.env` files (the only matches are the fake keys in the redaction
+  tests, which are allowlisted by file).
+
+## Dependencies
+
+`scripts/license-audit.py` reads `cargo metadata` (offline) and checks every crate's license
+against a permissive allowlist; the result is `artifacts/licenses.json`. cargo-deny is not
+installed locally (no sudo, no network installs), so advisories are not checked locally; the
+CI workflow has a `cargo-deny` job, which has not run (no remote).
+
+## Fuzzing
+
+`gtk_security` runs a seeded fuzz pass (240 mutated programs with hostile fragments, random
+chunking and clicks, seed `0x5eed0005`) in real GTK under `catch_unwind`; the M4 parser and
+stream fuzzers cover the text layer. Fuzzing is bounded and seeded, not coverage-guided.
+
+## Not covered
+
+- The host's own tool handlers, fetchers and confirmation UI: the SDK passes them validated
+  requests; what they do is the host's responsibility.
+- Denial of service through GTK itself (very large fonts, pathological Pango text) beyond the
+  limits above.
+- Side channels, and anything requiring a sandbox (the renderer runs in the host process).
