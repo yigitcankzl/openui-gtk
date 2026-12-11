@@ -134,7 +134,8 @@ fn streaming_sweep(r: &mut Report) {
         let kinds: Vec<String> =
             tree.as_ref().map(|t| t.children().iter().map(|c| c.node.component.clone()).collect()).unwrap_or_default();
         let natives = [
-            view.widget_for_key("@root").is_some_and(|w| w.is::<gtk::Box>() && w.has_css_class("openui-card")),
+            view.widget_for_key("@root")
+                .is_some_and(|w| w.type_().name() == "OpenUiLayout" && w.has_css_class("openui-card")),
             view.widget_for_key(FIELD).is_some_and(|w| w.last_child().is_some_and(|e| e.is::<gtk::Entry>())),
             view.widget_for_key(SAVE).is_some_and(|w| w.is::<gtk::Button>()),
             view.widget_for_key(STATUS).is_some_and(|w| w.is::<gtk::Label>()),
@@ -347,10 +348,12 @@ fn main() {
     let p = pending.clone();
     let d = OpenUiView::new(library(), ViewOptions::default());
     d.register_tool("slow", move |_c: ToolCall, resp: ToolResponder| *p.borrow_mut() = Some(resp)).unwrap();
-    d.set_program("root = Col([Text(\"v: \" + q.v), Badge(\"beta\")])\nq = Query(\"slow\", {}, {v: \"default\"})")
-        .unwrap();
+    d.set_program(
+        "root = Col([Text(\"v: \" + q.v), HtmlView(\"<p>x</p>\")])\nq = Query(\"slow\", {}, {v: \"default\"})",
+    )
+    .unwrap();
     pump();
-    // M0 registers no Badge factory: it must fall back to a visible placeholder.
+    // HtmlView never gets a factory (no HTML rendering, D-005): it falls back to a visible placeholder.
     let unknown_ok = d.diagnostics().iter().any(|x| x.code == "renderer-unknown-component")
         && d.widget_for_key("@root/children.1").is_some_and(|w| w.has_css_class("openui-unknown"));
     d.reset();

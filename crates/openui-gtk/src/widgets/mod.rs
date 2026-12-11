@@ -1,5 +1,8 @@
-//! Built-in native factories. M0 ships the vertical-slice set (layout boxes, text, input,
-//! button, form); the full Intelligent UI set lands in M1-M3 (see `artifacts/coverage.json`).
+//! Built-in native factories. M1 adds the layout set (`layout.rs`: Col, Row, Box, Card, Grid,
+//! Spacer, Divider, Carousel, Popover) and the text set (`text.rs`: Title, Text, Caption, Label,
+//! Badge, Link, Quote, Code, List, ListItem, Icon). The form vertical slice (Input, Button,
+//! Form) is from M0; the rest of the Intelligent UI set lands in M2-M3 (see
+//! `artifacts/coverage.json`).
 
 use std::rc::Rc;
 
@@ -8,17 +11,21 @@ use gtk::prelude::*;
 use crate::node::{PropValue, RenderNode};
 use crate::registry::{ComponentFactory, MountedChild, NodeContext, Registry, UpdateOutcome, sync_box_children};
 
+mod icons;
+mod inline;
+mod layout;
+pub(crate) mod layout_widget;
+pub(crate) mod style;
+mod text;
+
 pub(crate) fn register_builtins(r: &mut Registry) {
-    let column: Rc<dyn ComponentFactory> = Rc::new(BoxFactory { orientation: gtk::Orientation::Vertical, class: None });
-    r.insert("Col", column.clone());
-    r.insert("Stack", column.clone());
+    // `Stack` is not an Intelligent UI component; kept as a plain column for host libraries.
+    r.insert("Stack", Rc::new(BoxFactory { orientation: gtk::Orientation::Vertical, class: None }));
     r.insert("Form", Rc::new(BoxFactory { orientation: gtk::Orientation::Vertical, class: Some("openui-form") }));
-    r.insert("Row", Rc::new(BoxFactory { orientation: gtk::Orientation::Horizontal, class: None }));
-    r.insert("Card", Rc::new(BoxFactory { orientation: gtk::Orientation::Vertical, class: Some("openui-card") }));
-    r.insert("Text", Rc::new(LabelFactory { class: None }));
-    r.insert("Title", Rc::new(LabelFactory { class: Some("openui-title") }));
     r.insert("Input", Rc::new(InputFactory));
     r.insert("Button", Rc::new(ButtonFactory));
+    layout::register(r);
+    text::register(r);
 }
 
 /// A vertical or horizontal `gtk::Box` holding the node's children in order.
@@ -59,45 +66,6 @@ impl ComponentFactory for BoxFactory {
         if let Some(b) = widget.downcast_ref::<gtk::Box>() {
             sync_box_children(b, children);
         }
-    }
-}
-
-/// The text of a `text` prop: a string, or (M0 simplification) the display text of each
-/// scalar element of a list. Rich inline nodes are rendered by M1.
-fn text_of(node: &RenderNode) -> String {
-    match node.prop("text") {
-        Some(PropValue::List(items)) => {
-            items.iter().filter_map(PropValue::to_display_text).collect::<Vec<_>>().join("")
-        }
-        Some(v) => v.to_display_text().unwrap_or_default(),
-        None => String::new(),
-    }
-}
-
-/// A wrapping `gtk::Label`. Text is set as plain text, never as markup.
-struct LabelFactory {
-    class: Option<&'static str>,
-}
-
-impl ComponentFactory for LabelFactory {
-    fn create(&self, node: &RenderNode, _ctx: &NodeContext) -> gtk::Widget {
-        let l = gtk::Label::new(Some(&text_of(node)));
-        l.set_use_markup(false);
-        l.set_wrap(true);
-        l.set_xalign(0.0);
-        if let Some(c) = self.class {
-            l.add_css_class(c);
-        }
-        l.upcast()
-    }
-
-    fn update(&self, widget: &gtk::Widget, _old: &RenderNode, new: &RenderNode, _ctx: &NodeContext) -> UpdateOutcome {
-        let Some(l) = widget.downcast_ref::<gtk::Label>() else { return UpdateOutcome::Replace };
-        let text = text_of(new);
-        if l.text() != text {
-            l.set_text(&text);
-        }
-        UpdateOutcome::Updated
     }
 }
 
@@ -252,5 +220,17 @@ impl ComponentFactory for FallbackFactory {
         }
         all.extend_from_slice(children);
         sync_box_children(b, &all);
+    }
+}
+
+/// Removes a node widget from its parent with that container's own API (`GtkBox::remove`, or
+/// `unparent` for the SDK's own `OpenUiLayout`). Other parents are left alone: node widgets are
+/// only ever placed in those two.
+pub(crate) fn detach(widget: &gtk::Widget) {
+    let Some(parent) = widget.parent() else { return };
+    if let Some(b) = parent.downcast_ref::<gtk::Box>() {
+        b.remove(widget);
+    } else if parent.is::<layout_widget::OpenUiLayout>() {
+        widget.unparent();
     }
 }

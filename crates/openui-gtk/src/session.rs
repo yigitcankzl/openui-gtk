@@ -90,6 +90,25 @@ impl NodeHandle {
         }
     }
 
+    /// The user followed a link shown by this node. Only an absolute http(s) URL is accepted;
+    /// the view never opens anything itself: the host gets an `open_url` [`crate::HostEvent`]
+    /// (the same event `@OpenUrl` produces) and decides. Returns whether the URL was accepted.
+    /// Ignored while the view applies a render.
+    pub fn open_url(&self, url: &str) -> bool {
+        let Some(url) = crate::widgets::style::web_url(url) else { return false };
+        match self.session.upgrade() {
+            Some(s) if !s.applying.get() => {
+                let plan = crate::node::ActionPlan(Rc::new(openui_lang::Plan {
+                    steps: vec![openui_lang::Step::OpenUrl { url }],
+                }));
+                let fx = s.adapter.borrow_mut().act("", None, Some(&plan));
+                s.enqueue(fx);
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// The user activated this control (click, Enter): runs the plan in the node's `prop`
     /// (usually `action`), or sends the node's `label` to the assistant when it has no plan.
     pub fn activate(&self, prop: &str) {
@@ -124,6 +143,7 @@ impl Session {
         let container = gtk::Box::new(gtk::Orientation::Vertical, 0);
         container.add_css_class("openui-view");
         container.set_hexpand(true);
+        crate::theme::apply(container.upcast_ref(), Theme::System);
         Rc::new_cyclic(|weak| Session {
             adapter: RefCell::new(adapter),
             registry: RefCell::new(Registry::with_builtins()),

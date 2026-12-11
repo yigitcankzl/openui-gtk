@@ -84,11 +84,9 @@ impl Reconciler {
         let ctx = NodeContext { handle: (env.handle_for)(key), theme: env.theme };
         m.factory.dispose(&m.widget, &ctx);
         // Detach from a parent that is itself staying (a parent being disposed drops it anyway).
-        if let Some(parent) = m.widget.parent()
-            && let Some(b) = parent.downcast_ref::<gtk::Box>()
-        {
-            b.remove(&m.widget);
-        }
+        // Normally the parent's `mount_children` already removed it; this is a safety net that
+        // uses each container's own API.
+        crate::widgets::detach(&m.widget);
     }
 
     fn factory_for(node: &RenderNode, env: &Env<'_>, diags: &mut Vec<Diagnostic>) -> Rc<dyn ComponentFactory> {
@@ -119,6 +117,8 @@ impl Reconciler {
         seen.insert(node.key.clone());
         let factory = Self::factory_for(node, env, diags);
         let ctx = NodeContext { handle: (env.handle_for)(&node.key), theme: env.theme };
+        // Whether `create` or `update` ran for this node in this pass.
+        let mut touched = true;
 
         let reusable = self.mounted.get(&node.key).is_some_and(|m| {
             m.node.component == node.component
@@ -128,6 +128,7 @@ impl Reconciler {
             let m = self.mounted.get_mut(&node.key).expect("checked");
             if m.node.same_own_props(node) {
                 stats.reused += 1;
+                touched = false;
             } else {
                 match m.factory.update(&m.widget, &m.node, node, &ctx) {
                     UpdateOutcome::Updated => stats.updated += 1,
@@ -158,8 +159,17 @@ impl Reconciler {
         }
         let keys: Vec<WidgetKey> = children.iter().map(|c| c.node.key.clone()).collect();
         let m = self.mounted.get_mut(&node.key).expect("mounted above");
-        let attached_ok = child_widgets.iter().all(|w| w.parent().as_ref() == Some(&m.widget));
-        if m.children != keys || !attached_ok {
+        // A reused child whose old parent was replaced (root or type replacement) is still
+        // attached to that dying widget: detach it with the old container's own API first.
+        for w in &child_widgets {
+            if w.parent().is_some() && !w.is_ancestor(&m.widget) {
+                crate::widgets::detach(w);
+            }
+        }
+        // A container may hold children inside its own inner widgets (a frame, a popover), so
+        // "attached" means "somewhere under this node's widget".
+        let attached_ok = child_widgets.iter().all(|w| w.parent().is_some() && w.is_ancestor(&m.widget));
+        if touched || m.children != keys || !attached_ok {
             let list: Vec<MountedChild<'_>> = children
                 .iter()
                 .zip(&child_widgets)

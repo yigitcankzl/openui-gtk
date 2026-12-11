@@ -12,10 +12,14 @@
 //!    applied in place; the reconciler then disposes the widget and calls `create` again
 //!    (focus and caret inside it are lost, so replacing is a last resort).
 //! 3. [`ComponentFactory::mount_children`] is called after the node's children were created or
-//!    reused, whenever the ordered list of child widgets changed. Containers must place exactly
-//!    these widgets, in order, reusing widgets already attached (never remove and re-add a
-//!    widget that stays, or its focus is lost). [`sync_box_children`] does this for `gtk::Box`.
-//!    Leaf factories keep the default, which ignores children.
+//!    reused, whenever the ordered list of child widgets changed, and also right after `create`
+//!    or `update` ran for the node (so a factory that mixes its own widgets with child widgets,
+//!    such as a list of strings and items, can re-arrange them after a prop change). It must be
+//!    idempotent. Containers must place exactly these widgets, in order, reusing widgets
+//!    already attached (never remove and re-add a widget that stays, or its focus is lost).
+//!    [`sync_box_children`] does this for `gtk::Box`. A child counts as attached when it is
+//!    anywhere under the node's widget (inner frames are fine). Leaf factories keep the
+//!    default, which ignores children.
 //! 4. [`ComponentFactory::dispose`] is called once when the node leaves the tree, before the
 //!    widget is dropped. Release timers, sources and external resources here; signal handlers
 //!    that only capture a [`NodeHandle`] need no cleanup.
