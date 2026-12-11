@@ -7,7 +7,7 @@
     "slogan": "Stream AI-generated interfaces directly into native GTK4 applications. No browser, no WebView, just GTK."
   },
   "build": {
-    "commit": "71a3bc9ad6f43b120f21ccb6b17ee177b5e83560",
+    "commit": "1589aa936967abeef33c4768decdd0a875adbb46",
     "commit_note": "last commit that changed anything outside artifacts/",
     "branch": "main",
     "source_tree_dirty": false,
