@@ -689,6 +689,14 @@
    "allowed": true
   },
   {
+   "name": "openui-gtk-run",
+   "version": "0.1.0",
+   "license": "MIT",
+   "workspace": true,
+   "repository": "",
+   "allowed": true
+  },
+  {
    "name": "openui-gtk-tests",
    "version": "0.1.0",
    "license": "MIT",

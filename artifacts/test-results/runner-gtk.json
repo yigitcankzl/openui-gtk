@@ -1,0 +1,54 @@
+{
+  "suite": "runner-gtk",
+  "passed": 9,
+  "failed": 0,
+  "skipped": 0,
+  "gsk_renderer": "cairo",
+  "checks": [
+    {
+      "check": "renders with no tool provided: the query's declared defaults are shown",
+      "status": "PASS",
+      "detail": "[\"Not provided by this host: list_items, computed_tool. The screen shows the program's declared defaults; actions that call these tools report an error. Export as a Rust app to connect data.\", \"Stock\", \"Items: 0\", \"Restock\", \"Not run yet\", \"computed name\"]"
+    },
+    {
+      "check": "a query to a missing tool records a tool-not-provided diagnostic naming the tool",
+      "status": "PASS",
+      "detail": "[(\"tool-error\", \"Tool \\\"list_items\\\" is not provided by this host. openui-gtk-run shows the screen only; export it as a Rust app (openui-gtk-run --export-app DIR FILE.oui) to connect data.\"), (\"tool-not-found\", \"No data tool \\\"\\\"\"), (\"tool-not-provided\", \"`list_items` failed: Tool \\\"list_items\\\" is not provided by this host. openui-gtk-run shows the screen only; export it as a Rust app (openui-gtk-run --export-app DIR FILE.oui) to connect data.\"), (\"tool-not-registered\", \"The program called `computed_tool`, which the host did not register; it was not run.\")]"
+    },
+    {
+      "check": "a tool with a computed name is refused by the SDK (tool-not-registered) and named too",
+      "status": "PASS",
+      "detail": "[\"list_items\", \"computed_tool\"]"
+    },
+    {
+      "check": "the banner is visible and names the missing query tools",
+      "status": "PASS",
+      "detail": "Not provided by this host: list_items, computed_tool. The screen shows the program's declared defaults; actions that call these tools report an error. Export as a Rust app to connect data."
+    },
+    {
+      "check": "the mutation is not called before the user acts",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "clicking a button whose mutation is missing shows the not-provided error in the screen (no crash)",
+      "status": "PASS",
+      "detail": "[\"Not provided by this host: list_items, computed_tool, restock_item. The screen shows the program's declared defaults; actions that call these tools report an error. Export as a Rust app to connect data.\", \"Stock\", \"Items: 0\", \"Restock\", \"Tool \\\"restock_item\\\" is not provided by this host. openui-gtk-run shows the screen only; export it as a Rust app (openui-gtk-run --export-app DIR FILE.oui) to connect data.\", \"computed name\"]"
+    },
+    {
+      "check": "openui-gtk-run --dump-tree: exit 0, settled, mapped, title from the header, missing tools listed",
+      "status": "PASS",
+      "detail": "{\"settled\":true,\"mapped\":true,\"title\":\"Stock \\\"screen\\\"\",\"root_component\":\"Col\",\"mounted_widgets\":6,\"missing_tools\":[\"list_items\",\"computed_tool\"],\"banner_visible\":true,\"banner\":\"Not provided by this host: list_items, computed_tool. The screen shows the program's declared defaults; actions that call these tools report an error. Export as a Rust app to connect data.\",\"diagnostics\":[{\"code\":\"tool-error\",\"message\":\"Tool \\\"list_items\\\" is not provided by this host. openui-gtk-run shows the screen only; export it as a Rust app (openui-gtk-run --export-app DIR FILE.oui) to connect data.\"},{\"code\":\"tool-not-found\",\"message\":\"No data tool \\\"\\\"\"},{\"code\":\"tool-not-provided\",\"message\":\"`list_items` failed: Tool \\\"list_items\\\" is not provided by this host. openui-gtk-run shows the screen only; export it as a Rust app (openui-gtk-run --export-app DIR FILE.oui) to connect data.\"},{\"code\":\"tool-not-registered\",\"message\":\"The program called `computed_tool`, which the host did not register; it was not run.\"}]}"
+    },
+    {
+      "check": "openui-gtk-run --desktop writes a launcher into $XDG_DATA_HOME/applications only (quoted Exec)",
+      "status": "PASS",
+      "detail": "[Desktop Entry]\nType=Application\nVersion=1.5\nName=Stock \"screen\"\nComment=OpenUI Lang screen rendered by openui-gtk-run\nExec=\"./target/debug/openui-gtk-run\" \"/tmp/openui-runner-gtk-2530863/stock screen.oui\"\nIcon=applications-graphics\nTerminal=false\nCategories=Utility;\n"
+    },
+    {
+      "check": "bad arguments and unreadable files exit with code 2 and a message",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

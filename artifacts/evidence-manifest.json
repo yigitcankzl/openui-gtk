@@ -7,9 +7,9 @@
     "slogan": "Stream AI-generated interfaces directly into native GTK4 applications. No browser, no WebView, just GTK."
   },
   "build": {
-    "commit": "1792080e0465fe2155fe73c8f06e0bad446c1085",
+    "commit": "ee27e2d5f2e3ea8181dc2e96c453c377f6bc141a",
     "commit_note": "last commit that changed anything outside artifacts/",
-    "branch": "main",
+    "branch": "feat/export",
     "source_tree_dirty": false,
     "workspace_version": "0.1.0"
   },
@@ -272,13 +272,13 @@
     },
     "unit": {
       "log": "artifacts/test-results/unit.log",
-      "passed": 132,
+      "passed": 134,
       "failed": 0,
       "ignored": 0
     },
     "doctest": {
       "log": "artifacts/test-results/doctest.log",
-      "passed": 5,
+      "passed": 6,
       "failed": 0,
       "ignored": 0
     },
@@ -315,6 +315,12 @@
     "system-unit": {
       "log": "artifacts/test-results/system-unit.log",
       "passed": 12,
+      "failed": 0,
+      "ignored": 0
+    },
+    "export-unit": {
+      "log": "artifacts/test-results/export-unit.log",
+      "passed": 11,
       "failed": 0,
       "ignored": 0
     },
@@ -393,6 +399,12 @@
     "workbench_gtk": {
       "log": "artifacts/test-results/workbench_gtk.log"
     },
+    "runner_gtk": {
+      "log": "artifacts/test-results/runner_gtk.log"
+    },
+    "export_gtk": {
+      "log": "artifacts/test-results/export_gtk.log"
+    },
     "triage_gtk": {
       "log": "artifacts/test-results/triage_gtk.log"
     },
@@ -452,6 +464,12 @@
         "semanticMismatchKnown": 10,
         "newSemanticMismatches": 0
       }
+    },
+    "artifacts/test-results/export-gtk.json": {
+      "suite": "export-gtk",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
     },
     "artifacts/test-results/functions-goldens.json": {
       "suite": "functions-goldens",
@@ -516,6 +534,12 @@
     "artifacts/test-results/inventory-gtk.json": {
       "suite": "inventory-gtk",
       "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "artifacts/test-results/runner-gtk.json": {
+      "suite": "runner-gtk",
+      "passed": 9,
       "failed": 0,
       "skipped": 0
     },
@@ -810,7 +834,7 @@
   },
   "media": {
     "screenshots": {
-      "count": 108,
+      "count": 112,
       "files": [
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-100.png",
@@ -954,8 +978,8 @@
         },
         {
           "path": "artifacts/screenshots/data/celebration-light.png",
-          "bytes": 63091,
-          "sha256": "c07b61ea9d9602a705cc01fb32bf6c5f81b6c09f58859396fae25c27d59e6582"
+          "bytes": 63229,
+          "sha256": "1f118252e7838a97e2c42db29e828d5ddb4562ee3b2fdb195259d6b16a819a53"
         },
         {
           "path": "artifacts/screenshots/data/chart-bar-dark.png",
@@ -1036,6 +1060,26 @@
           "path": "artifacts/screenshots/data/table-light.png",
           "bytes": 22215,
           "sha256": "6ce9ef30e235d0f4bc5b84bc01638bcbb31c8f596b43312195cedd44d6fbce56"
+        },
+        {
+          "path": "artifacts/screenshots/export/01-export-menu-disabled.png",
+          "bytes": 119125,
+          "sha256": "e6bf919a12b43ec028da542d5be9f46951fb3652e509b25f69970764105dc88e"
+        },
+        {
+          "path": "artifacts/screenshots/export/02-export-menu.png",
+          "bytes": 272420,
+          "sha256": "3df5178a5b33f01cad9fcc26cfc97e3922083f7d580058f4561608b3ba715c92"
+        },
+        {
+          "path": "artifacts/screenshots/export/03-export-saved-toast.png",
+          "bytes": 283351,
+          "sha256": "208b064fd4cdf2c427d084a4eedf994bff08f4d22db58cab7f3b8a3f2dfa5255"
+        },
+        {
+          "path": "artifacts/screenshots/export/04-runner-window.png",
+          "bytes": 57346,
+          "sha256": "eed689885e9501aa2b555d352452dd5057adc70fa425b61d1d87ce0370362c26"
         },
         {
           "path": "artifacts/screenshots/forms/gallery-dark.png",
@@ -1460,69 +1504,75 @@
     "files": [
       {
         "file": "dist/openui-gtk-0.1.0-src.tar.gz",
-        "sha256": "931482b2b06ea3731eb2c0c4d12798eb1c74544807a13e10c2474b3e3c094859",
+        "sha256": "30314e7dd5de1fd5ec3475ef68342e24029fa8cf1fe2388a082c6a9468c058fa",
         "verified": true,
-        "bytes": 21114767
+        "bytes": 21785966
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64.tar.gz",
-        "sha256": "9181b1e42ce5c679d66239c7fa73e0200b86e058648be92d457c7d6e9e83b701",
+        "sha256": "3487eeba076430a879c3b1b9b181091fe34a39e103cc9936542001e6277f9f9c",
         "verified": true,
-        "bytes": 19727653
+        "bytes": 22513148
       },
       {
         "file": "dist/INSTALL.md",
-        "sha256": "325c1b615542b44d19ac65c20988ea6a64550c1d7f6cc494a3458cfba7caa7a4",
+        "sha256": "08247f0470316ab6c7f136c55f037d82ec86941a8b34c9874e8411de578996ac",
         "verified": true,
-        "bytes": 2752
+        "bytes": 3265
       },
       {
         "file": "dist/BUILD-INFO.json",
-        "sha256": "da714d32a4e1ad70703ddb3ff38de29596384f720174d3c329270c649a37224e",
+        "sha256": "637142ccf75b7b7ba5f60131b0b6ad141650653d3a46cc12977a923e411a0703",
         "verified": true,
-        "bytes": 867
+        "bytes": 889
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/custom-component",
-        "sha256": "54aeff3e7b633518df638678bd6941ba2cfd8f2bd9a4ab7ae19da8562df71f00",
+        "sha256": "a126659fb1438e72d754c2ee51eab1134260677df37ca745f77fdc09cdc9b97a",
         "verified": true,
-        "bytes": 6993192
+        "bytes": 6992728
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/hello",
-        "sha256": "1596aefac9eff1b2a038db0b8ac7b42ec84fa2ece705b56c9d0daeab191c5a93",
+        "sha256": "0c7721bcd04d6557b85a377ce744ee9dc2952e9aad6e91d49c66fab70ce5dc40",
         "verified": true,
-        "bytes": 6952800
+        "bytes": 6952288
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/inventory",
-        "sha256": "1293bf24c51c0c4effc707a990a00bacc30ee659c74edbb42eab1cfb15d6c870",
+        "sha256": "f31a3983af95bf236e58d3f6a9d7355f067bc4bde340f8efe20a5d4e9000a11c",
         "verified": true,
-        "bytes": 9197152
+        "bytes": 9196768
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-demo",
-        "sha256": "520730678c37b2a77b3b22a271a75002a9667f9d1489185118a82632a9695faf",
+        "sha256": "42d74324b3248fa87d20eafcd0f0df09713ebff8708851e651128a8ee0244323",
         "verified": true,
-        "bytes": 10648672
+        "bytes": 10846048
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-run",
+        "sha256": "687435bba6f1eafd523c52ddd0f748c85c8fa3767151b8b9a4082d87756bbb47",
+        "verified": true,
+        "bytes": 7177744
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/system",
-        "sha256": "104af0c677148e7fe3fe987576a76f3061647e6749dd6dd1d44ec5895f522596",
+        "sha256": "a35d383556b4eeea8f696662e8abe29481792c2078664682a59ede9ac52bba9b",
         "verified": true,
-        "bytes": 7168232
+        "bytes": 7167768
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/triage",
-        "sha256": "30f13a0411b1e7b86346427b04321ca5509438fbaf23a249e412acc5434fa245",
+        "sha256": "9f6851016da3e45964537c34c671fe6fee395706ef8db8b27c262ddfa01b0848",
         "verified": true,
-        "bytes": 9245968
+        "bytes": 9245584
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/INSTALL.md",
-        "sha256": "325c1b615542b44d19ac65c20988ea6a64550c1d7f6cc494a3458cfba7caa7a4",
+        "sha256": "08247f0470316ab6c7f136c55f037d82ec86941a8b34c9874e8411de578996ac",
         "verified": true,
-        "bytes": 2752
+        "bytes": 3265
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/LICENSE",
@@ -1535,6 +1585,12 @@
         "sha256": "3ae5a985100611df04fbe00d2b4881627c46335a382ad5552b711b4225b1b5eb",
         "verified": true,
         "bytes": 243
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/examples/inventory-restock.oui",
+        "sha256": "c0133bb1a9f14546f4674f1b29e2aad381a7a4b582babb8ae449c6a26767bee4",
+        "verified": true,
+        "bytes": 3346
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-dashboard.json",
@@ -1598,8 +1654,8 @@
       }
     ],
     "build_info": {
-      "commit": "115c7d96dc376621b9b05be6a0b9df493fff819e",
-      "built_at": "2026-12-11T17:59:42+00:00",
+      "commit": "9109d36048b62ed1caba9e4efb61393d04f3a04e",
+      "built_at": "2026-12-11T21:12:05+00:00",
       "profile": "release (stripped)",
       "target": "x86_64-unknown-linux-gnu",
       "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
@@ -1607,9 +1663,10 @@
         "gtk4": "4.14.5",
         "libadwaita-1": "1.5.0"
       },
-      "build_seconds": 127,
+      "build_seconds": 122,
       "binaries": [
         "openui-gtk-demo",
+        "openui-gtk-run",
         "hello",
         "inventory",
         "system",
