@@ -7,10 +7,11 @@
 
 use gtk::prelude::*;
 
-use super::{css, icons};
+use super::css;
 use crate::bindings::STREAMING_PROP;
 use crate::node::{PropValue, RenderNode};
 use crate::registry::{ComponentFactory, MountedChild, NodeContext, UpdateOutcome, sync_box_children};
+use crate::widgets::data::icon;
 
 fn streaming(node: &RenderNode) -> bool {
     node.bool_prop(STREAMING_PROP).unwrap_or(false)
@@ -45,14 +46,8 @@ fn content(button: &gtk::Button) -> (gtk::Image, gtk::Label) {
 }
 
 fn set_icon(img: &gtk::Image, lucide: Option<&str>) {
-    let name = lucide.and_then(icons::symbolic);
-    if img.icon_name().as_deref() != name {
-        match name {
-            Some(n) => img.set_icon_name(Some(n)),
-            None => img.clear(),
-        }
-    }
-    img.set_visible(name.is_some());
+    let shown = icon::set_image_if_known(img, lucide);
+    img.set_visible(shown);
 }
 
 /// `Button(label, action?, variant?, color?, size?, icon?, disabled?, block?)`.
@@ -122,11 +117,14 @@ impl IconButtonFactory {
 
     fn apply(b: &gtk::Button, node: &RenderNode) {
         let icon = node.str_prop("icon").unwrap_or("");
-        match icons::symbolic(icon) {
-            Some(name) => {
-                if b.icon_name().as_deref() != Some(name) {
-                    b.set_icon_name(name);
-                }
+        match icon::resolve(icon) {
+            Some(_) => {
+                let img = b.child().and_downcast::<gtk::Image>().unwrap_or_else(|| {
+                    let img = gtk::Image::new();
+                    b.set_child(Some(&img));
+                    img
+                });
+                icon::set_image(&img, Some(icon));
             }
             // An unknown icon shows its spoken name instead of a blank circle.
             None => {
@@ -168,7 +166,7 @@ impl ComponentFactory for IconButtonFactory {
 
     fn update(&self, widget: &gtk::Widget, old: &RenderNode, new: &RenderNode, _ctx: &NodeContext) -> UpdateOutcome {
         // Switching between an icon and a text fallback rebuilds the button's child.
-        let known = |n: &RenderNode| icons::symbolic(n.str_prop("icon").unwrap_or("")).is_some();
+        let known = |n: &RenderNode| icon::resolve(n.str_prop("icon").unwrap_or("")).is_some();
         match widget.downcast_ref::<gtk::Button>() {
             Some(b) if known(old) == known(new) => {
                 Self::apply(b, new);

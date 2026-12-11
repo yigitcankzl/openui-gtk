@@ -72,7 +72,9 @@ local fixtures, not vendored upstream files; they are not part of `SHA256SUMS`.
 
 Exact versions are pinned by the committed `Cargo.lock`. Direct dependencies: `gtk4` 0.11.5
 (feature `v4_14` only), `libadwaita` 0.9.2 (optional, feature `v1_5` only), `serde_json` 1,
-`indexmap` 2, `regex` 1 (`@Capitalize`), `sha2` 0.10 (tests only). The vendored runtime brings `regex`, `url`,
+`indexmap` 2, `regex` 1 (`@Capitalize`), `pulldown-cmark` 0.13 (Markdown, default features off),
+`pangocairo` 0.22 (Math, chart and SVG text), `sha2` 0.10 (tests, and the optional `transport`
+feature), `native-tls` 0.2 (optional `live` feature only). The vendored runtime brings `regex`, `url`,
 `icu_collator` 2, `serde`.
 
 ## System prompt goldens (generated, local)
@@ -83,3 +85,12 @@ promptOptions })` from the npm package `@openuidev/lang-core` **1.3.0** (whose e
 conformance library and a small local library, ten option sets each. Generated with Node v24.22.2
 by `scripts/gen-prompt-goldens.mjs` (exact commands and the negative control in the folder's
 `README.md`). Not part of `SHA256SUMS`.
+
+## Lucide icons (vendored path data)
+
+`crates/openui-gtk/src/widgets/data/lucide.txt` is generated from the npm package
+`lucide-static@0.575.0` (`icon-nodes.json` plus the alias SVGs in `icons/`): 1,688 icons and
+248 aliases, each element converted to SVG path data. License: ISC
+(`crates/openui-gtk/src/widgets/data/lucide.LICENSE`). Upstream Intelligent UI uses
+`lucide-react` ^0.575 through `IconWrapper`.
+

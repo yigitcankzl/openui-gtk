@@ -23,8 +23,7 @@
   italic, strike, http(s) links; maxLines with ellipsis; lists mixing strings and nodes),
   `Caption`, `Label`, `Badge` (tones, icon), `Link` (`GtkLinkButton`, click → `open_url` host
   event, unsafe URLs as plain text), `List`/`ListItem` (bullet, number, none, custom marker,
-  timeline), `Quote`, `Code` (copy on click). `Icon` is partial (lucide → Adwaita symbolic map,
-  fallback glyph).
+  timeline), `Quote`, `Code` (copy on click). `Icon` (M1 partial, now full with M3's Lucide set).
 - Theme: generated stylesheet per scheme (light, dark, high-contrast light/dark), every rule
   scoped under `.openui-view.openui-scheme-*`; tokens for canvas, card, ink, muted, faint,
   surfaces, borders, accent, status colors and tints, radius, type scale. Model colors become
@@ -68,7 +67,8 @@
 - 13 native form controls: `Button`, `IconButton`, `Pressable`, `Input`, `TextArea`, `Select`,
   `SegmentedControl`, `Slider`, `Checkbox`, `RadioGroup`, `DatePicker`, `Timer`, `Form`
   (`crates/openui-gtk/src/widgets/forms/`). 9 `full`, 4 `partial` in `coverage.json`
-  (Button/IconButton `icon`: curated lucide map of 78 names; Pressable `background`/`radius`:
+  (Button/IconButton `icon` was a curated lucide map of 78 names, full since M3's shared Lucide
+  set; Pressable `background`/`radius`:
   tokens only; Checkbox: required marker only as accessible state).
 - Two-way binding with signal guards, form fields for unbound inputs, upstream validation
   semantics (blur, clear on edit, all before a send), Enter submit, refusal while streaming
@@ -132,6 +132,28 @@ L2 note: the 12/12 interaction result is **runtime-only** (runtime API replay). 
 through GTK signals is M2. The GO gate already drives real widgets (GtkText `insert-at-cursor`,
 `GtkButton::clicked`, and real X11 key events via xdotool).
 
+## M3 data, media and drawing widgets (merged from `feat/data`, 2026-12-11)
+
+Components: `Table`, `Chart`, `Svg` + 9 shapes, `Markdown`, `Icon`, `Flashcard`,
+`Celebration` **full**; `Math` and `Image` **partial**; `YouTube`, `HtmlView` **missing**
+(no web view: a YouTube card with an open-in-host button, HtmlView on the SDK fallback). Details and limitations: `docs/COVERAGE.md`,
+decisions D-012, API additions in `docs/API.md` (`NodeHandle::is_streaming`,
+`ImageFactory`/`ImagePolicy`). New deps: `pulldown-cmark` 0.13, `pangocairo` 0.22; Lucide 0.575
+path data vendored (ISC).
+
+Merged into `main` with M1 and M2: one Lucide 0.575 icon source (`widgets/data/icon.rs`, a
+symbolic paintable) now serves `Icon`, `Badge`, `Button`, `IconButton` and `Timer` (the
+Adwaita maps `widgets/icons.rs` and `widgets/forms/icons.rs` are gone); Cairo drawings read the
+M1 theme tokens (`theme::palette_of`); `Svg` and `Flashcard` mount child components in
+`OpenUiLayout`; inline `Math` inside `Text` is checked in M1's inline row.
+
+Results on `main` after the merge (`./scripts/test-all.sh`, exit 0, `CARGO_BUILD_JOBS=3`,
+2026-12-11): fmt, clippy `-D warnings`, all builds, unit 94 passed, doctests 3, function
+goldens, conformance, fixture hashes, ledger check, GTK suites at 1400x1100: GO gate 22/0,
+layout 47/0, native L2 14/0, forms 94/0, xdotool walkthrough 12/0 (one earlier run dropped a
+typed character under load and passed on rerun), forms gallery 3/0, **data widgets 42/0**
+(17 screenshots in `artifacts/screenshots/data/`).
+
 ## Measured performance
 
 None yet (M4). Known: `Stream::push` re-prepares the whole buffer each chunk (O(n) per push).
@@ -145,7 +167,6 @@ factories for `Stack`, `Form`, `Input`, `Button` stay `missing` until M2 attache
 ## Known limitations
 
 - MSRV 1.92 declared but only built with rustc 1.100.1.
-- `Icon` maps about 150 lucide names to Adwaita symbolic icons; others show a fallback glyph.
 - `Code` is plain monospace (no syntax highlighting).
 - A child chosen by a ternary has no statement in the evaluated tree, so it gets a positional
   key (D-004); a sibling inserted before it can shift that key.
@@ -176,8 +197,8 @@ cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/cove
 
 ## Next actions
 
-1. M3: media/data/drawing components; a larger lucide icon map (the forms set has its own
-   78-name map in `widgets/forms/icons.rs`; merge it with `widgets/icons.rs`).
+1. M3 is merged (data, media and drawing widgets; one Lucide 0.575 icon source for Icon,
+   Badge, Button, IconButton and Timer). Next: Math beyond the TeX subset, Image loading shimmer.
 2. T0.16 prompt generator from the pinned spec.
 3. M2 follow-ups: confirmation for destructive mutations; a direct IME preedit test.
 

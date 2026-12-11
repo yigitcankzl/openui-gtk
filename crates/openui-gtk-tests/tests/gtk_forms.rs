@@ -742,10 +742,12 @@ pr2 = Pressable([Text("Tile B")])
     let b = |id: &str| s.w(id).downcast::<gtk::Button>().unwrap();
     let icon = find::<gtk::Image>(b("b1").upcast_ref());
     r.check(
-        "Button: solid primary is the suggested action; size lg; lucide icon mapped",
+        "Button: solid primary is the suggested action; size lg; Lucide icon shown",
         b("b1").has_css_class("suggested-action")
             && b("b1").has_css_class("openui-size-lg")
-            && icon.is_some_and(|i| i.icon_name().as_deref() == Some("object-select-symbolic") && i.is_visible()),
+            && icon.is_some_and(|i| {
+                openui_gtk::__data_testing::icon_info(i.upcast_ref()) == Some(("check", true)) && i.is_visible()
+            }),
         format!("{:?}", b("b1").css_classes()),
     );
     s.click("b1");
@@ -781,7 +783,7 @@ pr2 = Pressable([Text("Tile B")])
     r.check(
         "IconButton: round, icon, tooltip and accessible label",
         ib.has_css_class("circular")
-            && ib.icon_name().as_deref() == Some("list-add-symbolic")
+            && openui_gtk::__data_testing::icon_info(ib.upcast_ref()) == Some(("plus", true))
             && ib.tooltip_text().as_deref() == Some("Add one"),
         "",
     );

@@ -127,7 +127,7 @@ Full notes per function are in `artifacts/coverage.json`.
 | Entry | Status | Limitation |
 | --- | --- | --- |
 | `Input`, `TextArea`, `Select`, `SegmentedControl`, `Slider`, `RadioGroup`, `DatePicker`, `Timer`, `Form` | full | IME preedit is not asserted directly (committed input-method text is, via xdotool) |
-| `Button`, `IconButton` | partial | `icon`: lucide names map to Adwaita symbolic icons for a curated set of 78 names |
+| `Button`, `IconButton` | full | `icon`: any Lucide 0.575 name (the shared set in `widgets/data/icon.rs`) |
 | `Pressable` | partial | `background` takes library color tokens only; a numeric `radius` snaps to the nearest token |
 | `Checkbox` | partial | a required checkbox shows no `*` (exposed as the accessible Required state) |
 | `@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl` | full | - |
@@ -136,3 +136,26 @@ Full notes per function are in `artifacts/coverage.json`.
 Tests: `gtk_forms` (signal level, 94 checks), `gtk_l2_native` (the 12 pinned L2 cases through
 real widgets), `gtk_walkthrough` (real X11 keyboard and mouse via xdotool), `gtk_forms_gallery`
 (screenshots), `bindings.rs` unit tests. Results in `artifacts/test-results/`.
+
+## Data, media and drawing components (M3)
+
+Checked by unit tests in `crates/openui-gtk/src/widgets/data/` (pure logic, no display) and by
+`crates/openui-gtk-tests/tests/gtk_data_widgets.rs` (real widgets under `xvfb-run`, results in
+`artifacts/test-results/gtk-data-widgets.json`, screenshots in light and dark in
+`artifacts/screenshots/data/`). Exact notes and test references per entry are in
+`artifacts/coverage.json`.
+
+| Component | Status | Native widget | Limitation |
+| --- | --- | --- | --- |
+| `Table` | full | GtkColumnView | number-column header alignment is best-effort |
+| `Chart` | full | DrawingArea (Cairo) + legend + data table | - |
+| `Svg` | full | DrawingArea (Cairo) | - |
+| `Circle`, `Ellipse`, `Rect`, `Line`, `Path`, `Polyline`, `Polygon`, `SvgText`, `G` | full | drawn by `Svg` (standalone 160×160 outside one) | - |
+| `Markdown` | full | Box of labels/grids (pulldown-cmark) | images show alt text |
+| `Math` | partial (`tex` partial) | DrawingArea (Pango + Cairo) | native TeX subset, not KaTeX; unsupported commands drawn as red source |
+| `Image` | partial (`src` partial) | DrawingArea (Cairo, gdk-pixbuf) | web URLs need a host fetcher (`ImagePolicy`); no loading shimmer |
+| `Icon` | full | GtkImage with a Lucide symbolic paintable | - |
+| `Flashcard` | full | ToggleButton + Stack | 2D rotate transition instead of a 3D flip |
+| `Celebration` | full | zero-size widget drawing over the window | - |
+| `YouTube` | missing | placeholder card | needs a web view (forbidden); "Open video" sends `open_url` |
+| `HtmlView` | missing | SDK fallback placeholder | needs a web view (forbidden); no factory, HTML never shown or run |

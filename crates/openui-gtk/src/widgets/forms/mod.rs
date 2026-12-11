@@ -14,7 +14,6 @@ mod choice;
 mod css;
 mod date;
 mod field;
-mod icons;
 mod slider;
 mod text;
 mod timer;

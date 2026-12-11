@@ -15,7 +15,6 @@ use std::rc::Rc;
 use gtk::glib;
 use gtk::prelude::*;
 
-use super::icons;
 use super::inline::to_markup;
 use super::layout_widget::{Align, Flex, Mode, OpenUiLayout};
 use super::style::{
@@ -404,7 +403,7 @@ impl BadgeFactory {
         set_class_group(b, "openui-tone-", Some(&format!("openui-tone-{tone}")));
         match node.str_prop("icon").filter(|i| !i.trim().is_empty()) {
             Some(name) => {
-                icon.set_icon_name(Some(icons::resolve(name)));
+                super::data::icon::set_image(&icon, Some(name));
                 icon.set_visible(true);
             }
             None => icon.set_visible(false),
@@ -442,14 +441,14 @@ impl ComponentFactory for BadgeFactory {
     }
 }
 
-/// `Icon` (partial, M1): lucide names mapped to the desktop's symbolic icons; unknown names
-/// show a neutral glyph. Full Icon/Image coverage is M3.
+/// `Icon`: the Lucide 0.575 icon by name (see `data::icon`), `circle-dot` for unknown names,
+/// in the token color at 14/18/24/32 px.
 struct IconFactory;
 
 impl IconFactory {
     fn apply(img: &gtk::Image, node: &RenderNode) {
         let name = text_prop(node, "name");
-        img.set_icon_name(Some(icons::resolve(&name)));
+        super::data::icon::set_image(img, Some(&name));
         let px = match enum_prop(node, "size", &["sm", "md", "lg", "xl"]).unwrap_or("md") {
             "sm" => 14,
             "lg" => 24,

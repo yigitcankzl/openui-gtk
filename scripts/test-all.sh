@@ -34,8 +34,9 @@ run conformance cargo test -p openui-gtk-tests --test conformance --locked
 run fixture-hashes cargo test -p openui-gtk-tests --test fixture_hashes --locked
 run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check
 # GTK suites: the GO gate, the M1 layout suite, native L2 (real widgets), forms (signal level),
-# the xdotool walkthrough (real X11 input) and the forms gallery screenshots.
-gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery)
+# the xdotool walkthrough (real X11 input), the forms gallery screenshots and the M3 data,
+# media and drawing widgets (with screenshots).
+gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets)
 if command -v xvfb-run >/dev/null; then
   session=()
   command -v dbus-run-session >/dev/null && session=(dbus-run-session --)

@@ -12,12 +12,13 @@ use crate::node::RenderNode;
 use crate::registry::{ComponentFactory, MountedChild, NodeContext, Registry, UpdateOutcome, sync_box_children};
 
 mod forms;
-mod icons;
 mod inline;
 mod layout;
 pub(crate) mod layout_widget;
 pub(crate) mod style;
 mod text;
+
+pub(crate) mod data;
 
 pub(crate) fn register_builtins(r: &mut Registry) {
     // `Stack` is not an Intelligent UI component; kept as a plain column for host libraries.
@@ -25,6 +26,7 @@ pub(crate) fn register_builtins(r: &mut Registry) {
     layout::register(r);
     text::register(r);
     forms::register(r);
+    data::register(r);
 }
 
 /// A vertical or horizontal `gtk::Box` holding the node's children in order.
