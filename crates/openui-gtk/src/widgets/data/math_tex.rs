@@ -51,6 +51,21 @@ pub enum AccentKind {
     Tilde,
     Underline,
     Arrow,
+    LeftArrow,
+    LeftRightArrow,
+    Acute,
+    Grave,
+    Breve,
+    Check,
+    Ring,
+    DDDot,
+    DDDDot,
+    /// `\cancel`: a stroke up to the right through the body (`\bcancel` down, `\xcancel` both,
+    /// `\sout` across); adds no height.
+    Cancel,
+    BCancel,
+    XCancel,
+    Strike,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -111,9 +126,45 @@ pub enum Node {
         body: Vec<Node>,
     },
     StyleChange(Style),
+    /// `\overset`, `\underset`, `\stackrel`, `\overbrace`, `\underbrace`: script-size rows
+    /// stacked over and under a base; `brace` draws a horizontal brace between them.
+    OverUnder {
+        base: Vec<Node>,
+        over: Option<Vec<Node>>,
+        under: Option<Vec<Node>>,
+        brace: Option<Brace>,
+        class: Class,
+    },
+    /// `\xrightarrow[under]{over}` and friends: an arrow as wide as its labels.
+    XArrow {
+        heads: (bool, bool),
+        double: bool,
+        over: Vec<Node>,
+        under: Option<Vec<Node>>,
+    },
+    /// `\phantom` (keeps width and height), `\hphantom` (width), `\vphantom` (height): not
+    /// drawn; `\smash`: drawn, without height.
+    Phantom {
+        body: Vec<Node>,
+        width: bool,
+        height: bool,
+        visible: bool,
+    },
+    /// `\mathrel{..}` and the other class commands: the body spaced as one atom of `class`.
+    Atom {
+        class: Class,
+        body: Vec<Node>,
+    },
     /// Horizontal space in em.
     Space(f64),
     Unsupported(String),
+}
+
+/// Where a brace of [`Node::OverUnder`] goes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Brace {
+    Over,
+    Under,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -343,6 +394,12 @@ fn big_op(name: &str) -> Option<(&'static str, bool)> {
         "bigotimes" => ("⨂", true),
         "bigvee" => ("⋁", true),
         "bigwedge" => ("⋀", true),
+        "bigodot" => ("⨀", true),
+        "bigsqcup" => ("⨆", true),
+        "biguplus" => ("⨄", true),
+        "intop" => ("∫", false),
+        "oiint" => ("∯", false),
+        "oiiint" => ("∰", false),
         _ => return None,
     })
 }
@@ -350,13 +407,81 @@ fn big_op(name: &str) -> Option<(&'static str, bool)> {
 /// Function names set upright: (name, limits in display style).
 fn function(name: &str) -> Option<bool> {
     Some(match name {
-        "lim" | "limsup" | "liminf" | "max" | "min" | "sup" | "inf" | "det" | "gcd" | "Pr" | "argmax" | "argmin" => {
-            true
-        }
+        "lim" | "limsup" | "liminf" | "max" | "min" | "sup" | "inf" | "det" | "gcd" | "Pr" | "argmax" | "argmin"
+        | "plim" | "injlim" | "projlim" => true,
         "sin" | "cos" | "tan" | "cot" | "sec" | "csc" | "arcsin" | "arccos" | "arctan" | "sinh" | "cosh" | "tanh"
-        | "coth" | "log" | "ln" | "lg" | "exp" | "deg" | "dim" | "ker" | "arg" | "hom" | "mod" | "bmod" => false,
+        | "coth" | "log" | "ln" | "lg" | "exp" | "deg" | "dim" | "ker" | "arg" | "hom" | "mod" | "bmod" | "arcctg"
+        | "arctg" | "cosec" | "cotg" | "ctg" | "cth" | "sh" | "ch" | "th" | "tg" => false,
         _ => return None,
     })
+}
+
+/// The rest of KaTeX's math symbol table (generated, see `math_symbols.rs`).
+fn katex_symbol(name: &str) -> Option<(&'static str, Class)> {
+    let table = super::math_symbols::SYMBOLS;
+    table.binary_search_by(|(n, _, _)| (*n).cmp(name)).ok().map(|i| (table[i].1, table[i].2))
+}
+
+/// `\not` before a relation: the negated character where Unicode has one, else a combining
+/// long solidus (U+0338) over it.
+fn negate(text: &str) -> String {
+    match text {
+        "=" => "≠",
+        "∈" => "∉",
+        "<" => "≮",
+        ">" => "≯",
+        "≤" => "≰",
+        "≥" => "≱",
+        "≡" => "≢",
+        "∼" => "≁",
+        "≈" => "≉",
+        "≅" => "≇",
+        "≃" => "≄",
+        "⊂" => "⊄",
+        "⊃" => "⊅",
+        "⊆" => "⊈",
+        "⊇" => "⊉",
+        "∣" | "|" => "∤",
+        "∥" => "∦",
+        "∋" => "∌",
+        "∃" => "∄",
+        "≺" => "⊀",
+        "≻" => "⊁",
+        "⊢" => "⊬",
+        "⊨" => "⊭",
+        other => return format!("{other}\u{338}"),
+    }
+    .to_string()
+}
+
+fn fraktur(c: char) -> char {
+    match c {
+        'C' => 'ℭ',
+        'H' => 'ℌ',
+        'I' => 'ℑ',
+        'R' => 'ℜ',
+        'Z' => 'ℨ',
+        'A'..='Z' => char::from_u32(0x1D504 + (c as u32 - 'A' as u32)).unwrap_or(c),
+        'a'..='z' => char::from_u32(0x1D51E + (c as u32 - 'a' as u32)).unwrap_or(c),
+        _ => c,
+    }
+}
+
+/// Maps the characters of every symbol in `nodes` (for `\mathfrak`, `\cal`...).
+fn remap(nodes: Vec<Node>, f: fn(char) -> char) -> Vec<Node> {
+    nodes
+        .into_iter()
+        .map(|n| match n {
+            Node::Sym { text, class, .. } => {
+                Node::Sym { text: text.chars().map(f).collect(), class, font: Font::Roman }
+            }
+            Node::Group(v) => Node::Group(remap(v, f)),
+            Node::Scripts { base, sup, sub } => {
+                Node::Scripts { base: Box::new(remap(vec![*base], f).remove(0)), sup, sub }
+            }
+            other => other,
+        })
+        .collect()
 }
 
 fn delim_text(t: &str) -> Option<&'static str> {
@@ -371,6 +496,23 @@ fn delim_text(t: &str) -> Option<&'static str> {
         "\\}" | "\\rbrace" => "}",
         "\\langle" | "<" => "⟨",
         "\\rangle" | ">" => "⟩",
+        "\\lparen" => "(",
+        "\\rparen" => ")",
+        "\\lbrack" => "[",
+        "\\rbrack" => "]",
+        "\\lang" => "⟨",
+        "\\rang" => "⟩",
+        "\\llbracket" => "⟦",
+        "\\rrbracket" => "⟧",
+        "\\lgroup" => "⟮",
+        "\\rgroup" => "⟯",
+        "\\uparrow" => "↑",
+        "\\downarrow" => "↓",
+        "\\updownarrow" => "↕",
+        "\\Uparrow" => "⇑",
+        "\\Downarrow" => "⇓",
+        "\\Updownarrow" => "⇕",
+        "\\backslash" => "\\",
         "\\lfloor" => "⌊",
         "\\rfloor" => "⌋",
         "\\lceil" => "⌈",
@@ -729,7 +871,7 @@ impl Parser {
                 font: if upper { Font::Roman } else { Font::Italic },
             };
         }
-        if let Some((t, class)) = symbol(name) {
+        if let Some((t, class)) = symbol(name).or_else(|| katex_symbol(name)) {
             return Node::Sym { text: t.into(), class, font: Font::Roman };
         }
         if let Some((t, limits)) = big_op(name) {
@@ -742,6 +884,8 @@ impl Parser {
                 "limsup" => "lim sup",
                 "liminf" => "lim inf",
                 "bmod" => "mod",
+                "injlim" => "inj lim",
+                "projlim" => "proj lim",
                 n => n,
             };
             return Node::BigOp { text: text.into(), symbol: false, limits };
@@ -794,10 +938,19 @@ impl Parser {
                 };
                 Node::SizedDelim { text: self.delimiter(), scale, class }
             }
-            "text" | "textrm" | "mathrm" | "textup" | "operatorname" | "mbox" | "textnormal" => {
-                let t = self.arg_text();
+            "operatornamewithlimits" => Node::BigOp { text: self.arg_text(), symbol: false, limits: true },
+            "text" | "textrm" | "mathrm" | "textup" | "operatorname" | "mbox" | "textnormal" | "hbox" => {
+                let star = name == "operatorname" && self.peek() == Some('*');
+                if star {
+                    self.i += 1;
+                }
+                let mut t = self.arg_text();
                 if name == "operatorname" {
-                    Node::BigOp { text: t, symbol: false, limits: false }
+                    // Spacing commands inside the name (`arg\,max`).
+                    for (cmd, sp) in [("\\,", " "), ("\\;", " "), ("\\:", " "), ("\\!", ""), ("\\quad", " ")] {
+                        t = t.replace(cmd, sp);
+                    }
+                    Node::BigOp { text: t, symbol: false, limits: star }
                 } else if name == "mathrm" {
                     Node::Group(
                         t.chars()
@@ -809,12 +962,260 @@ impl Parser {
                     Node::Sym { text: t, class: Class::Ord, font: Font::Roman }
                 }
             }
-            "textbf" | "mathbf" | "boldsymbol" | "bm" => {
+            "textbf" | "mathbf" | "boldsymbol" | "bm" | "bold" | "pmb" => {
                 let body = self.arg();
                 Node::Group(restyle(body, Font::Bold))
             }
-            "mathit" | "textit" | "emph" => Node::Group(restyle(self.arg(), Font::Italic)),
-            "mathsf" | "textsf" => Node::Group(restyle(self.arg(), Font::Sans)),
+            "mathit" | "textit" | "emph" | "mathnormal" => Node::Group(restyle(self.arg(), Font::Italic)),
+            "mathsf" | "textsf" | "mathsfit" => Node::Group(restyle(self.arg(), Font::Sans)),
+            "mathfrak" | "frak" => Node::Group(remap(self.arg(), fraktur)),
+            // Old-style switches: the rest of the group.
+            "rm" => Node::Group(restyle(self.seq_rest(), Font::Roman)),
+            "bf" => Node::Group(restyle(self.seq_rest(), Font::Bold)),
+            "it" => Node::Group(restyle(self.seq_rest(), Font::Italic)),
+            "sf" => Node::Group(restyle(self.seq_rest(), Font::Sans)),
+            "tt" => Node::Group(restyle(self.seq_rest(), Font::Mono)),
+            "cal" => Node::Group(remap(self.seq_rest(), script_letter)),
+            "not" => {
+                self.skip_ws();
+                match self.atom() {
+                    Some(Node::Sym { text, font, .. }) => Node::Sym { text: negate(&text), class: Class::Rel, font },
+                    Some(other) => Node::Group(vec![
+                        Node::Sym { text: "\u{338}".into(), class: Class::Ord, font: Font::Roman },
+                        other,
+                    ]),
+                    None => Node::Sym { text: "/".into(), class: Class::Rel, font: Font::Roman },
+                }
+            }
+            "mathbin" | "mathrel" | "mathop" | "mathord" | "mathopen" | "mathclose" | "mathpunct" | "mathinner" => {
+                let class = match name {
+                    "mathbin" => Class::Bin,
+                    "mathrel" => Class::Rel,
+                    "mathop" => Class::Op,
+                    "mathopen" => Class::Open,
+                    "mathclose" => Class::Close,
+                    "mathpunct" => Class::Punct,
+                    "mathinner" => Class::Inner,
+                    _ => Class::Ord,
+                };
+                Node::Atom { class, body: self.arg() }
+            }
+            "overset" | "underset" | "stackrel" => {
+                let script = self.arg();
+                let base = self.arg();
+                let class = if name == "stackrel" { Class::Rel } else { atom_class(&base) };
+                let (over, under) = if name == "underset" { (None, Some(script)) } else { (Some(script), None) };
+                Node::OverUnder { base, over, under, brace: None, class }
+            }
+            "overbrace" | "underbrace" => {
+                let base = self.arg();
+                let over = name == "overbrace";
+                // KaTeX: the script on the brace's side is its label.
+                self.skip_ws();
+                let label = if self.peek() == Some(if over { '^' } else { '_' }) {
+                    self.i += 1;
+                    Some(self.arg())
+                } else {
+                    None
+                };
+                let (o, u) = if over { (label, None) } else { (None, label) };
+                Node::OverUnder {
+                    base,
+                    over: o,
+                    under: u,
+                    brace: Some(if over { Brace::Over } else { Brace::Under }),
+                    class: Class::Ord,
+                }
+            }
+            "xrightarrow" | "xleftarrow" | "xleftrightarrow" | "xRightarrow" | "xLeftarrow" | "xLeftrightarrow"
+            | "xlongequal" | "xmapsto" => {
+                let under = self.optional_arg();
+                let over = self.arg();
+                let heads = match name {
+                    "xleftarrow" | "xLeftarrow" => (true, false),
+                    "xleftrightarrow" | "xLeftrightarrow" => (true, true),
+                    "xlongequal" => (false, false),
+                    _ => (false, true),
+                };
+                let double = name.starts_with("xL") || name.starts_with("xR") || name == "xlongequal";
+                Node::XArrow { heads, double, over, under }
+            }
+            "phantom" | "hphantom" | "vphantom" => {
+                let body = self.arg();
+                Node::Phantom { body, width: name != "vphantom", height: name != "hphantom", visible: false }
+            }
+            "colon" => Node::Sym { text: ":".into(), class: Class::Punct, font: Font::Roman },
+            "Alpha" | "Beta" | "Epsilon" | "Zeta" | "Eta" | "Iota" | "Kappa" | "Mu" | "Nu" | "Omicron" | "Rho"
+            | "Tau" | "Chi" => {
+                let latin = match name {
+                    "Alpha" => "A",
+                    "Beta" => "B",
+                    "Epsilon" => "E",
+                    "Zeta" => "Z",
+                    "Eta" => "H",
+                    "Iota" => "I",
+                    "Kappa" => "K",
+                    "Mu" => "M",
+                    "Nu" => "N",
+                    "Omicron" => "O",
+                    "Rho" => "P",
+                    "Tau" => "T",
+                    _ => "X",
+                };
+                Node::Sym { text: latin.into(), class: Class::Ord, font: Font::Roman }
+            }
+            n if n.starts_with("var")
+                && n[3..].starts_with(|c: char| c.is_ascii_uppercase())
+                && greek(&n[3..]).is_some() =>
+            {
+                // \varGamma: the italic capital.
+                Node::Sym { text: greek(&n[3..]).unwrap_or_default().into(), class: Class::Ord, font: Font::Italic }
+            }
+            "imath" | "jmath" => Node::Sym {
+                text: if name == "imath" { "ı" } else { "ȷ" }.into(),
+                class: Class::Ord,
+                font: Font::Italic,
+            },
+            "N" | "natnums" | "R" | "Reals" | "reals" | "Z" | "Complex" | "cnums" => {
+                let t = match name {
+                    "N" | "natnums" => "ℕ",
+                    "Z" => "ℤ",
+                    "Complex" | "cnums" => "ℂ",
+                    _ => "ℝ",
+                };
+                Node::Sym { text: t.into(), class: Class::Ord, font: Font::Roman }
+            }
+            "lparen" | "lbrack" | "lang" | "lBrace" | "llbracket" | "lgroup" | "lmoustache" | "ulcorner"
+            | "llcorner" => {
+                let t = match name {
+                    "lparen" => "(",
+                    "lbrack" => "[",
+                    "lang" => "⟨",
+                    "lBrace" => "⦃",
+                    "llbracket" => "⟦",
+                    "lgroup" => "⟮",
+                    "lmoustache" => "⎰",
+                    "ulcorner" => "┌",
+                    _ => "└",
+                };
+                Node::Sym { text: t.into(), class: Class::Open, font: Font::Roman }
+            }
+            "rparen" | "rbrack" | "rang" | "rBrace" | "rrbracket" | "rgroup" | "rmoustache" | "urcorner"
+            | "lrcorner" => {
+                let t = match name {
+                    "rparen" => ")",
+                    "rbrack" => "]",
+                    "rang" => "⟩",
+                    "rBrace" => "⦄",
+                    "rrbracket" => "⟧",
+                    "rgroup" => "⟯",
+                    "rmoustache" => "⎱",
+                    "urcorner" => "┐",
+                    _ => "┘",
+                };
+                Node::Sym { text: t.into(), class: Class::Close, font: Font::Roman }
+            }
+            "coloneqq" | "colonequals" => Node::Sym { text: "≔".into(), class: Class::Rel, font: Font::Roman },
+            "eqqcolon" | "equalscolon" => Node::Sym { text: "≕".into(), class: Class::Rel, font: Font::Roman },
+            "coloncolon" | "dblcolon" => Node::Sym { text: "∷".into(), class: Class::Rel, font: Font::Roman },
+            "vcentcolon" | "ratio" | "ordinarycolon" => {
+                Node::Sym { text: ":".into(), class: Class::Rel, font: Font::Roman }
+            }
+            "notni" => Node::Sym { text: "∌".into(), class: Class::Rel, font: Font::Roman },
+            "copyright" | "textcopyright" => Node::Sym { text: "©".into(), class: Class::Ord, font: Font::Roman },
+            "textregistered" => Node::Sym { text: "®".into(), class: Class::Ord, font: Font::Roman },
+            "lq" | "rq" => {
+                Node::Sym {
+                    text: if name == "lq" { "‘" } else { "’" }.into(), class: Class::Ord, font: Font::Roman
+                }
+            }
+            "TeX" | "LaTeX" | "KaTeX" => Node::Sym { text: name.into(), class: Class::Ord, font: Font::Roman },
+            "smallint" => Node::Sym { text: "∫".into(), class: Class::Op, font: Font::Roman },
+            "textcircled" => {
+                let t = self.arg_text();
+                Node::Sym { text: format!("{t}\u{20dd}"), class: Class::Ord, font: Font::Roman }
+            }
+            "textmd" => Node::Sym { text: self.arg_text(), class: Class::Ord, font: Font::Roman },
+            "enspace" | "enskip" => Node::Space(0.5),
+            "space" | "nobreakspace" => Node::Space(0.33),
+            "negmedspace" => Node::Space(-4.0 / 18.0),
+            "negthickspace" => Node::Space(-5.0 / 18.0),
+            "relax" | "nobreak" | "allowbreak" => Node::Group(Vec::new()),
+            "mathstrut" => Node::Phantom { body: vec![char_node('(')], width: false, height: true, visible: false },
+            "smash" => Node::Phantom { body: self.arg(), width: true, height: false, visible: true },
+            "red" | "blue" | "green" | "gray" | "orange" | "pink" | "purple" => {
+                // KaTeX's color macros.
+                let color = match name {
+                    "red" => "#df0030",
+                    "blue" => "#6495ed",
+                    "green" => "#28ae7b",
+                    "orange" => "#ffa500",
+                    "pink" => "#ff00af",
+                    "purple" => "#9d38bd",
+                    _ => "gray",
+                };
+                Node::Color { color: color.into(), body: self.arg() }
+            }
+            "bra" | "ket" | "braket" | "set" | "Bra" | "Ket" | "Braket" | "Set" => {
+                let body = self.arg();
+                let (l, r) = match name.to_ascii_lowercase().as_str() {
+                    "bra" => ("⟨", "|"),
+                    "ket" => ("|", "⟩"),
+                    "braket" => ("⟨", "⟩"),
+                    _ => ("{", "}"),
+                };
+                if name.starts_with(|c: char| c.is_ascii_uppercase()) {
+                    Node::Delimited { left: l.into(), body, right: r.into() }
+                } else {
+                    let mut v = vec![Node::Sym { text: l.into(), class: Class::Open, font: Font::Roman }];
+                    v.extend(body);
+                    v.push(Node::Sym { text: r.into(), class: Class::Close, font: Font::Roman });
+                    Node::Atom { class: Class::Inner, body: v }
+                }
+            }
+            "substack" => {
+                // Rows split at \\ (parsed as zero spaces), centered, for limits.
+                let body = self.arg();
+                let mut rows: Vec<Vec<Vec<Node>>> = vec![vec![Vec::new()]];
+                for n in body {
+                    if n == Node::Space(0.0) {
+                        rows.push(vec![Vec::new()]);
+                    } else if let Some(cell) = rows.last_mut().and_then(|r| r.last_mut()) {
+                        cell.push(n);
+                    }
+                }
+                Node::Matrix { rows, align: MatrixAlign::Center, left: String::new(), right: String::new() }
+            }
+            "cancel" | "bcancel" | "xcancel" | "sout" => {
+                let kind = match name {
+                    "cancel" => AccentKind::Cancel,
+                    "bcancel" => AccentKind::BCancel,
+                    "xcancel" => AccentKind::XCancel,
+                    _ => AccentKind::Strike,
+                };
+                Node::Accent { kind, body: self.arg() }
+            }
+            "href" | "url" | "includegraphics" | "htmlClass" | "htmlId" | "htmlStyle" | "htmlData" => {
+                // Upstream renders with trust: false, so KaTeX shows only the red command name and
+                // drops its arguments; the same here (a link or image is never followed).
+                let _ = self.optional_arg();
+                let _ = self.arg_text();
+                if !matches!(name, "url" | "includegraphics") {
+                    let _ = self.arg_text();
+                }
+                self.unsupported.push(format!("\\{name}"));
+                Node::Unsupported(format!("\\{name}"))
+            }
+            "dotsb" | "dotsm" | "dotsi" | "dotsx" => {
+                Node::Sym { text: "⋯".into(), class: Class::Inner, font: Font::Roman }
+            }
+            "dotsc" | "dotso" | "mathellipsis" => {
+                Node::Sym { text: "…".into(), class: Class::Inner, font: Font::Roman }
+            }
+            "lt" => Node::Sym { text: "<".into(), class: Class::Rel, font: Font::Roman },
+            "gt" => Node::Sym { text: ">".into(), class: Class::Rel, font: Font::Roman },
+            "ldotp" => Node::Sym { text: ".".into(), class: Class::Punct, font: Font::Roman },
+            "cdotp" => Node::Sym { text: "·".into(), class: Class::Punct, font: Font::Roman },
             "mathtt" | "texttt" => Node::Group(restyle(self.arg(), Font::Mono)),
             "mathbb" | "Bbb" => {
                 let t: String = self.arg_text().chars().map(double_struck).collect();
@@ -828,10 +1229,19 @@ impl Parser {
             "bar" | "overline" => Node::Accent { kind: AccentKind::Bar, body: self.arg() },
             "vec" => Node::Accent { kind: AccentKind::Vec, body: self.arg() },
             "overrightarrow" => Node::Accent { kind: AccentKind::Arrow, body: self.arg() },
+            "overleftarrow" => Node::Accent { kind: AccentKind::LeftArrow, body: self.arg() },
+            "overleftrightarrow" => Node::Accent { kind: AccentKind::LeftRightArrow, body: self.arg() },
+            "acute" => Node::Accent { kind: AccentKind::Acute, body: self.arg() },
+            "grave" => Node::Accent { kind: AccentKind::Grave, body: self.arg() },
+            "breve" => Node::Accent { kind: AccentKind::Breve, body: self.arg() },
+            "check" | "widecheck" => Node::Accent { kind: AccentKind::Check, body: self.arg() },
+            "mathring" => Node::Accent { kind: AccentKind::Ring, body: self.arg() },
+            "dddot" => Node::Accent { kind: AccentKind::DDDot, body: self.arg() },
+            "ddddot" => Node::Accent { kind: AccentKind::DDDDot, body: self.arg() },
             "dot" => Node::Accent { kind: AccentKind::Dot, body: self.arg() },
             "ddot" => Node::Accent { kind: AccentKind::DDot, body: self.arg() },
             "tilde" | "widetilde" => Node::Accent { kind: AccentKind::Tilde, body: self.arg() },
-            "underline" => Node::Accent { kind: AccentKind::Underline, body: self.arg() },
+            "underline" | "underbar" => Node::Accent { kind: AccentKind::Underline, body: self.arg() },
             "boxed" | "fbox" => Node::Boxed(self.arg()),
             "color" => {
                 let color = self.arg_text();
@@ -953,6 +1363,14 @@ impl Parser {
             return Node::Unsupported(format!("\\begin{{{name}}}"));
         }
         Node::Matrix { rows, align, left: left.into(), right: right.into() }
+    }
+}
+
+/// The class a stacked base keeps (`\overset{!}{=}` is still a relation).
+fn atom_class(base: &[Node]) -> Class {
+    match base {
+        [Node::Sym { class, .. }] => *class,
+        _ => Class::Ord,
     }
 }
 
@@ -1497,8 +1915,15 @@ impl Layout<'_> {
                 let (w, asc, desc) = (bb.w.max(0.4 * em), bb.asc.max(0.45 * em), bb.desc);
                 let mut draws = bb.shift(0.0, 0.0);
                 let y = -asc - 0.12 * em;
-                let mid =
-                    w / 2.0 + if *kind == AccentKind::Bar || *kind == AccentKind::Arrow { 0.0 } else { 0.06 * em };
+                let mid = w / 2.0
+                    + if matches!(
+                        kind,
+                        AccentKind::Bar | AccentKind::Arrow | AccentKind::LeftArrow | AccentKind::LeftRightArrow
+                    ) {
+                        0.0
+                    } else {
+                        0.06 * em
+                    };
                 let mut top = asc + 0.12 * em;
                 let mut bottom = desc;
                 match kind {
@@ -1520,6 +1945,116 @@ impl Layout<'_> {
                             color: None,
                         });
                         top += 0.2 * em;
+                    }
+                    AccentKind::LeftArrow | AccentKind::LeftRightArrow => {
+                        let yy = y - 0.08 * em;
+                        let h = 0.12 * em;
+                        draws.push(Draw::Stroke {
+                            points: vec![(0.0, yy), (w, yy)],
+                            width: t,
+                            curve: false,
+                            color: None,
+                        });
+                        draws.push(Draw::Stroke {
+                            points: vec![(h, yy - 0.08 * em), (0.0, yy), (h, yy + 0.08 * em)],
+                            width: t,
+                            curve: false,
+                            color: None,
+                        });
+                        if *kind == AccentKind::LeftRightArrow {
+                            draws.push(Draw::Stroke {
+                                points: vec![(w - h, yy - 0.08 * em), (w, yy), (w - h, yy + 0.08 * em)],
+                                width: t,
+                                curve: false,
+                                color: None,
+                            });
+                        }
+                        top += 0.2 * em;
+                    }
+                    AccentKind::Acute | AccentKind::Grave => {
+                        let s = if *kind == AccentKind::Acute { 1.0 } else { -1.0 };
+                        draws.push(Draw::Stroke {
+                            points: vec![(mid - s * 0.05 * em, y), (mid + s * 0.1 * em, y - 0.16 * em)],
+                            width: t * 1.2,
+                            curve: false,
+                            color: None,
+                        });
+                        top += 0.18 * em;
+                    }
+                    AccentKind::Check => {
+                        let hw = (0.18 * em).max(w * 0.3).min(w / 2.0 + 0.05 * em);
+                        draws.push(Draw::Stroke {
+                            points: vec![(mid - hw, y - 0.18 * em), (mid, y), (mid + hw, y - 0.18 * em)],
+                            width: t,
+                            curve: false,
+                            color: None,
+                        });
+                        top += 0.2 * em;
+                    }
+                    AccentKind::Breve => {
+                        draws.push(Draw::Stroke {
+                            points: vec![
+                                (mid - 0.16 * em, y - 0.16 * em),
+                                (mid - 0.12 * em, y + 0.02 * em),
+                                (mid + 0.12 * em, y + 0.02 * em),
+                                (mid + 0.16 * em, y - 0.16 * em),
+                            ],
+                            width: t,
+                            curve: true,
+                            color: None,
+                        });
+                        top += 0.18 * em;
+                    }
+                    AccentKind::Ring => {
+                        let (r, yc) = (0.07 * em, y - 0.1 * em);
+                        let k = 1.33 * r;
+                        draws.push(Draw::Stroke {
+                            points: vec![
+                                (mid - r, yc),
+                                (mid - r, yc - k),
+                                (mid + r, yc - k),
+                                (mid + r, yc),
+                                (mid + r, yc + k),
+                                (mid - r, yc + k),
+                                (mid - r, yc),
+                            ],
+                            width: t,
+                            curve: true,
+                            color: None,
+                        });
+                        top += 0.2 * em;
+                    }
+                    AccentKind::Cancel | AccentKind::BCancel | AccentKind::XCancel | AccentKind::Strike => {
+                        let (top_y, bot_y) = (-asc, desc.max(0.05 * em));
+                        let mut lines = Vec::new();
+                        if matches!(kind, AccentKind::Cancel | AccentKind::XCancel) {
+                            lines.push(vec![(0.0, bot_y), (w, top_y)]);
+                        }
+                        if matches!(kind, AccentKind::BCancel | AccentKind::XCancel) {
+                            lines.push(vec![(0.0, top_y), (w, bot_y)]);
+                        }
+                        if *kind == AccentKind::Strike {
+                            let yy = -self.axis(style);
+                            lines.push(vec![(0.0, yy), (w, yy)]);
+                        }
+                        for points in lines {
+                            draws.push(Draw::Stroke { points, width: t, curve: false, color: None });
+                        }
+                        top = asc;
+                    }
+                    AccentKind::DDDDot => {
+                        let r = 0.05 * em;
+                        for x in [mid - 0.27 * em, mid - 0.09 * em, mid + 0.09 * em, mid + 0.27 * em] {
+                            draws.push(Draw::Rect { x: x - r, y: y - 2.0 * r, w: 2.0 * r, h: 2.0 * r, color: None });
+                        }
+                        top += 0.12 * em;
+                    }
+                    AccentKind::DDDot => {
+                        let r = 0.05 * em;
+                        for x in [mid - 0.18 * em, mid, mid + 0.18 * em] {
+                            draws.push(Draw::Rect { x: x - r, y: y - 2.0 * r, w: 2.0 * r, h: 2.0 * r, color: None });
+                        }
+                        top += 0.12 * em;
                     }
                     AccentKind::Vec | AccentKind::Arrow => {
                         let (x0, x1) =
@@ -1569,6 +2104,97 @@ impl Layout<'_> {
                     }
                 }
                 MBox { w, asc: top, desc: bottom, draws, class: Some(Class::Ord), italic: false }
+            }
+            Node::OverUnder { base, over, under, brace, class } => {
+                let em = self.em(style);
+                let t = self.rule(style);
+                let mut b = self.list(base, style, None);
+                if let Some(side) = brace {
+                    // A horizontal brace: hooked ends, two arms meeting in a point at the middle.
+                    let (w, h, gap) = (b.w, 0.26 * em, 0.08 * em);
+                    let (edge, tip) = match side {
+                        Brace::Over => (-(b.asc + gap), -(b.asc + gap + h)),
+                        Brace::Under => (b.desc + gap, b.desc + gap + h),
+                    };
+                    let arm = edge + (tip - edge) * 0.45;
+                    let r = (0.14 * em).min(w / 4.0);
+                    let points = vec![
+                        (0.0, edge),
+                        (r, arm),
+                        (w / 2.0 - r, arm),
+                        (w / 2.0, tip),
+                        (w / 2.0 + r, arm),
+                        (w - r, arm),
+                        (w, edge),
+                    ];
+                    b.draws.push(Draw::Stroke { points, width: t, curve: false, color: None });
+                    match side {
+                        Brace::Over => b.asc += gap + h,
+                        Brace::Under => b.desc += gap + h,
+                    }
+                }
+                let mut out = self.limits(b, over.as_deref(), under.as_deref(), style);
+                out.class = Some(*class);
+                out
+            }
+            Node::XArrow { heads, double, over, under } => {
+                let em = self.em(style);
+                let t = self.rule(style);
+                let ss = style.sup();
+                let ob = self.list(over, ss, None);
+                let ub = under.as_ref().map(|u| self.list(u, ss, None));
+                let w = (ob.w.max(ub.as_ref().map_or(0.0, |b| b.w)) + 0.8 * em).max(1.6 * em);
+                let y = -self.axis(style);
+                let mut draws = Vec::new();
+                let lines: &[f64] = if *double { &[-0.09, 0.09] } else { &[0.0] };
+                for dy in lines {
+                    let yy = y + dy * em;
+                    draws.push(Draw::Stroke { points: vec![(0.0, yy), (w, yy)], width: t, curve: false, color: None });
+                }
+                let head = 0.16 * em;
+                if heads.1 {
+                    draws.push(Draw::Stroke {
+                        points: vec![(w - head, y - head), (w, y), (w - head, y + head)],
+                        width: t,
+                        curve: false,
+                        color: None,
+                    });
+                }
+                if heads.0 {
+                    draws.push(Draw::Stroke {
+                        points: vec![(head, y - head), (0.0, y), (head, y + head)],
+                        width: t,
+                        curve: false,
+                        color: None,
+                    });
+                }
+                let gap = 0.18 * em;
+                let (obw, obasc, obdesc) = (ob.w, ob.asc, ob.desc);
+                draws.extend(ob.shift((w - obw) / 2.0, y - gap - obdesc));
+                let asc = -y + gap + obdesc + obasc;
+                let mut desc = (y + head).max(0.0);
+                if let Some(b) = ub {
+                    let (bw, basc, bdesc) = (b.w, b.asc, b.desc);
+                    draws.extend(b.shift((w - bw) / 2.0, y + gap + basc));
+                    desc = desc.max(y + gap + basc + bdesc);
+                }
+                MBox { w, asc, desc, draws, class: Some(Class::Rel), italic: false }
+            }
+            Node::Phantom { body, width, height, visible } => {
+                let b = self.list(body, style, None);
+                MBox {
+                    w: if *width { b.w } else { 0.0 },
+                    asc: if *height { b.asc } else { 0.0 },
+                    desc: if *height { b.desc } else { 0.0 },
+                    draws: if *visible { b.draws } else { Vec::new() },
+                    class: Some(Class::Ord),
+                    italic: false,
+                }
+            }
+            Node::Atom { class, body } => {
+                let mut b = self.list(body, style, None);
+                b.class = Some(*class);
+                b
             }
             Node::Boxed(body) => {
                 let bb = self.list(body, style, None);
@@ -1800,6 +2426,102 @@ mod tests {
         // Lowercase Greek is italic, uppercase upright, like TeX.
         assert!(matches!(&p.nodes[0], Node::Sym { font: Font::Italic, .. }));
         assert!(matches!(&p.nodes[1], Node::Sym { font: Font::Roman, .. }));
+    }
+
+    #[test]
+    fn katex_symbol_table_and_common_commands_are_typeset() {
+        let table = crate::widgets::data::math_symbols::SYMBOLS;
+        assert!(table.len() > 400 && table.windows(2).all(|w| w[0].0 < w[1].0), "sorted for binary search");
+        // Symbols from KaTeX's table (not in the hand-written list) and renamed macros.
+        for (tex, text) in [(r"\leftrightarrows", "⇆"), (r"\Rarr", "⇒"), (r"\nleq", "≰"), (r"\blacksquare", "■")]
+        {
+            let p = parse(tex);
+            assert!(p.unsupported.is_empty(), "{tex}: {:?}", p.unsupported);
+            assert!(matches!(&p.nodes[0], Node::Sym { text: t, .. } if t == text), "{tex}: {:?}", p.nodes);
+        }
+        let common = [
+            r"\overset{!}{=}",
+            r"\underset{x \to 0}{\lim}",
+            r"a \stackrel{\text{def}}{=} b",
+            r"\overbrace{a + b}^{n}",
+            r"\underbrace{1 + \cdots + 1}_{k}",
+            r"A \xrightarrow[\text{below}]{f} B \xleftarrow{g} C \xRightarrow{h} D",
+            r"\phantom{x} \hphantom{y} \vphantom{\frac{1}{2}} \smash{q}",
+            r"\mathrel{\#} \mathbin{\star} \mathop{T}",
+            r"\not= \not\in \not\subset",
+            r"\mathfrak{g} \bold{v} \pmb{w} {\rm d}x {\bf B} {\cal L}",
+            r"\operatorname*{arg\,max}_x f",
+            r"\acute{a} \grave{e} \breve{u} \check{c} \mathring{A} \dddot{x} \overleftarrow{AB}",
+            r"\cancel{x} \bcancel{y} \xcancel{z} \sout{w}",
+            r"\sum_{\substack{0 < i < m \\ 0 < j < n}} P(i, j)",
+            r"\bra{\psi} \ket{\phi} \Braket{\psi} \Set{x}",
+            r"\N \R \Z \lparen x \rparen \lang y \rang",
+            r"\red{a} \blue{b} \colon \dotsc \lt \gt \coloneqq",
+            r"\Alpha \varGamma \imath \oiint \bigodot",
+        ];
+        for tex in common {
+            let p = parse(tex);
+            assert!(p.unsupported.is_empty() && !p.fallback, "{tex}: {:?}", p.unsupported);
+            let _ = lay(tex);
+        }
+        // \not with no single character for the negation: a combining long solidus.
+        assert!(matches!(&parse(r"\not\prec").nodes[0], Node::Sym { text, .. } if text == "⊀"));
+        assert!(matches!(&parse(r"\not\perp").nodes[0], Node::Sym { text, .. } if text == "⊥\u{338}"));
+    }
+
+    /// How much of KaTeX's command set (tests/fixtures/local/katex/commands.json, generated by
+    /// scripts/gen-katex-commands.cjs) is typeset; the rest draws as red source. The count is
+    /// pinned so the docs' number stays true.
+    #[test]
+    fn katex_commands_typeset_natively() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/fixtures/local/katex/commands.json");
+        let doc: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let commands = doc["commands"].as_array().unwrap();
+        let shown_as_source: Vec<&str> = commands
+            .iter()
+            .filter(|c| {
+                let p = parse(c[1].as_str().unwrap());
+                !p.unsupported.is_empty() || p.fallback
+            })
+            .map(|c| c[0].as_str().unwrap())
+            .collect();
+        assert_eq!(commands.len(), 925);
+        assert_eq!(shown_as_source.len(), 171, "{shown_as_source:?}");
+    }
+
+    #[test]
+    fn stacked_arrows_and_phantoms_lay_out() {
+        // \overset puts its script above the base, keeps the relation class.
+        let b = lay(r"\overset{!}{=}");
+        let t = texts(&b);
+        let (bang, eq) = (t.iter().find(|x| x.0 == "!").unwrap(), t.iter().find(|x| x.0 == "=").unwrap());
+        assert!(bang.2 < eq.2, "{t:?}");
+        assert!(matches!(parse(r"\overset{!}{=}").nodes[0], Node::OverUnder { class: Class::Rel, .. }));
+        // An extensible arrow is as wide as its label.
+        assert!(lay(r"\xrightarrow{a\ long\ label}").w > lay(r"\xrightarrow{a}").w + 40.0);
+        // A phantom takes room but draws nothing; \smash draws without height.
+        let ph = lay(r"\phantom{xyz}");
+        assert!(ph.draws.is_empty() && (ph.w - lay("xyz").w).abs() < 1e-9);
+        let sm = lay(r"\smash{\frac{a}{b}}");
+        assert!(!sm.draws.is_empty() && sm.asc == 0.0 && sm.desc == 0.0);
+        // \cancel strokes across the body without making it taller.
+        let c = lay(r"\cancel{x}");
+        assert!(c.draws.iter().any(|d| matches!(d, Draw::Stroke { .. })));
+        assert!((c.asc - lay("x").asc.max(0.45 * 20.0)).abs() < 1e-9);
+        // \overbrace adds a brace and its label above.
+        let ob = lay(r"\overbrace{a+b}^{n}");
+        assert!(
+            ob.asc > lay("a+b").asc + 8.0
+                && ob.draws.iter().any(|d| matches!(d, Draw::Stroke { points, .. } if points.len() == 7))
+        );
+        assert!(
+            matches!(&parse(r"\operatorname*{arg\,max}").nodes[0], Node::BigOp { text, limits: true, .. } if text == "arg max")
+        );
+        // \href and the other untrusted commands show only their red name, as KaTeX with
+        // trust: false; the URL is consumed, never drawn.
+        let p = parse(r"\href{https://example.com}{click} + 1");
+        assert_eq!(p.unsupported, vec![r"\href".to_string()]);
+        assert!(!texts(&lay(r"\href{https://example.com}{click}")).iter().any(|x| x.0.contains("example")));
     }
 
     #[test]

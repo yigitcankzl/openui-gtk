@@ -16,6 +16,7 @@ pub(crate) mod icon;
 pub(crate) mod image;
 pub(crate) mod markdown;
 pub(crate) mod math;
+mod math_symbols;
 pub(crate) mod math_tex;
 pub(crate) mod paint;
 pub(crate) mod play;

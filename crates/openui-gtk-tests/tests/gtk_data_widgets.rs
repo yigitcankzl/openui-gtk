@@ -518,7 +518,7 @@ fn markdown_checks(r: &mut Report) {
 
 // ---------------------------------------------------------------- Math
 
-const MATH: &str = r#"root = Col([title, a, b, c, d, e, f, g, h, inl, bad])
+const MATH: &str = r#"root = Col([title, a, b, c, d, e, f, g, i, j, h, inl, bad])
 inl = Text(["Euler's identity ", em, " links five constants."])
 em = Math("e^{i\\pi} + 1 = 0", true)
 title = Title("Native TeX")
@@ -529,6 +529,8 @@ d = Math("A = \\begin{pmatrix} a_{11} & a_{12} \\\\ a_{21} & a_{22} \\end{pmatri
 e = Math("f(x) = \\begin{cases} x^2 & x \\ge 0 \\\\ -x & \\text{otherwise} \\end{cases} \\qquad \\sqrt[3]{\\alpha\\beta\\gamma} \\le \\frac{\\alpha+\\beta+\\gamma}{3}")
 f = Math("\\hat{\\theta} = \\bar{x}, \\quad \\vec{F} = m\\vec{a}, \\quad \\nabla \\cdot \\mathbf{E} = \\frac{\\rho}{\\varepsilon_0}, \\quad \\forall n \\in \\mathbb{N}")
 g = Math("\\begin{aligned} (a+b)^2 &= a^2 + 2ab + b^2 \\\\ &\\ne a^2 + b^2 \\end{aligned}")
+i = Math("\\overbrace{1 + 2 + \\cdots + n}^{n \\text{ terms}} \\overset{!}{=} \\frac{n(n+1)}{2} \\qquad A \\xrightarrow[\\text{iso}]{f} B \\qquad \\sum_{\\substack{0 < i < m \\\\ 0 < j < n}} a_{ij}")
+j = Math("\\not\\in \\; \\cancel{5} \\; \\mathfrak{g} \\; \\bra{\\psi} \\ket{\\phi} \\; \\acute{a}\\,\\check{c}\\,\\mathring{A} \\; \\operatorname*{arg\\,max}_{\\theta} L \\; \\leftrightarrows \\; \\blacksquare \\; \\red{\\heartsuit}")
 h = Math("e^{i\\pi} + 1 = 0", true)
 bad = Math("\\unknowncmd{x} + \\begin{tikzpicture}\\end{tikzpicture} = y")
 "#;
@@ -538,7 +540,7 @@ fn math_checks(r: &mut Report) {
     stage.program(MATH);
     let mut all_ok = true;
     let mut details = Vec::new();
-    for k in ["a", "b", "c", "d", "e", "f", "g", "h"] {
+    for k in ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"] {
         let info = stage.key(&format!("@root/children/@{k}")).and_then(|w| hooks::math_info(&w));
         let ok = info.as_ref().is_some_and(|(u, fb, w, h)| u.is_empty() && !fb && *w > 20.0 && *h > 10.0);
         if !ok {
@@ -547,7 +549,7 @@ fn math_checks(r: &mut Report) {
         }
     }
     r.check(
-        "math: fractions, radicals, scripts, big operators, matrices, cases, aligned, accents, Greek typeset natively",
+        "math: fractions, radicals, scripts, big operators, matrices, cases, aligned, accents, Greek, braces, stacked and extensible arrows, substack, negation, cancel, KaTeX symbols typeset natively",
         all_ok,
         details.join("; "),
     );
@@ -867,11 +869,22 @@ fn media_checks(r: &mut Report) {
             && e2.as_deref().is_some_and(|s| s.contains("timed out")),
         format!("{a:?} {b:?} {c:?} {d:?} {e2:?}"),
     );
-    // With animations on, the band sweeps (frame times advance) until the photo loads (answered
-    // well inside the 300 ms fetch timeout).
+    stage.close();
+    let _ = std::fs::remove_dir_all(&dir);
+    // With animations on, the band sweeps (frame times advance) until the photo loads (its own
+    // stage with a long fetch timeout, so a slow machine cannot time the fetch out).
     if let Some(st) = gtk::Settings::default() {
         st.set_gtk_enable_animations(true);
     }
+    let later: Rc<RefCell<Vec<(String, openui_gtk::ImageFetchDone)>>> = Rc::default();
+    let l2 = later.clone();
+    let policy = openui_gtk::ImagePolicy::default()
+        .with_timeout(Duration::from_secs(30))
+        .with_http_fetcher(move |url, done| l2.borrow_mut().push((url.to_string(), done)));
+    let stage = Stage::new(600);
+    stage.view.register_component("Image", openui_gtk::ImageFactory::new(policy)).unwrap();
+    let shimmer = |k: &str| stage.key(&format!("@root/children/@{k}")).and_then(|w| hooks::image_shimmer(&w, 200, 100));
+    let info = |k: &str| stage.key(&format!("@root/children/@{k}")).and_then(|w| hooks::image_info(&w)).map(|i| i.0);
     stage.program("root = Col([f])\nf = Image(\"https://example.com/later.png\", \"web later\")\n");
     pump_for(Duration::from_millis(70));
     let t1 = shimmer("f").and_then(|x| x.0);
@@ -879,7 +892,7 @@ fn media_checks(r: &mut Report) {
     pump_for(Duration::from_millis(70));
     let t2 = shimmer("f").and_then(|x| x.0);
     let m2 = shimmer("f").map(|x| x.1);
-    let last = pending.borrow_mut().pop();
+    let last = later.borrow_mut().pop();
     if let Some((_, done)) = last {
         done(Ok(png.clone()));
     }
@@ -897,7 +910,6 @@ fn media_checks(r: &mut Report) {
         format!("{t1:?} {t2:?} after={after:?} {:?}", info("f")),
     );
     stage.close();
-    let _ = std::fs::remove_dir_all(&dir);
     shoot(r, "media", 760, &src);
 }
 

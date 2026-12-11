@@ -99,7 +99,7 @@
     {
       "check": "table: 10,000 rows are virtualized (cells built for at most 300 rows)",
       "status": "PASS",
-      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 286.595899ms"
+      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 297.331267ms"
     },
     {
       "check": "table: empty table shows its headers and 'No rows'",
@@ -127,7 +127,7 @@
       "detail": "blocks=4 kept=true"
     },
     {
-      "check": "math: fractions, radicals, scripts, big operators, matrices, cases, aligned, accents, Greek typeset natively",
+      "check": "math: fractions, radicals, scripts, big operators, matrices, cases, aligned, accents, Greek, braces, stacked and extensible arrows, substack, negation, cancel, KaTeX symbols typeset natively",
       "status": "PASS",
       "detail": ""
     },
@@ -224,7 +224,7 @@
     {
       "check": "image: with animations on the shimmer moves while loading and stops once loaded",
       "status": "PASS",
-      "detail": "Some(178373853424) Some(178373936759) after=Some(None) Some(\"Loaded\")"
+      "detail": "Some(179062886844) Some(179062953512) after=Some(None) Some(\"Loaded\")"
     }
   ],
   "screenshots": [
