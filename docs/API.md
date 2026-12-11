@@ -319,3 +319,12 @@ view.set_confirm_handler(|request: ConfirmRequest, responder: ConfirmResponder| 
 
 One handler serves every destructive tool of the view; it tells them apart by `request.tool`.
 The tool's timeout starts only after approval, so a person can take their time.
+
+## Implementation status at 0.1.0 (supersedes the M1 list under "Implementation status")
+
+Every component of the pinned Intelligent UI library has a built-in factory except `HtmlView`
+(no web view; it renders the SDK's visible fallback) and `YouTube` (a placeholder card with an
+"Open video" host event). Per-component and per-prop status with test references:
+`docs/COVERAGE.md` and `artifacts/coverage.json`. No public signature changed in M7; the
+Workbench gained `openui-gtk-demo --tour MARKERS [--size WxH]` (demo binary only, not SDK API),
+used by `scripts/capture-demo.sh`.

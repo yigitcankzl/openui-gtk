@@ -3,8 +3,88 @@
 Source of truth: `artifacts/coverage.json` (regenerate the inventory with
 `cargo run -p openui-gtk-tests --bin spec-inventory`; it keeps statuses, tests and notes of
 entries that still exist). A status is `full` only with the tests named in the ledger, `partial`
-with the exact limitation, `missing` with nothing implemented. This file holds the sections
-written so far; the component and prop sections belong to the widget tasks.
+with the exact limitation, `missing` with nothing implemented.
+
+## Summary (0.1.0)
+
+Counts from `artifacts/coverage.json` (pinned upstream `1d57534`, OpenUI Lang 1.1, Intelligent UI
+LibrarySpec). A status is `full` only when the tests named in the ledger cover it.
+
+| Kind | Total | Full | Partial | Missing |
+| --- | ---: | ---: | ---: | ---: |
+| Components | 52 | 46 | 4 | 2 |
+| Component props | 214 | 199 | 10 | 5 |
+| Library functions | 59 | 45 | 14 | 0 |
+| Library actions | 0 | - | - | - |
+| Built-in actions | 5 | 5 | 0 | 0 |
+| Reserved forms (`Query`, `Mutation`, `Action`) | 3 | 3 | 0 | 0 |
+| Language built-in functions | 14 | 0 | 0 | 14 |
+
+The 14 language built-in functions (`@Count`, `@First`, `@Last`, `@Sum`, `@Avg`, `@Min`, `@Max`,
+`@Filter`, `@Sort`, `@Round`, `@Abs`, `@Floor`, `@Ceil`, `@Each`) are implemented by the vendored
+runtime (`vendor/openui-lang/src/builtins.rs`); `@Each` and `@Count` drive the demo programs, and `@Count`,
+`@Filter` and `@Sort` appear in the pinned conformance fixtures. No per-function tests are
+attached to them yet, so the ledger keeps them `missing` rather than claim coverage.
+
+### All components
+
+Generated from the ledger (`props` = full props / declared props).
+
+| Component | Group | Status | Native widget | Props | Limitation |
+| --- | --- | --- | --- | --- | --- |
+| `Col` | Layout | full | OpenUiLayout (flex column) | 3/3 |  |
+| `Row` | Layout | full | OpenUiLayout (flex row) | 5/5 |  |
+| `Box` | Layout | full | OpenUiLayout (flex, row or col) | 13/13 |  |
+| `Grid` | Layout | full | OpenUiLayout (grid mode) | 4/4 |  |
+| `Card` | Layout | full | OpenUiLayout + .openui-card | 4/4 |  |
+| `Carousel` | Layout | full | GtkOverlay + GtkScrolledWindow + focusable item frames | 3/3 |  |
+| `Popover` | Layout | full | GtkMenuButton + GtkPopover | 2/2 |  |
+| `Divider` | Layout | full | GtkSeparator | 0/0 |  |
+| `Spacer` | Layout | full | GtkBox (.openui-spacer, grows) | 0/0 |  |
+| `Title` | Text | full | GtkLabel (heading role, level by size) | 3/3 |  |
+| `Text` | Text | full | GtkLabel (Pango markup from escaped inline Markdown) or wrap row for node lists | 8/8 |  |
+| `Caption` | Text | full | GtkLabel | 2/2 |  |
+| `Label` | Text | full | GtkLabel | 1/1 |  |
+| `Badge` | Text | full | GtkBox [GtkImage, GtkLabel] | 3/3 |  |
+| `Link` | Text | full | GtkLinkButton (http/https only) | 2/2 |  |
+| `List` | Text | full | GtkBox rows with a size-grouped marker column | 3/3 |  |
+| `ListItem` | Text | full | GtkBox (title, description, children) | 4/4 |  |
+| `Markdown` | Text | full | GtkBox of GtkLabel/GtkGrid blocks (pulldown-cmark) | 1/1 |  |
+| `Quote` | Text | full | GtkBox (side rule, inline md text, cite) | 2/2 |  |
+| `Code` | Text | full | GtkBox [header, GtkScrolledWindow > selectable monospace GtkLabel] | 2/2 |  |
+| `Math` | Text | partial | GtkDrawingArea (Pango + Cairo TeX layout) | 0/2 | Native TeX subset, not KaTeX: fractions (frac/dfrac/tfrac/binom), radicals with index, sub/superscripts, Greek, ~150 symbols, big operators with display limits, \left/\right stretchy delimiters drawn with Cairo, matrix/pmatrix/bmatrix/vmatrix/cases/aligned/array, \text/\mathrm/\mathbf/\mathbb/\mathcal/\operatorname, accents, spacing, \color. Unsupported commands draw as red TeX source and are named in the tooltip; input over 4,000 characters or nesting 48 deep shows as source. Glyphs come from the system serif font, so spacing and sizes are close to but not identical to KaTeX. |
+| `Button` | Inputs | full | GtkButton (suggested/destructive/flat + scoped CSS), Box[Image, Label] | 8/8 |  |
+| `IconButton` | Inputs | full | circular GtkButton with a Lucide symbolic paintable, tooltip and accessible label | 4/4 |  |
+| `Pressable` | Inputs | partial | GtkButton with a vertical Box of the child nodes | 4/6 | background accepts the library color tokens only (free CSS colors are ignored by design); a numeric radius maps to the nearest radius token. |
+| `Input` | Inputs | full | GtkEntry in a labelled field frame (label, required mark, error line) | 5/5 |  |
+| `TextArea` | Inputs | full | GtkTextView in a GtkScrolledWindow with a placeholder overlay | 5/5 |  |
+| `Select` | Inputs | full | GtkDropDown over a GtkStringList with a placeholder overlay | 5/5 |  |
+| `SegmentedControl` | Inputs | full | linked, grouped GtkToggleButtons (radio-group role) | 3/3 |  |
+| `Slider` | Inputs | full | GtkScale with a header readout and marks | 7/7 |  |
+| `Checkbox` | Inputs | partial | GtkCheckButton with a Label child | 3/4 | A required checkbox has no visible "*" (it is exposed as the accessible Required state); validation and the error line work. |
+| `RadioGroup` | Inputs | full | grouped GtkCheckButtons (list) or GtkToggleButtons (pills, cards) in a field frame | 5/5 |  |
+| `DatePicker` | Inputs | full | GtkMenuButton + GtkPopover[GtkCalendar] in a field frame | 5/5 |  |
+| `Timer` | Inputs | full | clock label + Start/Pause/Resume and Reset buttons, 1 s glib timeout | 2/2 |  |
+| `Form` | Inputs | full | vertical GtkBox with the form accessible role | 1/1 |  |
+| `Image` | Media and data | partial | GtkDrawingArea (Cairo, gdk-pixbuf) | 0/5 | data: URIs load by default; local files only under a host asset directory; http(s) only through a host fetcher (ImagePolicy), otherwise the empty photo placeholder shows (upstream loads web URLs directly). Byte, pixel (checked before decoding) and time limits. cover/contain, radius tokens, aspectRatio 0.2-5 (default 1.5), alt as the accessible label. No loading shimmer. |
+| `Icon` | Media and data | full | GtkImage showing a Lucide symbolic paintable (Cairo, Lucide 0.575 path data) | 3/3 |  |
+| `Table` | Media and data | full | GtkColumnView | 2/2 |  |
+| `Chart` | Media and data | full | GtkDrawingArea (Cairo) + legend FlowBox + Revealer data table | 7/7 |  |
+| `YouTube` | Media and data | missing | placeholder card | 0/2 | Not embedded: playback needs a web view, which this renderer does not use. A native card shows the title and, for a valid video id or URL, an 'Open video' button that sends the watch URL to the host as open_url. |
+| `Flashcard` | Play | full | GtkToggleButton + GtkStack | 3/3 |  |
+| `Celebration` | Play | full | zero-size widget drawing over its window | 1/1 |  |
+| `Svg` | Drawing | full | GtkDrawingArea (Cairo) | 5/5 |  |
+| `Circle` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 7/7 |  |
+| `Ellipse` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 8/8 |  |
+| `Rect` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 9/9 |  |
+| `Line` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 7/7 |  |
+| `Path` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 5/5 |  |
+| `Polyline` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 5/5 |  |
+| `Polygon` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 5/5 |  |
+| `SvgText` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 7/7 |  |
+| `G` | Drawing | full | drawn by its Svg (Cairo); standalone 160x160 drawing outside one | 3/3 |  |
+| `HtmlView` | Drawing | missing | none (SDK fallback placeholder) | 0/3 | Not rendered: HTML and JavaScript need a web view, which this renderer forbids. No factory is registered, so the SDK shows its visible "Unsupported component" placeholder and reports renderer-unknown-component; the HTML is never displayed or executed. |
+
 
 ## Library functions (59 declared by the pinned Intelligent UI LibrarySpec)
 

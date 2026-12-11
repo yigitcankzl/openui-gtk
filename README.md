@@ -1,0 +1,233 @@
+# openui-gtk
+
+**Stream AI-generated interfaces directly into native GTK4 applications. No browser, no WebView, just GTK.**
+
+![An OpenUI Lang program streaming into native GTK4 widgets in the openui-gtk Workbench while the user types into the search field](artifacts/demo/openui-gtk-streaming.gif)
+
+*Offline replay of an authored fixture (not model output) streaming into real GTK4 widgets.
+The search field is typed into with real X11 key events while new controls stream in; it keeps
+its text, caret and focus. Full demo (78 s, captions, no audio):
+[`artifacts/demo/openui-gtk-demo.mp4`](artifacts/demo/openui-gtk-demo.mp4) · YouTube: TODO.*
+
+openui-gtk is a Rust SDK that renders [OpenUI Lang](https://github.com/thesysdev/openui) in
+any GTK4 application. The host passes a component library, the model's text (whole or as it
+streams) and the tools the program may call; openui-gtk builds native widgets (`GtkEntry`,
+`GtkDropDown`, `GtkColumnView`, Cairo charts, libadwaita styling) and keeps every widget's
+identity while the program streams in, so what the user is doing is never torn down.
+
+- **Native, not emulated.** Real GTK controls: keyboard navigation, input methods, AT-SPI
+  accessibility, system dark mode and high contrast, RTL, all from the toolkit.
+- **Streaming that respects the user.** A keyed reconciler updates in place; typing, caret,
+  selection, focus, scroll, open popups and slider drags survive later chunks, patches and
+  theme switches.
+- **The host stays in control.** Query and Mutation reach only tools the host registered (with
+  schemas, timeouts, kinds, confirmation for destructive ones); model text is never executed
+  as code, HTML or CSS; size, depth and step limits keep the last good UI.
+- **Measured.** Every number below is produced by a script in this repository and recorded in
+  [`artifacts/evidence-manifest.json`](artifacts/evidence-manifest.json).
+
+## At a glance
+
+| | Result | Evidence |
+| --- | --- | --- |
+| OpenUI conformance, L1 (parse + evaluate) | **59/59** pinned upstream fixtures | [`conformance-l1.json`](artifacts/test-results/conformance-l1.json) |
+| OpenUI conformance, L2 (interactions) | **12/12** through real GTK widgets, 12/12 on the runtime API | [`conformance-l2-native.json`](artifacts/test-results/conformance-l2-native.json) |
+| Components (pinned Intelligent UI library) | **46 full, 4 partial, 2 missing** of 52 | [`coverage.json`](artifacts/coverage.json), [COVERAGE](docs/COVERAGE.md) |
+| Component props | **199 full, 10 partial, 5 missing** of 214 | same |
+| Library functions | **59/59 implemented** (45 full, 14 partial), 4,896 of 4,903 upstream goldens equal | [`functions-goldens.json`](artifacts/test-results/functions-goldens.json) |
+| Differential vs upstream lang-core 1.3.0 | 7,474 states, **0 new mismatches** | [`differential-upstream.json`](artifacts/test-results/differential-upstream.json) |
+| Streaming fuzz | **10,153** seeded chunkings, **0 failures**, 93,212 intermediate renders checked | [`stream-fuzz.json`](artifacts/test-results/stream-fuzz.json) |
+| Keyed vs rebuild-all, 200 statements | p95 apply **1.47 ms vs 8.21 ms**; at 60 tokens/s **0 vs 1,207** missed frames | [BENCH](docs/BENCH.md) |
+| GTK suites under Xvfb | **15 suites, 429 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
+
+## Quickstart (offline, three commands)
+
+Ubuntu 24.04: `sudo apt install build-essential pkg-config libgtk-4-dev libadwaita-1-dev libssl-dev`
+and Rust >= 1.92 ([rustup](https://rustup.rs)). Then, in a clone of this repository:
+
+```bash
+./scripts/check-env.sh                    # toolchain + GTK/libadwaita versions
+cargo run --locked -p openui-gtk-demo     # the Workbench: no network, no API key
+./scripts/test-all.sh                     # every suite (GTK ones need xvfb-run)
+```
+
+In the Workbench open **Recordings**, play *Inventory: Restock board*, type into Search while
+it streams, then restock an item and watch the effects and metrics pages. The *Triage* recordings replay
+a second host, an issue tracker on its own SQLite file, where closing an issue asks first.
+Walkthrough, live
+mode and embedding: [docs/QUICKSTART.md](docs/QUICKSTART.md). Prebuilt Linux x86_64 binaries:
+`./scripts/package.sh` → `dist/` ([install notes](packaging/INSTALL.md)).
+
+## Minimal host
+
+[`examples/hello/src/main.rs`](examples/hello/src/main.rs) (34 lines, `cargo run --locked -p hello`):
+
+```rust
+//! Minimum openui-gtk host: two programs on one component registry, one host tool.
+use gtk::prelude::*;
+use openui_gtk::{Library, OpenUiView, ViewOptions, sync_tool};
+
+const GREETER: &[&str] = &[
+    "root = Card([title, name, greet",
+    "])\ntitle = Title(\"Hello from OpenUI\")\n$name = \"\"\nname = Input($name, \"Your name\")\n",
+    "greet = Button(\"Greet\", Action([@Run(save)]))\nsave = Mutation(\"save_name\", {name: $name})\n",
+];
+const SECOND: &str = "root = Card([Title(\"Second program\", \"md\"), Text(\"Same registry, separate state.\")])";
+
+fn main() -> gtk::glib::ExitCode {
+    let app = gtk::Application::builder().application_id("dev.openui.gtk.Hello").build();
+    app.connect_activate(|app| {
+        let library = Library::intelligent_ui(); // one registry, shared by both views
+        let greeter = OpenUiView::new(library.clone(), ViewOptions::default());
+        let save = sync_tool(|call| {
+            println!("save_name called with {}", call.args);
+            Ok(serde_json::json!({ "ok": true }))
+        });
+        greeter.register_tool("save_name", save).unwrap();
+        for chunk in GREETER {
+            greeter.push(chunk).unwrap(); // streamed, as a model would send it
+        }
+        greeter.finish().unwrap();
+        let second = OpenUiView::new(library, ViewOptions::default());
+        second.set_program(SECOND).unwrap(); // a whole program at once
+        let column = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        column.append(&greeter.widget());
+        column.append(&second.widget());
+        gtk::ApplicationWindow::builder().application(app).title("hello").child(&column).build().present();
+    });
+    app.run()
+}
+```
+
+Two programs share one component registry: one streamed in chunks, one set at once. Own components:
+[`examples/custom-component`](examples/custom-component). Three data hosts use the same API with
+real tools: [`examples/inventory`](examples/inventory) (SQLite stock),
+[`examples/triage`](examples/triage) (SQLite issue tracker, destructive close behind
+`set_confirm_handler`) and [`examples/system`](examples/system) (read-only `/proc`). API:
+[docs/API.md](docs/API.md).
+
+## How it works
+
+```text
+ model / replay / file ──push(chunk)──▶ OpenUiView ──▶ UTF-8 decoder + limits
+                                           │
+                       frame scheduler (≤ 1 parse per frame, backpressure)
+                                           ▼
+                 vendored OpenUI Lang runtime (parse, evaluate, state, Query/Mutation)
+                                           ▼
+                    keyed RenderNode tree (statement identity, never text hashes)
+                                           ▼
+          reconciler: skip identical subtrees, update in place, minimal child moves
+                                           ▼
+             ComponentFactory per component ──▶ native GTK4 widgets in one root
+                                           │
+   user input ──▶ bindings ($state, forms, action plans) ──▶ allowlisted host tools ──▶ re-render
+```
+
+Details, module map and widget mapping: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md);
+decisions with their reasons: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Live and offline
+
+| Mode | What it is | Status |
+| --- | --- | --- |
+| **Replay** (default) | `recordings/*.json`: hand-written OpenUI Lang programs cut into chunks with synthetic timing, labelled "Authored fixture · not model output" everywhere they appear. Same `push` path as live. | used for the GIF, the video and the tests |
+| **Live** | Workbench Live tab: OpenAI-compatible SSE (`OPENUI_MODEL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`), system prompt generated from the pinned spec, recordings saved with the model id and without the key | tested against local mock servers only; **no real model was called** ([EVALS](docs/EVALS.md)) |
+
+Tests never need a network or a model.
+
+## Spec coverage
+
+Pinned: thesysdev/openui `1d57534` (OpenUI Lang 1.1, conformance fixtures 1.0, Intelligent UI
+LibrarySpec; hashes in [UPSTREAM.md](UPSTREAM.md)). From
+[`artifacts/coverage.json`](artifacts/coverage.json) (a status is `full` only with named tests):
+
+| Kind | Total | Full | Partial | Missing |
+| --- | ---: | ---: | ---: | ---: |
+| Components | 52 | 46 | 4 | 2 |
+| Component props | 214 | 199 | 10 | 5 |
+| Library functions | 59 | 45 | 14 | 0 |
+| Built-in actions (`@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl`) | 5 | 5 | 0 | 0 |
+| Reserved forms (`Query`, `Mutation`, `Action`) | 3 | 3 | 0 | 0 |
+| Language built-in functions (`@Count`, `@Filter`, `@Each`, ...) | 14 | 0 | 0 | 14 |
+
+Partial: `Math` (native TeX subset), `Image` (web URLs need a host fetcher), `Pressable`
+(color tokens only), `Checkbox` (required marker only as accessible state); library function
+edge cases (non-ISO date text, Infinity overflow, lone UTF-16 surrogates). Missing: `YouTube`
+and `HtmlView` need a web view, which this project does not use. The 14 language built-ins
+come from the vendored runtime (`@Each` and `@Count` drive the demos; `@Count`, `@Filter`, `@Sort`
+appear in conformance fixtures) but have no per-function tests yet, so the ledger counts them
+as missing.
+
+## Performance
+
+Release build, headless Xvfb (no compositor, no vsync), Cairo renderer, shared machine
+(numbers carry load noise; method and all tables in [docs/BENCH.md](docs/BENCH.md)):
+
+| 200 statements | keyed p95 apply | rebuild-all p95 apply | missed frames at 60 tokens/s (keyed / rebuild-all) |
+| --- | ---: | ---: | ---: |
+| flat | 1.47 ms | 8.21 ms | 0 / 1,207 |
+| nested | 1.90 ms | 7.29 ms | not run |
+| form | 14.92 ms | 45.58 ms | 0 / 798 |
+| table-like | 6.20 ms | 34.18 ms | not run |
+
+The table is the M4 run. A re-run on this release candidate gives the same picture with
+flat 1.27 vs 4.93 ms and 0 / 877 missed frames, form 11.30 vs 36.11 ms and 0 / 537
+([BENCH, release candidate re-run](docs/BENCH.md#release-candidate-re-run-010)).
+A one-statement edit applies in 0.4-2.4 ms keyed vs 7.5-41 ms rebuilt. Target (< 8 ms p95 at
+200 statements) is met for flat, nested and table-like; missed for form and chart-like in
+64-byte bursts. At 2,000 statements the whole-program parse per render dominates (flush p95
+26-97 ms).
+
+## Tests
+
+`./scripts/test-all.sh` (exit 0 on this release): fmt, clippy `-D warnings`, builds, unit and
+doc tests, function and prompt goldens, conformance, differential, fixture hashes, coverage
+ledger check, 15 GTK suites under Xvfb (429 checks: 10 SDK suites, the inventory, system, triage and custom-component hosts and the Workbench), a clean-host build of a throwaway host crate, rustdoc,
+secret scan and license audit. `./scripts/fuzz.sh` runs the full stream fuzz. GTK suites run
+real widgets under Xvfb; one suite drives them with real X11 keyboard and mouse events
+(xdotool), another reads the AT-SPI accessibility tree.
+
+## Supported and tested
+
+| | Tested | Minimum |
+| --- | --- | --- |
+| OS | Ubuntu 24.04 x86_64, X11 / Xvfb | Linux with GTK 4.14 |
+| GTK | 4.14.5 | 4.14 (`v4_14`) |
+| libadwaita | 1.5.0 | 1.5 (only the `adwaita` feature and the Workbench) |
+| Rust | 1.100.1 | 1.92 (declared, from gtk4-rs 0.11; not built with 1.92 itself) |
+
+Wayland, other distributions, Windows and macOS have not been tested and are not claimed.
+
+## Limitations
+
+One line each; details in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+- No live model evaluation yet (mock servers only).
+- Parsing runs on the main thread; very large programs (2,000 statements) flush in 26-97 ms.
+- `YouTube`/`HtmlView` are not rendered (no web view by design); `Math` is a TeX subset.
+- Not on crates.io yet: the vendored runtime carries two patches.
+- CI workflow written but not run remotely; Orca screen reader session not done.
+
+## Documentation
+
+[QUICKSTART](docs/QUICKSTART.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [API](docs/API.md) ·
+[COVERAGE](docs/COVERAGE.md) · [BENCH](docs/BENCH.md) · [EVALS](docs/EVALS.md) ·
+[SECURITY](docs/SECURITY.md) · [ACCESSIBILITY](docs/ACCESSIBILITY.md) ·
+[LIMITATIONS](docs/LIMITATIONS.md) · [DECISIONS](docs/DECISIONS.md) · [UPSTREAM](UPSTREAM.md) ·
+[CHANGELOG](CHANGELOG.md) · [CONTRIBUTING](CONTRIBUTING.md) · [RELEASING](RELEASING.md) ·
+[STATUS](STATUS.md)
+
+## License and credits
+
+MIT ([LICENSE](LICENSE)). Third-party material and licenses: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+
+- [OpenUI](https://github.com/thesysdev/openui) by Thesys (MIT): the language, spec,
+  conformance fixtures and Intelligent UI LibrarySpec this renderer implements.
+- [openui-lang](https://github.com/wenod/openui-lang) by Vinod Ponmanadiyil (MIT): the Rust
+  port of `@openuidev/lang-core` vendored here as the parser/runtime, with two additive
+  patches ([PATCHES](vendor/openui-lang/PATCHES.md)).
+- [gtk4-rs and libadwaita-rs](https://gtk-rs.org) (MIT), GTK, libadwaita, Cairo and Pango.
+- [Lucide](https://lucide.dev) icons 0.575 (ISC), [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark) (MIT).
+
+Built for the Burn The Chat buildathon, Renderer track.

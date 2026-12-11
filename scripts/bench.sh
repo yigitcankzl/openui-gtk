@@ -5,6 +5,7 @@
 #   ./scripts/bench.sh            # parser (headless) + GTK replay (real window; Xvfb when headless)
 #   ONLY=parser ./scripts/bench.sh
 #   ONLY=gtk REPEATS=3 ./scripts/bench.sh
+#   BENCH_OUT=artifacts/benchmarks/rc-0.1.0 ./scripts/bench.sh   # another output directory
 #
 # The release target is removed afterwards (`cargo clean --release`) unless KEEP_RELEASE=1:
 # the build machine is short on disk.
@@ -16,7 +17,8 @@ cd "$root"
 source "$here/env.sh"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}"
 export GSK_RENDERER="${GSK_RENDERER:-cairo}"
-out="$root/artifacts/benchmarks"
+out="${BENCH_OUT:-$root/artifacts/benchmarks}"
+case "$out" in /*) ;; *) out="$root/$out" ;; esac
 mkdir -p "$out"
 commit="$(git -C "$root" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 dirty="$(git -C "$root" status --porcelain -- crates vendor benches 2>/dev/null | head -c1)"
@@ -41,4 +43,4 @@ fi
 if [ -z "${KEEP_RELEASE:-}" ]; then
   cargo clean --release
 fi
-echo "results in artifacts/benchmarks/ (commit $BENCH_COMMIT)"
+echo "results in $out (commit $BENCH_COMMIT)"

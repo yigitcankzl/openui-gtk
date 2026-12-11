@@ -1,5 +1,9 @@
 # Status
 
+> **Release candidate 0.1.0:** see ["0.1.0 release candidate (M7)"](#010-release-candidate-m7) at the
+> end of this file. It supersedes the older "Specification coverage", "Measured performance",
+> "Known limitations" and "Next actions" sections below, which are kept as history.
+
 - **Phase:** M0, M1 (layout, text, theme, gallery), library functions, M2 (forms, actions,
   queries, mutations, native L2), M3 (data/media/drawing), M4 (streaming, identity,
   performance) and M6 part one (Workbench, recordings, live transport, examples, prompt
@@ -319,7 +323,7 @@ main cost at 2,000 statements.
 
 ## Specification coverage
 
-`artifacts/coverage.json` (133 entries): components 19 `full`, 1 `partial` (`Icon`), the rest
+*(Historical, M1; superseded by the 0.1.0 section at the end.)* `artifacts/coverage.json` (133 entries): components 19 `full`, 1 `partial` (`Icon`), the rest
 `missing` (M2 inputs/forms, M3 media/data/drawing, `Markdown`, `Math`). M0 prototype
 factories for `Stack`, `Form`, `Input`, `Button` stay `missing` until M2 attaches prop tests.
 
@@ -395,3 +399,121 @@ cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/cove
   L1 59/59 and L2 runtime-only 12/12, fixture hashes, coverage ledger up to date, GTK GO gate
   22 passed / 0 failed / 0 skipped, rustdoc.
 - Not done here: the 14 language built-in functions fixtures (T3.8 stays `partial`).
+
+## 0.1.0 release candidate (M7)
+
+### Release Candidate
+
+`feat/release` (from `main` 12372be, `main` 0df2feb merged in: third host, single confirmation
+API, restock polish). Version 0.1.0, 2026-12-11. Local only: no remote, nothing pushed,
+published or submitted. Release material: `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`,
+`RELEASING.md`, `docs/{ARCHITECTURE,QUICKSTART,EVALS}.md`, `submission/`, `packaging/`.
+
+### Completed Work
+
+- README with slogan, a real GIF from the Workbench, a three-command offline quickstart, the
+  verbatim `examples/hello` host, architecture, measured results with evidence links,
+  tested versions, license and credits.
+- Docs: ARCHITECTURE (data flow, crates, widget mapping, identity), QUICKSTART, EVALS (offline
+  evidence; no live model call was made), CHANGELOG 0.1.0, CONTRIBUTING, RELEASING; COVERAGE
+  gains a 0.1.0 summary and an all-components table; LIMITATIONS and API refreshed (additive).
+- `scripts/package.sh` → `dist/`: `git archive` source tarball, stripped Linux x86_64 release
+  binaries (Workbench, hello, inventory, system, custom-component, triage), recordings, a
+  launcher, `INSTALL.md`, `BUILD-INFO.json` (commit, toolchain, NEEDED libraries) and verified
+  `SHA256SUMS`; removes `target/release` afterwards. Flatpak manifest in `packaging/flatpak/`
+  (not built).
+- `scripts/capture-demo.sh` + `openui-gtk-demo --tour`: Xvfb + ffmpeg capture of the packaged
+  Workbench driven by real X11 input (xdotool typing, slider drag, clicks), captions from
+  timed markers, a permanent "OFFLINE REPLAY · authored fixture, not model output" tag, title
+  and closing cards, no audio. Frames were extracted and looked at.
+- `scripts/evidence-manifest.py` → `artifacts/evidence-manifest.json` (`--check` verifies
+  spec hashes, result files, media and `dist/` checksums).
+- `submission/`: TITLE, DESCRIPTION, TECHNICAL_HIGHLIGHTS, JUDGING_EVIDENCE, SOCIAL_POST,
+  VIDEO_SCRIPT, SUBMISSION_CHECKLIST (public URLs are TODO).
+
+### Actual Test Results
+
+Final `CARGO_BUILD_JOBS=2 ./scripts/test-all.sh` on the merged tree (code at
+97bcdcc, after the merge of `main` 0df2feb): **exit 0, 39 steps, "all suites passed"**.
+fmt ok; clippy `-D warnings` ok; four builds ok; unit 126/0; doctests 5/0; function goldens
+4,896 of 4,903 equal (4 known, ledgered); prompt goldens 3/0; transport (local mock server)
+10/0; `inventory_db` 6/0; `triage_db` 7/0; system unit 12/0; stream fixtures 1/0 (12
+fixtures); conformance L1 59/59, L2 runtime 12/12; differential 0 new mismatches; bench
+workloads, fixture hashes, coverage ledger ok. GTK under Xvfb, 15 suites, 429 checks, 0
+failed: GO gate 22, layout 47, L2 native 14, forms 94, walkthrough (xdotool) 12, forms
+gallery 3, data 42, stream 51, security 27, a11y (AT-SPI) 29, `inventory_gtk` 12,
+`system_gtk` 19, `custom_gtk` 6, `workbench_gtk` 20, `triage_gtk` 31. Clean-host build ok,
+rustdoc ok, secret scan (`--history`) ok, license audit ok. `git diff --check 12372be HEAD`
+clean. `./scripts/fuzz.sh` exit 0: 10,153 seeded runs over 141 programs, 361,520 chunks, 93,212 renders checked, 0 failures. Packaged binaries: `--workbench-screenshots` wrote 9 PNGs (exit 0) and
+each example ran 8 s under Xvfb without crashing (pre-merge build; the post-merge package was
+rebuilt with `package.sh`, exit 0, and drove the demo capture). Quickstart on the merged tree: `./scripts/check-env.sh`
+exit 0; `cargo run --locked -p openui-gtk-demo` under `xvfb-run` stayed up for 25 s with no
+crash (stopped by `timeout`, exit 124).
+
+### Measured Performance
+
+`docs/BENCH.md` (release build, Xvfb, Cairo). Headline from the M4 run: flat-200 keyed p95
+apply 1.47 ms vs 8.21 ms rebuild-all, 0 vs 1,207 missed frames at 60 tokens/s. Release
+candidate re-run (`artifacts/benchmarks/rc-0.1.0/`, commit 651913d, `./scripts/bench.sh` exit
+0, `target/release` removed afterwards): keyed vs rebuild-all burst p95 apply flat 1.27 / 4.93
+ms, nested 1.68 / 4.46, table-like 4.48 / 22.47, form-198 11.30 / 36.11, chart-like 11.46 /
+22.46; at 60 tokens/s 0 / 877 missed frames (flat-200) and 0 / 537 (form-198). The < 8 ms
+target is met for flat, nested and table-like and missed for form and chart-like in bursts.
+
+### Specification Coverage
+
+`artifacts/coverage.json` (pinned upstream `1d57534`, OpenUI Lang 1.1): components 52 = 46
+full, 4 partial, 2 missing (`HtmlView` has no web view by design, `YouTube` is a placeholder
+card); props 214 = 199 / 10 / 5; library functions 59 = 45 full / 14 partial; built-in
+actions 5/5; reserved forms 3/3. The 14 language built-ins are implemented in the vendored
+runtime but ledgered `missing` because no ledger test is attached to them yet. Totals: 99
+full, 18 partial, 16 missing.
+
+### Known Limitations
+
+Full list: `docs/LIMITATIONS.md`. In short: no live model was called (Live mode is tested
+against a local mock server only); the demo is an offline replay of authored fixtures; Linux
+only (tested Ubuntu 24.04, GTK 4.14.5, libadwaita 1.5.0, rustc 1.100.1); Flatpak manifest not
+built; form and chart-like programs miss the 8 ms p95 target in 64-byte bursts; whole-program
+parse per render dominates at 2,000 statements; libadwaita 1.5 cannot force high contrast on
+window chrome; no Orca session yet.
+
+### Blocked External Tasks
+
+- Make the repository public and push (no remote exists; the agent may not push).
+- Upload `artifacts/demo/openui-gtk-demo.mp4` (YouTube), post on X/LinkedIn, submit on
+  burnthechat.com (deadline Dec 20, 11:59 PM PT).
+- Remote CI run, crates.io (vendored patched `openui-lang`), live model evaluation (needs
+  authorization), Orca session (needs a desktop with audio).
+
+### How to Run
+
+```bash
+./scripts/check-env.sh
+cargo run --locked -p openui-gtk-demo        # Workbench, offline
+./scripts/test-all.sh                         # every suite (GTK ones under xvfb-run)
+./scripts/fuzz.sh                             # full stream fuzz
+./scripts/bench.sh                            # release benchmarks (BENCH_OUT=dir to keep runs apart)
+./scripts/package.sh                          # dist/ tarballs + SHA256SUMS
+./scripts/capture-demo.sh                     # re-record artifacts/demo/ (Xvfb + ffmpeg, no audio)
+python3 -I scripts/evidence-manifest.py --check
+```
+
+### Artifact Locations
+
+- Demo: `artifacts/demo/openui-gtk-demo.mp4` (1920x1080, no audio, committed),
+  `artifacts/demo/openui-gtk-streaming.gif`, `artifacts/demo/frames/`, `artifacts/demo/markers.tsv`.
+- Evidence: `artifacts/evidence-manifest.json`, `artifacts/test-results/*.json`,
+  `artifacts/coverage.json`, `artifacts/benchmarks/`, `artifacts/screenshots/`.
+- Packages (not committed): `dist/openui-gtk-0.1.0-src.tar.gz`,
+  `dist/openui-gtk-0.1.0-linux-x86_64.tar.gz`, `dist/SHA256SUMS`, `dist/BUILD-INFO.json`.
+- Submission texts: `submission/`.
+
+### Next Actions
+
+1. Merge `feat/release` into `main`; create the public GitHub repository and push.
+2. Replace the TODO URLs in `README.md` and `submission/` (repo, video, post); if the repo name
+   is not `yigitcankzl/openui-gtk`, re-run `REPO_URL=... ./scripts/capture-demo.sh` so the
+   closing card shows the right URL.
+3. Upload the video, post, submit (`submission/SUBMISSION_CHECKLIST.md`).
+4. After the deadline: live model evaluation, ledger tests for the 14 built-ins, Orca session.

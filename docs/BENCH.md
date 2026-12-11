@@ -141,3 +141,24 @@ Replay `60tps`: 4-byte chunks (about one token) every 16.67 ms; at most 2 repeat
   `vendor/openui-lang/src/materialize.rs`). Its numbers measure a truncated tree; it is a
   stress case for the budget, not a realistic chart (`Chart` in M3 takes the list once).
 - RSS stays under 300 MiB for the whole GTK run (one process, all workloads in sequence).
+
+## Release candidate re-run (0.1.0)
+
+Same benches, same method, re-run on the release candidate (commit `651913d`, after the merge of
+the triage host; `FORCE_XVFB=1 BENCH_OUT=artifacts/benchmarks/rc-0.1.0 ./scripts/bench.sh`,
+3 repeats, shared machine, load average about 2.2 at the time). Raw data:
+`artifacts/benchmarks/rc-0.1.0/`; regenerate all tables with
+`python3 -I scripts/bench-tables.py artifacts/benchmarks/rc-0.1.0`.
+
+| 200 statements | keyed burst p95 apply | rebuild-all burst p95 apply | missed frames at 60 tokens/s (keyed / rebuild-all) | target < 8 ms (keyed, burst) |
+| --- | ---: | ---: | ---: | --- |
+| flat-200 | 1.27 ms | 4.93 ms | 0 / 877 | met |
+| nested-200 | 1.68 ms | 4.46 ms | not run | met |
+| table-like-200 | 4.48 ms | 22.47 ms | not run | met |
+| form-198 | 11.30 ms | 36.11 ms | 0 / 537 | missed in burst (met at 60 tokens/s: 1.24 ms) |
+| chart-like-200 | 11.46 ms | 22.46 ms | not run | missed |
+
+The conclusions of the M4 run hold: keyed apply stays below rebuild-all everywhere, keyed
+misses no frames at 60 tokens/s, and form and chart-like still miss the 8 ms target in 64-byte
+bursts. Absolute numbers move between runs on this shared machine (the M4 headline was 1.47 vs
+8.21 ms and 0 vs 1,207 missed frames on flat-200).

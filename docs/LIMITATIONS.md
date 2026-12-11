@@ -1,6 +1,6 @@
 # Limitations
 
-Known limits of openui-gtk as of M5, in one place. Security limits are in SECURITY.md,
+Known limits of openui-gtk as of 0.1.0 (release candidate), in one place. Security limits are in SECURITY.md,
 accessibility gaps in ACCESSIBILITY.md; this page lists them briefly and adds the rest.
 
 ## Platform
@@ -27,9 +27,9 @@ accessibility gaps in ACCESSIBILITY.md; this page lists them briefly and adds th
 ## CI
 
 - `.github/workflows/ci.yml` has **not run remotely**: the repository has no remote. Its
-  commands were run locally (STATUS.md has the results), except the release build and
-  `cargo-deny`, which were not run locally (release builds are avoided on this shared machine;
-  cargo-deny is not installed).
+  commands were run locally (STATUS.md has the results), except `cargo-deny` (not installed)
+  and the MSRV 1.92 toolchain. The release build ran locally in 0.1.0 through
+  `scripts/package.sh`.
 
 ## Accessibility
 
@@ -52,3 +52,31 @@ accessibility gaps in ACCESSIBILITY.md; this page lists them briefly and adds th
   (and its compile-time paths). `OPENUI_REPO_ROOT` makes the test helpers write results into the
   right checkout; when switching checkouts, touch the sources or run `cargo clean -p openui-gtk
   -p openui-gtk-tests`.
+
+## Evaluation and demo (0.1.0)
+
+- No real model was called. The live SSE transport is tested against local mock servers only;
+  the multi-model evaluation (T6.9) is pending (exact steps in EVALS.md).
+- Every replay, the README GIF and the demo video show **authored fixtures** (hand-written
+  programs with synthetic timing), labelled "not model output". They show how the renderer
+  streams, not how well a model writes OpenUI Lang.
+- The demo video was recorded on Xvfb with the Cairo renderer; a desktop compositor, GL and
+  real vsync were not used.
+
+## Coverage gaps (0.1.0)
+
+- The 14 language built-in functions are implemented by the vendored runtime but have no
+  per-function tests, so the ledger lists them as `missing` (COVERAGE.md).
+- `Math` is a native TeX subset (unsupported commands are drawn as red source); `Image` needs a
+  host fetcher for web URLs and has no loading shimmer; `Pressable` takes color tokens only;
+  `Checkbox` shows no required star; `YouTube` and `HtmlView` are not rendered.
+- Only the Intelligent UI library (52 components) is targeted; the larger default OpenUI
+  library is not.
+
+## Release (0.1.0)
+
+- Packaged for Linux x86_64 only, built and run on Ubuntu 24.04. The binary tarball links the
+  system GTK 4.14 / libadwaita 1.5; older systems cannot run it.
+- The Flatpak manifest (`packaging/flatpak/`) was not built (no flatpak-builder; the build
+  needs network).
+- The repository has no remote yet: no tag, no GitHub release, no CI run.
