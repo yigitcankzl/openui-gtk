@@ -1,0 +1,23 @@
+{
+  "suite": "stream-fuzz (headless: SDK adapter + render tree, no GTK)",
+  "seeds_per_program": 72,
+  "programs": 141,
+  "runs": 10153,
+  "runs_by_strategy": {
+    "lines": 1269,
+    "cancel": 1269,
+    "random-bytes-1-3": 1269,
+    "random-bytes": 1269,
+    "chars": 1269,
+    "truncated": 1269,
+    "edit-merge": 1269,
+    "random-chars": 1269
+  },
+  "chunks_pushed": 361520,
+  "renders_checked": 93212,
+  "byte_chunks_splitting_a_character": 549,
+  "normalized_state_keys": 1,
+  "failures": 0,
+  "failing_runs": [],
+  "seconds": 14.602392392
+}

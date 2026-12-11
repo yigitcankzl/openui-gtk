@@ -1,0 +1,3 @@
+root = Col([q, p])
+q = Text("She said \"hi\" and left \\ back")
+p = Code("let s = \"a\\\"b\";", "rust")

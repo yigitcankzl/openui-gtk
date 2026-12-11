@@ -1,0 +1,14 @@
+{
+  "note": "Inputs and seeds of fuzz failures, replayed on every run. Each entry says what failed and what was fixed.",
+  "regressions": [
+    {
+      "id": "regression/multiline-edit-merge",
+      "library": "intelligent-ui",
+      "strategy": "edit-merge",
+      "seed": 11351182896725839603,
+      "source": "root = Col([\n  Title(\"Multiline\", \"md\"),\n  card\n])\n$open = true\ncard = $open\n  ? Card([Text(\"open\")])\n  : Text(\"closed\")\n",
+      "found": "2026-12-11, full fuzz (72 seeds): a malformed patch (the first line of a multiline statement, `root = Col([`) made the patched view differ from a fresh batch of the merged text",
+      "cause": "test oracle, not the SDK: the state store keeps `$open` declared before the edit (upstream store.ts keeps keys too); the reference is now the same edit on the batch path"
+    }
+  ]
+}

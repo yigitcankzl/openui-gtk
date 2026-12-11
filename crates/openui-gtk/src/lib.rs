@@ -38,6 +38,8 @@ mod reconcile;
 mod registry;
 mod runtime_adapter;
 mod session;
+#[cfg(test)]
+mod stream_fuzz;
 mod theme;
 mod view;
 mod widgets;
