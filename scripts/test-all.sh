@@ -4,6 +4,7 @@
 #   ./scripts/test-all.sh
 #
 # Steps: fmt check, clippy (-D warnings), GTK-only and `adwaita` feature builds, unit tests,
+# library function goldens,
 # pinned conformance (L1 + runtime-only L2), fixture hash check, coverage ledger check, and the
 # GTK GO gate under xvfb-run (real widgets, Cairo renderer). Logs go to artifacts/test-results/.
 set -euo pipefail
@@ -28,6 +29,7 @@ run build-adwaita cargo build -p openui-gtk --features adwaita --locked
 run build-workspace cargo build --workspace --all-targets --locked
 run unit cargo test -p openui-gtk --lib --locked
 run doctest cargo test -p openui-gtk --doc --locked
+run functions-goldens cargo test -p openui-gtk --test functions_golden --locked
 run conformance cargo test -p openui-gtk-tests --test conformance --locked
 run fixture-hashes cargo test -p openui-gtk-tests --test fixture_hashes --locked
 run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check
