@@ -91,4 +91,6 @@ fi
 run doc cargo doc -p openui-gtk --no-deps --locked
 run secret-scan ./scripts/secret-scan.sh --history
 run license-audit python3 -I scripts/license-audit.py
+# Committed results must not carry this machine's paths: repo root -> ".", $HOME -> "~".
+run sanitize-results sed -i -e "s#$root/#./#g" -e "s#$root#.#g" -e "s#$HOME#~#g" artifacts/test-results/*.json
 echo "all suites passed"
