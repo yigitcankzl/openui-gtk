@@ -144,7 +144,30 @@ Take a screen out of the Workbench and use it on its own.
    xvfb-run -a cargo run -- --check
    ```
 
-4. Headless, for scripts and tests (needs a display, e.g. `xvfb-run -a`):
+4. **Real data with zero code: `--mcp`.** If an MCP server offers the tools the screen calls,
+   the runner serves them from it. The inventory demo database comes as such a server
+   (`inventory-mcp`, stdio):
+
+   ```bash
+   cargo build --locked -p openui-gtk-run -p inventory --bins
+   target/debug/openui-gtk-run inventory-restock.oui \
+       --mcp "target/debug/inventory-mcp --db /tmp/stock.sqlite"
+   # dist: bin/openui-gtk-run share/openui-gtk/examples/inventory-restock.oui --mcp "bin/inventory-mcp --db /tmp/stock.sqlite"
+   ```
+
+   The table fills with rows from the SQLite file; **Restock** writes to it through the server.
+   Only tools the program references are exposed (`--mcp-allow list_items,stock_summary`
+   narrows further); each one keeps the server's `inputSchema` as its argument schema and the
+   kind of its call site. Destructive tools (`destructiveHint: true`, or a destructive-looking
+   name on a tool not marked read-only) open a confirmation dialog: **Cancel** is the default,
+   and closing the dialog denies. Try it with `inventory-editor.oui` and **Discontinue**.
+   `--mcp` can be given several times (a tool offered by two servers is an error);
+   `--mcp-env KEY` passes one environment variable to the servers (they otherwise get only
+   `HOME LOGNAME PATH SHELL TERM USER`); `--mcp-timeout SECS` sets the per-call timeout
+   (default 30). Tools no server offers keep the "not provided" banner. The command is split
+   like a shell would but never run through one. Trust model: docs/SECURITY.md, "MCP servers".
+
+5. Headless, for scripts and tests (needs a display, e.g. `xvfb-run -a`):
 
    ```bash
    cargo run --locked -p openui-gtk-demo -- --replay inventory-restock \

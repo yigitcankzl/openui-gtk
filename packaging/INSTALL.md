@@ -35,6 +35,7 @@ cd openui-gtk-0.1.0-linux-x86_64
 ./bin/custom-component          # host-defined components and a host callback
 ./bin/triage                    # SQLite issue tracker host (destructive close needs confirmation)
 ./bin/openui-gtk-run share/openui-gtk/examples/inventory-restock.oui   # an exported program in its own window
+./bin/inventory-mcp --help                                            # the inventory database as an MCP server
 ```
 
 `openui-gtk-run FILE.oui` opens any program saved with the Workbench's **Export → Save
@@ -42,6 +43,20 @@ program (.oui)…**; `--export-app DIR` turns it into a Cargo project, `--deskto
 to `~/.local/share/applications` (only when asked). Generated projects depend on openui-gtk by
 path (`$OPENUI_GTK_SDK_PATH`, else the checkout the binary was built from); see
 docs/QUICKSTART.md, "Export and use".
+
+**Real data through MCP.** `bin/inventory-mcp` is the inventory demo database as a stdio MCP
+server; the runner serves the screen's tools from it (from the unpacked package folder):
+
+```bash
+./bin/openui-gtk-run share/openui-gtk/examples/inventory-restock.oui \
+    --mcp "./bin/inventory-mcp --db /tmp/openui-inventory-mcp.sqlite"
+./bin/openui-gtk-run share/openui-gtk/examples/inventory-editor.oui \
+    --mcp "./bin/inventory-mcp --db /tmp/openui-inventory-mcp.sqlite"   # Discontinue asks first
+```
+
+The database file is created and seeded on first use. Any other stdio MCP server works the
+same way (`--mcp` repeats; `--mcp-allow a,b`, `--mcp-env KEY`, `--mcp-timeout SECS`; see
+docs/QUICKSTART.md, "Export and use").
 
 The inventory and triage demos write synthetic databases to
 `$XDG_DATA_HOME/openui-gtk/inventory-demo.sqlite` and `triage-demo.sqlite` (`--db FILE` for

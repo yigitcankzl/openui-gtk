@@ -75,6 +75,20 @@ openui-gtk-run --export-app my-app screen.oui && cd my-app && cargo run
 openui-gtk-demo --replay inventory-restock --export-oui s.oui --export-app app   # headless (Xvfb)
 ```
 
+**Real data, zero code.** Point the runner at any stdio MCP server that offers the screen's
+tools; the inventory demo database ships as one (`inventory-mcp`):
+
+```bash
+openui-gtk-run inventory-restock.oui --mcp "inventory-mcp --db stock.sqlite"
+```
+
+The table fills with SQLite rows and **Restock** writes through the server. Only tools the
+program references are exposed (`--mcp-allow` narrows), the server's `inputSchema` becomes the
+argument schema, and destructive tools ask through a dialog first (deny by default). The
+server is chosen by whoever runs the command, never by the model
+([SECURITY](docs/SECURITY.md#mcp-servers-openui-gtk-run---mcp),
+[screenshots](artifacts/screenshots/mcp/), [`mcp-gtk.json`](artifacts/test-results/mcp-gtk.json)).
+
 Tested end to end: all 9 recordings round-trip through `.oui` into the runner with equal render
 trees, and generated projects for an inventory and a triage screen build with `cargo build
 --offline` and open a real window ([`export-gtk.json`](artifacts/test-results/export-gtk.json),

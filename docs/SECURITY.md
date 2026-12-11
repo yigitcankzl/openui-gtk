@@ -15,6 +15,7 @@ Test evidence is in `crates/openui-gtk-tests/tests/gtk_security.rs` (M5) and the
 | Tool results and errors from the host | trusted host data, rendered as text | diagnostics, UI |
 | URLs and image sources in the program | untrusted | URL policy, image policy |
 | LibrarySpec, registered tools, components, confirm handler | trusted host code | everything |
+| MCP servers given to `openui-gtk-run --mcp` (command, environment) | trusted host choice | the tools the program references, under the SDK policy |
 
 There is no code execution path from the program. Model text is never compiled, never run as
 Rust/CSS/shell, never rendered as HTML (no WebKit), and never used as a file path or a CSS
@@ -50,6 +51,49 @@ selector.
   each host with its own dialog text.
 - **Failed validation.** A form submit with invalid fields runs no action plan, asks for no
   confirmation and calls no tool.
+
+## MCP servers (`openui-gtk-run --mcp`)
+
+The runner can serve a screen's tools from Model Context Protocol servers
+(`crates/openui-gtk-run/src/mcp.rs`, `mcp_bridge.rs`; D-024).
+
+- **The host picks the server, never the model.** The command comes only from the person
+  running `openui-gtk-run` (`--mcp "COMMAND ARGS"`). Nothing in a `.oui` file or in model
+  output can name, start or change a server, its arguments or its environment. The command is
+  split into words like a shell would (quotes, backslashes) but never run through a shell: no
+  variables, globs, pipes or redirections.
+- **A server is trusted host code**, like a registered handler: it runs with the user's
+  rights, and its answers are host data rendered as text. Only run servers you would run
+  yourself.
+- **Only referenced tools.** The runner registers the tools the program references
+  (`program_tools`) that a server lists, narrowed by `--mcp-allow a,b`; every other server
+  tool is unreachable from the screen. A tool offered by two servers is an error (no silent
+  pick). Unknown tools keep the "not provided" banner.
+- **The SDK policy still applies.** Each tool gets the server's `inputSchema` as its argument
+  schema (the SDK's subset; other keywords are ignored, so validation can be looser than the
+  server's own), the kind of its call site (`queries_only` / `mutations_only`), a per-call
+  timeout (`--mcp-timeout`, default 30 s) and the view-wide in-flight limit.
+- **Destructive tools ask first.** `destructiveHint: true`, or a name with a destructive word
+  (`delete`, `remove`, `discontinue`, ..., the exporter's list) on a tool not marked
+  `readOnlyHint: true`, registers the tool with `ToolOptions::destructive()`. The runner's
+  dialog names the tool, the server and the (redacted, shortened) arguments; **Cancel** is
+  the default button, and closing the dialog or Escape denies. Annotations are hints from the
+  server: a server that wrongly marks a destructive tool read-only, with a harmless name, is
+  not caught (the server is trusted).
+- **Environment.** Servers start with a cleared environment: only `HOME LOGNAME PATH SHELL
+  TERM USER` (the default set of the official MCP SDKs) and the variables named with
+  `--mcp-env KEY`. Values are never printed; they are registered with `register_secret`, so
+  view diagnostics and the server's stderr lines (echoed with a `[mcp NAME]` prefix and kept
+  for error messages) show `[REDACTED]` instead.
+- **Robustness.** Messages over 8 MiB are discarded (the call fails with
+  `mcp-payload-too-large`); stdout lines that are not JSON-RPC are skipped and counted; a
+  server that exits fails every pending call with `mcp-server-exited`; the write queue is
+  bounded (`mcp-busy` instead of blocking the GTK main loop); calls the view gives up on are
+  cancelled on the server (`notifications/cancelled`). On exit the runner closes the server's
+  stdin, waits 1.5 s and kills it. Server-to-client requests other than `ping` (sampling,
+  roots, elicitation) are refused with "method not found".
+- Tested in `crates/openui-gtk-run/tests/mcp_protocol.rs` (scripted fake server) and
+  `mcp_gtk.rs` (the real `inventory-mcp`, real widgets, Xvfb).
 
 ## Limits
 
