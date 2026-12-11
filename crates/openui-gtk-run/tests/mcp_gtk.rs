@@ -357,6 +357,11 @@ fn main() {
     );
     pump_until(Duration::from_millis(300), || false);
     let _ = save_png(s.window.upcast_ref(), &shots.join("04-editor-after-confirm-light.png"));
+    // Let go of the alert window before its parent goes: GTK 4.14 crashes at exit when a
+    // transient window outlives its destroyed parent (seen as a SIGSEGV after the last check).
+    drop(run_button);
+    dialog.borrow_mut().take();
+    pump_until(Duration::from_millis(200), || false);
     s.window.destroy();
     s.bridge.shutdown();
     drop(s);
