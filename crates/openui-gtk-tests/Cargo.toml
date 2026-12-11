@@ -1,0 +1,26 @@
+[package]
+name = "openui-gtk-tests"
+description = "Conformance fixture runners and GTK integration tests for openui-gtk."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openui-lang.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+
+[dev-dependencies]
+openui-gtk = { path = "../openui-gtk" }
+gtk.workspace = true
+
+[[bin]]
+name = "spec-inventory"
+path = "src/bin/spec_inventory.rs"
+
+# GTK must run on the main thread, so the GTK integration suites use their own `main`.
+[[test]]
+name = "gtk_go_gate"
+harness = false

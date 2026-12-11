@@ -1,0 +1,13 @@
+[package]
+name = "openui-gtk-demo"
+description = "libadwaita showcase for openui-gtk (placeholder until M6)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openui-gtk = { path = "../openui-gtk", features = ["adwaita"] }
+gtk.workspace = true
+adw.workspace = true

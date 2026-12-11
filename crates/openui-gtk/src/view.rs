@@ -1,0 +1,235 @@
+//! [`OpenUiView`]: the public entry point. One view = one OpenUI program, its state and its
+//! native widget tree. Views never share state.
+
+use std::rc::Rc;
+
+use crate::diagnostics::Diagnostic;
+use crate::effects::{ToolHandler, ViewEvent};
+use crate::error::{Error, ErrorKind, Result};
+use crate::library::Library;
+use crate::node::RenderNode;
+use crate::registry::ComponentFactory;
+use crate::runtime_adapter::{Adapter, Phase};
+use crate::session::Session;
+use crate::theme::{self, Theme};
+
+/// Options for a new view. Construct with [`ViewOptions::default`] and the `with_*` methods.
+#[derive(Clone, Debug)]
+#[non_exhaustive]
+pub struct ViewOptions {
+    /// The most program text (bytes) a view accepts; `push` beyond it fails with
+    /// [`ErrorKind::LimitExceeded`]. Default 1 MiB.
+    pub max_source_bytes: usize,
+}
+
+impl Default for ViewOptions {
+    fn default() -> Self {
+        Self { max_source_bytes: 1 << 20 }
+    }
+}
+
+impl ViewOptions {
+    pub fn with_max_source_bytes(mut self, bytes: usize) -> Self {
+        self.max_source_bytes = bytes;
+        self
+    }
+}
+
+/// Identifies a listener added with [`OpenUiView::on_event`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct SubscriptionId(u64);
+
+/// A native GTK view of one OpenUI Lang program.
+///
+/// All methods must be called on the GTK main thread. Cloning gives another handle to the same
+/// view. Rendering is asynchronous: `push`, `finish`, `set_program` and user input update the
+/// program state immediately and schedule one coalesced render on the GLib main context;
+/// [`OpenUiView::flush`] renders synchronously instead.
+///
+/// ```no_run
+/// use openui_gtk::{Library, OpenUiView, ViewOptions};
+/// # gtk::init().unwrap();
+/// let view = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default());
+/// view.push("root = Card([Text(\"Hello\")])").unwrap();
+/// view.finish().unwrap();
+/// let widget: gtk::Widget = view.widget(); // add it to any GTK container
+/// ```
+#[derive(Clone)]
+pub struct OpenUiView {
+    session: Rc<Session>,
+}
+
+impl std::fmt::Debug for OpenUiView {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("OpenUiView").field("generation", &self.session.generation.get()).finish()
+    }
+}
+
+impl OpenUiView {
+    /// Creates an empty view rendering against `library`. Requires GTK to be initialized.
+    pub fn new(library: Library, options: ViewOptions) -> Self {
+        Self { session: Session::new(Adapter::new(library), options) }
+    }
+
+    /// The view's root widget (a vertical `gtk::Box` with CSS class `openui-view`). The
+    /// widget stays the same for the view's whole life; add it to the host's widget tree once.
+    pub fn widget(&self) -> gtk::Widget {
+        use gtk::prelude::*;
+        self.session.container.clone().upcast()
+    }
+
+    /// Appends a chunk of a streaming reply. Chunks may split the text anywhere (inside a
+    /// string, a statement or a token). `chunk` is text: a host reading bytes decodes them
+    /// first, joining a multibyte character split across reads.
+    pub fn push(&self, chunk: &str) -> Result<()> {
+        let phase = self.session.adapter.borrow().phase();
+        if phase == Phase::Complete || self.session.cancelled.get() {
+            return Err(Error::new(
+                ErrorKind::InvalidState,
+                "the stream already ended; call reset() or set_program() to start again",
+            ));
+        }
+        let len = self.session.adapter.borrow().source().len() + chunk.len();
+        if len > self.session.options.max_source_bytes {
+            return Err(Error::new(
+                ErrorKind::LimitExceeded,
+                format!("program text would be {len} bytes; the limit is {}", self.session.options.max_source_bytes),
+            ));
+        }
+        let fx = self.session.adapter.borrow_mut().push(chunk);
+        self.session.enqueue(fx);
+        Ok(())
+    }
+
+    /// Ends the stream: the final parse is rendered and queries start.
+    pub fn finish(&self) -> Result<()> {
+        if self.session.cancelled.get() {
+            return Err(Error::new(ErrorKind::InvalidState, "the stream was cancelled"));
+        }
+        if self.session.adapter.borrow().phase() == Phase::Complete {
+            return Err(Error::new(ErrorKind::InvalidState, "the stream already ended"));
+        }
+        let fx = self.session.adapter.borrow_mut().finish();
+        self.session.enqueue(fx);
+        Ok(())
+    }
+
+    /// Replaces the program with a complete text (no streaming). Values the user changed are
+    /// kept; widgets whose keys survive are reused.
+    pub fn set_program(&self, source: &str) -> Result<()> {
+        if source.len() > self.session.options.max_source_bytes {
+            return Err(Error::new(ErrorKind::LimitExceeded, "program text exceeds max_source_bytes"));
+        }
+        self.session.cancelled.set(false);
+        let fx = self.session.adapter.borrow_mut().set_program(source);
+        self.session.enqueue(fx);
+        Ok(())
+    }
+
+    /// Merges an edit (only the changed statements, spec section 7) into the current program.
+    pub fn apply_patch(&self, patch: &str) -> Result<()> {
+        if self.session.adapter.borrow().phase() == Phase::Streaming {
+            return Err(Error::new(ErrorKind::InvalidState, "finish() the stream before applying a patch"));
+        }
+        let fx = self.session.adapter.borrow_mut().apply_patch(patch);
+        self.session.enqueue(fx);
+        Ok(())
+    }
+
+    /// Drops program, state, widgets and pending requests. Replies to earlier tool calls are
+    /// ignored from now on.
+    pub fn reset(&self) {
+        self.session.generation.set(self.session.generation.get() + 1);
+        self.session.cancelled.set(false);
+        self.session.adapter.borrow_mut().reset();
+        self.session.clear();
+    }
+
+    /// Stops the current stream where it is: what was rendered stays, later chunks are
+    /// rejected, queries of the unfinished program never start, and replies to tool calls
+    /// already in flight are ignored. `reset` or `set_program` start again.
+    pub fn cancel(&self) {
+        self.session.generation.set(self.session.generation.get() + 1);
+        self.session.cancelled.set(true);
+        self.session.drop_pending_replies();
+    }
+
+    /// The state store: `$name` values and form values, as JSON.
+    pub fn state_snapshot(&self) -> serde_json::Map<String, serde_json::Value> {
+        self.session.adapter.borrow().state_snapshot()
+    }
+
+    /// Current problems: parser/runtime errors of the last render, renderer fallbacks, and
+    /// recent tool diagnostics.
+    pub fn diagnostics(&self) -> Vec<Diagnostic> {
+        self.session.diagnostics()
+    }
+
+    /// Allows the program to call tool `name` from `Query`/`Mutation` statements.
+    /// Unregistered tools never run.
+    pub fn register_tool(&self, name: &str, handler: impl ToolHandler) -> Result<()> {
+        if name.is_empty() {
+            return Err(Error::new(ErrorKind::InvalidArgument, "tool name is empty"));
+        }
+        self.session.tools.borrow_mut().insert(name.to_string(), Rc::new(handler));
+        Ok(())
+    }
+
+    /// Renders component `name` with `factory`, replacing a built-in one. Mounted widgets of
+    /// that type are recreated on the next render.
+    pub fn register_component(&self, name: &str, factory: impl ComponentFactory) -> Result<()> {
+        if name.is_empty() {
+            return Err(Error::new(ErrorKind::InvalidArgument, "component name is empty"));
+        }
+        self.session.registry.borrow_mut().insert(name, Rc::new(factory));
+        Ok(())
+    }
+
+    /// Adds a listener for host events and render passes.
+    pub fn on_event(&self, f: impl Fn(&ViewEvent) + 'static) -> SubscriptionId {
+        let id = self.session.next_listener.get();
+        self.session.next_listener.set(id + 1);
+        self.session.listeners.borrow_mut().push((id, Rc::new(f)));
+        SubscriptionId(id)
+    }
+
+    /// Removes a listener added with [`OpenUiView::on_event`].
+    pub fn remove_event_listener(&self, id: SubscriptionId) {
+        self.session.listeners.borrow_mut().retain(|(i, _)| *i != id.0);
+    }
+
+    /// Switches the color scheme without recreating widgets.
+    pub fn set_theme(&self, theme: Theme) -> Result<()> {
+        if theme == Theme::HighContrast {
+            return Err(Error::not_implemented("Theme::HighContrast"));
+        }
+        self.session.theme.set(theme);
+        theme::apply(&self.widget(), theme);
+        Ok(())
+    }
+
+    /// Runs queued effects and renders now instead of on the next main-loop idle.
+    pub fn flush(&self) {
+        self.session.flush();
+    }
+
+    /// The program text received so far.
+    pub fn source(&self) -> String {
+        self.session.adapter.borrow().source().to_string()
+    }
+
+    /// The normalized tree last rendered (for inspectors and tests).
+    pub fn render_tree(&self) -> Option<RenderNode> {
+        self.session.tree()
+    }
+
+    /// The native widget mounted for a [`crate::WidgetKey`] string, if any.
+    pub fn widget_for_key(&self, key: &str) -> Option<gtk::Widget> {
+        self.session.widget_for(key)
+    }
+
+    /// How many nodes have a mounted widget.
+    pub fn mounted_count(&self) -> usize {
+        self.session.mounted_count()
+    }
+}

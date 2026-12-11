@@ -1,0 +1,13 @@
+[package]
+name = "hello"
+description = "Minimum openui-gtk host: stream a program into a GTK window."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openui-gtk = { path = "../../crates/openui-gtk" }
+gtk.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,5 @@
+# Stable Rust. MSRV (declared in Cargo.toml `rust-version`) is 1.92, set by gtk4 0.11.
+# Development and CI were verified with rustc 1.100.1 (see STATUS.md).
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]

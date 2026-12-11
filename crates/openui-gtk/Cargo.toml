@@ -1,0 +1,22 @@
+[package]
+name = "openui-gtk"
+description = "Stream AI-generated OpenUI Lang interfaces into native GTK4 widgets. No browser, no WebView, just GTK."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+keywords = ["openui", "gtk", "gtk4", "generative-ui", "renderer"]
+categories = ["gui"]
+
+[features]
+default = []
+# Optional libadwaita integration (style manager follow, Adw widgets). GTK-only hosts leave it off.
+adwaita = ["dep:adw"]
+
+[dependencies]
+gtk.workspace = true
+adw = { workspace = true, optional = true }
+openui-lang.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true

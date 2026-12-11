@@ -1,0 +1,52 @@
+//! # openui-gtk
+//!
+//! Stream AI-generated interfaces directly into native GTK4 applications. No browser, no
+//! WebView, just GTK.
+//!
+//! The host supplies a component [`Library`] (an OpenUI `LibrarySpec`), the OpenUI Lang text
+//! (whole or streamed in chunks) and the tools the program may call. [`OpenUiView`] turns
+//! them into native, interactive GTK widgets and keeps each widget's identity while the
+//! program streams in, so typing, caret and focus survive later chunks.
+//!
+//! ```no_run
+//! use openui_gtk::{Library, OpenUiView, ViewOptions, sync_tool};
+//! # gtk::init().unwrap();
+//! let view = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default());
+//! view.register_tool("list_items", sync_tool(|_call| Ok(serde_json::json!({ "rows": [] })))).unwrap();
+//! for chunk in ["root = Card([Text(\"Hel", "lo\"), Input($name, \"Name\")])\n$name = \"\""] {
+//!     view.push(chunk).unwrap();
+//! }
+//! view.finish().unwrap();
+//! // window.set_child(Some(&view.widget()));
+//! ```
+//!
+//! Pipeline: text chunks → pinned OpenUI Lang runtime (vendored `openui-lang`, see
+//! `UPSTREAM.md`) → keyed [`RenderNode`] tree → [`ComponentFactory`] per component → GTK
+//! widgets. User input flows back through [`NodeHandle`]; `Query`/`Mutation` calls go only to
+//! tools registered with [`OpenUiView::register_tool`].
+
+mod diagnostics;
+mod effects;
+mod error;
+mod library;
+mod node;
+mod reconcile;
+mod registry;
+mod runtime_adapter;
+mod session;
+mod theme;
+mod view;
+mod widgets;
+
+pub use diagnostics::{Diagnostic, DiagnosticSource, Severity};
+pub use effects::{HostEvent, RenderStats, ToolCall, ToolHandler, ToolKind, ToolResponder, ViewEvent, sync_tool};
+pub use error::{Error, ErrorKind, Result};
+pub use library::{FunctionImpl, Library};
+pub use node::{ActionPlan, ChildRef, PropValue, RenderNode, WidgetKey};
+pub use registry::{ComponentFactory, MountedChild, NodeContext, UpdateOutcome, sync_box_children};
+pub use session::NodeHandle;
+pub use theme::Theme;
+pub use view::{OpenUiView, SubscriptionId, ViewOptions};
+
+/// Re-export of the `gtk4` crate version this SDK is built against.
+pub use gtk;
