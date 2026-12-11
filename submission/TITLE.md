@@ -8,6 +8,6 @@
 | Track | **Renderer** |
 | Stack | Rust, gtk4-rs 0.11 (GTK 4.14), libadwaita 1.5, Cairo/Pango |
 | Repository / package | TODO: public repository URL (planned `https://github.com/yigitcankzl/openui-gtk`) |
-| Demo video (~1 min) | TODO: YouTube or Loom URL of `artifacts/demo/openui-gtk-demo.mp4` (79 s) |
+| Demo video (~1 min) | TODO: YouTube or Loom URL of `artifacts/demo/openui-gtk-demo.mp4` (78 s) |
 | Install steps + working example | README "Quickstart" (three commands) and `examples/hello`; prebuilt binaries via `./scripts/package.sh` |
 | Social post | TODO: public X or LinkedIn post URL tagging @openuidev (text in SOCIAL_POST.md) |

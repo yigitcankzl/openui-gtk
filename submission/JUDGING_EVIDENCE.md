@@ -26,7 +26,7 @@ built-ins have no per-function tests yet, `Math` is a TeX subset.
 | Widget identity, focus, caret, selection, scroll, popups, slider drag, row selection survive streaming, finish, patches and theme switches | `gtk-stream.json` (51 checks), `gtk-go-gate.json` (22) | `dbus-run-session -- xvfb-run -a cargo test -p openui-gtk-tests --test gtk_stream --locked` |
 | 10,153 seeded chunkings, 0 failures, 93,212 intermediate renders checked | `stream-fuzz.json` | `./scripts/fuzz.sh` |
 | p95 apply 1.47 ms keyed vs 8.21 ms rebuild-all (200 statements); 0 vs 1,207 missed frames at 60 tokens/s | `artifacts/benchmarks/gtk-replay.json`, `docs/BENCH.md` | `./scripts/bench.sh` |
-| Typing continues while controls stream in (real X11 keys) | demo video 0:11-0:28, `gtk-walkthrough-xdotool.json` | `./scripts/capture-demo.sh` |
+| Typing continues while controls stream in (real X11 keys) | demo video 0:12-0:27, `gtk-walkthrough-xdotool.json` | `./scripts/capture-demo.sh` |
 
 ## Code: native to the platform, easy to pick up
 

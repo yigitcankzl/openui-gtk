@@ -1,14 +1,14 @@
-1796992906796	start	Replay of an authored OpenUI Lang fixture (not model output) through the live push path
-1796992910300	stream	Left  the source as it streams    Centre  native GTK4 widgets    Right  live inspector
-1796992913311	typing	Typing into a native GtkEntry while new controls stream in  focus and caret stay put
-1796992929275	done	Stream finished  the same GtkEntry still holds the text  queries ran on the local SQLite file
-1796992932476	restock	Drag, click  Restock runs a Mutation → host tool → SQLite write → queries re-run
-1796992936750	restocked	Restocked Hard hat yellow 0 → 100 units  one SQLite transaction, then the Query re-ran
-1796992941021	dashboard	A second fixture streams a native GtkColumnView table and a Cairo bar chart
-1796992945770	same-db	Same SQLite file  the table and chart already read Hard hat yellow at 100 units
-1796992949372	theme	Theme switch keeps every widget instance and its state  dark  high contrast  light
-1796992954527	resize	Resize  the same native widgets reflow to the new width
-1796992958336	keyboard	Keyboard  Tab walks the native focus chain of the generated UI
-1796992962241	inspector	Inspector  native GType, stable key and source statement per node  select to outline it
-1796992967378	metrics	Metrics  created, updated and reused widgets  chunk to widgets latency from RenderStats
-1796992971391	end	
+1796994271658	start	Replay of an authored OpenUI Lang fixture (not model output) through the live push path
+1796994275161	stream	Left  the source as it streams    Centre  native GTK4 widgets    Right  live inspector
+1796994278201	typing	Typing into a native GtkEntry while new controls stream in  focus and caret stay put
+1796994293653	done	Stream finished  the same GtkEntry still holds the text  queries ran on the local SQLite file
+1796994296855	restock	Drag, click  Restock runs a Mutation → host tool → SQLite write → queries re-run
+1796994301182	restocked	Restocked Hard hat yellow 0 → 100 units  one SQLite transaction, then the Query re-ran
+1796994305406	dashboard	A second fixture streams a native GtkColumnView table and a Cairo bar chart
+1796994309768	same-db	Same SQLite file  the table and chart already read Hard hat yellow at 100 units
+1796994313373	theme	Theme switch keeps every widget instance and its state  dark  high contrast  light
+1796994318525	resize	Resize  the same native widgets reflow to the new width
+1796994322333	keyboard	Keyboard  Tab walks the native focus chain of the generated UI
+1796994326245	inspector	Inspector  native GType, stable key and source statement per node  select to outline it
+1796994331376	metrics	Metrics  created, updated and reused widgets  chunk to widgets latency from RenderStats
+1796994335392	end	
