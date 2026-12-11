@@ -1,0 +1,23 @@
+--- normal: Cards that scroll and snap
+root = Carousel([d1, d2, d3, d4, d5])
+d1 = Card([Caption("Monday"), Title("Sunny", "md"), Text("24° / 15°")])
+d2 = Card([Caption("Tuesday"), Title("Cloudy", "md"), Text("21° / 14°")])
+d3 = Card([Caption("Wednesday"), Title("Showers", "md"), Text("18° / 12°")])
+d4 = Card([Caption("Thursday"), Title("Windy", "md"), Text("19° / 11°")])
+d5 = Card([Caption("Friday"), Title("Sunny", "md"), Text("25° / 16°")])
+--- optional: itemWidth 140 and gap 2
+root = Carousel([t1, t2, t3, t4, t5, t6, t7], 140, 2)
+t1 = Box([Title("A", "xl"), Caption("Tile one")], null, 1, 4, "info", "lg")
+t2 = Box([Title("B", "xl"), Caption("Tile two")], null, 1, 4, "success", "lg")
+t3 = Box([Title("C", "xl"), Caption("Tile three")], null, 1, 4, "warning", "lg")
+t4 = Box([Title("D", "xl"), Caption("Tile four")], null, 1, 4, "danger", "lg")
+t5 = Box([Title("E", "xl"), Caption("Tile five")], null, 1, 4, "purple", "lg")
+t6 = Box([Title("F", "xl"), Caption("Tile six")], null, 1, 4, "pink", "lg")
+t7 = Box([Title("G", "xl"), Caption("Tile seven")], null, 1, 4, "surface-strong", "lg")
+--- edge: A single item, and an itemWidth below the minimum (clamped to 80)
+root = Col([Carousel([Card([Text("Only one item: no navigation needed.")])]), Carousel([Badge("tiny"), Badge("items"), Badge("clamped"), Badge("to 80 px"), Badge("each"), Badge("width"), Badge("here"), Badge("ok")], 10, 1)], 3)
+--- nested: A carousel of lists
+root = Carousel([w1, w2, w3], 260)
+w1 = Card([Title("Morning", "sm"), List(["Stretch", "Coffee", "Inbox zero"])])
+w2 = Card([Title("Afternoon", "sm"), List(["Design review", "Write tests", "Ship"], "number")])
+w3 = Card([Title("Evening", "sm"), List(["Walk", "Read"], "none")])

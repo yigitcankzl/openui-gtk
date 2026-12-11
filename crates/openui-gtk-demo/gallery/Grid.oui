@@ -1,0 +1,15 @@
+--- normal: Two equal columns (the default)
+root = Grid([Card([Caption("Visitors"), Title("12,480", "2xl")]), Card([Caption("Signups"), Title("1,208", "2xl")])])
+--- optional: Four columns that drop below 160 px each, gap 3
+root = Grid([cpu, mem, disk, net], 4, 160, 3)
+cpu = Card([Caption("CPU"), Title("38%", "xl")], "soft")
+mem = Card([Caption("Memory"), Title("6.1 GB", "xl")], "soft")
+disk = Card([Caption("Disk"), Title("71%", "xl")], "soft")
+net = Card([Caption("Network"), Title("2.4 MB/s", "xl")], "soft")
+--- edge: More cells than columns, uneven heights
+root = Grid([Text("Short."), Text("A much longer cell that wraps across several lines, so its row takes the tallest height."), Text("Third"), Badge("Fourth"), Text("Fifth")], 3)
+--- nested: A grid of mini cards inside a card
+root = Card([Title("Team", "md"), Grid([a, b, c], 3, null, 2)])
+a = Row([Icon("user"), Text("Ana")])
+b = Row([Icon("user"), Text("Ben")])
+c = Row([Icon("user"), Text("Chloé")])

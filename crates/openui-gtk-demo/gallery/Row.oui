@@ -1,0 +1,12 @@
+--- normal: Items vertically centered, a spacer pushes the badge right
+root = Row([Icon("calendar"), Text("Friday, 14 March"), Spacer(), Badge("Confirmed", "success")])
+--- optional: Gap, alignment and justify between
+root = Row([Text("Subtotal"), Text("€ 42.50", null, null, "semibold", null, null, true)], 4, "center", "between")
+--- edge: Wrapping row of many items
+root = Row([Badge("Rust"), Badge("GTK 4"), Badge("libadwaita"), Badge("OpenUI Lang"), Badge("Streaming"), Badge("Native widgets"), Badge("Accessibility"), Badge("Keyed reconciliation"), Badge("Theme tokens"), Badge("High contrast")], 2, "center", "start", true)
+--- edge: Long text wraps beside a fixed box instead of pushing it away
+root = Row([Box([Icon("info", "lg", "info")], null, null, 2, "info", "md"), Text("This paragraph is long enough that it has to wrap when it sits beside a fixed-size box in a narrow row, instead of pushing the box out of view.")], 3, "start")
+--- nested: Rows inside a card, aligned to the end
+root = Card([top, bottom])
+top = Row([Title("Order #1042", "md"), Spacer(), Badge("Shipped", "info", "package")])
+bottom = Row([Caption("Placed 2 days ago"), Spacer(), Link("Track parcel", "https://example.com/track/1042")], 2, "end", "end")

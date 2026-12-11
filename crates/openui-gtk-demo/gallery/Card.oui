@@ -1,0 +1,10 @@
+--- normal: Outline card with a title, a subtitle and tags
+root = Card([Title("Monthly report", "md"), Text("Revenue grew 12% compared with last month."), Row([Badge("Finance", "info"), Badge("Q1")])])
+--- optional: Soft variant with gap and padding
+root = Card([Title("Soft card", "md"), Text("variant soft, gap 3 (12px), padding 6 (24px). Soft cards suit summaries.")], "soft", 3, 6)
+--- edge: Long unbroken text wraps anywhere
+root = Card([Title("Long token", "sm"), Text("Supercalifragilisticexpialidocious_and_https://example.com/a/very/long/path/without/any/spaces/that/must/wrap")])
+--- nested: Cards inside a card
+root = Card([Title("Project Apollo", "lg"), Text("Two milestones remain before launch."), m3, m4])
+m3 = Card([Title("Milestone 3", "sm"), Caption("Due Friday")])
+m4 = Card([Title("Milestone 4", "sm"), Caption("Due next month")], "soft")

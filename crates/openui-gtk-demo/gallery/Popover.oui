@@ -1,0 +1,8 @@
+--- normal: Text trigger with text content
+root = Row([Text("Need help?"), Popover("What is OpenUI Lang?", "A compact language a model writes to describe an interface; this renderer turns it into native GTK widgets.")])
+--- optional: Icon trigger with component content
+root = Row([Text("Interest rate 4.2%"), Popover([Icon("info", "sm")], [Title("How it is computed", "sm"), Text("Annual percentage rate, compounded monthly."), Link("Learn more", "https://example.com/apr")])])
+--- edge: Controls in a trigger stay presentational (the trigger is the button)
+root = Popover([Badge("beta", "purple"), Text("features")], [Text("The whole trigger is one button; a badge inside it is not a separate control.")])
+--- nested: Popovers inside a card
+root = Card([Title("Pricing", "md"), Row([Text("Pro plan"), Popover([Icon("info", "sm")], "Billed yearly; cancel any time."), Spacer(), Title("€ 9", "lg")])])

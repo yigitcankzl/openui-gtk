@@ -1,0 +1,8 @@
+--- normal: A code block with a language and a Copy button
+root = Code("let view = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default());\nview.push(chunk)?;\nview.finish()?;", "rust")
+--- optional: Without a language the header says code
+root = Code("root = Card([Title(\"Hello\"), Text(\"World\")])")
+--- edge: Long lines scroll sideways; markup stays text
+root = Code("<b>not bold</b> & a very long line that keeps going and going so the block must scroll horizontally instead of wrapping or overflowing the card", "html")
+--- nested: Code inside a card
+root = Card([Title("Install", "md"), Code("cargo add openui-gtk", "sh")])

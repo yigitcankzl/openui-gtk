@@ -1,0 +1,8 @@
+--- normal: Neutral pill tag
+root = Row([Badge("Draft"), Badge("v1.2.0")])
+--- optional: Every tone, with icons
+root = Row([Badge("neutral"), Badge("info", "info", "info"), Badge("success", "success", "check"), Badge("warning", "warning", "alert-triangle"), Badge("danger", "danger", "x"), Badge("purple", "purple", "star"), Badge("pink", "pink", "heart")], 2, "center", "start", true)
+--- edge: Unknown icon name falls back to a neutral glyph; long text ellipsizes
+root = Col([Badge("Unknown icon", "info", "no-such-lucide-icon"), Badge("A badge with a very long label that is cut with an ellipsis after about forty characters")], 2)
+--- nested: Badges inside a text line
+root = Text(["Status: ", Badge("Online", "success", "wifi"), " since 09:12"])

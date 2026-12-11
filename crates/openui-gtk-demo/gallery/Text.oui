@@ -1,0 +1,8 @@
+--- normal: A paragraph with inline Markdown
+root = Text("OpenUI Lang text supports **bold**, *italic*, ~~strike~~, `inline code` and [links](https://www.openui.com).")
+--- optional: Sizes, colors, weights and styles
+root = Col([Text("xs, muted", "xs", "muted"), Text("sm, medium weight", "sm", null, "medium"), Text("md, semibold", "md", null, "semibold"), Text("lg, italic, info", "lg", "info", null, true), Text("A done to-do item (lineThrough, faint)", "md", "faint", null, null, true), Text("Tabular numbers 1111.11 / 8888.88", "md", null, null, null, null, true)], 1)
+--- edge: maxLines clamps with an ellipsis; markup stays text
+root = Col([Text("This paragraph is clamped to two lines with maxLines. It keeps going with more words than fit, so the end is replaced by an ellipsis instead of growing the layout without bound, which keeps cards tidy. Without the clamp this text would run to a third and a fourth line in a window of this width, which is exactly what maxLines prevents.", null, null, null, null, null, null, 2), Text("<span foreground='red'>raw pango</span> & <script>stays text</script>")], 3)
+--- nested: Inline components in a text list
+root = Text([Icon("clock", "sm"), " 25 min · ", Badge("Easy", "success"), " · serves 4"])

@@ -1,0 +1,6 @@
+--- normal: Lucide names mapped to symbolic desktop icons
+root = Row([Icon("home"), Icon("search"), Icon("calendar"), Icon("map-pin"), Icon("mail"), Icon("settings"), Icon("star"), Icon("heart")], 3)
+--- optional: Sizes and colors
+root = Row([Icon("check-circle", "sm", "success"), Icon("alert-triangle", "md", "warning"), Icon("alert-circle", "lg", "danger"), Icon("info", "xl", "info")], 3)
+--- edge: An unknown name shows a neutral glyph
+root = Row([Icon("definitely-not-an-icon"), Caption("unknown icon name")])
