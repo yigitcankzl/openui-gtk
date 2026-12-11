@@ -121,3 +121,26 @@ written so far; the component and prop sections belong to the widget tasks.
 | Data | `@Stats` | partial | 99 | Infinity overflow |
 
 Full notes per function are in `artifacts/coverage.json`.
+
+## Data, media and drawing components (M3, branch `feat/data`)
+
+Checked by unit tests in `crates/openui-gtk/src/widgets/data/` (pure logic, no display) and by
+`crates/openui-gtk-tests/tests/gtk_data_widgets.rs` (real widgets under `xvfb-run`, results in
+`artifacts/test-results/gtk-data-widgets.json`, screenshots in light and dark in
+`artifacts/screenshots/data/`). Exact notes and test references per entry are in
+`artifacts/coverage.json`.
+
+| Component | Status | Native widget | Limitation |
+| --- | --- | --- | --- |
+| `Table` | full | GtkColumnView | number-column header alignment is best-effort |
+| `Chart` | full | DrawingArea (Cairo) + legend + data table | - |
+| `Svg` | full | DrawingArea (Cairo) | - |
+| `Circle`, `Ellipse`, `Rect`, `Line`, `Path`, `Polyline`, `Polygon`, `SvgText`, `G` | full | drawn by `Svg` (standalone 160×160 outside one) | - |
+| `Markdown` | full | Box of labels/grids (pulldown-cmark) | images show alt text |
+| `Math` | partial (`tex` partial) | DrawingArea (Pango + Cairo) | native TeX subset, not KaTeX; unsupported commands drawn as red source |
+| `Image` | partial (`src` partial) | DrawingArea (Cairo, gdk-pixbuf) | web URLs need a host fetcher (`ImagePolicy`); no loading shimmer |
+| `Icon` | full | DrawingArea (Lucide 0.575 path data) | - |
+| `Flashcard` | full | ToggleButton + Stack | 2D rotate transition instead of a 3D flip |
+| `Celebration` | full | zero-size widget drawing over the window | - |
+| `YouTube` | missing | placeholder card | needs a web view (forbidden); "Open video" sends `open_url` |
+| `HtmlView` | missing | placeholder card | needs a web view (forbidden); HTML never shown or run |

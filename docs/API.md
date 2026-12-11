@@ -98,6 +98,20 @@ Contract (also in the `registry` rustdoc):
    `activate(prop)` runs the action plan (or sends the label). Both act on the node's current
    props; both are ignored while the reconciler applies a render (signal guard).
 
+### Additions in M3 (additive; nothing above changed)
+
+- `NodeHandle::open_url(&self, url: &str)`: emits `ViewEvent::Host(HostEvent { kind: "open_url",
+  params: {"url": url}, .. })` (ignored while a render is applied). Markdown links and the
+  YouTube placeholder use it; the SDK never opens anything itself.
+- `NodeHandle::is_streaming(&self) -> bool`: whether the program is still streaming
+  (`Celebration` ignores changes until it ends, as upstream's `paused`).
+- `ImageFactory::new(ImagePolicy)` and `ImagePolicy` (`with_asset_dir`, `with_http_fetcher`,
+  `with_max_bytes`, `with_max_pixels`, `with_timeout`), `ImageFetchDone =
+  Box<dyn FnOnce(Result<Vec<u8>, String>)>`. The built-in `Image` uses
+  `ImagePolicy::default()` (data: URIs only, 8 MiB, 24 MP, 10 s); a host allows more with
+  `view.register_component("Image", ImageFactory::new(policy))`.
+- `#[doc(hidden)] __data_testing`: test hooks for the M3 widgets, not part of the contract.
+
 ## Render tree (`node.rs`, no GTK types)
 
 `RenderNode { key: WidgetKey, component, statement: Option<String>, props: IndexMap<String, PropValue>, partial }`

@@ -58,6 +58,22 @@ L2 note: the 12/12 interaction result is **runtime-only** (runtime API replay). 
 through GTK signals is M2. The GO gate already drives real widgets (GtkText `insert-at-cursor`,
 `GtkButton::clicked`, and real X11 key events via xdotool).
 
+## M3 data, media and drawing widgets (branch `feat/data`, 2026-12-11)
+
+Components: `Table`, `Chart`, `Svg` + 9 shapes, `Markdown`, `Icon`, `Flashcard`,
+`Celebration` **full**; `Math` and `Image` **partial**; `YouTube`, `HtmlView` **missing**
+(native placeholder cards, no web view). Details and limitations: `docs/COVERAGE.md`,
+decisions D-011, API additions in `docs/API.md` (`NodeHandle::open_url`, `is_streaming`,
+`ImageFactory`/`ImagePolicy`). New deps: `pulldown-cmark` 0.13, `pangocairo` 0.22; Lucide 0.575
+path data vendored (ISC).
+
+Results (`./scripts/test-all.sh`, exit 0, `CARGO_BUILD_JOBS=3`): fmt, clippy `-D warnings`,
+all builds, unit **73 passed** (44 in `widgets::data`), doctests 3, function goldens,
+conformance, fixture hashes, ledger check, GO gate 22/0, new step **gtk-data-widgets 41 passed,
+0 failed**, 17 screenshots (light and dark per component, plus chart hover/table and a
+mid-burst celebration) in `artifacts/screenshots/data/`, results in
+`artifacts/test-results/gtk-data-widgets.json`.
+
 ## Measured performance
 
 None yet (M4). Known: `Stream::push` re-prepares the whole buffer each chunk (O(n) per push).

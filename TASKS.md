@@ -61,16 +61,16 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 
 | # | Task | Status |
 | --- | --- | --- |
-| T3.1 | Table (GtkColumnView, sorting, interactive cells, stable row keys, recycling) | pending |
-| T3.2 | Chart (Cairo: bar, line, area, pie/donut, scatter, stacked; legend, hover, empty, a11y table) | pending |
-| T3.3 | SVG primitives (Svg, G, Rect, Circle, Ellipse, Line, Path, Polygon, Polyline, SvgText) natively, no external refs | pending |
-| T3.4 | Image/Icon with resolver, limits, placeholder, alt text | pending |
-| T3.5 | Markdown (pulldown-cmark + GTK text tags; no raw HTML) | pending |
-| T3.6 | Math (native typesetting; partial reported honestly) | pending |
-| T3.7 | Flashcard, Celebration (keyboard, reduced motion, cleanup) | pending |
+| T3.1 | Table (GtkColumnView, sorting, interactive cells, stable row keys, recycling) | done (`feat/data`): typed sorting, numeric alignment, null as em dash, selectable rows, component cells via setup/bind/unbind/teardown with row keys, 10,000-row virtualization check; ledger `full` |
+| T3.2 | Chart (Cairo: bar, line, area, pie/donut, scatter, stacked; legend, hover, empty, a11y table) | done (`feat/data`): all 6 types, scales with negatives/stacking, gaps for missing data, compact ticks, legend, hover + keyboard, empty state, data table, in-place updates; ledger `full` |
+| T3.3 | SVG primitives (Svg, G, Rect, Circle, Ellipse, Line, Path, Polygon, Polyline, SvgText) natively, no external refs | done (`feat/data`): Cairo, viewBox, transforms, arcs, fill rule, budgets, malformed-path and bounds tests; ledger `full` |
+| T3.4 | Image/Icon with resolver, limits, placeholder, alt text | done (`feat/data`): `ImagePolicy` (data: URIs, confined asset dir, host fetcher for http(s), byte/pixel/time limits), placeholder, alt; full Lucide 0.575 set; ledger Image `partial` (web needs host fetcher, no shimmer), Icon `full` |
+| T3.5 | Markdown (pulldown-cmark + GTK text tags; no raw HTML) | done (`feat/data`): native blocks instead of text tags (D-011), GFM tables, task lists, escaped HTML, links via `open_url`, streaming partial fences; ledger `full` |
+| T3.6 | Math (native typesetting; partial reported honestly) | done as `partial` (`feat/data`): native TeX subset with Pango/Cairo, parser and layout tests, unsupported commands shown as source |
+| T3.7 | Flashcard, Celebration (keyboard, reduced motion, cleanup) | done (`feat/data`): toggle-button flashcard (keyboard native), confetti only after a user action, none with animations off, tick and controller cleanup; ledger `full` |
 | T3.8 | All 59 library functions + 14 built-ins with input/output fixtures incl. dates, Unicode, nonfinite | partial | Library functions done on branch `feat/functions`: 59/59 implemented in pure Rust, 4903 generated goldens from the pinned upstream code (4896 pass, 4 known deviations, 3 skipped lone surrogates), 45 `full` / 14 `partial` in the ledger (`docs/COVERAGE.md`). The 14 language built-ins are not part of this task and still pending. |
 | T3.9 | Coverage generator: full/partial/missing per component/prop/function/action with test references → `docs/COVERAGE.md` + `artifacts/coverage.json` | partial (inventory + skeleton) |
-| T3.10 | `YouTube`, `HtmlView` (web-only): report as missing with reason, no WebView | pending |
+| T3.10 | `YouTube`, `HtmlView` (web-only): report as missing with reason, no WebView | done (`feat/data`): `missing` with reason; native placeholder cards, YouTube 'Open video' via `open_url` |
 | T3.11 | Gate: priority components usable, every spec entry reported, no fake 100% | pending |
 
 ## M4 — streaming, identity, performance (Phase 4)
