@@ -1,0 +1,176 @@
+{
+  "suite": "triage-gtk",
+  "passed": 31,
+  "failed": 0,
+  "skipped": 0,
+  "gsk_renderer": "cairo",
+  "provenance": "authored fixture",
+  "screenshots": [
+    "artifacts/screenshots/triage/board-light.png",
+    "artifacts/screenshots/triage/board-dark.png",
+    "artifacts/screenshots/triage/board-narrow-light.png",
+    "artifacts/screenshots/triage/issue-light.png",
+    "artifacts/screenshots/triage/issue-dark.png",
+    "artifacts/screenshots/triage/issue-narrow-light.png",
+    "artifacts/screenshots/triage/workload-light.png",
+    "artifacts/screenshots/triage/workload-dark.png",
+    "artifacts/screenshots/triage/workload-narrow-light.png"
+  ],
+  "checks": [
+    {
+      "check": "board: the Table renders the DB's most urgent active issues",
+      "status": "PASS",
+      "detail": "first {\"ISS-101\", \"ISS-102\", \"ISS-104\", \"ISS-114\", \"ISS-116\", \"ISS-122\"}, shown 9 ids"
+    },
+    {
+      "check": "board: no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "board: header badge shows the summary query",
+      "status": "PASS",
+      "detail": "8 unassigned · 5 urgent"
+    },
+    {
+      "check": "filter: the Blocked segment re-queries and shows exactly the blocked issues",
+      "status": "PASS",
+      "detail": "{\"ISS-108\", \"ISS-121\", \"ISS-122\", \"ISS-126\"}"
+    },
+    {
+      "check": "filter: the priority dropdown narrows to urgent issues",
+      "status": "PASS",
+      "detail": "{\"ISS-102\", \"ISS-104\", \"ISS-114\", \"ISS-116\", \"ISS-122\"}"
+    },
+    {
+      "check": "filter: typing in the search entry re-queries (title search)",
+      "status": "PASS",
+      "detail": "{\"ISS-108\"}"
+    },
+    {
+      "check": "edit: the Edit button loads the issue and its current values into the form",
+      "status": "PASS",
+      "detail": "ISS-122: \"Tag filter forgets its value after a search\""
+    },
+    {
+      "check": "edit: Save writes status, assignee and priority in one transaction (before/after)",
+      "status": "PASS",
+      "detail": "ISS-122: \"blocked\" / \"Casey\" / \"urgent\" -> in_progress / Devon / low, 3 history rows"
+    },
+    {
+      "check": "edit: the form shows the change summary from the tool",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "close: without a confirm handler the destructive tool is refused (deny by default)",
+      "status": "PASS",
+      "detail": "[\"tool-confirmation-required\"]"
+    },
+    {
+      "check": "close: a denied confirmation leaves the DB unchanged and the UI says so",
+      "status": "PASS",
+      "detail": "asked [(\"close_issue\", \"ISS-122\")]"
+    },
+    {
+      "check": "close: an approved confirmation closes the issue; the form turns read-only and the row leaves the active list",
+      "status": "PASS",
+      "detail": "reason \"duplicate\""
+    },
+    {
+      "check": "policy: Mutation through a read-only tool is refused",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "detail: renders ISS-101 with its seeded comment thread, no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "detail: Comment writes the DB, the thread shows it and the field resets",
+      "status": "PASS",
+      "detail": "2 -> 3"
+    },
+    {
+      "check": "detail: Start progress sets the status (before/after)",
+      "status": "PASS",
+      "detail": "new -> in_progress"
+    },
+    {
+      "check": "workload: Table and Charts render natively with no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "workload: Assign writes the assignee and the waiting list shrinks",
+      "status": "PASS",
+      "detail": "ISS-107: 8 -> 7 waiting (owner pick true)"
+    },
+    {
+      "check": "restart: a reopened tracker and a new view show the closed issue and the comment",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "screenshot: board-light.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: board-dark.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: board-narrow-light.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: board rendered with no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "screenshot: issue-light.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: issue-dark.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: issue-narrow-light.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: issue rendered with no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "screenshot: workload-light.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: workload-dark.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: workload-narrow-light.png",
+      "status": "PASS",
+      "detail": "Ok(())"
+    },
+    {
+      "check": "screenshot: workload rendered with no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    }
+  ]
+}

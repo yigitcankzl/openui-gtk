@@ -93,6 +93,7 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | # | Task | Status | Evidence |
 | --- | --- | --- | --- |
 | T5.1 | Security tests: allowlist, unknown tool, unauthorized mutation, destructive confirmation, duplicate click, timeout, stale callback, cancelled session, failed validation, malicious input, cross-view isolation | passed | `gtk_security` (confirmation 7 checks, sessions, isolation, seeded fuzz 240 cases); M2 suites keep allowlist/kind/schema/timeout checks |
+| T5.1a | One destructive-tool confirmation API (fold M6 `with_confirmation` into M5 `ToolOptions::destructive` + `set_confirm_handler`) | passed | D-022; `with_confirmation`/`Confirmation` removed; call sites migrated (inventory, Workbench); `gtk_security`, `inventory_gtk`, `triage_gtk` (refused without handler, denied, approved) |
 | T5.2 | Limits: source bytes, statements, nesting, nodes, depth, list size, evaluation steps, image bytes/pixels, fetch concurrency, tool calls in flight | passed | `Limits`, vendor patch 0002, `gtk_security` limits + images sections, `limits.rs` unit tests; PNG/GIF pixel bombs refused (OOM found and fixed) |
 | T5.3 | URI/path policy, markup injection, secret redaction, no filesystem/network by default, CSS from tokens only | passed | `gtk_security` uri_markup_css + redaction + images (cache bypass found and fixed; `@OpenUrl` unsafe schemes now dropped); `scripts/secret-scan.sh` |
 | T5.4 | Accessibility: names/roles/relations, form errors, tab order, activation, high contrast, text scaling, RTL; Orca manual test | passed (Orca **blocked**: headless, no sound; checklist in docs/ACCESSIBILITY.md) | `gtk_a11y` (AT-SPI via libatspi, keyboard, RTL); 9 widget fixes incl. a GTK 4.14 Tab trap |
@@ -108,7 +109,7 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T6.2 | Inspector: widget type, key, statement, changed props, state, effects, metrics | passed: `openui_gtk::inspect` + Workbench pages; totals checked against `RenderStats` |
 | T6.3 | Inventory example (SQLite, real read/write tools, reset) | passed: `examples/inventory`, tests `inventory_db`, `inventory_gtk` |
 | T6.4 | System inspector example (read-only) | passed: `examples/system` (/proc only, no command lines, env or host name), tests `system` lib, `system_gtk` |
-| T6.5 | Third host (notes/task board) | pending |
+| T6.5 | Third host (notes/task board) | passed: `examples/triage` (issue triage on a seeded SQLite tracker; read/write tools, destructive `close_issue` behind the view confirm handler, dynamic form + Table + Chart, three authored programs also in `recordings/`), tests `triage_db` (7), `triage_gtk` (31, real widgets, light/dark/narrow screenshots in `artifacts/screenshots/triage/`), Workbench replay checks in `workbench_gtk`; D-023 |
 | T6.6 | Minimum host 20-40 lines; two programs, same registry | passed (build only): `examples/hello` (34 lines, streamed + `set_program`, one `Library`); custom components in `examples/custom-component` (test `custom_gtk`) |
 | T6.7 | Replay format with provenance labels | passed: `openui-gtk-recording/1`, `recordings/*.json` (authored fixtures, labelled), `ReplayPlayer` |
 | T6.8 | Live SSE transport (mock server tests; real calls only if authorized) | passed against local mock servers (`transport_live`, Workbench live check); no real model call made |

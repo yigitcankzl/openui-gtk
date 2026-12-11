@@ -1033,6 +1033,14 @@
    "allowed": true
   },
   {
+   "name": "triage",
+   "version": "0.1.0",
+   "license": "MIT",
+   "workspace": true,
+   "repository": "",
+   "allowed": true
+  },
+  {
    "name": "typenum",
    "version": "1.20.1",
    "license": "MIT OR Apache-2.0",
