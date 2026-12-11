@@ -1,0 +1,6 @@
+--- normal: A quotation with a source
+root = Quote("Simplicity is prerequisite for reliability.", "Edsger W. Dijkstra")
+--- optional: A callout without a cite, with inline Markdown
+root = Quote("**Note:** queries refresh when their arguments change, and `@Run` fetches again.")
+--- nested: A quote inside a card
+root = Card([Title("Customer feedback", "md"), Quote("The native app feels instant compared to the web version.", "Beta tester")])

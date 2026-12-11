@@ -6,7 +6,7 @@
 # Steps: fmt check, clippy (-D warnings), GTK-only and `adwaita` feature builds, unit tests,
 # library function goldens,
 # pinned conformance (L1 + runtime-only L2), fixture hash check, coverage ledger check, and the
-# GTK GO gate under xvfb-run (real widgets, Cairo renderer). Logs go to artifacts/test-results/.
+# GTK GO gate and the M1 layout suite under xvfb-run (real widgets, Cairo renderer). Logs go to artifacts/test-results/.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -36,11 +36,13 @@ run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked 
 if command -v xvfb-run >/dev/null; then
   if command -v dbus-run-session >/dev/null; then
     run gtk-go-gate dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked
+    run gtk-layout dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" cargo test -p openui-gtk-tests --test gtk_layout --locked
   else
     run gtk-go-gate xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked
+    run gtk-layout xvfb-run -a -s "-screen 0 1280x1024x24" cargo test -p openui-gtk-tests --test gtk_layout --locked
   fi
 else
-  echo "==> gtk-go-gate: SKIPPED (xvfb-run not installed)"
+  echo "==> gtk-go-gate, gtk-layout: SKIPPED (xvfb-run not installed)"
 fi
 run doc cargo doc -p openui-gtk --no-deps --locked
 echo "all suites passed"

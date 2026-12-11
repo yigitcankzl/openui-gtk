@@ -1,0 +1,13 @@
+--- normal: Article spacing when no gap is given
+root = Col([title, intro, plan])
+title = Title("Weekend in Lisbon", "lg")
+intro = Text("A short plan with the places worth seeing and how to get between them.")
+plan = Card([Title("Day one", "md"), Text("Belém in the morning, the river walk after lunch, Alfama at sunset.")])
+--- optional: Explicit gap and centered alignment
+root = Col([Badge("Step 2 of 3", "info"), Title("Choose a plan", "lg"), Caption("gap 2 (8px), align center")], 2, "center")
+--- edge: An empty column and an end-aligned child
+root = Col([Col([]), Text("The empty column above takes no space."), Badge("align end", "purple")], 3, "end")
+--- nested: Columns inside a row inside a column
+root = Col([Title("Compare", "md"), Row([left, right], 6, "start")])
+left = Col([Caption("Before"), Text("Manual exports every Monday, copied into a spreadsheet by hand.")], 1)
+right = Col([Caption("After"), Text("A query refreshes the table when the page opens.")], 1)

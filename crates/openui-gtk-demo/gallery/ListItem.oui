@@ -1,0 +1,6 @@
+--- normal: A list item with title and description
+root = List([ListItem("Clean the filter", "Every three months"), ListItem("Check the pressure", "Before each season")])
+--- optional: Marker and nested children
+root = List([ListItem("Arrive", "Check in at the front desk", "A", [Caption("Bring your ID")]), ListItem("Tour", "Meet the team", "B")])
+--- edge: On its own (outside a List) it shows just its content
+root = ListItem("Standalone item", "No marker without a List", "Z")

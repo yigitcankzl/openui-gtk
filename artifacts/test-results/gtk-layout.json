@@ -1,0 +1,246 @@
+{
+  "suite": "gtk-layout",
+  "display": ":102",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 47,
+  "failed": 0,
+  "skipped": 0,
+  "checks": [
+    {
+      "check": "keys: sibling insertion keeps both instances and creates only the new ones",
+      "status": "PASS",
+      "detail": "stats=RenderStats { created: 2, updated: 1, reused: 2, replaced: 0, disposed: 0 }, order=[\"GtkLabel\", \"GtkLabel\", \"GtkBox\", \"GtkBox\"]"
+    },
+    {
+      "check": "keys: reorder moves the same instances (no create/dispose)",
+      "status": "PASS",
+      "detail": "stats=RenderStats { created: 0, updated: 1, reused: 4, replaced: 0, disposed: 0 }"
+    },
+    {
+      "check": "keys: conditional child appears in place and goes away; siblings keep identity",
+      "status": "PASS",
+      "detail": "hidden_before=true shown=true in_place=true hidden_again=true state={\"$q\": String(\"\"), \"$show\": Bool(false)} diags=[] keys=[\"@root\", \"@root/children/@a\", \"@root/children/@c\", \"@root/children/@t\", \"@root/children/@f\"]"
+    },
+    {
+      "check": "keys: a shared reference renders as distinct widgets",
+      "status": "PASS",
+      "detail": "Some(\"GtkBox\") / Some(\"GtkBox\")"
+    },
+    {
+      "check": "keys: root replacement creates a new root and re-homes reused children",
+      "status": "PASS",
+      "detail": "stats=RenderStats { created: 1, updated: 0, reused: 2, replaced: 1, disposed: 0 }, children attached to new root=true"
+    },
+    {
+      "check": "keys: type replacement swaps only that widget",
+      "status": "PASS",
+      "detail": "stats=RenderStats { created: 1, updated: 1, reused: 1, replaced: 1, disposed: 0 }"
+    },
+    {
+      "check": "keys: stable text update rebuilds nothing (instance reuse counts)",
+      "status": "PASS",
+      "detail": "nodes=11, stats=RenderStats { created: 0, updated: 1, reused: 10, replaced: 0, disposed: 0 }"
+    },
+    {
+      "check": "keys: streamed text keeps one label instance across chunks",
+      "status": "PASS",
+      "detail": "final=Some(\"Streaming text grows chunk by chunk while the label instance stays the same.\")"
+    },
+    {
+      "check": "keys: @Each items use positional keys and update in place",
+      "status": "PASS",
+      "detail": "keys=[\"@root\", \"@root/children.0\", \"@root/children.0/items.0\", \"@root/children.0/items.1\", \"@root/children.0/items.2\"], stats=RenderStats { created: 0, updated: 3, reused: 2, replaced: 0, disposed: 0 }"
+    },
+    {
+      "check": "layout: nested Row/Box/Card fixture: fixed, flex and gaps are exact, nothing overflows",
+      "status": "PASS",
+      "detail": "row=Some((0.0, 42.0, 800.0, 132.0)) left=Some((0.0, 42.0, 150.0, 40.0)) mid=Some((166.0, 42.0, 398.0, 60.0)) right=Some((580.0, 42.0, 220.0, 132.0))"
+    },
+    {
+      "check": "layout: Grid places equal columns with the gap",
+      "status": "PASS",
+      "detail": "[Some((0.0, 198.0, 261.0, 22.0)), Some((269.0, 198.0, 262.0, 22.0)), Some((539.0, 198.0, 261.0, 22.0))]"
+    },
+    {
+      "check": "layout: responsive Grid drops columns below minChildWidth (4 → 2 → 1 → 4) without re-creating widgets",
+      "status": "PASS",
+      "detail": "rows per width=[(800, 1), (500, 2), (300, 4), (800, 1)], resized=true"
+    },
+    {
+      "check": "layout: Row wrap puts items on one line when wide and several when narrow",
+      "status": "PASS",
+      "detail": "wide=1 narrow=2 inside=true"
+    },
+    {
+      "check": "layout: justify between, Spacer and align center place items exactly",
+      "status": "PASS",
+      "detail": "width=800 a=Some((0.0, 0.0, 28.0, 24.0)) c=Some((773.0, 0.0, 27.0, 24.0)) end=Some((755.0, 48.0, 45.0, 24.0)) middle=Some((368.0, 96.0, 65.0, 24.0))"
+    },
+    {
+      "check": "layout: percent width; Card padding 20px, 16px nested, explicit 8px (+1px border)",
+      "status": "PASS",
+      "detail": "half=Some((0.0, 0.0, 400.0, 22.0)) outer=Some((0.0, 46.0, 800.0, 97.0)) inner=Some((21.0, 67.0, 758.0, 55.0)) text=Some((38.0, 84.0, 724.0, 21.0)) padded=Some((0.0, 167.0, 800.0, 39.0)) p=Some((9.0, 176.0, 782.0, 21.0))"
+    },
+    {
+      "check": "layout: long text wraps inside a narrow row; an empty Col takes no height",
+      "status": "PASS",
+      "detail": "long=Some((26.0, 24.0, 294.0, 66.0)) empty=Some((0.0, 0.0, 320.0, 0.0))"
+    },
+    {
+      "check": "layout: Carousel frames are itemWidth wide and focusable",
+      "status": "PASS",
+      "detail": "frames=6 widths=[200, 200, 200, 200, 200, 200]"
+    },
+    {
+      "check": "layout: Carousel arrow keys move focus and scroll to the item",
+      "status": "PASS",
+      "detail": "value=Some(415.03929659349285)"
+    },
+    {
+      "check": "layout: Carousel snaps a stopped scroll to the nearest item",
+      "status": "PASS",
+      "detail": "value=Some(415.03929659349285)"
+    },
+    {
+      "check": "layout: Carousel Next button scrolls one item",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "layout: Popover mounts trigger and content slots and opens its panel",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "props Title: text escaped, size class, heading role, color token, default md",
+      "status": "PASS",
+      "detail": "Some((\"<b>x</b> & y\", [\"openui-title\", \"openui-size-2xl\", \"openui-tnum\", \"openui-node\", \"openui-fg-success\"]))"
+    },
+    {
+      "check": "props Text: inline Markdown, escaping, size/color/weight/italic/lineThrough/tabularNums/maxLines",
+      "status": "PASS",
+      "detail": "t1=Some((\"<b>b</b> <i>i</i> <span font_family=\\\"monospace\\\" bgcolor=\\\"#808080\\\" bgalpha=\\\"18%\\\">c</span> &lt;tag&gt; <a href=\\\"https://e.com\\\">l</a>\", [\"link\", \"openui-size-lg\", \"openui-text\", \"openui-weight-semibold\", \"openui-italic\", \"openui-strike\", \"openui-tnum\", \"openui-fg-muted\", \"openui-node\"])) red=Some(RGBA { red: 1.0, green: 0.0, blue: 0.0, alpha: 1.0 }) t3=Some([\"openui-text\", \"openui-size-default\", \"openui-node\", \"openui-raw-fg-ff0000ff\"])"
+    },
+    {
+      "check": "props Text: link activation becomes one open_url host event; javascript: is refused",
+      "status": "PASS",
+      "detail": "[(\"open_url\", Object {\"url\": String(\"https://e.com\")})]"
+    },
+    {
+      "check": "props Text: a list with components renders labels and the components' own widgets in order",
+      "status": "PASS",
+      "detail": "Some([\"GtkImage\", \"GtkLabel\", \"GtkBox\"])"
+    },
+    {
+      "check": "props Caption/Label: plain text, caption color, label class",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "props Badge: text, tone class, icon shown only when named",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "props Link: GtkLinkButton, click → open_url host event (nothing opened), host name fallback, unsafe URL is plain text",
+      "status": "PASS",
+      "detail": "[(\"open_url\", Object {\"url\": String(\"https://docs.example.com/x\")})]"
+    },
+    {
+      "check": "props Quote: inline Markdown text and a cite line only when given",
+      "status": "PASS",
+      "detail": "Some([\"Bold quote\", \"— Ada\"])"
+    },
+    {
+      "check": "props Code: language header, literal code, Copy writes the code to the clipboard on click",
+      "status": "PASS",
+      "detail": "texts=[\"rust\", \"Copy\", \"let x = <1>;\"] clipboard=Some(\"let x = <1>;\") label=Some(\"Copied\")"
+    },
+    {
+      "check": "props List/ListItem: bullet, number, none, custom marker, timeline line, description and children",
+      "status": "PASS",
+      "detail": "bullet=[\"•\", \"•\"] number=[\"1.\", \"2.\", \"3.\"] none=[] timeline=[\"09:00\", \"●\"] line=true"
+    },
+    {
+      "check": "props ListItem: on its own shows no marker",
+      "status": "PASS",
+      "detail": "Some([\"Alone\"])"
+    },
+    {
+      "check": "props Icon/Divider/Spacer: lucide → symbolic name, size, color; fallback glyph; native separator; spacer class",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "props Box/Card: background, radius (clips), border, size, variant classes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "props: changing layout props updates the same instance (raw color and px radius classes)",
+      "status": "PASS",
+      "detail": "Some([\"openui-on-dark\", \"openui-node\", \"openui-row\", \"openui-box\", \"openui-raw-bg-336699ff\", \"openui-raw-radius-4\"])"
+    },
+    {
+      "check": "safety: malformed, unknown and wrong-typed programs render without a crash",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "safety: a spec component without a native widget falls back visibly with a diagnostic",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "safety: CSS-like color props are rejected (no class, no stylesheet text)",
+      "status": "PASS",
+      "detail": "Some([\"openui-text\", \"openui-size-default\", \"openui-node\"]) Some([\"openui-node\", \"openui-box\"])"
+    },
+    {
+      "check": "theme: Light/Dark/HighContrast switch keeps widget instances, entry text, caret and bound state",
+      "status": "PASS",
+      "detail": "schemes=[(\"Dark\", true, [\"openui-scheme-dark\"]), (\"HighContrast\", true, [\"openui-scheme-hc-light\"]), (\"Light\", true, [\"openui-scheme-light\"])]"
+    },
+    {
+      "check": "theme: semantic danger color differs per scheme (light vs dark tokens)",
+      "status": "PASS",
+      "detail": "light=RGBA { red: 0.7529412, green: 0.10980392, blue: 0.15686275, alpha: 1.0 } dark=RGBA { red: 1.0, green: 0.5411765, blue: 0.47843137, alpha: 1.0 }"
+    },
+    {
+      "check": "theme: high contrast is implemented (scheme class set, no NotImplemented)",
+      "status": "PASS",
+      "detail": "[\"openui-scheme-hc-light\"]"
+    },
+    {
+      "check": "theme: host widgets outside the view keep their style (scoped CSS)",
+      "status": "PASS",
+      "detail": "host before=RGBA { red: 0.18039216, green: 0.20392157, blue: 0.21176471, alpha: 1.0 } after=RGBA { red: 0.18039216, green: 0.20392157, blue: 0.21176471, alpha: 1.0 }"
+    },
+    {
+      "check": "theme: System follows the desktop dark preference live; an explicit theme overrides it",
+      "status": "PASS",
+      "detail": "system light=true system dark=true override kept=true"
+    },
+    {
+      "check": "gallery: every example renders through the real view with no diagnostics",
+      "status": "PASS",
+      "detail": "71 examples; problems=[]"
+    },
+    {
+      "check": "gallery: the examples together set every declared prop of every gallery component",
+      "status": "PASS",
+      "detail": "unset props=[]"
+    },
+    {
+      "check": "gallery: every gallery component has a normal example",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "registry: host StatusPill factory renders, its click reaches the host, an update keeps the instance",
+      "status": "PASS",
+      "detail": "events=[(\"continue_conversation\", \"Why is the API ok?\"), (\"continue_conversation\", \"DB\")] diagnostics=[]"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+--- normal: The size scale
+root = Col([Title("Title 3xl", "3xl"), Title("Title 2xl", "2xl"), Title("Title xl", "xl"), Title("Title lg", "lg"), Title("Title md (default)"), Title("Title sm", "sm")], 2)
+--- optional: Semantic and raw colors
+root = Col([Title("Success", "md", "success"), Title("Warning", "md", "warning"), Title("Danger", "md", "danger"), Title("Info", "md", "info"), Title("Muted", "md", "muted"), Title("Raw #0f766e", "md", "#0f766e")], 1)
+--- edge: Markup is shown as text and long titles wrap
+root = Col([Title("<b>Not bold</b> & <i>not italic</i>", "lg"), Title("A very long title that keeps going well past the width of the window, so it has to wrap onto another line", "xl")])
+--- nested: A big number in a card
+root = Card([Title("Active users", "sm"), Title("48,213", "2xl"), Caption("+4.1% this week", "success")])

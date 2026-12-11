@@ -1,0 +1,6 @@
+--- normal: An http(s) link (click → open_url host event)
+root = Text(["Read the ", Link("OpenUI documentation", "https://www.openui.com/docs"), " for the language reference."])
+--- edge: Empty text shows the host name; unsafe URLs render as plain text
+root = Col([Link("", "https://github.com/thesysdev/openui"), Link("javascript: is not a link", "javascript:alert(1)"), Link("relative is not a link", "/settings")], 2)
+--- nested: Links in a card footer
+root = Card([Title("Resources", "md"), Row([Link("Spec", "https://example.com/spec"), Link("Fixtures", "https://example.com/fixtures"), Link("License", "https://example.com/license")], 4)])

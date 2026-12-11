@@ -200,9 +200,6 @@ impl OpenUiView {
 
     /// Switches the color scheme without recreating widgets.
     pub fn set_theme(&self, theme: Theme) -> Result<()> {
-        if theme == Theme::HighContrast {
-            return Err(Error::not_implemented("Theme::HighContrast"));
-        }
         self.session.theme.set(theme);
         theme::apply(&self.widget(), theme);
         Ok(())

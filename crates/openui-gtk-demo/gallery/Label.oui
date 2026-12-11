@@ -1,0 +1,4 @@
+--- normal: A group label
+root = Col([Label("Notification channels"), Row([Badge("Email"), Badge("Push"), Badge("SMS")])], 2)
+--- edge: Markup characters stay literal
+root = Label("Name <required> & unique")

@@ -1,0 +1,4 @@
+--- normal: A rule between two blocks
+root = Col([Text("Above the rule"), Divider(), Text("Below the rule")], 3)
+--- nested: Dividers between rows of a card
+root = Card([Row([Text("Plan"), Spacer(), Text("Pro")]), Divider(), Row([Text("Seats"), Spacer(), Text("5")]), Divider(), Row([Text("Total"), Spacer(), Text("€ 45", null, null, "semibold")])], null, 3)

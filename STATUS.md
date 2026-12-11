@@ -1,15 +1,46 @@
 # Status
 
-- **Phase:** M0 complete (runtime spike, pinned spec, workspace, native input/state/tool
-  roundtrip). GO gate passed. Next: M1 (layout, registry examples, text, theme, gallery).
+- **Phase:** M1 complete on branch `feat/layout` (layout, text, theme, gallery, key tests).
+  M0 GO gate still passes. Next: M2 (forms, native L2) and M3 (media/data) on their branches.
 - **Date:** 2026-12-11
-- **Branch:** `main` (local only, no remote). M0 commits: `64d44a1` (upstream pin),
-  `c8b2874` (vendored runtime), `0814899` (workspace, SDK, runners, GO gate), `2d3e45f`
-  (decisions, evidence, ledger), plus this status update. Tests above were run on the tree of
-  `2d3e45f`.
+- **Branch:** `feat/layout` (worktree, local only, no remote), branched from `main` after M0.
 - **Machine:** Ubuntu 24.04.4, 16 CPUs, 14.8 GiB RAM, rustc 1.100.1, GTK 4.14.5,
   libadwaita 1.5.0 (user-level -dev extraction in `~/.local/gtkdev`), Xvfb, xdotool, ffmpeg
   (`artifacts/environment.json`).
+
+## Completed work (M1)
+
+- Layout: a custom container `OpenUiLayout` (height-for-width `measure`/`size_allocate`) backs
+  `Col`, `Row`, `Box`, `Card` (flex: gap in 4px steps, article flow spacing for `Col` without
+  gap, align, justify incl. between, wrap, flex grow, shrink to min, px/% sizes), `Grid`
+  (1-12 equal columns, `minChildWidth` drops columns as the width shrinks) and the `Carousel`
+  track. `Spacer` and `Divider` are a growing box and a `GtkSeparator`.
+- `Carousel`: scrolled track of focusable item frames, arrow/Home/End keys, previous/next
+  buttons shown only when there is more, snap to the nearest item after scrolling stops,
+  animation off when the desktop disables animations. `Popover`: `GtkMenuButton` + `GtkPopover`
+  with trigger and content slots.
+- Text: `Title` (heading role and level), `Text` (escaped inline Markdown to Pango: code, bold,
+  italic, strike, http(s) links; maxLines with ellipsis; lists mixing strings and nodes),
+  `Caption`, `Label`, `Badge` (tones, icon), `Link` (`GtkLinkButton`, click → `open_url` host
+  event, unsafe URLs as plain text), `List`/`ListItem` (bullet, number, none, custom marker,
+  timeline), `Quote`, `Code` (copy on click). `Icon` is partial (lucide → Adwaita symbolic map,
+  fallback glyph).
+- Theme: generated stylesheet per scheme (light, dark, high-contrast light/dark), every rule
+  scoped under `.openui-view.openui-scheme-*`; tokens for canvas, card, ink, muted, faint,
+  surfaces, borders, accent, status colors and tints, radius, type scale. Model colors become
+  generated classes from parsed numbers only. `System` follows the desktop dark preference
+  live; an explicit theme overrides it; switching keeps widget identity and bound state.
+  A new view now starts with the `System` scheme applied (before M1 it had no scheme class
+  until `set_theme`). `Theme::HighContrast` is implemented.
+- Reconciler: `mount_children` also runs after create/update and when a child is no longer
+  under the node's widget; children reused under a replaced parent are detached through the
+  old container first (root and type replacement keep child instances).
+- Additive API: `NodeHandle::open_url(url) -> bool` (documented in `docs/API.md`).
+- Gallery: `crates/openui-gtk-demo/gallery/*.oui` (20 components, 71 normal/optional/edge/nested
+  examples) rendered through `OpenUiView`; headers come from the pinned spec. The demo is a
+  libadwaita split view with a theme switcher; `openui-gtk-demo --screenshots DIR` writes every
+  page in light and dark (`artifacts/screenshots/gallery/`, 40 PNGs, reviewed by eye).
+- `StatusPill` host component example with a host callback (test, registry group).
 
 ## Completed work (M0)
 
@@ -39,17 +70,29 @@
 | fmt | `cargo fmt --all --check` | ok |
 | clippy | `cargo clippy --workspace --all-targets --locked -- -D warnings` | ok, 0 warnings |
 | builds | `cargo build -p openui-gtk --locked`, `... --features adwaita`, `cargo build --workspace --all-targets --locked` | ok |
-| unit | `cargo test -p openui-gtk --lib --locked` | 10 passed |
+| unit | `cargo test -p openui-gtk --lib --locked` | 20 passed |
 | doctest | `cargo test -p openui-gtk --doc --locked` | 2 passed (compile-only `no_run`) |
 | conformance | `cargo test -p openui-gtk-tests --test conformance --locked` | L1 59/59, L2 runtime-only 12/12, runner negative controls pass |
 | fixture hashes | `cargo test -p openui-gtk-tests --test fixture_hashes --locked` | 2 passed |
 | coverage ledger | `cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check` | up to date |
-| GTK GO gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked` | **22 passed, 0 failed, 0 skipped** (Xvfb, `GSK_RENDERER=cairo`) |
+| GTK GO gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked` | **22 passed, 0 failed, 0 skipped** |
+| GTK M1 layout gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" cargo test -p openui-gtk-tests --test gtk_layout --locked` | **47 passed, 0 failed, 0 skipped** |
 | rustdoc | `cargo doc -p openui-gtk --no-deps --locked` | ok |
 
+GTK suites run under Xvfb with `GSK_RENDERER=cairo`. The M1 gate groups: keys (insertion,
+reorder, conditional, shared reference, root and type replacement, stable text update with
+reuse counts, streaming, `@Each`), layout (nested fixture with exact geometry, responsive Grid
+4→2→1→4 columns, Row wrap, justify/Spacer/align, percent width, Card padding, long text,
+empty children, Carousel keys/snap/buttons, Popover), props per component, safety (malformed,
+unknown, wrong-typed programs, CSS-like color injection), theme (identity and entry state
+across Light/Dark/HighContrast, token colors per scheme, live system follow vs override,
+host widgets untouched), gallery (all 71 examples render with no diagnostics and together set
+every declared prop), registry (`StatusPill`).
+
 Result files: `artifacts/test-results/conformance-l1.json`,
-`conformance-l2-runtime-only.json`, `gtk-go-gate.json`; screenshot
-`artifacts/screenshots/m0-go-gate.png` (captured by the gate). Logs (`*.log`) are local only.
+`conformance-l2-runtime-only.json`, `gtk-go-gate.json`, `gtk-layout.json`; screenshots
+`artifacts/screenshots/m0-go-gate.png` (captured by the gate) and
+`artifacts/screenshots/gallery/<Component>-{light,dark}.png`. Logs (`*.log`) are local only.
 
 Negative control done once by hand: forcing `Input` updates to `Replace` makes 6 GO gate checks
 fail (identity, focus, patch, xdotool), so the identity checks are not vacuous.
@@ -64,19 +107,20 @@ None yet (M4). Known: `Stream::push` re-prepares the whole buffer each chunk (O(
 
 ## Specification coverage
 
-`artifacts/coverage.json`: 133 entries, all `missing` (honest skeleton). M0 has prototype
-factories for `Col`, `Row`, `Stack`, `Card`, `Form`, `Text`, `Title`, `Input`, `Button`; they
-get `partial`/`full` only when M1/M2 attach prop tests.
+`artifacts/coverage.json` (133 entries): components 19 `full`, 1 `partial` (`Icon`), the rest
+`missing` (M2 inputs/forms, M3 media/data/drawing, `Markdown`, `Math`). M0 prototype
+factories for `Stack`, `Form`, `Input`, `Button` stay `missing` until M2 attaches prop tests.
 
 ## Known limitations
 
 - MSRV 1.92 declared but only built with rustc 1.100.1.
-- `Text` with inline node lists renders only scalar parts; most props (sizes, colors, rules,
-  variants) are ignored by the prototype factories.
+- `Icon` maps about 150 lucide names to Adwaita symbolic icons; others show a fallback glyph.
+- `Code` is plain monospace (no syntax highlighting).
+- A child chosen by a ternary has no statement in the evaluated tree, so it gets a positional
+  key (D-004); a sibling inserted before it can shift that key.
+- A user scroll during a Carousel scroll animation is overridden by the animation's end value.
 - Parsing runs on the main thread; no frame scheduler beyond idle coalescing.
 - No prompt generator yet (T0.16).
-- `Theme::HighContrast` returns `NotImplemented`; `System` only reads Adwaita's dark preference
-  once (with the `adwaita` feature).
 
 ## Blocked external tasks
 
@@ -89,7 +133,8 @@ source scripts/env.sh
 ./scripts/check-env.sh
 ./scripts/test-all.sh
 xvfb-run -a cargo run -p hello          # or on a desktop: cargo run -p hello
-cargo run -p openui-gtk-demo            # placeholder libadwaita window
+cargo run -p openui-gtk-demo            # component gallery (libadwaita)
+xvfb-run -a -s "-screen 0 1280x4000x24" cargo run -p openui-gtk-demo -- --screenshots artifacts/screenshots/gallery
 cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/coverage.json
 ```
 
@@ -100,11 +145,10 @@ cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/cove
 
 ## Next actions
 
-1. M1: layout props and the remaining layout/text components with prop tests; `StatusPill`
-   custom-component example; key tests (reorder, conditional, root/type replacement, `@Each`).
-2. Coverage generator: attach test references and set `full`/`partial`.
-3. T0.16 prompt generator from the pinned spec.
-4. M2 native L2 runner through GTK signals.
+1. Merge `feat/layout` into `main` (with the forms and functions branches).
+2. M2: forms and inputs with prop tests, native L2 runner through GTK signals.
+3. M3: media/data/drawing components; a larger lucide icon map.
+4. T0.16 prompt generator from the pinned spec.
 
 ## Library functions (task 03, branch `feat/functions`)
 

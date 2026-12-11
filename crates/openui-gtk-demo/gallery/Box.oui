@@ -1,0 +1,17 @@
+--- normal: A padded, tinted, rounded panel
+root = Box([Title("Box", "md"), Text("A flex container: a column by default, with padding, a background and a radius.")], null, 2, 4, "surface", "lg")
+--- optional: Fixed width and height, flex grow and a percentage width
+root = Row([fixed, grow, half], 3, "stretch")
+fixed = Box([Text("140 × 80 px")], "col", 1, 3, null, "md", true, 140, 80, null, "center", "center")
+grow = Box([Text("flex 1"), Caption("takes the space left")], "col", 1, 3, "info", "md", false, null, null, 1)
+half = Box([Text("50%")], "col", 1, 3, "success", 8, true, "50%")
+--- edge: Raw CSS colors keep their text readable
+root = Row([dark, light], 3)
+dark = Box([Text("On #1e3a8a"), Caption("light text on a dark raw color")], null, 1, 3, "#1e3a8a", "md", null, null, null, 1)
+light = Box([Text("On #fde68a"), Caption("dark text on a light raw color")], null, 1, 3, "#fde68a", "md", null, null, null, 1)
+--- edge: A wrapping row box with justify between and a full radius
+root = Box([Badge("one"), Badge("two"), Badge("three"), Badge("four"), Badge("five"), Badge("six")], "row", 2, 3, "surface-strong", "full", false, null, null, null, "center", "between", true)
+--- nested: Boxes in a bordered box; the radius clips the content
+root = Box([inner1, inner2], null, 3, 4, null, "xl", true)
+inner1 = Box([Title("Inner", "sm"), Text("Nested box with its own tinted background.")], null, 1, 3, "purple", "md")
+inner2 = Box([Text("Second inner box")], "row", null, 3, "pink", "md")

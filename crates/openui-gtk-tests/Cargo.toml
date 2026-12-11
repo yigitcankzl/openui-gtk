@@ -24,3 +24,7 @@ path = "src/bin/spec_inventory.rs"
 [[test]]
 name = "gtk_go_gate"
 harness = false
+
+[[test]]
+name = "gtk_layout"
+harness = false

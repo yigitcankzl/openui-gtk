@@ -46,7 +46,7 @@ window.set_child(Some(&view.widget()));                      // one stable root 
 | `register_tool(name, handler) -> Result<()>` | allowlist a host tool for `Query`/`Mutation` | `InvalidArgument` (empty name) |
 | `register_component(name, factory) -> Result<()>` | add/replace a native factory; mounted widgets of that type are recreated next render | `InvalidArgument` |
 | `on_event(f) -> SubscriptionId` / `remove_event_listener(id)` | observe `ViewEvent::Host(HostEvent)` and `ViewEvent::Rendered(RenderStats)` | - |
-| `set_theme(theme) -> Result<()>` | `System`/`Light`/`Dark` toggle scoped CSS classes without recreating widgets | `NotImplemented` for `Theme::HighContrast` (M1) |
+| `set_theme(theme) -> Result<()>` | `System` (follows the desktop dark preference live), `Light`, `Dark`, `HighContrast` (follows dark/light too) toggle scoped CSS classes without recreating widgets; a new view starts on `System` | - |
 | `flush()` | run queued effects and render now (tests, synchronous hosts) | - |
 | `source()`, `render_tree()`, `widget_for_key(key)`, `mounted_count()` | introspection for inspectors and tests | - |
 
@@ -90,13 +90,18 @@ Contract (also in the `registry` rustdoc):
 1. `create` once per new key; returns an unparented widget.
 2. `update` only when the node's own props changed (children compared by key). Update in place
    and return `Updated`; return `Replace` only when impossible (focus/caret inside are lost).
-3. `mount_children` when the ordered child widget list changed; place exactly these widgets,
-   never remove-and-re-add one that stays (`sync_box_children` does this for `gtk::Box`).
+3. `mount_children` when the ordered child widget list changed, after `create`/`update` of the
+   node, or when a child is no longer attached under the node's widget; it must be idempotent.
+   Place exactly these widgets, never remove-and-re-add one that stays (`sync_box_children`
+   does this for `gtk::Box`). A container may hold children inside inner widgets (a frame, a
+   popover); "attached" means anywhere under the node's widget.
 4. `dispose` once when the node leaves the tree.
 5. Widgets report user input via `ctx.handle()` (`NodeHandle`, clone into signal handlers):
    `user_input(prop, field_type, value)` writes the bound `$name` (or the form field) and
    `activate(prop)` runs the action plan (or sends the label). Both act on the node's current
    props; both are ignored while the reconciler applies a render (signal guard).
+   `open_url(url) -> bool` (added in M1) emits an `open_url` host event for an absolute
+   http(s) URL and returns `false` (nothing emitted) for anything else; the SDK never opens it.
 
 ## Render tree (`node.rs`, no GTK types)
 
@@ -122,9 +127,11 @@ Helpers: `prop`, `str_prop`, `f64_prop`, `bool_prop`, `children()`, `find(key)`,
 The vendored runtime (`openui_lang`) is an implementation detail behind `runtime_adapter.rs`;
 none of its types appear in the public API except through `ActionPlan` (opaque).
 
-## M0 implementation status
+## Implementation status
 
-Implemented and tested: every method above. Built-in factories in M0: `Col`, `Row`, `Stack`,
-`Card`, `Form` (boxes), `Text`, `Title` (labels), `Input` (entry), `Button`; anything else
-renders a visible placeholder with a `renderer-unknown-component` diagnostic. Full component
-coverage is tracked in `artifacts/coverage.json` (all entries `missing` until M1-M3 attach tests).
+Implemented and tested: every method above. Built-in factories after M1: layout (`Col`, `Row`,
+`Box`, `Grid`, `Card`, `Carousel`, `Popover`, `Divider`, `Spacer`), text (`Title`, `Text`,
+`Caption`, `Label`, `Badge`, `Link`, `List`, `ListItem`, `Quote`, `Code`), `Icon` (partial
+lucide map), and from M0 `Stack`, `Form`, `Input`, `Button`. Anything else renders a visible
+placeholder with a `renderer-unknown-component` diagnostic. Per-component status and test
+references are in `artifacts/coverage.json`.

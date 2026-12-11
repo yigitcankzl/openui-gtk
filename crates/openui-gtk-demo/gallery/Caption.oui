@@ -1,0 +1,6 @@
+--- normal: Small secondary text under a title
+root = Col([Title("Quarterly results", "md"), Caption("Updated 5 minutes ago")])
+--- optional: Colored captions
+root = Col([Caption("All checks passed", "success"), Caption("2 warnings", "warning"), Caption("Build failed", "danger"), Caption("Chart color 3", "chart3")], 1)
+--- nested: Caption as an eyebrow above a title
+root = Card([Caption("NEW"), Title("Dark mode is here", "md"), Text("Follows your system setting.")])

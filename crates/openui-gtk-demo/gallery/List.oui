@@ -1,0 +1,8 @@
+--- normal: Bulleted list with inline Markdown
+root = List(["Install **GTK 4.14** or newer", "Add the `openui-gtk` crate", "Stream a program into an `OpenUiView`"])
+--- optional: Numbered list and a timeline
+root = Col([List(["Preheat the oven", "Mix the dough", "Bake for 25 minutes"], "number"), List([ListItem("Order placed", "Mar 10"), ListItem("Packed", "Mar 11"), ListItem("Out for delivery", "Today")], "bullet", true)], 4)
+--- edge: Custom markers, no marker, and a numbered timeline
+root = Col([List([ListItem("Stand-up", null, "09:00"), ListItem("Review", null, "11:30"), ListItem("Lunch", null, "🍜")]), List(["no", "markers", "here"], "none"), List([ListItem("Plan", "Write the brief"), ListItem("Build", "Ship the first slice"), ListItem("Measure", "Check the numbers")], "number", true)], 4)
+--- nested: List items with nested content
+root = List([ListItem("Backend", "Rust services", null, [Row([Badge("axum"), Badge("sqlx")])]), ListItem("Frontend", "Native GTK", null, [List(["GTK 4", "libadwaita"])])])

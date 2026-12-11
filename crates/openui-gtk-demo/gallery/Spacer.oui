@@ -1,0 +1,4 @@
+--- normal: Pushes the last item to the end of the row
+root = Row([Title("Inbox", "md"), Spacer(), Badge("3 new", "danger")])
+--- edge: Two spacers share the free space equally
+root = Row([Spacer(), Text("Centered by two spacers"), Spacer()])
