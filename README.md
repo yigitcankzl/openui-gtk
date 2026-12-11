@@ -171,6 +171,9 @@ Release build, headless Xvfb (no compositor, no vsync), Cairo renderer, shared m
 | form | 14.92 ms | 45.58 ms | 0 / 798 |
 | table-like | 6.20 ms | 34.18 ms | not run |
 
+The table is the M4 run. A re-run on this release candidate gives the same picture with
+flat 1.27 vs 4.93 ms and 0 / 877 missed frames, form 11.30 vs 36.11 ms and 0 / 537
+([BENCH, release candidate re-run](docs/BENCH.md#release-candidate-re-run-010)).
 A one-statement edit applies in 0.4-2.4 ms keyed vs 7.5-41 ms rebuilt. Target (< 8 ms p95 at
 200 statements) is met for flat, nested and table-like; missed for form and chart-like in
 64-byte bursts. At 2,000 statements the whole-program parse per render dominates (flush p95

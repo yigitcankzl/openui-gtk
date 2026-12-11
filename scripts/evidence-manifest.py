@@ -186,9 +186,10 @@ def bench_pick(results, workload, mode, replay):
     return None
 
 
-def bench_info():
-    gtk = load("artifacts", "benchmarks", "gtk-replay.json")
-    parser = load("artifacts", "benchmarks", "parser.json")
+def bench_info(*sub):
+    gtk = load("artifacts", "benchmarks", *sub, "gtk-replay.json")
+    parser = load("artifacts", "benchmarks", *sub, "parser.json")
+    base = "/".join(("artifacts/benchmarks",) + sub)
     rows = {}
     for w in ("flat-200", "nested-200", "form-198", "table-like-200", "chart-like-200"):
         for mode in ("keyed", "rebuild-all"):
@@ -202,9 +203,9 @@ def bench_info():
                         "edit_apply_p50_ms": r["edit_apply_ms"]["p50"],
                     }
     return {
-        "source": ["artifacts/benchmarks/gtk-replay.json", "artifacts/benchmarks/parser.json", "docs/BENCH.md"],
+        "source": [f"{base}/gtk-replay.json", f"{base}/parser.json", "docs/BENCH.md"],
         "label": gtk.get("label"),
-        "commit": gtk.get("bench", {}).get("commit") if isinstance(gtk.get("bench"), dict) else gtk.get("bench"),
+        "commit": (gtk.get("machine") or {}).get("commit"),
         "machine": gtk.get("machine"),
         "display": gtk.get("gtk"),
         "parser_label": parser.get("label"),
@@ -343,6 +344,8 @@ def manifest():
         "test_result_files": tests,
         "coverage": cov,
         "benchmarks": bench,
+        # Same bench re-run on the release candidate; the headline above stays the M4 run.
+        "benchmarks_rc": bench_info("rc-0.1.0") if os.path.exists(os.path.join(ROOT, "artifacts/benchmarks/rc-0.1.0/gtk-replay.json")) else None,
         "media": media_info(),
         "dist": dist_info(),
         "blockers": blockers(),

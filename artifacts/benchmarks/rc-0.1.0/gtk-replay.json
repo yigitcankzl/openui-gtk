@@ -1,0 +1,3092 @@
+{
+  "bench": "gtk-replay",
+  "label": "headless: Xvfb (no compositor, no vsync), GSK cairo",
+  "machine": {
+    "cpu": "AMD Ryzen 9 7940HS with Radeon 780M Graphics",
+    "logical_cpus": 16,
+    "mem_total_kib": "15528932",
+    "kernel": "7.0.0-44-generic",
+    "loadavg": "2.21 2.54 4.48 3/2294 2136549",
+    "commit": "651913d",
+    "profile": "release",
+    "display": "headless: Xvfb (no compositor, no vsync), GSK cairo",
+    "gsk_renderer": "cairo"
+  },
+  "gtk": "4.14.5",
+  "warmup_runs": 1,
+  "repeats": 3,
+  "replays": {
+    "burst": "64-byte chunks every 1 ms",
+    "60tps": "4-byte chunks (about one token) every 16.67 ms; at most 2 repeats"
+  },
+  "definitions": {
+    "apply_ms": "per render: keyed render tree build + reconcile with all GTK calls",
+    "flush_ms": "per render: apply plus the runtime parse of the text since the last render (one main-thread flush)",
+    "first_useful_widget_ms": "first push to the first render after which the root and at least one child widget are mounted",
+    "total_settle_ms": "first push to the end of the render after finish()",
+    "missed_frames": "frames skipped on the window's frame clock (gaps over 1.5 frames, counted in frames)",
+    "edit": "one statement edited with apply_patch after the stream"
+  },
+  "results": [
+    {
+      "workload": "flat-20",
+      "shape": "flat",
+      "statements": 20,
+      "bytes": 951,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 2.0,
+      "apply_ms": {
+        "n": 6,
+        "p50": 0.031,
+        "p95": 0.755,
+        "p99": 0.755,
+        "max": 0.755,
+        "mean": 0.376
+      },
+      "flush_ms": {
+        "n": 6,
+        "p50": 0.068,
+        "p95": 1.113,
+        "p99": 1.113,
+        "max": 1.113,
+        "mean": 0.541
+      },
+      "parse_ms": {
+        "n": 6,
+        "p50": 0.037,
+        "p95": 0.358,
+        "p99": 0.358,
+        "max": 0.358,
+        "mean": 0.165
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 2,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 16.277,
+      "total_settle_ms": 24.471,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 0.264,
+        "p95": 0.358,
+        "p99": 0.358,
+        "max": 0.358,
+        "mean": 0.295
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 0.739,
+        "p95": 0.755,
+        "p99": 0.755,
+        "max": 0.755,
+        "mean": 0.721
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.114,
+        "p95": 0.117,
+        "p99": 0.117,
+        "max": 0.117,
+        "mean": 0.1
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 0.299,
+        "p95": 0.302,
+        "p99": 0.302,
+        "max": 0.302,
+        "mean": 0.277
+      },
+      "widgets_per_run": {
+        "created": 20.0,
+        "updated": 1.0,
+        "destroyed": 0.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 19.0,
+        "mounted_at_end": 20.0
+      },
+      "cpu_ms_per_run": 13.333,
+      "rss_kib_after": 156908,
+      "rss_hwm_kib": 159108
+    },
+    {
+      "workload": "flat-20",
+      "shape": "flat",
+      "statements": 20,
+      "bytes": 951,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 2.0,
+      "apply_ms": {
+        "n": 6,
+        "p50": 0.03,
+        "p95": 0.822,
+        "p99": 0.822,
+        "max": 0.822,
+        "mean": 0.41
+      },
+      "flush_ms": {
+        "n": 6,
+        "p50": 0.076,
+        "p95": 1.09,
+        "p99": 1.09,
+        "max": 1.09,
+        "mean": 0.569
+      },
+      "parse_ms": {
+        "n": 6,
+        "p50": 0.046,
+        "p95": 0.28,
+        "p99": 0.28,
+        "max": 0.28,
+        "mean": 0.159
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 1,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 16.308,
+      "total_settle_ms": 21.351,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 0.271,
+        "p95": 0.28,
+        "p99": 0.28,
+        "max": 0.28,
+        "mean": 0.273
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 0.798,
+        "p95": 0.822,
+        "p99": 0.822,
+        "max": 0.822,
+        "mean": 0.791
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.521,
+        "p95": 0.871,
+        "p99": 0.871,
+        "max": 0.871,
+        "mean": 0.622
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 0.68,
+        "p95": 1.189,
+        "p99": 1.189,
+        "max": 1.189,
+        "mean": 0.826
+      },
+      "widgets_per_run": {
+        "created": 21.0,
+        "updated": 0.0,
+        "destroyed": 1.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 19.0,
+        "mounted_at_end": 20.0
+      },
+      "cpu_ms_per_run": 13.333,
+      "rss_kib_after": 156908,
+      "rss_hwm_kib": 159168
+    },
+    {
+      "workload": "nested-20",
+      "shape": "nested",
+      "statements": 20,
+      "bytes": 676,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 2.0,
+      "apply_ms": {
+        "n": 6,
+        "p50": 0.09,
+        "p95": 0.726,
+        "p99": 0.726,
+        "max": 0.726,
+        "mean": 0.344
+      },
+      "flush_ms": {
+        "n": 6,
+        "p50": 0.155,
+        "p95": 1.016,
+        "p99": 1.016,
+        "max": 1.016,
+        "mean": 0.477
+      },
+      "parse_ms": {
+        "n": 6,
+        "p50": 0.065,
+        "p95": 0.29,
+        "p99": 0.29,
+        "max": 0.29,
+        "mean": 0.133
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 0.178,
+      "total_settle_ms": 13.842,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 0.17,
+        "p95": 0.29,
+        "p99": 0.29,
+        "max": 0.29,
+        "mean": 0.207
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 0.676,
+        "p95": 0.726,
+        "p99": 0.726,
+        "max": 0.726,
+        "mean": 0.614
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.045,
+        "p95": 0.046,
+        "p99": 0.046,
+        "max": 0.046,
+        "mean": 0.045
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 0.19,
+        "p95": 0.193,
+        "p99": 0.193,
+        "max": 0.193,
+        "mean": 0.19
+      },
+      "widgets_per_run": {
+        "created": 20.0,
+        "updated": 2.0,
+        "destroyed": 0.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 19.0,
+        "mounted_at_end": 20.0
+      },
+      "cpu_ms_per_run": 0.0,
+      "rss_kib_after": 156920,
+      "rss_hwm_kib": 159168
+    },
+    {
+      "workload": "nested-20",
+      "shape": "nested",
+      "statements": 20,
+      "bytes": 676,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 2.0,
+      "apply_ms": {
+        "n": 6,
+        "p50": 0.087,
+        "p95": 0.713,
+        "p99": 0.713,
+        "max": 0.713,
+        "mean": 0.287
+      },
+      "flush_ms": {
+        "n": 6,
+        "p50": 0.151,
+        "p95": 0.875,
+        "p99": 0.875,
+        "max": 0.875,
+        "mean": 0.393
+      },
+      "parse_ms": {
+        "n": 6,
+        "p50": 0.064,
+        "p95": 0.173,
+        "p99": 0.173,
+        "max": 0.173,
+        "mean": 0.105
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 0.147,
+      "total_settle_ms": 16.357,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 0.162,
+        "p95": 0.173,
+        "p99": 0.173,
+        "max": 0.173,
+        "mean": 0.165
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 0.424,
+        "p95": 0.713,
+        "p99": 0.713,
+        "max": 0.713,
+        "mean": 0.512
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.412,
+        "p95": 0.43,
+        "p99": 0.43,
+        "max": 0.43,
+        "mean": 0.408
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 0.56,
+        "p95": 0.579,
+        "p99": 0.579,
+        "max": 0.579,
+        "mean": 0.552
+      },
+      "widgets_per_run": {
+        "created": 22.0,
+        "updated": 0.0,
+        "destroyed": 2.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 20.0,
+        "mounted_at_end": 20.0
+      },
+      "cpu_ms_per_run": 13.333,
+      "rss_kib_after": 156920,
+      "rss_hwm_kib": 159168
+    },
+    {
+      "workload": "flat-200",
+      "shape": "flat",
+      "statements": 200,
+      "bytes": 10257,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 7.0,
+      "apply_ms": {
+        "n": 21,
+        "p50": 0.924,
+        "p95": 1.269,
+        "p99": 1.272,
+        "max": 1.272,
+        "mean": 0.787
+      },
+      "flush_ms": {
+        "n": 21,
+        "p50": 1.356,
+        "p95": 2.378,
+        "p99": 2.405,
+        "max": 2.405,
+        "mean": 1.409
+      },
+      "parse_ms": {
+        "n": 21,
+        "p50": 0.523,
+        "p95": 1.133,
+        "p99": 1.302,
+        "max": 1.302,
+        "mean": 0.622
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 32,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 23.943,
+      "total_settle_ms": 192.189,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 0.974,
+        "p95": 1.106,
+        "p99": 1.106,
+        "max": 1.106,
+        "mean": 0.694
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 1.088,
+        "p95": 1.272,
+        "p99": 1.272,
+        "max": 1.272,
+        "mean": 0.95
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.468,
+        "p95": 0.469,
+        "p99": 0.469,
+        "max": 0.469,
+        "mean": 0.461
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 1.767,
+        "p95": 3.14,
+        "p99": 3.14,
+        "max": 3.14,
+        "mean": 2.146
+      },
+      "widgets_per_run": {
+        "created": 200.0,
+        "updated": 187.66666666666666,
+        "destroyed": 0.0,
+        "reused": 331.6666666666667,
+        "skipped": 331.6666666666667,
+        "child_moves": 199.0,
+        "mounted_at_end": 200.0
+      },
+      "cpu_ms_per_run": 76.667,
+      "rss_kib_after": 157304,
+      "rss_hwm_kib": 159452
+    },
+    {
+      "workload": "flat-200",
+      "shape": "flat",
+      "statements": 200,
+      "bytes": 10257,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 7.0,
+      "apply_ms": {
+        "n": 21,
+        "p50": 1.901,
+        "p95": 4.928,
+        "p99": 5.209,
+        "max": 5.209,
+        "mean": 2.26
+      },
+      "flush_ms": {
+        "n": 21,
+        "p50": 2.437,
+        "p95": 5.856,
+        "p99": 5.955,
+        "max": 5.955,
+        "mean": 2.819
+      },
+      "parse_ms": {
+        "n": 21,
+        "p50": 0.58,
+        "p95": 1.079,
+        "p99": 1.276,
+        "max": 1.276,
+        "mean": 0.56
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 33,
+        "p50": 16.667,
+        "p95": 50.001,
+        "p99": 50.001,
+        "max": 50.001,
+        "mean": 24.748
+      },
+      "missed_frames": 16,
+      "first_useful_widget_ms": 25.001,
+      "total_settle_ms": 227.034,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 0.92,
+        "p95": 1.079,
+        "p99": 1.079,
+        "max": 1.079,
+        "mean": 0.915
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 4.928,
+        "p95": 5.209,
+        "p99": 5.209,
+        "max": 5.209,
+        "mean": 4.971
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 4.984,
+        "p95": 5.907,
+        "p99": 5.907,
+        "max": 5.907,
+        "mean": 5.215
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 6.104,
+        "p95": 7.308,
+        "p99": 7.308,
+        "max": 7.308,
+        "mean": 6.423
+      },
+      "widgets_per_run": {
+        "created": 667.3333333333334,
+        "updated": 0.0,
+        "destroyed": 467.3333333333333,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 660.3333333333334,
+        "mounted_at_end": 200.0
+      },
+      "cpu_ms_per_run": 166.667,
+      "rss_kib_after": 157304,
+      "rss_hwm_kib": 159552
+    },
+    {
+      "workload": "nested-200",
+      "shape": "nested",
+      "statements": 200,
+      "bytes": 7292,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 6.0,
+      "apply_ms": {
+        "n": 18,
+        "p50": 0.965,
+        "p95": 1.677,
+        "p99": 1.677,
+        "max": 1.677,
+        "mean": 0.836
+      },
+      "flush_ms": {
+        "n": 18,
+        "p50": 1.679,
+        "p95": 2.649,
+        "p99": 2.649,
+        "max": 2.649,
+        "mean": 1.534
+      },
+      "parse_ms": {
+        "n": 18,
+        "p50": 0.587,
+        "p95": 1.494,
+        "p99": 1.494,
+        "max": 1.494,
+        "mean": 0.698
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 19,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 0.167,
+      "total_settle_ms": 122.564,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 1.005,
+        "p95": 1.048,
+        "p99": 1.048,
+        "max": 1.048,
+        "mean": 0.685
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 0.631,
+        "p95": 0.972,
+        "p99": 0.972,
+        "max": 0.972,
+        "mean": 0.623
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.277,
+        "p95": 0.29,
+        "p99": 0.29,
+        "max": 0.29,
+        "mean": 0.279
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 1.663,
+        "p95": 1.678,
+        "p99": 1.678,
+        "max": 1.678,
+        "mean": 1.636
+      },
+      "widgets_per_run": {
+        "created": 207.0,
+        "updated": 287.3333333333333,
+        "destroyed": 7.0,
+        "reused": 210.66666666666666,
+        "skipped": 203.0,
+        "child_moves": 206.0,
+        "mounted_at_end": 200.0
+      },
+      "cpu_ms_per_run": 53.333,
+      "rss_kib_after": 160304,
+      "rss_hwm_kib": 162888
+    },
+    {
+      "workload": "nested-200",
+      "shape": "nested",
+      "statements": 200,
+      "bytes": 7292,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 5.0,
+      "apply_ms": {
+        "n": 15,
+        "p50": 1.519,
+        "p95": 4.463,
+        "p99": 4.463,
+        "max": 4.463,
+        "mean": 1.882
+      },
+      "flush_ms": {
+        "n": 15,
+        "p50": 2.375,
+        "p95": 6.004,
+        "p99": 6.004,
+        "max": 6.004,
+        "mean": 2.633
+      },
+      "parse_ms": {
+        "n": 15,
+        "p50": 0.827,
+        "p95": 1.541,
+        "p99": 1.541,
+        "max": 1.541,
+        "mean": 0.75
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 29,
+        "p50": 16.667,
+        "p95": 33.334,
+        "p99": 50.001,
+        "max": 50.001,
+        "mean": 20.115
+      },
+      "missed_frames": 6,
+      "first_useful_widget_ms": 0.164,
+      "total_settle_ms": 168.609,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 1.41,
+        "p95": 1.541,
+        "p99": 1.541,
+        "max": 1.541,
+        "mean": 1.323
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 4.103,
+        "p95": 4.463,
+        "p99": 4.463,
+        "max": 4.463,
+        "mean": 4.08
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 4.316,
+        "p95": 5.601,
+        "p99": 5.601,
+        "max": 5.601,
+        "mean": 4.744
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 5.624,
+        "p95": 7.089,
+        "p99": 7.089,
+        "max": 7.089,
+        "mean": 6.109
+      },
+      "widgets_per_run": {
+        "created": 525.0,
+        "updated": 0.0,
+        "destroyed": 325.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 520.0,
+        "mounted_at_end": 200.0
+      },
+      "cpu_ms_per_run": 103.333,
+      "rss_kib_after": 157304,
+      "rss_hwm_kib": 162888
+    },
+    {
+      "workload": "flat-2000",
+      "shape": "flat",
+      "statements": 2000,
+      "bytes": 108113,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 51.333,
+      "apply_ms": {
+        "n": 154,
+        "p50": 2.668,
+        "p95": 7.108,
+        "p99": 8.469,
+        "max": 9.053,
+        "mean": 3.004
+      },
+      "flush_ms": {
+        "n": 154,
+        "p50": 6.483,
+        "p95": 18.441,
+        "p99": 20.036,
+        "max": 20.858,
+        "mean": 7.707
+      },
+      "parse_ms": {
+        "n": 154,
+        "p50": 3.768,
+        "p95": 11.49,
+        "p99": 12.453,
+        "max": 12.983,
+        "mean": 4.703
+      },
+      "flushes_over_16_7ms": 13,
+      "frame_gap_ms": {
+        "n": 252,
+        "p50": 16.667,
+        "p95": 33.334,
+        "p99": 66.668,
+        "max": 66.668,
+        "mean": 21.032
+      },
+      "missed_frames": 66,
+      "first_useful_widget_ms": 225.817,
+      "total_settle_ms": 1742.655,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 11.569,
+        "p95": 12.983,
+        "p99": 12.983,
+        "max": 12.983,
+        "mean": 12.014
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 7.053,
+        "p95": 8.393,
+        "p99": 8.393,
+        "max": 8.393,
+        "mean": 7.206
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 6.229,
+        "p95": 7.878,
+        "p99": 7.878,
+        "max": 7.878,
+        "mean": 6.547
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 23.804,
+        "p95": 25.424,
+        "p99": 25.424,
+        "max": 25.424,
+        "mean": 23.507
+      },
+      "widgets_per_run": {
+        "created": 2000.0,
+        "updated": 20871.0,
+        "destroyed": 0.0,
+        "reused": 20089.333333333332,
+        "skipped": 20089.333333333332,
+        "child_moves": 1999.0,
+        "mounted_at_end": 2000.0
+      },
+      "cpu_ms_per_run": 1186.667,
+      "rss_kib_after": 190052,
+      "rss_hwm_kib": 192108
+    },
+    {
+      "workload": "flat-2000",
+      "shape": "flat",
+      "statements": 2000,
+      "bytes": 108113,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 22.0,
+      "apply_ms": {
+        "n": 66,
+        "p50": 4.085,
+        "p95": 49.226,
+        "p99": 60.186,
+        "max": 60.186,
+        "mean": 11.267
+      },
+      "flush_ms": {
+        "n": 66,
+        "p50": 5.275,
+        "p95": 58.931,
+        "p99": 74.454,
+        "max": 74.454,
+        "mean": 13.79
+      },
+      "parse_ms": {
+        "n": 66,
+        "p50": 1.222,
+        "p95": 9.705,
+        "p99": 14.268,
+        "max": 14.268,
+        "mean": 2.523
+      },
+      "flushes_over_16_7ms": 18,
+      "frame_gap_ms": {
+        "n": 97,
+        "p50": 16.667,
+        "p95": 300.006,
+        "p99": 500.01,
+        "max": 500.01,
+        "mean": 85.397
+      },
+      "missed_frames": 400,
+      "first_useful_widget_ms": 227.321,
+      "total_settle_ms": 2265.222,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 12.015,
+        "p95": 14.268,
+        "p99": 14.268,
+        "max": 14.268,
+        "mean": 12.37
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 59.976,
+        "p95": 60.186,
+        "p99": 60.186,
+        "max": 60.186,
+        "mean": 58.986
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 64.663,
+        "p95": 66.418,
+        "p99": 66.418,
+        "max": 66.418,
+        "mean": 64.463
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 79.601,
+        "p95": 82.813,
+        "p99": 82.813,
+        "max": 82.813,
+        "mean": 79.766
+      },
+      "widgets_per_run": {
+        "created": 9823.333333333334,
+        "updated": 0.0,
+        "destroyed": 7823.333333333333,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 9801.333333333334,
+        "mounted_at_end": 2000.0
+      },
+      "cpu_ms_per_run": 2006.667,
+      "rss_kib_after": 189276,
+      "rss_hwm_kib": 192168
+    },
+    {
+      "workload": "nested-2000",
+      "shape": "nested",
+      "statements": 2000,
+      "bytes": 78315,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 33.0,
+      "apply_ms": {
+        "n": 99,
+        "p50": 2.776,
+        "p95": 7.895,
+        "p99": 9.106,
+        "max": 9.106,
+        "mean": 3.135
+      },
+      "flush_ms": {
+        "n": 99,
+        "p50": 7.975,
+        "p95": 22.813,
+        "p99": 26.64,
+        "max": 26.64,
+        "mean": 9.743
+      },
+      "parse_ms": {
+        "n": 99,
+        "p50": 4.85,
+        "p95": 16.019,
+        "p99": 18.322,
+        "max": 18.322,
+        "mean": 6.607
+      },
+      "flushes_over_16_7ms": 20,
+      "frame_gap_ms": {
+        "n": 159,
+        "p50": 16.667,
+        "p95": 50.001,
+        "p99": 83.335,
+        "max": 83.335,
+        "mean": 24.319
+      },
+      "missed_frames": 73,
+      "first_useful_widget_ms": 0.196,
+      "total_settle_ms": 1272.168,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 17.562,
+        "p95": 18.008,
+        "p99": 18.008,
+        "max": 18.008,
+        "mean": 17.026
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 5.251,
+        "p95": 8.632,
+        "p99": 8.632,
+        "max": 8.632,
+        "mean": 6.154
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 5.324,
+        "p95": 5.341,
+        "p99": 5.341,
+        "max": 5.341,
+        "mean": 5.056
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 26.236,
+        "p95": 27.878,
+        "p99": 27.878,
+        "max": 27.878,
+        "mean": 26.712
+      },
+      "widgets_per_run": {
+        "created": 2050.0,
+        "updated": 13622.666666666666,
+        "destroyed": 50.0,
+        "reused": 14452.0,
+        "skipped": 14285.666666666666,
+        "child_moves": 2049.0,
+        "mounted_at_end": 2000.0
+      },
+      "cpu_ms_per_run": 926.667,
+      "rss_kib_after": 193696,
+      "rss_hwm_kib": 195648
+    },
+    {
+      "workload": "nested-2000",
+      "shape": "nested",
+      "statements": 2000,
+      "bytes": 78315,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 20.0,
+      "apply_ms": {
+        "n": 60,
+        "p50": 4.486,
+        "p95": 35.968,
+        "p99": 53.13,
+        "max": 53.13,
+        "mean": 10.648
+      },
+      "flush_ms": {
+        "n": 60,
+        "p50": 7.282,
+        "p95": 46.991,
+        "p99": 70.486,
+        "max": 70.486,
+        "mean": 14.666
+      },
+      "parse_ms": {
+        "n": 60,
+        "p50": 2.665,
+        "p95": 11.518,
+        "p99": 17.356,
+        "max": 17.356,
+        "mean": 4.018
+      },
+      "flushes_over_16_7ms": 17,
+      "frame_gap_ms": {
+        "n": 101,
+        "p50": 16.667,
+        "p95": 200.004,
+        "p99": 316.673,
+        "max": 333.34,
+        "mean": 61.552
+      },
+      "missed_frames": 272,
+      "first_useful_widget_ms": 0.219,
+      "total_settle_ms": 1685.708,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 15.505,
+        "p95": 17.356,
+        "p99": 17.356,
+        "max": 17.356,
+        "mean": 15.674
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 44.825,
+        "p95": 53.13,
+        "p99": 53.13,
+        "max": 53.13,
+        "mean": 47.259
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 51.797,
+        "p95": 52.931,
+        "p99": 52.931,
+        "max": 52.931,
+        "mean": 52.077
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 70.112,
+        "p95": 70.592,
+        "p99": 70.592,
+        "max": 70.592,
+        "mean": 70.176
+      },
+      "widgets_per_run": {
+        "created": 13097.0,
+        "updated": 0.0,
+        "destroyed": 11097.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 13077.0,
+        "mounted_at_end": 2000.0
+      },
+      "cpu_ms_per_run": 1440.0,
+      "rss_kib_after": 193696,
+      "rss_hwm_kib": 195776
+    },
+    {
+      "workload": "form-198",
+      "shape": "form",
+      "statements": 198,
+      "bytes": 6163,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 5.0,
+      "apply_ms": {
+        "n": 15,
+        "p50": 3.919,
+        "p95": 11.296,
+        "p99": 11.296,
+        "max": 11.296,
+        "mean": 5.038
+      },
+      "flush_ms": {
+        "n": 15,
+        "p50": 4.815,
+        "p95": 12.619,
+        "p99": 12.619,
+        "max": 12.619,
+        "mean": 5.826
+      },
+      "parse_ms": {
+        "n": 15,
+        "p50": 1.006,
+        "p95": 1.323,
+        "p99": 1.323,
+        "max": 1.323,
+        "mean": 0.788
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 17,
+        "p50": 16.667,
+        "p95": 33.334,
+        "p99": 33.334,
+        "max": 33.334,
+        "mean": 19.608
+      },
+      "missed_frames": 3,
+      "first_useful_widget_ms": 20.942,
+      "total_settle_ms": 121.342,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 1.006,
+        "p95": 1.057,
+        "p99": 1.057,
+        "max": 1.057,
+        "mean": 0.986
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 3.919,
+        "p95": 4.857,
+        "p99": 4.857,
+        "max": 4.857,
+        "mean": 3.956
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.685,
+        "p95": 0.809,
+        "p99": 0.809,
+        "max": 0.809,
+        "mean": 0.692
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 1.948,
+        "p95": 2.268,
+        "p99": 2.268,
+        "max": 2.268,
+        "mean": 1.982
+      },
+      "widgets_per_run": {
+        "created": 133.0,
+        "updated": 161.66666666666666,
+        "destroyed": 0.0,
+        "reused": 83.33333333333333,
+        "skipped": 82.66666666666667,
+        "child_moves": 132.0,
+        "mounted_at_end": 133.0
+      },
+      "cpu_ms_per_run": 70.0,
+      "rss_kib_after": 198532,
+      "rss_hwm_kib": 200580
+    },
+    {
+      "workload": "form-198",
+      "shape": "form",
+      "statements": 198,
+      "bytes": 6163,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 5.0,
+      "apply_ms": {
+        "n": 15,
+        "p50": 11.249,
+        "p95": 36.11,
+        "p99": 36.11,
+        "max": 36.11,
+        "mean": 13.436
+      },
+      "flush_ms": {
+        "n": 15,
+        "p50": 12.191,
+        "p95": 36.986,
+        "p99": 36.986,
+        "max": 36.986,
+        "mean": 14.174
+      },
+      "parse_ms": {
+        "n": 15,
+        "p50": 0.876,
+        "p95": 1.644,
+        "p99": 1.644,
+        "max": 1.644,
+        "mean": 0.738
+      },
+      "flushes_over_16_7ms": 6,
+      "frame_gap_ms": {
+        "n": 23,
+        "p50": 16.667,
+        "p95": 50.001,
+        "p99": 50.001,
+        "max": 50.001,
+        "mean": 28.986
+      },
+      "missed_frames": 17,
+      "first_useful_widget_ms": 27.837,
+      "total_settle_ms": 187.955,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 0.936,
+        "p95": 1.148,
+        "p99": 1.148,
+        "max": 1.148,
+        "mean": 0.987
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 29.537,
+        "p95": 36.11,
+        "p99": 36.11,
+        "max": 36.11,
+        "mean": 31.615
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 33.236,
+        "p95": 33.39,
+        "p99": 33.39,
+        "max": 33.39,
+        "mean": 32.459
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 34.523,
+        "p95": 34.909,
+        "p99": 34.909,
+        "max": 34.909,
+        "mean": 33.833
+      },
+      "widgets_per_run": {
+        "created": 396.0,
+        "updated": 0.0,
+        "destroyed": 263.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 391.0,
+        "mounted_at_end": 133.0
+      },
+      "cpu_ms_per_run": 120.0,
+      "rss_kib_after": 198532,
+      "rss_hwm_kib": 200580
+    },
+    {
+      "workload": "table-like-200",
+      "shape": "table-like",
+      "statements": 200,
+      "bytes": 20562,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 11.0,
+      "apply_ms": {
+        "n": 33,
+        "p50": 2.244,
+        "p95": 4.478,
+        "p99": 4.502,
+        "max": 4.502,
+        "mean": 2.162
+      },
+      "flush_ms": {
+        "n": 33,
+        "p50": 4.221,
+        "p95": 7.543,
+        "p99": 7.574,
+        "max": 7.574,
+        "mean": 3.903
+      },
+      "parse_ms": {
+        "n": 33,
+        "p50": 1.862,
+        "p95": 3.237,
+        "p99": 3.336,
+        "max": 3.336,
+        "mean": 1.742
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 60,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 29.407,
+      "total_settle_ms": 346.25,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 3.096,
+        "p95": 3.237,
+        "p99": 3.237,
+        "max": 3.237,
+        "mean": 3.125
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 4.478,
+        "p95": 4.502,
+        "p99": 4.502,
+        "max": 4.502,
+        "mean": 4.245
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 1.764,
+        "p95": 1.797,
+        "p99": 1.797,
+        "max": 1.797,
+        "mean": 1.769
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 5.507,
+        "p95": 5.931,
+        "p99": 5.931,
+        "max": 5.931,
+        "mean": 5.642
+      },
+      "widgets_per_run": {
+        "created": 996.0,
+        "updated": 1831.0,
+        "destroyed": 0.0,
+        "reused": 2460.0,
+        "skipped": 2459.6666666666665,
+        "child_moves": 995.0,
+        "mounted_at_end": 996.0
+      },
+      "cpu_ms_per_run": 156.667,
+      "rss_kib_after": 198532,
+      "rss_hwm_kib": 200580
+    },
+    {
+      "workload": "table-like-200",
+      "shape": "table-like",
+      "statements": 200,
+      "bytes": 20562,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 10.333,
+      "apply_ms": {
+        "n": 31,
+        "p50": 7.837,
+        "p95": 22.472,
+        "p99": 23.769,
+        "max": 23.769,
+        "mean": 8.8
+      },
+      "flush_ms": {
+        "n": 31,
+        "p50": 9.017,
+        "p95": 24.071,
+        "p99": 25.112,
+        "max": 25.112,
+        "mean": 10.043
+      },
+      "parse_ms": {
+        "n": 31,
+        "p50": 1.171,
+        "p95": 2.64,
+        "p99": 2.641,
+        "max": 2.641,
+        "mean": 1.242
+      },
+      "flushes_over_16_7ms": 7,
+      "frame_gap_ms": {
+        "n": 47,
+        "p50": 33.334,
+        "p95": 83.335,
+        "p99": 100.002,
+        "max": 100.002,
+        "mean": 35.107
+      },
+      "missed_frames": 52,
+      "first_useful_widget_ms": 33.253,
+      "total_settle_ms": 463.144,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 2.64,
+        "p95": 2.641,
+        "p99": 2.641,
+        "max": 2.641,
+        "mean": 1.762
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 22.472,
+        "p95": 23.769,
+        "p99": 23.769,
+        "max": 23.769,
+        "mean": 22.308
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 23.249,
+        "p95": 26.781,
+        "p99": 26.781,
+        "max": 26.781,
+        "mean": 24.397
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 26.943,
+        "p95": 30.598,
+        "p99": 30.598,
+        "max": 30.598,
+        "mean": 28.15
+      },
+      "widgets_per_run": {
+        "created": 4484.666666666667,
+        "updated": 0.0,
+        "destroyed": 3488.6666666666665,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 4474.333333333333,
+        "mounted_at_end": 996.0
+      },
+      "cpu_ms_per_run": 386.667,
+      "rss_kib_after": 198532,
+      "rss_hwm_kib": 200580
+    },
+    {
+      "workload": "chart-like-200",
+      "shape": "chart-like",
+      "statements": 200,
+      "bytes": 21375,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 11.333,
+      "apply_ms": {
+        "n": 34,
+        "p50": 4.608,
+        "p95": 11.464,
+        "p99": 12.246,
+        "max": 12.246,
+        "mean": 5.03
+      },
+      "flush_ms": {
+        "n": 34,
+        "p50": 8.434,
+        "p95": 20.761,
+        "p99": 22.154,
+        "max": 22.154,
+        "mean": 9.37
+      },
+      "parse_ms": {
+        "n": 34,
+        "p50": 4.101,
+        "p95": 9.842,
+        "p99": 9.908,
+        "max": 9.908,
+        "mean": 4.34
+      },
+      "flushes_over_16_7ms": 6,
+      "frame_gap_ms": {
+        "n": 63,
+        "p50": 16.667,
+        "p95": 33.334,
+        "p99": 33.334,
+        "max": 33.334,
+        "mean": 17.99
+      },
+      "missed_frames": 5,
+      "first_useful_widget_ms": 0.22,
+      "total_settle_ms": 367.75,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 9.297,
+        "p95": 9.908,
+        "p99": 9.908,
+        "max": 9.908,
+        "mean": 9.361
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 11.464,
+        "p95": 12.246,
+        "p99": 12.246,
+        "max": 12.246,
+        "mean": 11.621
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 10.731,
+        "p95": 10.776,
+        "p99": 10.776,
+        "max": 10.776,
+        "mean": 10.356
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 21.308,
+        "p95": 21.482,
+        "p99": 21.482,
+        "max": 21.482,
+        "mean": 21.321
+      },
+      "widgets_per_run": {
+        "created": 794.0,
+        "updated": 1166.6666666666667,
+        "destroyed": 0.0,
+        "reused": 2056.0,
+        "skipped": 2053.6666666666665,
+        "child_moves": 793.0,
+        "mounted_at_end": 794.0
+      },
+      "cpu_ms_per_run": 176.667,
+      "rss_kib_after": 198532,
+      "rss_hwm_kib": 200580
+    },
+    {
+      "workload": "chart-like-200",
+      "shape": "chart-like",
+      "statements": 200,
+      "bytes": 21375,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 10.333,
+      "apply_ms": {
+        "n": 31,
+        "p50": 8.258,
+        "p95": 22.463,
+        "p99": 22.859,
+        "max": 22.859,
+        "mean": 8.98
+      },
+      "flush_ms": {
+        "n": 31,
+        "p50": 11.903,
+        "p95": 31.968,
+        "p99": 32.12,
+        "max": 32.12,
+        "mean": 13.065
+      },
+      "parse_ms": {
+        "n": 31,
+        "p50": 3.645,
+        "p95": 9.472,
+        "p99": 9.946,
+        "max": 9.946,
+        "mean": 4.085
+      },
+      "flushes_over_16_7ms": 10,
+      "frame_gap_ms": {
+        "n": 52,
+        "p50": 16.667,
+        "p95": 50.001,
+        "p99": 66.668,
+        "max": 66.668,
+        "mean": 25.321
+      },
+      "missed_frames": 27,
+      "first_useful_widget_ms": 0.272,
+      "total_settle_ms": 399.068,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 9.472,
+        "p95": 9.946,
+        "p99": 9.946,
+        "max": 9.946,
+        "mean": 9.509
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 22.463,
+        "p95": 22.859,
+        "p99": 22.859,
+        "max": 22.859,
+        "mean": 22.499
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 23.898,
+        "p95": 24.269,
+        "p99": 24.269,
+        "max": 24.269,
+        "mean": 23.401
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 34.574,
+        "p95": 35.189,
+        "p99": 35.189,
+        "max": 35.189,
+        "mean": 34.164
+      },
+      "widgets_per_run": {
+        "created": 3427.3333333333335,
+        "updated": 0.0,
+        "destroyed": 2633.3333333333335,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 3417.0,
+        "mounted_at_end": 794.0
+      },
+      "cpu_ms_per_run": 266.667,
+      "rss_kib_after": 198532,
+      "rss_hwm_kib": 200580
+    },
+    {
+      "workload": "form-1998",
+      "shape": "form",
+      "statements": 1998,
+      "bytes": 67064,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 24.333,
+      "apply_ms": {
+        "n": 73,
+        "p50": 11.693,
+        "p95": 27.559,
+        "p99": 32.279,
+        "max": 32.279,
+        "mean": 12.019
+      },
+      "flush_ms": {
+        "n": 73,
+        "p50": 14.986,
+        "p95": 35.579,
+        "p99": 42.887,
+        "max": 42.887,
+        "mean": 16.029
+      },
+      "parse_ms": {
+        "n": 73,
+        "p50": 3.285,
+        "p95": 9.741,
+        "p99": 12.193,
+        "max": 12.193,
+        "mean": 4.01
+      },
+      "flushes_over_16_7ms": 35,
+      "frame_gap_ms": {
+        "n": 135,
+        "p50": 16.667,
+        "p95": 66.668,
+        "p99": 83.335,
+        "max": 83.335,
+        "mean": 25.433
+      },
+      "missed_frames": 71,
+      "first_useful_widget_ms": 30.399,
+      "total_settle_ms": 1134.634,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 11.737,
+        "p95": 12.193,
+        "p99": 12.193,
+        "max": 12.193,
+        "mean": 11.172
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 23.655,
+        "p95": 31.15,
+        "p99": 31.15,
+        "max": 31.15,
+        "mean": 26.064
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 7.591,
+        "p95": 9.132,
+        "p99": 9.132,
+        "max": 9.132,
+        "mean": 8.005
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 24.269,
+        "p95": 27.553,
+        "p99": 27.553,
+        "max": 27.553,
+        "mean": 24.823
+      },
+      "widgets_per_run": {
+        "created": 1333.0,
+        "updated": 7116.666666666667,
+        "destroyed": 0.0,
+        "reused": 6862.333333333333,
+        "skipped": 6854.333333333333,
+        "child_moves": 1332.0,
+        "mounted_at_end": 1333.0
+      },
+      "cpu_ms_per_run": 730.0,
+      "rss_kib_after": 242732,
+      "rss_hwm_kib": 244568
+    },
+    {
+      "workload": "form-1998",
+      "shape": "form",
+      "statements": 1998,
+      "bytes": 67064,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 14.667,
+      "apply_ms": {
+        "n": 44,
+        "p50": 5.246,
+        "p95": 281.0,
+        "p99": 300.695,
+        "max": 300.695,
+        "mean": 47.006
+      },
+      "flush_ms": {
+        "n": 44,
+        "p50": 6.202,
+        "p95": 291.508,
+        "p99": 311.348,
+        "max": 311.348,
+        "mean": 49.389
+      },
+      "parse_ms": {
+        "n": 44,
+        "p50": 1.085,
+        "p95": 10.508,
+        "p99": 10.78,
+        "max": 10.78,
+        "mean": 2.384
+      },
+      "flushes_over_16_7ms": 16,
+      "frame_gap_ms": {
+        "n": 79,
+        "p50": 16.667,
+        "p95": 383.341,
+        "p99": 466.676,
+        "max": 466.676,
+        "mean": 78.905
+      },
+      "missed_frames": 295,
+      "first_useful_widget_ms": 46.602,
+      "total_settle_ms": 1537.055,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 10.653,
+        "p95": 10.78,
+        "p99": 10.78,
+        "max": 10.78,
+        "mean": 10.647
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 284.657,
+        "p95": 300.695,
+        "p99": 300.695,
+        "max": 300.695,
+        "mean": 288.784
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 350.302,
+        "p95": 373.298,
+        "p99": 373.298,
+        "max": 373.298,
+        "mean": 357.894
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 364.407,
+        "p95": 387.37,
+        "p99": 387.37,
+        "max": 387.37,
+        "mean": 371.835
+      },
+      "widgets_per_run": {
+        "created": 6331.666666666667,
+        "updated": 0.0,
+        "destroyed": 4998.666666666667,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 6317.0,
+        "mounted_at_end": 1333.0
+      },
+      "cpu_ms_per_run": 1326.667,
+      "rss_kib_after": 243948,
+      "rss_hwm_kib": 245820
+    },
+    {
+      "workload": "table-like-2000",
+      "shape": "table-like",
+      "statements": 2000,
+      "bytes": 210448,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 55.0,
+      "apply_ms": {
+        "n": 165,
+        "p50": 6.425,
+        "p95": 36.604,
+        "p99": 55.79,
+        "max": 55.843,
+        "mean": 11.569
+      },
+      "flush_ms": {
+        "n": 165,
+        "p50": 15.101,
+        "p95": 74.792,
+        "p99": 104.17,
+        "max": 106.555,
+        "mean": 24.816
+      },
+      "parse_ms": {
+        "n": 165,
+        "p50": 8.703,
+        "p95": 39.77,
+        "p99": 52.008,
+        "max": 53.07,
+        "mean": 13.246
+      },
+      "flushes_over_16_7ms": 77,
+      "frame_gap_ms": {
+        "n": 311,
+        "p50": 16.667,
+        "p95": 116.669,
+        "p99": 150.003,
+        "max": 233.338,
+        "mean": 34.995
+      },
+      "missed_frames": 342,
+      "first_useful_widget_ms": 226.621,
+      "total_settle_ms": 3502.893,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 51.002,
+        "p95": 53.07,
+        "p99": 53.07,
+        "max": 53.07,
+        "mean": 50.8
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 53.485,
+        "p95": 55.843,
+        "p99": 55.843,
+        "max": 55.843,
+        "mean": 49.957
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 43.615,
+        "p95": 44.596,
+        "p99": 44.596,
+        "max": 44.596,
+        "mean": 42.406
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 114.848,
+        "p95": 123.832,
+        "p99": 123.832,
+        "max": 123.832,
+        "mean": 115.3
+      },
+      "widgets_per_run": {
+        "created": 9996.0,
+        "updated": 42489.666666666664,
+        "destroyed": 0.0,
+        "reused": 114256.0,
+        "skipped": 114250.33333333333,
+        "child_moves": 9995.0,
+        "mounted_at_end": 9996.0
+      },
+      "cpu_ms_per_run": 2683.333,
+      "rss_kib_after": 298496,
+      "rss_hwm_kib": 299056
+    },
+    {
+      "workload": "table-like-2000",
+      "shape": "table-like",
+      "statements": 2000,
+      "bytes": 210448,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 25.0,
+      "apply_ms": {
+        "n": 75,
+        "p50": 12.891,
+        "p95": 288.187,
+        "p99": 350.164,
+        "max": 350.164,
+        "mean": 57.926
+      },
+      "flush_ms": {
+        "n": 75,
+        "p50": 15.171,
+        "p95": 327.398,
+        "p99": 394.611,
+        "max": 394.611,
+        "mean": 66.057
+      },
+      "parse_ms": {
+        "n": 75,
+        "p50": 2.28,
+        "p95": 40.939,
+        "p99": 45.913,
+        "max": 45.913,
+        "mean": 8.13
+      },
+      "flushes_over_16_7ms": 36,
+      "frame_gap_ms": {
+        "n": 114,
+        "p50": 33.334,
+        "p95": 750.015,
+        "p99": 783.349,
+        "max": 1050.021,
+        "mean": 164.916
+      },
+      "missed_frames": 1014,
+      "first_useful_widget_ms": 230.525,
+      "total_settle_ms": 5079.181,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 44.447,
+        "p95": 45.913,
+        "p99": 45.913,
+        "max": 45.913,
+        "mean": 44.275
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 341.119,
+        "p95": 350.164,
+        "p99": 350.164,
+        "max": 350.164,
+        "mean": 338.661
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 372.473,
+        "p95": 378.958,
+        "p99": 378.958,
+        "max": 378.958,
+        "mean": 372.761
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 445.117,
+        "p95": 445.368,
+        "p99": 445.368,
+        "max": 445.368,
+        "mean": 441.012
+      },
+      "widgets_per_run": {
+        "created": 51344.333333333336,
+        "updated": 0.0,
+        "destroyed": 41348.333333333336,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 51319.333333333336,
+        "mounted_at_end": 9996.0
+      },
+      "cpu_ms_per_run": 4823.333,
+      "rss_kib_after": 298732,
+      "rss_hwm_kib": 300920
+    },
+    {
+      "workload": "chart-like-2000",
+      "shape": "chart-like",
+      "statements": 2000,
+      "bytes": 223278,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 37.667,
+      "apply_ms": {
+        "n": 113,
+        "p50": 32.397,
+        "p95": 34.533,
+        "p99": 36.801,
+        "max": 37.559,
+        "mean": 22.275
+      },
+      "flush_ms": {
+        "n": 113,
+        "p50": 58.217,
+        "p95": 66.734,
+        "p99": 70.217,
+        "max": 70.664,
+        "mean": 41.327
+      },
+      "parse_ms": {
+        "n": 113,
+        "p50": 25.389,
+        "p95": 32.778,
+        "p99": 33.981,
+        "max": 34.486,
+        "mean": 19.052
+      },
+      "flushes_over_16_7ms": 77,
+      "frame_gap_ms": {
+        "n": 433,
+        "p50": 16.667,
+        "p95": 66.668,
+        "p99": 66.668,
+        "max": 100.002,
+        "mean": 25.328
+      },
+      "missed_frames": 225,
+      "first_useful_widget_ms": 0.231,
+      "total_settle_ms": 3568.693,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 32.778,
+        "p95": 33.981,
+        "p99": 33.981,
+        "max": 33.981,
+        "mean": 33.045
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 33.977,
+        "p95": 34.068,
+        "p99": 34.068,
+        "max": 34.068,
+        "mean": 33.673
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 32.308,
+        "p95": 33.253,
+        "p99": 33.253,
+        "max": 33.253,
+        "mean": 32.461
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 81.962,
+        "p95": 84.693,
+        "p99": 84.693,
+        "max": 84.693,
+        "mean": 82.849
+      },
+      "widgets_per_run": {
+        "created": 398.0,
+        "updated": 3679.3333333333335,
+        "destroyed": 0.0,
+        "reused": 5984.666666666667,
+        "skipped": 5983.0,
+        "child_moves": 397.0,
+        "mounted_at_end": 398.0
+      },
+      "cpu_ms_per_run": 1720.0,
+      "rss_kib_after": 306716,
+      "rss_hwm_kib": 306920
+    },
+    {
+      "workload": "chart-like-2000",
+      "shape": "chart-like",
+      "statements": 2000,
+      "bytes": 223278,
+      "mode": "rebuild-all",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 36.0,
+      "apply_ms": {
+        "n": 108,
+        "p50": 38.917,
+        "p95": 41.233,
+        "p99": 41.764,
+        "max": 47.189,
+        "mean": 26.012
+      },
+      "flush_ms": {
+        "n": 108,
+        "p50": 63.89,
+        "p95": 71.969,
+        "p99": 74.978,
+        "max": 83.261,
+        "mean": 44.204
+      },
+      "parse_ms": {
+        "n": 108,
+        "p50": 24.787,
+        "p95": 30.981,
+        "p99": 33.065,
+        "max": 42.086,
+        "mean": 18.192
+      },
+      "flushes_over_16_7ms": 72,
+      "frame_gap_ms": {
+        "n": 382,
+        "p50": 16.667,
+        "p95": 83.335,
+        "p99": 100.002,
+        "max": 116.669,
+        "mean": 29.015
+      },
+      "missed_frames": 283,
+      "first_useful_widget_ms": 0.276,
+      "total_settle_ms": 3592.018,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 30.417,
+        "p95": 31.169,
+        "p99": 31.169,
+        "max": 31.169,
+        "mean": 30.612
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 41.039,
+        "p95": 41.363,
+        "p99": 41.363,
+        "max": 41.363,
+        "mean": 40.767
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 40.23,
+        "p95": 42.598,
+        "p99": 42.598,
+        "max": 42.598,
+        "mean": 41.007
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 92.505,
+        "p95": 94.342,
+        "p99": 94.342,
+        "max": 94.342,
+        "mean": 92.435
+      },
+      "widgets_per_run": {
+        "created": 9383.666666666666,
+        "updated": 0.0,
+        "destroyed": 8985.666666666666,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 9347.666666666666,
+        "mounted_at_end": 398.0
+      },
+      "cpu_ms_per_run": 1963.333,
+      "rss_kib_after": 307164,
+      "rss_hwm_kib": 308848
+    },
+    {
+      "workload": "flat-20",
+      "shape": "flat",
+      "statements": 20,
+      "bytes": 951,
+      "mode": "keyed",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 126.5,
+      "apply_ms": {
+        "n": 253,
+        "p50": 0.105,
+        "p95": 0.277,
+        "p99": 0.341,
+        "max": 0.367,
+        "mean": 0.119
+      },
+      "flush_ms": {
+        "n": 253,
+        "p50": 0.267,
+        "p95": 0.495,
+        "p99": 0.586,
+        "max": 0.613,
+        "mean": 0.27
+      },
+      "parse_ms": {
+        "n": 253,
+        "p50": 0.155,
+        "p95": 0.252,
+        "p99": 0.271,
+        "max": 0.289,
+        "mean": 0.151
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 475,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 467.965,
+      "total_settle_ms": 3970.675,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.002,
+        "p95": 0.289,
+        "p99": 0.289,
+        "max": 0.289,
+        "mean": 0.146
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 0.086,
+        "p95": 0.209,
+        "p99": 0.209,
+        "max": 0.209,
+        "mean": 0.148
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 0.076,
+        "p95": 0.131,
+        "p99": 0.131,
+        "max": 0.131,
+        "mean": 0.104
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 0.302,
+        "p95": 0.444,
+        "p99": 0.444,
+        "max": 0.444,
+        "mean": 0.373
+      },
+      "widgets_per_run": {
+        "created": 20.0,
+        "updated": 460.5,
+        "destroyed": 0.0,
+        "reused": 743.0,
+        "skipped": 685.0,
+        "child_moves": 19.0,
+        "mounted_at_end": 20.0
+      },
+      "cpu_ms_per_run": 325.0,
+      "rss_kib_after": 290004,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "flat-20",
+      "shape": "flat",
+      "statements": 20,
+      "bytes": 951,
+      "mode": "rebuild-all",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 122.5,
+      "apply_ms": {
+        "n": 245,
+        "p50": 0.589,
+        "p95": 1.06,
+        "p99": 1.184,
+        "max": 1.241,
+        "mean": 0.591
+      },
+      "flush_ms": {
+        "n": 245,
+        "p50": 0.746,
+        "p95": 1.292,
+        "p99": 1.436,
+        "max": 1.501,
+        "mean": 0.744
+      },
+      "parse_ms": {
+        "n": 245,
+        "p50": 0.151,
+        "p95": 0.248,
+        "p99": 0.26,
+        "max": 0.28,
+        "mean": 0.154
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 474,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 466.304,
+      "total_settle_ms": 3970.237,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.003,
+        "p95": 0.004,
+        "p99": 0.004,
+        "max": 0.004,
+        "mean": 0.004
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 0.564,
+        "p95": 0.873,
+        "p99": 0.873,
+        "max": 0.873,
+        "mean": 0.718
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 0.496,
+        "p95": 0.524,
+        "p99": 0.524,
+        "max": 0.524,
+        "mean": 0.51
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 0.672,
+        "p95": 0.68,
+        "p99": 0.68,
+        "max": 0.68,
+        "mean": 0.676
+      },
+      "widgets_per_run": {
+        "created": 1197.5,
+        "updated": 0.0,
+        "destroyed": 1177.5,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 1077.0,
+        "mounted_at_end": 20.0
+      },
+      "cpu_ms_per_run": 585.0,
+      "rss_kib_after": 290004,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "nested-20",
+      "shape": "nested",
+      "statements": 20,
+      "bytes": 676,
+      "mode": "keyed",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 93.0,
+      "apply_ms": {
+        "n": 186,
+        "p50": 0.096,
+        "p95": 0.251,
+        "p99": 0.323,
+        "max": 0.42,
+        "mean": 0.105
+      },
+      "flush_ms": {
+        "n": 186,
+        "p50": 0.237,
+        "p95": 0.491,
+        "p99": 0.599,
+        "max": 0.708,
+        "mean": 0.245
+      },
+      "parse_ms": {
+        "n": 186,
+        "p50": 0.134,
+        "p95": 0.273,
+        "p99": 0.309,
+        "max": 0.318,
+        "mean": 0.14
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 337,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 166.333,
+      "total_settle_ms": 2819.052,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.003,
+        "p95": 0.294,
+        "p99": 0.294,
+        "max": 0.294,
+        "mean": 0.149
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 0.044,
+        "p95": 0.199,
+        "p99": 0.199,
+        "max": 0.199,
+        "mean": 0.122
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 0.049,
+        "p95": 0.073,
+        "p99": 0.073,
+        "max": 0.073,
+        "mean": 0.061
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 0.199,
+        "p95": 0.27,
+        "p99": 0.27,
+        "max": 0.27,
+        "mean": 0.235
+      },
+      "widgets_per_run": {
+        "created": 21.5,
+        "updated": 434.5,
+        "destroyed": 1.5,
+        "reused": 527.5,
+        "skipped": 464.0,
+        "child_moves": 20.5,
+        "mounted_at_end": 20.0
+      },
+      "cpu_ms_per_run": 220.0,
+      "rss_kib_after": 291628,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "nested-20",
+      "shape": "nested",
+      "statements": 20,
+      "bytes": 676,
+      "mode": "rebuild-all",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 88.5,
+      "apply_ms": {
+        "n": 177,
+        "p50": 0.432,
+        "p95": 0.955,
+        "p99": 1.126,
+        "max": 1.139,
+        "mean": 0.459
+      },
+      "flush_ms": {
+        "n": 177,
+        "p50": 0.57,
+        "p95": 1.235,
+        "p99": 1.381,
+        "max": 1.426,
+        "mean": 0.597
+      },
+      "parse_ms": {
+        "n": 177,
+        "p50": 0.132,
+        "p95": 0.275,
+        "p99": 0.3,
+        "max": 0.324,
+        "mean": 0.138
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 337,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 165.572,
+      "total_settle_ms": 2822.989,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.003,
+        "p95": 0.2,
+        "p99": 0.2,
+        "max": 0.2,
+        "mean": 0.102
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 0.925,
+        "p95": 1.139,
+        "p99": 1.139,
+        "max": 1.139,
+        "mean": 1.032
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 0.426,
+        "p95": 0.44,
+        "p99": 0.44,
+        "max": 0.44,
+        "mean": 0.433
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 0.566,
+        "p95": 0.586,
+        "p99": 0.586,
+        "max": 0.586,
+        "mean": 0.576
+      },
+      "widgets_per_run": {
+        "created": 926.5,
+        "updated": 0.0,
+        "destroyed": 906.5,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 840.0,
+        "mounted_at_end": 20.0
+      },
+      "cpu_ms_per_run": 345.0,
+      "rss_kib_after": 291628,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "form-18",
+      "shape": "form",
+      "statements": 18,
+      "bytes": 542,
+      "mode": "keyed",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 74.0,
+      "apply_ms": {
+        "n": 148,
+        "p50": 0.131,
+        "p95": 0.622,
+        "p99": 1.332,
+        "max": 1.384,
+        "mean": 0.193
+      },
+      "flush_ms": {
+        "n": 148,
+        "p50": 0.292,
+        "p95": 0.852,
+        "p99": 1.563,
+        "max": 1.619,
+        "mean": 0.355
+      },
+      "parse_ms": {
+        "n": 148,
+        "p50": 0.155,
+        "p95": 0.332,
+        "p99": 0.357,
+        "max": 0.559,
+        "mean": 0.162
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 272,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 175.694,
+      "total_settle_ms": 2276.703,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.339,
+        "p95": 0.344,
+        "p99": 0.344,
+        "max": 0.344,
+        "mean": 0.342
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 0.296,
+        "p95": 0.323,
+        "p99": 0.323,
+        "max": 0.323,
+        "mean": 0.31
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 0.102,
+        "p95": 0.123,
+        "p99": 0.123,
+        "max": 0.123,
+        "mean": 0.112
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 0.352,
+        "p95": 0.44,
+        "p99": 0.44,
+        "max": 0.44,
+        "mean": 0.396
+      },
+      "widgets_per_run": {
+        "created": 13.0,
+        "updated": 185.0,
+        "destroyed": 0.0,
+        "reused": 333.5,
+        "skipped": 291.0,
+        "child_moves": 12.0,
+        "mounted_at_end": 13.0
+      },
+      "cpu_ms_per_run": 200.0,
+      "rss_kib_after": 292232,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "form-18",
+      "shape": "form",
+      "statements": 18,
+      "bytes": 542,
+      "mode": "rebuild-all",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 71.0,
+      "apply_ms": {
+        "n": 142,
+        "p50": 2.155,
+        "p95": 3.822,
+        "p99": 4.999,
+        "max": 5.429,
+        "mean": 1.865
+      },
+      "flush_ms": {
+        "n": 142,
+        "p50": 2.334,
+        "p95": 4.087,
+        "p99": 5.282,
+        "max": 5.749,
+        "mean": 2.027
+      },
+      "parse_ms": {
+        "n": 142,
+        "p50": 0.156,
+        "p95": 0.292,
+        "p99": 0.351,
+        "max": 0.358,
+        "mean": 0.161
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 272,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 180.959,
+      "total_settle_ms": 2274.324,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.004,
+        "p95": 0.246,
+        "p99": 0.246,
+        "max": 0.246,
+        "mean": 0.125
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 3.375,
+        "p95": 3.949,
+        "p99": 3.949,
+        "max": 3.949,
+        "mean": 3.662
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 2.551,
+        "p95": 3.004,
+        "p99": 3.004,
+        "max": 3.004,
+        "mean": 2.778
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 2.706,
+        "p95": 3.214,
+        "p99": 3.214,
+        "max": 3.214,
+        "mean": 2.96
+      },
+      "widgets_per_run": {
+        "created": 523.0,
+        "updated": 0.0,
+        "destroyed": 510.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 455.0,
+        "mounted_at_end": 13.0
+      },
+      "cpu_ms_per_run": 335.0,
+      "rss_kib_after": 292224,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "flat-200",
+      "shape": "flat",
+      "statements": 200,
+      "bytes": 10257,
+      "mode": "keyed",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 1304.5,
+      "apply_ms": {
+        "n": 2609,
+        "p50": 0.363,
+        "p95": 0.722,
+        "p99": 0.88,
+        "max": 1.262,
+        "mean": 0.358
+      },
+      "flush_ms": {
+        "n": 2609,
+        "p50": 1.087,
+        "p95": 2.009,
+        "p99": 2.365,
+        "max": 3.5,
+        "mean": 1.075
+      },
+      "parse_ms": {
+        "n": 2609,
+        "p50": 0.705,
+        "p95": 1.398,
+        "p99": 1.604,
+        "max": 2.718,
+        "mean": 0.716
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 5129,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 4640.273,
+      "total_settle_ms": 42754.172,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.002,
+        "p95": 1.298,
+        "p99": 1.298,
+        "max": 1.298,
+        "mean": 0.65
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 0.383,
+        "p95": 0.904,
+        "p99": 0.904,
+        "max": 0.904,
+        "mean": 0.644
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 0.396,
+        "p95": 0.532,
+        "p99": 0.532,
+        "max": 0.532,
+        "mean": 0.464
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 1.56,
+        "p95": 1.915,
+        "p99": 1.915,
+        "max": 1.915,
+        "mean": 1.738
+      },
+      "widgets_per_run": {
+        "created": 200.0,
+        "updated": 40605.0,
+        "destroyed": 0.0,
+        "reused": 76043.0,
+        "skipped": 75458.0,
+        "child_moves": 199.0,
+        "mounted_at_end": 200.0
+      },
+      "cpu_ms_per_run": 5060.0,
+      "rss_kib_after": 289252,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "flat-200",
+      "shape": "flat",
+      "statements": 200,
+      "bytes": 10257,
+      "mode": "rebuild-all",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 1338.5,
+      "apply_ms": {
+        "n": 2677,
+        "p50": 2.245,
+        "p95": 4.272,
+        "p99": 4.949,
+        "max": 5.905,
+        "mean": 2.208
+      },
+      "flush_ms": {
+        "n": 2677,
+        "p50": 2.739,
+        "p95": 4.956,
+        "p99": 5.73,
+        "max": 6.744,
+        "mean": 2.673
+      },
+      "parse_ms": {
+        "n": 2677,
+        "p50": 0.479,
+        "p95": 0.812,
+        "p99": 0.972,
+        "max": 1.534,
+        "mean": 0.465
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 4267,
+        "p50": 16.667,
+        "p95": 33.334,
+        "p99": 50.001,
+        "max": 66.668,
+        "mean": 20.093
+      },
+      "missed_frames": 877,
+      "first_useful_widget_ms": 4620.639,
+      "total_settle_ms": 42820.919,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.003,
+        "p95": 0.708,
+        "p99": 0.708,
+        "max": 0.708,
+        "mean": 0.356
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 4.403,
+        "p95": 4.911,
+        "p99": 4.911,
+        "max": 4.911,
+        "mean": 4.657
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 4.329,
+        "p95": 4.357,
+        "p99": 4.357,
+        "max": 4.357,
+        "mean": 4.343
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 5.42,
+        "p95": 5.45,
+        "p99": 5.45,
+        "max": 5.45,
+        "mean": 5.435
+      },
+      "widgets_per_run": {
+        "created": 117528.0,
+        "updated": 0.0,
+        "destroyed": 117328.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 116191.5,
+        "mounted_at_end": 200.0
+      },
+      "cpu_ms_per_run": 27635.0,
+      "rss_kib_after": 289252,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "form-198",
+      "shape": "form",
+      "statements": 198,
+      "bytes": 6163,
+      "mode": "keyed",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 780.5,
+      "apply_ms": {
+        "n": 1561,
+        "p50": 0.548,
+        "p95": 1.235,
+        "p99": 1.601,
+        "max": 2.532,
+        "mean": 0.567
+      },
+      "flush_ms": {
+        "n": 1561,
+        "p50": 1.413,
+        "p95": 2.549,
+        "p99": 3.003,
+        "max": 3.83,
+        "mean": 1.358
+      },
+      "parse_ms": {
+        "n": 1561,
+        "p50": 0.802,
+        "p95": 1.548,
+        "p99": 1.752,
+        "max": 2.125,
+        "mean": 0.791
+      },
+      "flushes_over_16_7ms": 0,
+      "frame_gap_ms": {
+        "n": 3080,
+        "p50": 16.667,
+        "p95": 16.667,
+        "p99": 16.667,
+        "max": 16.667,
+        "mean": 16.667
+      },
+      "missed_frames": 0,
+      "first_useful_widget_ms": 555.887,
+      "total_settle_ms": 25686.633,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 0.002,
+        "p95": 1.715,
+        "p99": 1.715,
+        "max": 1.715,
+        "mean": 0.859
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 1.084,
+        "p95": 1.306,
+        "p99": 1.306,
+        "max": 1.306,
+        "mean": 1.195
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 0.708,
+        "p95": 1.331,
+        "p99": 1.331,
+        "max": 1.331,
+        "mean": 1.019
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 2.022,
+        "p95": 3.04,
+        "p99": 3.04,
+        "max": 3.04,
+        "mean": 2.531
+      },
+      "widgets_per_run": {
+        "created": 133.0,
+        "updated": 18055.5,
+        "destroyed": 0.0,
+        "reused": 38905.0,
+        "skipped": 38407.5,
+        "child_moves": 132.0,
+        "mounted_at_end": 133.0
+      },
+      "cpu_ms_per_run": 3425.0,
+      "rss_kib_after": 289268,
+      "rss_hwm_kib": 309224
+    },
+    {
+      "workload": "form-198",
+      "shape": "form",
+      "statements": 198,
+      "bytes": 6163,
+      "mode": "rebuild-all",
+      "replay": "60tps",
+      "runs": 2,
+      "renders_per_run": 642.0,
+      "apply_ms": {
+        "n": 1284,
+        "p50": 8.711,
+        "p95": 28.14,
+        "p99": 31.513,
+        "max": 34.591,
+        "mean": 10.581
+      },
+      "flush_ms": {
+        "n": 1284,
+        "p50": 9.429,
+        "p95": 29.511,
+        "p99": 32.827,
+        "max": 36.179,
+        "mean": 11.284
+      },
+      "parse_ms": {
+        "n": 1284,
+        "p50": 0.662,
+        "p95": 1.512,
+        "p99": 1.721,
+        "max": 1.832,
+        "mean": 0.704
+      },
+      "flushes_over_16_7ms": 356,
+      "frame_gap_ms": {
+        "n": 2555,
+        "p50": 16.667,
+        "p95": 33.334,
+        "p99": 50.001,
+        "max": 50.001,
+        "mean": 20.17
+      },
+      "missed_frames": 537,
+      "first_useful_widget_ms": 578.329,
+      "total_settle_ms": 25742.056,
+      "finish_runtime_ms": {
+        "n": 2,
+        "p50": 1.003,
+        "p95": 1.647,
+        "p99": 1.647,
+        "max": 1.647,
+        "mean": 1.325
+      },
+      "finish_apply_ms": {
+        "n": 2,
+        "p50": 30.494,
+        "p95": 30.76,
+        "p99": 30.76,
+        "max": 30.76,
+        "mean": 30.627
+      },
+      "edit_apply_ms": {
+        "n": 2,
+        "p50": 31.496,
+        "p95": 32.001,
+        "p99": 32.001,
+        "max": 32.001,
+        "mean": 31.749
+      },
+      "edit_flush_ms": {
+        "n": 2,
+        "p50": 32.849,
+        "p95": 33.334,
+        "p99": 33.334,
+        "max": 33.334,
+        "mean": 33.092
+      },
+      "widgets_per_run": {
+        "created": 42232.0,
+        "updated": 0.0,
+        "destroyed": 42099.0,
+        "reused": 0.0,
+        "skipped": 0.0,
+        "child_moves": 41592.0,
+        "mounted_at_end": 133.0
+      },
+      "cpu_ms_per_run": 11965.0,
+      "rss_kib_after": 289268,
+      "rss_hwm_kib": 309224
+    }
+  ]
+}
