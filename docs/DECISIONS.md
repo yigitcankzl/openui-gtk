@@ -295,3 +295,46 @@ rendering. A `rebuild_all` option exists only as the benchmark baseline.
   in `crates/openui-gtk-tests/tests/differential.rs`; only `key-order` (JS puts integer-like
   object keys first) was needed. One known semantic mismatch is allowlisted with its reason
   (per-parse reference summary vs a persistent runtime store, same cause as above).
+
+## D-018 Limits: scan the text, prune the tree (M5)
+
+- Statement count and bracket nesting are checked by a small incremental scanner over the
+  incoming text (strings and escapes skipped) before the parser sees it, so a hostile stream is
+  refused in O(chunk) and streaming one byte at a time costs the same as one push. A refused
+  chunk cancels the stream; a refused `set_program`/`apply_patch` keeps the previous program.
+- Render depth, node count and list size are enforced by pruning the render tree before any
+  widget is built (`limits::prune`, one hook in `Session::render`), not inside widgets. Pruned
+  parts become `null`, so factories see an ordinary, smaller tree.
+- Evaluation work needed the runtime: patch 0002 makes `eval::MAX_STEPS` a per-runtime budget
+  (`Runtime::set_max_steps`). Nested `@Each` over large ranges is otherwise quadratic.
+- Hooks in `session.rs`/`view.rs` are a few marked lines (`M5 hook`) so the M4 rework could
+  merge; the logic lives in `limits.rs` and `session/policy.rs`.
+
+## D-019 Destructive tools: policy flag, deny by default (M5)
+
+- `ToolOptions::destructive()` + `OpenUiView::set_confirm_handler`. Chosen over per-handler
+  wrapping because a policy flag cannot be bypassed by registering a handler without the
+  wrapper, and the default without a host UI is to refuse. The question is asked before the
+  call takes a concurrency slot or starts its timeout.
+- M6 added `with_confirmation` (handler wrapper) in parallel. Both stay: the wrapper is useful
+  for hosts that confirm inside their own handler logic. Folding them into one API is open.
+
+## D-020 Image cache and decoder safety (M5)
+
+- The decode cache is keyed by the resolved source and consulted after the asking view's own
+  policy, and rechecked against its byte/pixel limits; caches must never widen a policy.
+- Pixel limits are checked from the header (`size-prepared`, `set_size(0, 0)` to stop the
+  loader allocating) and bytes are written in 16 KiB pieces. Found by the pixel-bomb test, which
+  was OOM-killed before the fix.
+
+## D-021 Accessibility checks read AT-SPI, not GTK (M5)
+
+- The a11y suite asserts on the tree libatspi reads over the session bus (what Orca reads), not
+  on GTK accessible properties, because several GTK 4.14 properties are not exported as set
+  (`hidden` state, label on links, column header roles). Decorative widgets therefore use the
+  `none` role (construct-only) instead of `hidden`.
+- Contrast is measured on rendered pixels, not computed from CSS, so theme and opacity layers
+  are included.
+- Dark-mode screenshots set the GTK dark preference as well as `Theme::Dark` (what a dark
+  desktop does); `set_theme(Dark)` alone leaves stock controls on the GTK theme (documented in
+  ACCESSIBILITY.md/LIMITATIONS.md).

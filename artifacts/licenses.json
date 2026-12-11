@@ -65,6 +65,14 @@
    "allowed": true
   },
   {
+   "name": "cc",
+   "version": "1.13.0",
+   "license": "MIT OR Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/rust-lang/cc-rs",
+   "allowed": true
+  },
+  {
    "name": "cfg-expr",
    "version": "0.20.11",
    "license": "MIT OR Apache-2.0",
@@ -97,6 +105,14 @@
    "allowed": true
   },
   {
+   "name": "custom-component",
+   "version": "0.1.0",
+   "license": "MIT",
+   "workspace": true,
+   "repository": "",
+   "allowed": true
+  },
+  {
    "name": "digest",
    "version": "0.10.7",
    "license": "MIT OR Apache-2.0",
@@ -121,6 +137,22 @@
    "allowed": true
   },
   {
+   "name": "fallible-iterator",
+   "version": "0.3.0",
+   "license": "MIT/Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/sfackler/rust-fallible-iterator",
+   "allowed": true
+  },
+  {
+   "name": "fallible-streaming-iterator",
+   "version": "0.1.9",
+   "license": "MIT/Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/sfackler/fallible-streaming-iterator",
+   "allowed": true
+  },
+  {
    "name": "field-offset",
    "version": "0.3.6",
    "license": "MIT OR Apache-2.0",
@@ -129,11 +161,35 @@
    "allowed": true
   },
   {
+   "name": "find-msvc-tools",
+   "version": "0.1.17",
+   "license": "MIT OR Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/rust-lang/cc-rs",
+   "allowed": true
+  },
+  {
    "name": "foldhash",
    "version": "0.2.0",
    "license": "Zlib",
    "workspace": false,
    "repository": "https://github.com/orlp/foldhash",
+   "allowed": true
+  },
+  {
+   "name": "foreign-types",
+   "version": "0.3.2",
+   "license": "MIT/Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/sfackler/foreign-types",
+   "allowed": true
+  },
+  {
+   "name": "foreign-types-shared",
+   "version": "0.1.1",
+   "license": "MIT/Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/sfackler/foreign-types",
    "allowed": true
   },
   {
@@ -353,6 +409,14 @@
    "allowed": true
   },
   {
+   "name": "hashlink",
+   "version": "0.12.3",
+   "license": "MIT OR Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/djc/hashlink",
+   "allowed": true
+  },
+  {
    "name": "heck",
    "version": "0.5.0",
    "license": "MIT OR Apache-2.0",
@@ -481,6 +545,14 @@
    "allowed": true
   },
   {
+   "name": "inventory",
+   "version": "0.1.0",
+   "license": "MIT",
+   "workspace": true,
+   "repository": "",
+   "allowed": true
+  },
+  {
    "name": "itoa",
    "version": "1.0.19",
    "license": "MIT OR Apache-2.0",
@@ -513,11 +585,27 @@
    "allowed": true
   },
   {
+   "name": "libsqlite3-sys",
+   "version": "0.41.0",
+   "license": "MIT",
+   "workspace": false,
+   "repository": "https://github.com/rusqlite/rusqlite",
+   "allowed": true
+  },
+  {
    "name": "litemap",
    "version": "0.8.3",
    "license": "Unicode-3.0",
    "workspace": false,
    "repository": "https://github.com/unicode-org/icu4x",
+   "allowed": true
+  },
+  {
+   "name": "log",
+   "version": "0.4.35",
+   "license": "MIT OR Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/rust-lang/log",
    "allowed": true
   },
   {
@@ -537,7 +625,55 @@
    "allowed": true
   },
   {
+   "name": "native-tls",
+   "version": "0.2.18",
+   "license": "MIT OR Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/rust-native-tls/rust-native-tls",
+   "allowed": true
+  },
+  {
+   "name": "openssl",
+   "version": "0.10.82",
+   "license": "Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/rust-openssl/rust-openssl",
+   "allowed": true
+  },
+  {
+   "name": "openssl-macros",
+   "version": "0.1.1",
+   "license": "MIT/Apache-2.0",
+   "workspace": false,
+   "repository": "",
+   "allowed": true
+  },
+  {
+   "name": "openssl-probe",
+   "version": "0.2.2",
+   "license": "MIT OR Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/rustls/openssl-probe",
+   "allowed": true
+  },
+  {
+   "name": "openssl-sys",
+   "version": "0.9.118",
+   "license": "MIT",
+   "workspace": false,
+   "repository": "https://github.com/rust-openssl/rust-openssl",
+   "allowed": true
+  },
+  {
    "name": "openui-gtk",
+   "version": "0.1.0",
+   "license": "MIT",
+   "workspace": true,
+   "repository": "",
+   "allowed": true
+  },
+  {
+   "name": "openui-gtk-bench",
    "version": "0.1.0",
    "license": "MIT",
    "workspace": true,
@@ -689,6 +825,14 @@
    "allowed": true
   },
   {
+   "name": "rusqlite",
+   "version": "0.44.0",
+   "license": "MIT",
+   "workspace": false,
+   "repository": "https://github.com/rusqlite/rusqlite",
+   "allowed": true
+  },
+  {
    "name": "rustc_version",
    "version": "0.4.1",
    "license": "MIT OR Apache-2.0",
@@ -753,6 +897,14 @@
    "allowed": true
   },
   {
+   "name": "shlex",
+   "version": "2.0.1",
+   "license": "MIT OR Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/comex/rust-shlex",
+   "allowed": true
+  },
+  {
    "name": "slab",
    "version": "0.4.12",
    "license": "MIT",
@@ -778,6 +930,14 @@
   },
   {
    "name": "syn",
+   "version": "2.0.119",
+   "license": "MIT OR Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/dtolnay/syn",
+   "allowed": true
+  },
+  {
+   "name": "syn",
    "version": "3.0.10",
    "license": "MIT OR Apache-2.0",
    "workspace": false,
@@ -790,6 +950,14 @@
    "license": "MIT",
    "workspace": false,
    "repository": "https://github.com/mystor/synstructure",
+   "allowed": true
+  },
+  {
+   "name": "system",
+   "version": "0.1.0",
+   "license": "MIT",
+   "workspace": true,
+   "repository": "",
    "allowed": true
   },
   {
@@ -918,6 +1086,14 @@
    "license": "Apache-2.0 OR MIT",
    "workspace": false,
    "repository": "https://github.com/hsivonen/utf_types",
+   "allowed": true
+  },
+  {
+   "name": "vcpkg",
+   "version": "0.2.15",
+   "license": "MIT/Apache-2.0",
+   "workspace": false,
+   "repository": "https://github.com/mcgoo/vcpkg-rs",
    "allowed": true
   },
   {

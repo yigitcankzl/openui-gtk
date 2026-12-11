@@ -3,7 +3,8 @@
 - **Phase:** M0, M1 (layout, text, theme, gallery), library functions, M2 (forms, actions,
   queries, mutations, native L2), M3 (data/media/drawing), M4 (streaming, identity,
   performance) and M6 part one (Workbench, recordings, live transport, examples, prompt
-  generator) are on `main`.
+  generator) are on `main`. M5 (security, limits, accessibility, CI) is on `feat/hardening`
+  (main merged in, not yet merged back).
 - **Date:** 2026-12-11
 - **Branch:** `main` (local only, no remote); `feat/layout`, `feat/functions` and `feat/forms` merged.
 - **Machine:** Ubuntu 24.04.4, 16 CPUs, 14.8 GiB RAM, rustc 1.100.1, GTK 4.14.5,
@@ -94,6 +95,42 @@ runtime-only L2 12/12; fixture hashes 2; coverage ledger up to date (81 full, 19
 **`gtk_forms` 94/0/0** (signal level); **`gtk_walkthrough` 12/0/0** (real X11 keyboard and
 mouse via xdotool); `gtk_forms_gallery` 3/0/0. Result files:
 `artifacts/test-results/{conformance-l2-native,gtk-forms,gtk-walkthrough-xdotool,gtk-forms-gallery}.json`.
+
+## M5: security, limits, accessibility, CI (`feat/hardening`, 2026-12-11)
+
+- Limits (`Limits`, `ViewOptions::with_limits`): statements, source nesting, evaluation steps
+  (vendor patch 0002), render depth, nodes, list items, tool calls in flight; image bytes,
+  pixels and concurrent fetches. Refusals keep the last good UI and give `limit-*` diagnostics.
+- Destructive tools: `ToolOptions::destructive()` + `set_confirm_handler`, deny by default
+  (`tool-confirmation-required` / `-denied`). Coexists with M6's `with_confirmation` (D-019).
+- Policies: `@OpenUrl` only passes absolute http(s) (`unsafe-url`); secret redaction
+  (`redact_secrets`, `register_secret`) applied to `diagnostics()` and the inspector.
+- Fixed security bugs found by the new tests: image cache let a view without file access show
+  a file another view loaded; a 60000 x 60000 PNG header made the decoder allocate the full
+  image (OOM kill); `@OpenUrl` passed `javascript:`/`file:` URLs to the host.
+- Accessibility fixes found through AT-SPI: GTK 4.14 Tab trap on selectable labels, paragraph
+  Tab stops, RadioGroup role, Link and Flashcard names, decorative images and the required star
+  exposed, RTL rows not mirrored, AA contrast of filled buttons, choices and muted text.
+- Docs: `docs/SECURITY.md`, `docs/ACCESSIBILITY.md` (Orca **blocked**, manual checklist),
+  `docs/LIMITATIONS.md`; API and D-018..D-021.
+- CI: `.github/workflows/ci.yml` and `deny.toml`, **not run remotely** (no remote). Locally
+  `test-all.sh` covers it except the release build, the MSRV toolchain and cargo-deny.
+- Clean host: `scripts/clean-host-smoke.sh` builds and runs a throwaway path-dependency host in
+  /tmp (own LibrarySpec, custom widget, query tool, confirmed destructive mutation,
+  push/finish) and deletes it: passed. `cargo package --list`: 64 files; the verify build
+  fails because the packaged manifest resolves the unpatched `openui-lang` from crates.io and
+  the spec is outside the crate: publishing is **blocked** (docs/LIMITATIONS.md).
+- Licenses: `scripts/license-audit.py` 139 crates, 0 problems. Secret scan
+  (`scripts/secret-scan.sh --history`): no findings outside the allowlisted test files with
+  fake keys.
+
+| M5 step | Result |
+| --- | --- |
+| `gtk_security` (confirmation, sessions, limits, images, URI/markup/CSS, redaction, isolation, 240-case seeded fuzz; under `prlimit --as=8GB`) | **27 passed, 0 failed** |
+| `gtk_a11y` (AT-SPI roles/names/states/relations, form errors, Tab order, activation, RTL, contrast/clipping/overlap over light/dark × 800/1280/1920 × 100/150/200%, high contrast AA and AAA, empty/error/loading) | **29 passed, 0 failed**; 27 screenshots in `artifacts/screenshots/a11y/` |
+| unit (`--features live --lib`), doctests | 126 passed, 5 passed |
+| clean-host smoke | passed |
+| all other suites after the merge | pass (counts below unchanged in kind: GO gate 22, layout 47, forms 94, walkthrough 12, L2 native 14, forms gallery 3, data 42, stream 51, inventory 12, system 19, custom 6, Workbench 18) |
 
 ## M4: streaming, identity, performance (merged from `feat/stream`)
 
@@ -261,7 +298,9 @@ factories for `Stack`, `Form`, `Input`, `Button` stay `missing` until M2 attache
 
 ## Blocked external tasks
 
-None in M0. (Orca/desktop accessibility checks and any live model calls will need the user.)
+- Orca screen reader session (needs a desktop with audio; checklist in docs/ACCESSIBILITY.md).
+- Remote CI run (no remote) and crates.io publishing (vendored patched dependency).
+- Live model calls (need authorization).
 
 ## How to run
 
@@ -286,6 +325,8 @@ cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/cove
 
 ## Next actions
 
+0. Merge `feat/hardening` (M5) into `main`; then decide whether to fold `with_confirmation`
+   into `ToolOptions::destructive` (D-019) and run the CI workflow once a remote exists.
 1. M3 is merged (data, media and drawing widgets; one Lucide 0.575 icon source for Icon,
    Badge, Button, IconButton and Timer). Next: Math beyond the TeX subset, Image loading shimmer.
 2. M6 rest: T6.5 third host, T6.9 multi-model evaluation (needs authorization for model calls).
