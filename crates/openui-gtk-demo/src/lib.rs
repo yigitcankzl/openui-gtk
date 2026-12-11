@@ -13,6 +13,7 @@ pub mod gallery;
 pub mod recordings;
 pub mod shots;
 pub mod studio;
+pub mod tour;
 pub mod workbench;
 
 /// Runs the main loop until `done()` or the timeout.
