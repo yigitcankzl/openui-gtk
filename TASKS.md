@@ -125,7 +125,7 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T7.4 | Demo video automation (60-90 s, captions, honest live/replay labels) | passed | `scripts/capture-demo.sh` + `openui-gtk-demo --tour`: `artifacts/demo/openui-gtk-demo.mp4` (78 s, 1920x1080, no audio), GIF, 15 review frames looked at |
 | T7.5 | `submission/` drafts | passed | TITLE, DESCRIPTION, TECHNICAL_HIGHLIGHTS, JUDGING_EVIDENCE, SOCIAL_POST, VIDEO_SCRIPT, SUBMISSION_CHECKLIST; public URLs are TODO |
 | T7.6 | `artifacts/evidence-manifest.json` | passed | `scripts/evidence-manifest.py` (`--check`, `--card`) |
-| T7.7 | Final release review (diff check, secret scan, license audit, clean build, full tests) | passed | STATUS.md "Release Candidate" section |
+| T7.7 | Final release review (diff check, secret scan, license audit, clean build, full tests) | passed | merged tree (main 0df2feb in): `test-all.sh` exit 0 (39 steps, 15 GTK suites, 429 checks, 0 failed), `fuzz.sh` 10,153 runs 0 failures, `bench.sh` RC re-run, `package.sh` exit 0, `git diff --check` clean, secret scan + license audit ok; STATUS.md "0.1.0 release candidate" |
 
 ## M8 — advanced quality loop
 
