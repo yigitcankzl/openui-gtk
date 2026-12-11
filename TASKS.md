@@ -48,14 +48,14 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 
 | # | Task | Status |
 | --- | --- | --- |
-| T2.1 | Prop matrix: Input, TextArea, Select, Slider, Checkbox, RadioGroup, SegmentedControl, DatePicker, Timer, Form, Button, IconButton, Pressable | pending |
-| T2.2 | Entry/TextView IME, Unicode, caret, selection, validation; select identity; slider numeric; checkbox/radio required/disabled; date bounds/leap day; timer pause/resume/reset/teardown | pending |
-| T2.3 | Action plans `@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl`, custom actions in order; host policy for clipboard/URL | partial (runtime executes plans; host policy pending) |
-| T2.4 | Form submit only with valid values; rules; no duplicate Enter/Space events; signal guards | pending |
-| T2.5 | Query/Mutation lifecycle, refresh/polling, invalidation, cancellation, stale generation filtering | partial (stale replies after reset/cancel rejected; rest pending) |
-| T2.6 | `register_tool`: typed input, timeout, async completion, cancellation, concurrency limit, allowlist, structured errors; no callbacks under GTK borrows; per-view isolation | partial (allowlist, async responder, isolation done) |
-| T2.7 | Native L2 fixture runner through real GTK signals; one real keyboard/mouse walkthrough reported separately | partial (xdotool key events in GO gate; L2 runner pending) |
-| T2.8 | Gate: all pinned L1 + applicable native L2 pass; no duplicate or unregistered mutation | pending (L1 59/59 and runtime-only L2 12/12 already pass) |
+| T2.1 | Prop matrix: Input, TextArea, Select, Slider, Checkbox, RadioGroup, SegmentedControl, DatePicker, Timer, Form, Button, IconButton, Pressable | done (`gtk_forms`, `gtk_forms_gallery`): all 13 native; Button/IconButton `icon` (curated lucide map), Pressable `background`/`radius` (tokens only) and Checkbox required marker are `partial` in coverage.json |
+| T2.2 | Entry/TextView IME, Unicode, caret, selection, validation; select identity; slider numeric; checkbox/radio required/disabled; date bounds/leap day; timer pause/resume/reset/teardown | done (`gtk_forms`, `gtk_walkthrough`); IME preedit not asserted directly (committed IM text via xdotool is) |
+| T2.3 | Action plans `@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl`, custom actions in order; host policy for clipboard/URL | done: all built-in actions in order incl. async continuation after a mutation and library actions (`gtk_forms` Actions, `gtk_l2_native`); host policy for clipboard/URL stays with the host (events only) |
+| T2.4 | Form submit only with valid values; rules; no duplicate Enter/Space events; signal guards | done (`gtk_forms` Form, `gtk_walkthrough` Return/Space/mouse exactly one event each) |
+| T2.5 | Query/Mutation lifecycle, refresh/polling, invalidation, cancellation, stale generation filtering | done (`gtk_forms` Query/Mutation: loading, error, refresh, dependency change, superseded cancel, polling, invalidation, result binding) |
+| T2.6 | `register_tool`: typed input, timeout, async completion, cancellation, concurrency limit, allowlist, structured errors; no callbacks under GTK borrows; per-view isolation | done (`gtk_forms` Tools: timeout, late reply, concurrency limit, schema, allowlist per kind, structured errors, re-entrant handler, isolation, no duplicate mutation) |
+| T2.7 | Native L2 fixture runner through real GTK signals; one real keyboard/mouse walkthrough reported separately | done: `gtk_l2_native` 12/12 + negative control; `gtk_walkthrough` 12/12 real X11 input, separate result files |
+| T2.8 | Gate: all pinned L1 + applicable native L2 pass; no duplicate or unregistered mutation | done: L1 59/59, runtime-only L2 12/12, native L2 12/12; duplicate/unregistered/unauthorized mutation tests pass |
 
 ## M3 — full component and function coverage (Phase 3)
 

@@ -126,3 +126,44 @@ than faked. The conformance suite uses its own 12-component `library.json`.
   older replies stale.
 - Parsing currently runs on the main thread inside `push`; moving it off-thread is an M4
   decision to be taken from measurements.
+
+## D-007 Forms: validation, field values and keyboard submit (M2)
+
+- Validation follows the pinned upstream Intelligent UI code, not a stricter reading of the
+  spec: rules only inside a `Form`, checked on blur, cleared on edit, all checked before a send;
+  `@Set`-only plans skip validation. The runtime does not validate, so the SDK does; errors are
+  view UI state (not program state) and are rendered through the reserved `__openui_error` prop.
+- Unbound field values are injected into the render tree before factories run, so a widget and
+  the rules always see the stored value. A field write marks the tree dirty even when no
+  statement reads it, and validation and actions flush queued edits first (a fast Tab or Enter
+  never checks a stale value).
+- Enter submits through the form's first sending `Button` (the HTML default-button rule), once.
+  Space and Enter on a focused button are GTK's own activation (one `clicked`).
+- A number `Input` keeps a draft that is not a number yet (`-`, `1.`) while typing; blur shows
+  the stored number again.
+
+## D-008 Tool policy and query coalescing (M2)
+
+- Typed input is a JSON Schema subset checked in the SDK (no new dependency); timeouts,
+  concurrency limits and per-kind allowlists are per tool (`ToolOptions`).
+- Native typing that replaces text writes twice (empty, then the text). Fetches of one query
+  queued in the same flush are coalesced to the last, and an in-flight fetch made stale by a
+  newer one is cancelled, so a dependency change never renders an old reply.
+- While the program streams nothing runs (no speculative mutations); action controls are
+  insensitive and a programmatic activation is refused with a diagnostic.
+
+## D-009 GTK 4.14 dropdown focus workaround (M2)
+
+GTK 4.14 can leave the window's focus on a row of a closed `GtkDropDown` popup. The window then
+keeps that row alive after the dropdown is freed and disposing it later crashes (seen as a
+~30% SIGSEGV in the forms suite). The `Select` factory returns focus to the dropdown when the
+popup closes and drops the focus if it is still inside when the dropdown is unrealized; the
+suite checks the focus and ran 4/4 full and 15/15 targeted runs without a crash after the fix.
+
+## D-010 Test reporting: runtime-only vs native vs real input (M2)
+
+Three separate result files: `conformance-l2-runtime-only.json` (runtime replay, no GTK),
+`conformance-l2-native.json` (the same 12 L2 cases through real GTK widgets: typing into
+`GtkEntry` with GtkText's key-binding signals, `clicked` on `GtkButton`) and
+`gtk-walkthrough-xdotool.json` (X11 key and pointer events from xdotool under Xvfb). Signal-level
+form checks are in `gtk-forms.json`. A pass in one is never reported as a pass in another.

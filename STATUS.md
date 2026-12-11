@@ -1,7 +1,8 @@
 # Status
 
 - **Phase:** M0 complete (runtime spike, pinned spec, workspace, native input/state/tool
-  roundtrip). GO gate passed. Next: M1 (layout, registry examples, text, theme, gallery).
+  roundtrip). GO gate passed. M2 (forms, actions, queries, mutations) done on branch
+  `feat/forms` (see "M2" below). M1 (layout, text, theme, gallery) runs in parallel.
 - **Date:** 2026-12-11
 - **Branch:** `main` (local only, no remote). M0 commits: `64d44a1` (upstream pin),
   `c8b2874` (vendored runtime), `0814899` (workspace, SDK, runners, GO gate), `2d3e45f`
@@ -32,6 +33,33 @@
   Query and async Mutation through registered tools, sibling chunk keeps entry instance, text,
   caret and focus; two views isolated; patch/cancel/reset/destroy lifecycle.
 
+## M2: forms, actions, queries, mutations (branch `feat/forms`)
+
+- 13 native form controls: `Button`, `IconButton`, `Pressable`, `Input`, `TextArea`, `Select`,
+  `SegmentedControl`, `Slider`, `Checkbox`, `RadioGroup`, `DatePicker`, `Timer`, `Form`
+  (`crates/openui-gtk/src/widgets/forms/`). 9 `full`, 4 `partial` in `coverage.json`
+  (Button/IconButton `icon`: curated lucide map of 78 names; Pressable `background`/`radius`:
+  tokens only; Checkbox: required marker only as accessible state).
+- Two-way binding with signal guards, form fields for unbound inputs, upstream validation
+  semantics (blur, clear on edit, all before a send), Enter submit, refusal while streaming
+  (`bindings.rs`, `session.rs`; DECISIONS D-007).
+- Tool policy: `register_tool_with` + `ToolOptions` (timeout, concurrency limit, JSON Schema
+  subset, per-kind allowlist), `ToolError`, cancellation, stale/late reply filtering,
+  superseded query fetches, `query_status`, `refresh`, `pending_tool_calls` (D-008, API.md
+  "M2 additions").
+- GTK 4.14 dropdown focus bug found and worked around (D-009): it caused a ~30% SIGSEGV.
+- Screenshots: `artifacts/screenshots/forms/gallery-light.png`, `gallery-dark.png`
+  (libadwaita, error/disabled/selected states), `walkthrough-xdotool.png`.
+
+M2 test results (2026-12-11, `CARGO_BUILD_JOBS=4 ./scripts/test-all.sh`, exit 0, Xvfb
+1400x1100, `GSK_RENDERER=cairo`): fmt, clippy `-D warnings`, the three builds and rustdoc ok;
+unit 23 passed; doctest 2; conformance L1 59/59 and runtime-only L2 12/12; fixture hashes 2;
+coverage ledger up to date; GO gate 22/0/0; **native L2 `gtk_l2_native` 14/0/0** (12/12 cases
+through real GTK widgets + 2 meta checks incl. a negative control);
+**`gtk_forms` 94/0/0** (signal level); **`gtk_walkthrough` 12/0/0** (real X11 keyboard and
+mouse via xdotool); `gtk_forms_gallery` 3/0/0. Result files:
+`artifacts/test-results/{conformance-l2-native,gtk-forms,gtk-walkthrough-xdotool,gtk-forms-gallery}.json`.
+
 ## Actual test results (2026-12-11, all run by `./scripts/test-all.sh`, exit 0)
 
 | Step | Command | Result |
@@ -45,6 +73,7 @@
 | fixture hashes | `cargo test -p openui-gtk-tests --test fixture_hashes --locked` | 2 passed |
 | coverage ledger | `cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check` | up to date |
 | GTK GO gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked` | **22 passed, 0 failed, 0 skipped** (Xvfb, `GSK_RENDERER=cairo`) |
+| M2 suites (feat/forms) | `gtk_l2_native`, `gtk_forms`, `gtk_walkthrough`, `gtk_forms_gallery` under `dbus-run-session -- xvfb-run` | 14/0/0, 94/0/0, 12/0/0, 3/0/0 (see M2 section) |
 | rustdoc | `cargo doc -p openui-gtk --no-deps --locked` | ok |
 
 Result files: `artifacts/test-results/conformance-l1.json`,
@@ -104,4 +133,5 @@ cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/cove
    custom-component example; key tests (reorder, conditional, root/type replacement, `@Each`).
 2. Coverage generator: attach test references and set `full`/`partial`.
 3. T0.16 prompt generator from the pinned spec.
-4. M2 native L2 runner through GTK signals.
+4. M2 follow-ups: confirmation for destructive mutations; a direct IME preedit test; unify
+   the forms stylesheet with `theme.rs` once M1 lands.
