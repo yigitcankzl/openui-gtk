@@ -68,6 +68,20 @@ steps). The script refuses to run if the built library's `functions` differ from
 `specs/intelligent-ui/library.json`. Re-running it gives byte-identical files. These are generated
 local fixtures, not vendored upstream files; they are not part of `SHA256SUMS`.
 
+Since M8 the same script also writes Infinity/NaN argument sweeps for all 59 functions,
+overflowing sums and 1,199 date strings (6,989 cases in all). The 14 language built-ins have their
+own goldens in `tests/fixtures/local/builtins/` (1,172 cases), generated from the same checkout and
+the upstream evaluator with `LC_ALL=en_US.UTF-8 node scripts/gen-builtin-goldens.cjs /tmp/fn-upstream
+tests/fixtures/local/builtins` (seed 20261212; it reuses and checks the functions' probe library).
+
+## KaTeX tables (generated, local)
+
+Upstream's `Math` renders with KaTeX; the checkout above resolves `katex` 0.16.44.
+`node scripts/gen-katex-symbols.cjs <katex dir> crates/openui-gtk/src/widgets/data/math_symbols.rs`
+writes the native layout's symbol table (444 math-mode symbols and renaming macros), and
+`node scripts/gen-katex-commands.cjs <katex dir> tests/fixtures/local/katex/commands.json` lists the
+925 commands that KaTeX renders on their own, which the Math unit tests count against.
+
 ## Rust crates (crates.io)
 
 Exact versions are pinned by the committed `Cargo.lock`. Direct dependencies: `gtk4` 0.11.5

@@ -20,7 +20,7 @@ For the Burn The Chat buildathon I built openui-gtk, a renderer that streams Ope
 
 A GTK app embeds one view, registers the tools a generated UI may call, and pushes model text as it arrives. The SDK turns it into real GTK widgets, entries, dropdowns, a GtkColumnView table and Cairo charts, and keeps every widget alive while new statements stream in, so whatever the user is typing keeps its text, caret and focus.
 
-Everything is measured in the repo. 59 of 59 conformance fixtures, the 12 interaction cases through real GTK widgets, 46 of 52 components complete, 10,153 fuzzed streams with zero failures, and benchmarks against a rebuild everything baseline.
+Everything is measured in the repo. 59 of 59 conformance fixtures, the 12 interaction cases through real GTK widgets, 48 of 52 components complete, 10,153 fuzzed streams with zero failures, and benchmarks against a rebuild everything baseline.
 
 The demo is an offline replay of hand written fixtures, labelled as such, because no live model calls were made for this entry.
 

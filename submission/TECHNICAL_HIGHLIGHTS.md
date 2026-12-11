@@ -39,8 +39,10 @@ The parser cost at 2,000 statements is reported, not hidden (`docs/BENCH.md`).
   signals (with a negative control proving the runner can fail).
 - Differential test against the pinned upstream `@openuidev/lang-core` 1.3.0: 7,474 states,
   0 new semantic mismatches, 10 known ones allowlisted with their reason.
-- All 59 Intelligent UI library functions ported to pure Rust and checked against 4,903
-  goldens generated from the upstream TypeScript; deviations are listed.
+- All 59 Intelligent UI library functions ported to pure Rust and checked against 6,989
+  goldens generated from the upstream TypeScript (0 differ; 3 lone-surrogate cases skipped),
+  with ports of V8's date parser and of V8's TimSort where JavaScript's exact behaviour shows.
+  The 14 language built-ins match 1,172 more.
 - The system prompt generator is byte-identical to upstream `generateSystemPrompt` on 30
   goldens.
 
@@ -64,7 +66,7 @@ recorded from the real Workbench on a private Xvfb with real X11 input) and
 
 | Project | Stack | Approach | Notes |
 | --- | --- | --- | --- |
-| **openui-gtk** (this) | Rust, GTK4 + libadwaita | platform toolkit widgets, embeddable SDK | Intelligent UI library (52 components): 46 full; 59/59 L1, 12/12 L2 native; parser is the vendored `openui-lang` port |
+| **openui-gtk** (this) | Rust, GTK4 + libadwaita | platform toolkit widgets, embeddable SDK | Intelligent UI library (52 components): 48 full; 59/59 L1, 12/12 L2 native; parser is the vendored `openui-lang` port |
 | openui-qt | Python, PySide6 | Qt widgets | claims 59/59 L1 and 12/12 L2 |
 | openui-weaver | Rust | draws its own pixels on Wayland/X11, no toolkit | claims 71/71 fixtures and 62 of the default library's 82 components; more commits and a wider component target than this project |
 | openui-gpui (two repos) | Rust, GPUI | Zed's GPU UI framework | published crates |

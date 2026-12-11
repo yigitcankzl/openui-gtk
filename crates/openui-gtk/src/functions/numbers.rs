@@ -40,7 +40,8 @@ pub(super) fn random(env: &FunctionEnv, a: &Args) -> Res {
 
 pub(super) fn clamp(_: &FunctionEnv, a: &Args) -> Res {
     let (x, min, max) = (num(a, "number")?, num(a, "min")?, num(a, "max")?);
-    Ok(n(finite(x.max(min.min(max)).min(min.max(max)))?))
+    // Math.min / Math.max: NaN wins.
+    Ok(n(finite(js::min(js::max(x, js::min(min, max)), js::max(min, max)))?))
 }
 
 pub(super) fn percent(_: &FunctionEnv, a: &Args) -> Res {
@@ -55,8 +56,10 @@ pub(super) fn lerp(_: &FunctionEnv, a: &Args) -> Res {
 
 pub(super) fn allocate(_: &FunctionEnv, a: &Args) -> Res {
     let total = num(a, "total")?;
-    let weights: Vec<f64> =
-        list(a, "weights")?.iter().map(|w| w.as_f64().ok_or("weights must be numbers")).collect::<Result<_, _>>()?;
+    let weights: Vec<f64> = list(a, "weights")?
+        .iter()
+        .map(|w| super::number_of(w).ok_or("weights must be numbers"))
+        .collect::<Result<_, _>>()?;
     let decimals = opt_num(a, "decimals")?;
     let sum = weights.iter().fold(0.0, |x, y| x + y);
     if weights.is_empty() || weights.iter().any(|w| !w.is_finite() || *w < 0.0) {

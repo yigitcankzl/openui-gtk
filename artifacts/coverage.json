@@ -30,9 +30,9 @@
     "builtin_actions": 5,
     "reserved_forms": 3,
     "status_counts": {
-      "full": 99,
-      "missing": 16,
-      "partial": 18
+      "full": 126,
+      "missing": 2,
+      "partial": 5
     }
   },
   "components": [
@@ -1243,10 +1243,10 @@
       "status": "partial",
       "native_widget": "GtkDrawingArea (Pango + Cairo TeX layout)",
       "tests": [
-        "crates/openui-gtk/src/widgets/data/math_tex.rs::tests (parser, Greek/symbols, unsupported input, scripts, fractions, limits, radicals/delimiters/matrices, spacing)",
-        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::math_checks (typesetting, matrix height, unsupported commands, in-place update, accessible label) + screenshots math-light/dark"
+        "crates/openui-gtk/src/widgets/data/math_tex.rs::tests (katex_commands_typeset_natively: 754 of the 925 commands in tests/fixtures/local/katex/commands.json; parser, Greek/symbols, KaTeX symbol table, common KaTeX commands, unsupported input, scripts, fractions, limits, radicals/delimiters/matrices, stacked and extensible arrows, phantoms, cancel, braces, spacing)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::math_checks (typesetting incl. braces, overset, xrightarrow, substack, negation, cancel, KaTeX symbols; matrix height, unsupported commands, in-place update, accessible label) + screenshots math-light/dark"
       ],
-      "notes": "Native TeX subset, not KaTeX: fractions (frac/dfrac/tfrac/binom), radicals with index, sub/superscripts, Greek, ~150 symbols, big operators with display limits, \\left/\\right stretchy delimiters drawn with Cairo, matrix/pmatrix/bmatrix/vmatrix/cases/aligned/array, \\text/\\mathrm/\\mathbf/\\mathbb/\\mathcal/\\operatorname, accents, spacing, \\color. Unsupported commands draw as red TeX source and are named in the tooltip; input over 4,000 characters or nesting 48 deep shows as source. Glyphs come from the system serif font, so spacing and sizes are close to but not identical to KaTeX.",
+      "notes": "Native TeX subset, not KaTeX (so partial): KaTeX 0.16.44 (the version upstream renders with) knows 925 commands that render on their own; 754 of them are typeset here, the other 171 draw as red TeX source and are named in the tooltip (size switches \\tiny..\\Huge, \\colorbox/\\fcolorbox, \\llap/\\rlap/\\clap, harpoon and hook extensible arrows, \\overgroup/\\underbracket-style wide accents, the mathtools colon family, the Khan Academy color names, macro definitions such as \\newcommand). The 444-entry symbol table is generated from KaTeX (scripts/gen-katex-symbols.cjs); on top: fractions and binomials, radicals with index, scripts, big operators with display limits, \\left/\\middle/\\right stretchy delimiters, matrix/pmatrix/bmatrix/vmatrix/cases/aligned/array, \\substack, \\overset/\\underset/\\stackrel, \\overbrace/\\underbrace with labels, \\xrightarrow-style arrows as wide as their labels, \\not, \\cancel/\\bcancel/\\xcancel/\\sout, \\phantom/\\hphantom/\\vphantom/\\smash, \\mathrel-style class commands, \\text/\\mathrm/\\mathbf/\\mathbb/\\mathcal/\\mathfrak/\\operatorname(*) and the old \\rm/\\bf/\\it/\\cal switches, 16 accents, spacing, \\color/\\textcolor and KaTeX's \\red-style color macros, bra-ket. \\href, \\url, \\includegraphics and \\htmlClass/Id/Style/Data show only their red name, as KaTeX does with upstream's trust: false. Input over 4,000 characters or nesting 48 deep shows as source. Glyphs come from the system serif font, so spacing and sizes are close to but not identical to KaTeX.",
       "props": [
         {
           "name": "tex",
@@ -1477,13 +1477,13 @@
       "root": false,
       "signature": "Pressable(children: Node[], action?: ActionExpression, selected?: boolean, padding?: number, background?: Color, radius?: Radius)",
       "description": "Makes any content clickable, such as a tile or a swatch. Needs an action.",
-      "status": "partial",
+      "status": "full",
       "native_widget": "GtkButton with a vertical Box of the child nodes",
       "tests": [
-        "crates/openui-gtk-tests/tests/gtk_forms.rs",
-        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+        "crates/openui-gtk-tests/tests/gtk_forms.rs (tokens, CSS color and numeric radius as generated rules with readable ink, rejected CSS-like text adds no class, selected, padding, action)",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs (screenshots forms/gallery-light, gallery-dark: token and CSS-color tiles)"
       ],
-      "notes": "background accepts the library color tokens only (free CSS colors are ignored by design); a numeric radius maps to the nearest radius token.",
+      "notes": "background takes the library color tokens or a CSS color (hex, rgb/rgba, hsl, named) that is parsed into an RGBA and written by the renderer into a generated class (the model text never reaches CSS), with dark or light ink chosen for contrast; radius takes the tokens, a number of pixels or a CSS length, as Box does (upstream shares the bg/onColor/radius helpers between them).",
       "props": [
         {
           "name": "children",
@@ -1545,7 +1545,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "radius",
@@ -1557,7 +1557,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         }
       ]
     },
@@ -1957,14 +1957,15 @@
       "root": false,
       "signature": "Checkbox(checked: $binding<boolean>, label: string, lineThrough?: boolean, rules?: Rules)",
       "description": "lineThrough strikes the label when checked, for to-do lists. rules takes only required.",
-      "status": "partial",
-      "native_widget": "GtkCheckButton with a Label child",
+      "status": "full",
+      "native_widget": "GtkCheckButton with a Label and a required star",
       "tests": [
-        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms.rs (toggle, lineThrough, required star visible only when required, required error)",
+        "crates/openui-gtk-tests/tests/gtk_a11y.rs (AT-SPI: named check box with the required state)",
         "crates/openui-gtk-tests/tests/gtk_walkthrough.rs",
-        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs (screenshots forms/gallery-light, gallery-dark)"
       ],
-      "notes": "A required checkbox has no visible \"*\" (it is exposed as the accessible Required state); validation and the error line work.",
+      "notes": "Inside a Form with rules {required: true} a decorative red \"*\" follows the label (as for the other fields; upstream sets only aria-required) and the check reports the accessible Required state; validation (\"required\" means ticked) and the error line work.",
       "props": [
         {
           "name": "checked",
@@ -2012,7 +2013,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         }
       ]
     },
@@ -2256,9 +2257,9 @@
       "native_widget": "GtkDrawingArea (Cairo, gdk-pixbuf)",
       "tests": [
         "crates/openui-gtk/src/widgets/data/image.rs::tests (source policy, asset-dir confinement, aspect ratio, YouTube ids)",
-        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (data: URI, placeholder and alt, height from ratio, host policy: asset dir, pixel limit, host fetcher, timeout) + screenshots media-light/dark"
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (data: URI, placeholder and alt, height from ratio, loading shimmer still and animated, host policy: asset dir, pixel limit, host fetcher, timeout) + screenshots media-light/dark"
       ],
-      "notes": "data: URIs load by default; local files only under a host asset directory; http(s) only through a host fetcher (ImagePolicy), otherwise the empty photo placeholder shows (upstream loads web URLs directly). Byte, pixel (checked before decoding) and time limits. cover/contain, radius tokens, aspectRatio 0.2-5 (default 1.5), alt as the accessible label. No loading shimmer.",
+      "notes": "Partial by design: http(s) images load only through a host fetcher (ImagePolicy::with_http_fetcher), never from the SDK itself; without one a web URL shows the empty photo placeholder, while upstream loads web URLs directly. data: URIs load by default; local files only under a host asset directory. Byte, pixel (checked before decoding) and time limits. A shimmer band sweeps while a fetch is pending (still with GTK animations off, as upstream under reduced motion). cover/contain, radius tokens or pixels, aspectRatio 0.2-5 (default 1.5), alt as the accessible label.",
       "props": [
         {
           "name": "src",
@@ -2282,7 +2283,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "aspectRatio",
@@ -2294,7 +2295,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "radius",
@@ -2306,7 +2307,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "fit",
@@ -2321,7 +2322,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         }
       ]
     },
@@ -3656,7 +3657,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (18 cases for @Append, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (34 cases for @Append, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3677,7 +3678,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (12 cases for @Prepend, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (24 cases for @Prepend, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3698,7 +3699,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (13 cases for @Concat, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (26 cases for @Concat, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3723,7 +3724,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (22 cases for @Remove, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (45 cases for @Remove, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3744,7 +3745,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (18 cases for @RemoveAt, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (30 cases for @RemoveAt, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3777,7 +3778,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (17 cases for @Update, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (52 cases for @Update, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3798,7 +3799,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (18 cases for @Toggle, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (34 cases for @Toggle, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3819,7 +3820,7 @@
       "returns": "boolean",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (23 cases for @Includes, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (40 cases for @Includes, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3844,7 +3845,7 @@
       "returns": "any",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (19 cases for @Find, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (42 cases for @Find, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3865,7 +3866,7 @@
       "returns": "number",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (16 cases for @IndexOf, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (33 cases for @IndexOf, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3886,7 +3887,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (18 cases for @Take, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (30 cases for @Take, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3911,10 +3912,10 @@
       "returns": "any[] | string",
       "status": "partial",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (24 cases for @Slice, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (43 cases for @Slice, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Cutting inside a surrogate pair gives a lone UTF-16 surrogate in JS, which UTF-8 text cannot hold; here it reads as U+FFFD (the golden case is skipped and listed in artifacts/test-results/functions-goldens.json)."
+      "notes": "Indices and lengths count UTF-16 units as in JS, and every golden that does not cut a surrogate pair matches. A cut pair gives a lone surrogate in JS, which UTF-8 text cannot hold; it reads as U+FFFD here (also what a browser displays), so re-joining the two halves gives two U+FFFD instead of the original character (the 3 such goldens are skipped and listed in artifacts/test-results/functions-goldens.json)."
     },
     {
       "name": "Unique",
@@ -3928,7 +3929,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (19 cases for @Unique, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (27 cases for @Unique, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3945,7 +3946,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (12 cases for @Reverse, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (20 cases for @Reverse, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3970,7 +3971,7 @@
       "returns": "number[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (107 cases for @Range, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (126 cases for @Range, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -3987,7 +3988,7 @@
       "returns": "any",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (12 cases for @Pick, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (19 cases for @Pick, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)",
         "crates/openui-gtk/src/functions/tests.rs::random_functions_keep_their_invariants_with_the_system_source",
         "crates/openui-gtk/src/functions/tests.rs::random_functions_use_the_injected_source"
@@ -4006,7 +4007,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (13 cases for @Shuffle, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (19 cases for @Shuffle, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)",
         "crates/openui-gtk/src/functions/tests.rs::random_functions_keep_their_invariants_with_the_system_source"
       ],
@@ -4024,7 +4025,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (14 cases for @Flatten, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (22 cases for @Flatten, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4045,7 +4046,7 @@
       "returns": "any[][]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (16 cases for @Chunk, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (30 cases for @Chunk, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::list_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4066,7 +4067,7 @@
       "returns": "number",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (226 cases for @Pow, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (239 cases for @Pow, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "Uses the platform `powf`; matched V8's `Math.pow` on every golden and 200 seeded random cases, a 1-ULP difference for other inputs cannot be excluded."
@@ -4083,7 +4084,7 @@
       "returns": "number | null",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (18 cases for @Sqrt, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (25 cases for @Sqrt, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4108,7 +4109,7 @@
       "returns": "number",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (20 cases for @Random, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (39 cases for @Random, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)",
         "crates/openui-gtk/src/functions/tests.rs::random_functions_keep_their_invariants_with_the_system_source",
         "crates/openui-gtk/src/functions/tests.rs::random_functions_use_the_injected_source"
@@ -4135,7 +4136,7 @@
       "returns": "number",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (16 cases for @Clamp, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (34 cases for @Clamp, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4156,7 +4157,7 @@
       "returns": "number",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (97 cases for @Percent, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (110 cases for @Percent, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4181,7 +4182,7 @@
       "returns": "number",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (96 cases for @Lerp, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (114 cases for @Lerp, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4206,7 +4207,7 @@
       "returns": "number[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (179 cases for @Allocate, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (198 cases for @Allocate, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4231,7 +4232,7 @@
       "returns": "number",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (219 cases for @Payment, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (238 cases for @Payment, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "Uses the platform `powf` (see Pow); matched on 200 seeded random cases."
@@ -4256,7 +4257,7 @@
       "returns": "number",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (344 cases for @Convert, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (362 cases for @Convert, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::number_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "Unit table identical to the source; names that only exist on JS's Object.prototype (\"constructor\") reproduce the NaN error."
@@ -4285,7 +4286,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (587 cases for @Format, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (624 cases for @Format, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "en-US only (the upstream LOCALE). Rounding follows ICU 78 (shortest decimal, half away from zero), compact notation and the currency prefix table (162 ISO codes) were generated from Node 24's ICU 78; 500 seeded random cases match. Negative zero keeps its sign (value_to_json)."
@@ -4310,7 +4311,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (24 cases for @Join, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (38 cases for @Join, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4335,7 +4336,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (84 cases for @Plural, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (98 cases for @Plural, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "Counts are formatted like Intl en-US (see Format)."
@@ -4360,10 +4361,10 @@
       "returns": "string",
       "status": "partial",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (24 cases for @Pad, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (43 cases for @Pad, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Cutting inside a surrogate pair gives a lone UTF-16 surrogate in JS, which UTF-8 text cannot hold; here it reads as U+FFFD (the golden case is skipped and listed in artifacts/test-results/functions-goldens.json)."
+      "notes": "Indices and lengths count UTF-16 units as in JS, and every golden that does not cut a surrogate pair matches. A cut pair gives a lone surrogate in JS, which UTF-8 text cannot hold; it reads as U+FFFD here (also what a browser displays), so re-joining the two halves gives two U+FFFD instead of the original character (the 3 such goldens are skipped and listed in artifacts/test-results/functions-goldens.json)."
     },
     {
       "name": "Upper",
@@ -4377,7 +4378,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (21 cases for @Upper, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (28 cases for @Upper, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "Full Unicode case mapping (ß -> SS); Unicode version of the Rust standard library vs V8's ICU may differ for characters added very recently."
@@ -4394,7 +4395,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (18 cases for @Lower, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (25 cases for @Lower, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "Final sigma handled like JS; Unicode version caveat as Upper."
@@ -4411,7 +4412,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (19 cases for @Trim, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (26 cases for @Trim, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4428,7 +4429,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (32 cases for @Capitalize, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (39 cases for @Capitalize, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "JS `\\s` set and `\\p{L}` through the regex crate; goldens include ß, ǆ, ŉ, combining marks and Georgian/Cherokee letters."
@@ -4449,10 +4450,10 @@
       "returns": "string[]",
       "status": "partial",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (20 cases for @Split, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (33 cases for @Split, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Cutting inside a surrogate pair gives a lone UTF-16 surrogate in JS, which UTF-8 text cannot hold; here it reads as U+FFFD (the golden case is skipped and listed in artifacts/test-results/functions-goldens.json). (`sep` \"\" splits into code points, JS into UTF-16 units.)"
+      "notes": "Indices and lengths count UTF-16 units as in JS, and every golden that does not cut a surrogate pair matches. A cut pair gives a lone surrogate in JS, which UTF-8 text cannot hold; it reads as U+FFFD here (also what a browser displays), so re-joining the two halves gives two U+FFFD instead of the original character (the 3 such goldens are skipped and listed in artifacts/test-results/functions-goldens.json)."
     },
     {
       "name": "Replace",
@@ -4474,7 +4475,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (17 cases for @Replace, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (36 cases for @Replace, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4495,7 +4496,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (137 cases for @Duration, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (143 cases for @Duration, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4516,7 +4517,7 @@
       "returns": "any",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (22 cases for @Default, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (38 cases for @Default, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::text_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4541,7 +4542,7 @@
       "returns": "string",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (125 cases for @MixColor, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (143 cases for @MixColor, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::color_function_runs_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4588,12 +4589,12 @@
         }
       ],
       "returns": "string",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (505 cases for @FormatDate, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (1717 cases for @FormatDate, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::date_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Date text: ISO 8601 (date, date-time with or without zone, extended years), the space-separated and unpadded forms, and a legacy subset (month names such as \"Oct 9, 2026\", \"M/D/YYYY\", \"YYYY/M/D\", optional time and GMT/UTC) are read like V8's `new Date`; other legacy formats V8 accepts are an invalid date here (the call is null with a diagnostic). Lists as dates are not coerced to text like JS does. Time zone: the system zone through GLib (`FunctionEnv` can inject one); goldens use America/New_York. Known deviation: a list argument ([1] -> JS reads year 2001)."
+      "notes": "All goldens match (value, runtime errors and parse errors). Date text is read by a port of V8's date parser (ES5 ISO forms and the legacy fallback: month names, M/D/Y, time zone names and offsets, parentheses, two-digit years), checked on 1,199 hand-written and seeded random date strings; local time in America/New_York from the IANA rules (DST edges, pre-2007 rules)."
     },
     {
       "name": "AddDays",
@@ -4609,12 +4610,12 @@
         }
       ],
       "returns": "string",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (182 cases for @AddDays, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (195 cases for @AddDays, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::date_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Date text: ISO 8601 (date, date-time with or without zone, extended years), the space-separated and unpadded forms, and a legacy subset (month names such as \"Oct 9, 2026\", \"M/D/YYYY\", \"YYYY/M/D\", optional time and GMT/UTC) are read like V8's `new Date`; other legacy formats V8 accepts are an invalid date here (the call is null with a diagnostic). Lists as dates are not coerced to text like JS does. Time zone: the system zone through GLib (`FunctionEnv` can inject one); goldens use America/New_York."
+      "notes": "All goldens match (value, runtime errors and parse errors). Date text is read by a port of V8's date parser (ES5 ISO forms and the legacy fallback: month names, M/D/Y, time zone names and offsets, parentheses, two-digit years), checked on 1,199 hand-written and seeded random date strings; local time in America/New_York from the IANA rules (DST edges, pre-2007 rules)."
     },
     {
       "name": "AddMonths",
@@ -4630,12 +4631,12 @@
         }
       ],
       "returns": "string",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (152 cases for @AddMonths, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (165 cases for @AddMonths, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::date_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Date text: ISO 8601 (date, date-time with or without zone, extended years), the space-separated and unpadded forms, and a legacy subset (month names such as \"Oct 9, 2026\", \"M/D/YYYY\", \"YYYY/M/D\", optional time and GMT/UTC) are read like V8's `new Date`; other legacy formats V8 accepts are an invalid date here (the call is null with a diagnostic). Lists as dates are not coerced to text like JS does. Time zone: the system zone through GLib (`FunctionEnv` can inject one); goldens use America/New_York."
+      "notes": "All goldens match (value, runtime errors and parse errors). Date text is read by a port of V8's date parser (ES5 ISO forms and the legacy fallback: month names, M/D/Y, time zone names and offsets, parentheses, two-digit years), checked on 1,199 hand-written and seeded random date strings; local time in America/New_York from the IANA rules (DST edges, pre-2007 rules)."
     },
     {
       "name": "DaysBetween",
@@ -4651,12 +4652,12 @@
         }
       ],
       "returns": "number",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (144 cases for @DaysBetween, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (157 cases for @DaysBetween, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::date_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Date text: ISO 8601 (date, date-time with or without zone, extended years), the space-separated and unpadded forms, and a legacy subset (month names such as \"Oct 9, 2026\", \"M/D/YYYY\", \"YYYY/M/D\", optional time and GMT/UTC) are read like V8's `new Date`; other legacy formats V8 accepts are an invalid date here (the call is null with a diagnostic). Lists as dates are not coerced to text like JS does. Time zone: the system zone through GLib (`FunctionEnv` can inject one); goldens use America/New_York."
+      "notes": "All goldens match (value, runtime errors and parse errors). Date text is read by a port of V8's date parser (ES5 ISO forms and the legacy fallback: month names, M/D/Y, time zone names and offsets, parentheses, two-digit years), checked on 1,199 hand-written and seeded random date strings; local time in America/New_York from the IANA rules (DST edges, pre-2007 rules)."
     },
     {
       "name": "MonthsBetween",
@@ -4672,12 +4673,12 @@
         }
       ],
       "returns": "number",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (148 cases for @MonthsBetween, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (161 cases for @MonthsBetween, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::date_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Date text: ISO 8601 (date, date-time with or without zone, extended years), the space-separated and unpadded forms, and a legacy subset (month names such as \"Oct 9, 2026\", \"M/D/YYYY\", \"YYYY/M/D\", optional time and GMT/UTC) are read like V8's `new Date`; other legacy formats V8 accepts are an invalid date here (the call is null with a diagnostic). Lists as dates are not coerced to text like JS does. Time zone: the system zone through GLib (`FunctionEnv` can inject one); goldens use America/New_York."
+      "notes": "All goldens match (value, runtime errors and parse errors). Date text is read by a port of V8's date parser (ES5 ISO forms and the legacy fallback: month names, M/D/Y, time zone names and offsets, parentheses, two-digit years), checked on 1,199 hand-written and seeded random date strings; local time in America/New_York from the IANA rules (DST edges, pre-2007 rules)."
     },
     {
       "name": "StartOf",
@@ -4693,12 +4694,12 @@
         }
       ],
       "returns": "string",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (174 cases for @StartOf, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (187 cases for @StartOf, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::date_functions_run_in_a_rendered_program (family smoke through the runtime adapter)"
       ],
-      "notes": "Date text: ISO 8601 (date, date-time with or without zone, extended years), the space-separated and unpadded forms, and a legacy subset (month names such as \"Oct 9, 2026\", \"M/D/YYYY\", \"YYYY/M/D\", optional time and GMT/UTC) are read like V8's `new Date`; other legacy formats V8 accepts are an invalid date here (the call is null with a diagnostic). Lists as dates are not coerced to text like JS does. Time zone: the system zone through GLib (`FunctionEnv` can inject one); goldens use America/New_York."
+      "notes": "All goldens match (value, runtime errors and parse errors). Date text is read by a port of V8's date parser (ES5 ISO forms and the legacy fallback: month names, M/D/Y, time zone names and offsets, parentheses, two-digit years), checked on 1,199 hand-written and seeded random date strings; local time in America/New_York from the IANA rules (DST edges, pre-2007 rules)."
     },
     {
       "name": "GroupBy",
@@ -4722,12 +4723,12 @@
         }
       ],
       "returns": "object[]",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (74 cases for @GroupBy, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (96 cases for @GroupBy, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
-      "notes": "A sum or mean that overflows to Infinity: JS keeps it in the result and prints null; here results cross the SDK boundary as JSON, where Infinity is null, so the declared number field fails validation and the whole call is null with a diagnostic (known deviation in functions_golden.rs)."
+      "notes": "All goldens match (value, runtime errors and parse errors). A sum or mean that overflows is Infinity in the result, as in JavaScript (carried across the JSON boundary of the function layer), and reads as Infinity in text and in other functions."
     },
     {
       "name": "Pivot",
@@ -4755,12 +4756,12 @@
         }
       ],
       "returns": "object[]",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (60 cases for @Pivot, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (87 cases for @Pivot, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
-      "notes": "A sum or mean that overflows to Infinity: JS keeps it in the result and prints null; here results cross the SDK boundary as JSON, where Infinity is null, so the declared number field fails validation and the whole call is null with a diagnostic (known deviation in functions_golden.rs)."
+      "notes": "All goldens match (value, runtime errors and parse errors). A sum or mean that overflows is Infinity in the result, as in JavaScript (carried across the JSON boundary of the function layer), and reads as Infinity in text and in other functions."
     },
     {
       "name": "Top",
@@ -4786,7 +4787,7 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (65 cases for @Top, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (86 cases for @Top, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4813,12 +4814,12 @@
         }
       ],
       "returns": "any[]",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (71 cases for @Between, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (98 cases for @Between, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
-      "notes": "Dates are compared by day as in the source; date text beyond the supported forms (see FormatDate) falls back to text comparison here, where JS may read a V8 legacy date."
+      "notes": "All goldens match (value, runtime errors and parse errors). Date text is read by a port of V8's date parser (ES5 ISO forms and the legacy fallback: month names, M/D/Y, time zone names and offsets, parentheses, two-digit years), checked on 1,199 hand-written and seeded random date strings; local time in America/New_York from the IANA rules (DST edges, pre-2007 rules)."
     },
     {
       "name": "Bucket",
@@ -4846,12 +4847,12 @@
         }
       ],
       "returns": "object[]",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (82 cases for @Bucket, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (109 cases for @Bucket, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
-      "notes": "Date text: ISO 8601 (date, date-time with or without zone, extended years), the space-separated and unpadded forms, and a legacy subset (month names such as \"Oct 9, 2026\", \"M/D/YYYY\", \"YYYY/M/D\", optional time and GMT/UTC) are read like V8's `new Date`; other legacy formats V8 accepts are an invalid date here (the call is null with a diagnostic). Lists as dates are not coerced to text like JS does. A sum or mean that overflows to Infinity: JS keeps it in the result and prints null; here results cross the SDK boundary as JSON, where Infinity is null, so the declared number field fails validation and the whole call is null with a diagnostic (known deviation in functions_golden.rs)."
+      "notes": "All goldens match (value, runtime errors and parse errors). Date text is read by a port of V8's date parser (ES5 ISO forms and the legacy fallback: month names, M/D/Y, time zone names and offsets, parentheses, two-digit years), checked on 1,199 hand-written and seeded random date strings; local time in America/New_York from the IANA rules (DST edges, pre-2007 rules). Overflowing sums are Infinity, as in JavaScript."
     },
     {
       "name": "Cumulative",
@@ -4869,10 +4870,10 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (97 cases for @Cumulative, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (112 cases for @Cumulative, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
-      "notes": "All goldens match (value, runtime errors and parse errors)."
+      "notes": "All goldens match (value, runtime errors and parse errors). Running sums that overflow stay Infinity, as in JavaScript."
     },
     {
       "name": "MovingAvg",
@@ -4894,10 +4895,10 @@
       "returns": "any[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (100 cases for @MovingAvg, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (121 cases for @MovingAvg, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
-      "notes": "All goldens match (value, runtime errors and parse errors)."
+      "notes": "All goldens match (value, runtime errors and parse errors). Running sums that overflow stay Infinity, as in JavaScript."
     },
     {
       "name": "Change",
@@ -4915,7 +4916,7 @@
       "returns": "number | null",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (22 cases for @Change, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (34 cases for @Change, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4944,7 +4945,7 @@
       "returns": "object[]",
       "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (116 cases for @Histogram, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (130 cases for @Histogram, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
       "notes": "All goldens match (value, runtime errors and parse errors)."
@@ -4959,99 +4960,141 @@
         }
       ],
       "returns": "object",
-      "status": "partial",
+      "status": "full",
       "tests": [
-        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (99 cases for @Stats, run through the pinned runtime)",
+        "crates/openui-gtk/tests/functions_golden.rs::goldens_match_the_upstream_implementation (109 cases for @Stats, run through the pinned runtime)",
         "crates/openui-gtk/src/functions/tests.rs::data_functions_feed_a_chart (family smoke through the runtime adapter)"
       ],
-      "notes": "A sum or mean that overflows to Infinity: JS keeps it in the result and prints null; here results cross the SDK boundary as JSON, where Infinity is null, so the declared number field fails validation and the whole call is null with a diagnostic (known deviation in functions_golden.rs)."
+      "notes": "All goldens match (value, runtime errors and parse errors). A sum or mean that overflows is Infinity in the result, as in JavaScript (carried across the JSON boundary of the function layer), and reads as Infinity in text and in other functions."
     }
   ],
   "library_actions": [],
   "builtin_functions": [
     {
       "name": "Count",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (14 cases for @Count, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "First",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (16 cases for @First, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Last",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (16 cases for @Last, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Sum",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (74 cases for @Sum, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Avg",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (64 cases for @Avg, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Min",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (78 cases for @Min, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Max",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (71 cases for @Max, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Filter",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (278 cases for @Filter, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format). Field paths read like upstream resolveField (length, canonical indices, string units); names of Object.prototype members (toString, constructor) read as missing fields, where JS would find a function."
     },
     {
       "name": "Sort",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (257 cases for @Sort, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format). Same order as V8's TimSort for inconsistent mixed number/text keys (vendor patch 0003); text compares with root-locale ICU collation, upstream with the runtime's default locale (the goldens use en-US). Field paths read like upstream resolveField (length, canonical indices, string units); names of Object.prototype members (toString, constructor) read as missing fields, where JS would find a function."
     },
     {
       "name": "Round",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (94 cases for @Round, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Abs",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (54 cases for @Abs, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Floor",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (47 cases for @Floor, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Ceil",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (56 cases for @Ceil, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Each",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (53 cases for @Each, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format). Values, components, nested and shadowed loop variables, member access on the loop variable."
     }
   ],
   "builtin_actions": [

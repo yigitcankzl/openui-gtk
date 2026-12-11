@@ -206,34 +206,6 @@ fn padding_px(node: &RenderNode) -> i32 {
     node.f64_prop("padding").filter(|p| p.is_finite()).map_or(3.0, |p| p.clamp(0.0, 16.0)) as i32 * 4
 }
 
-fn radius_token(node: &RenderNode) -> Option<&'static str> {
-    match node.prop("radius") {
-        Some(PropValue::String(s)) => match s.as_str() {
-            "sm" => Some("sm"),
-            "md" => Some("md"),
-            "lg" => Some("lg"),
-            "xl" => Some("xl"),
-            "full" => Some("full"),
-            _ => None,
-        },
-        Some(PropValue::Number(n)) if n.is_finite() => Some(match *n {
-            n if n <= 5.0 => "sm",
-            n if n <= 10.0 => "md",
-            n if n <= 14.0 => "lg",
-            n if n <= 24.0 => "xl",
-            _ => "full",
-        }),
-        _ => None,
-    }
-}
-
-fn background_token(node: &RenderNode) -> Option<&'static str> {
-    // Only the library's color tokens; free CSS colors from the model are not applied.
-    ["info", "success", "warning", "danger", "surface", "muted", "purple", "pink"]
-        .into_iter()
-        .find(|t| node.str_prop("background") == Some(*t))
-}
-
 /// `Pressable(children, action?, selected?, padding?, background?, radius?)`: a
 /// `gtk::Button` whose child is a box of the node's children. Its message is the text it
 /// shows. Without an action it does nothing (upstream).
@@ -251,8 +223,8 @@ impl PressableFactory {
         inner.set_margin_bottom(pad);
         inner.set_margin_start(pad);
         inner.set_margin_end(pad);
-        css::set_class_family(b, "openui-radius-", radius_token(node));
-        css::set_class_family(b, "openui-bg-", background_token(node));
+        // Tokens, or colors and lengths validated into renderer-generated classes (as Box).
+        crate::widgets::layout::apply_background_and_radius(b.upcast_ref(), node);
         let selected = node.bool_prop("selected");
         css::toggle_class(b, "openui-selected", selected == Some(true));
         match selected {

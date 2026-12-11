@@ -342,7 +342,8 @@ impl<'a> Eval<'a> {
         }
         let Value::List(items) = self.eval(&args[0], false) else { return Value::List(Vec::new()) };
         let var = match &args[1] {
-            Node::Ref(n) | Node::Str(n) => n.clone(),
+            // An empty name is no name (upstream `if (!varName) return []`).
+            Node::Ref(n) | Node::Str(n) if !n.is_empty() => n.clone(),
             _ => return Value::List(Vec::new()),
         };
         let out = items

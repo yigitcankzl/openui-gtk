@@ -36,8 +36,15 @@ fn currency_prefix(code: &str) -> String {
 
 /// `value.toLocaleString("en-US", {...})` with explicit minimum and maximum fraction digits.
 fn intl(value: f64, style: &Style, min_frac: usize, max_frac: usize) -> String {
-    let mut dec = Dec::shortest(value.abs());
     let sign = if value.is_sign_negative() { "-" } else { "" };
+    // Only @Plural formats a non-finite number (@Format rejects it): ICU writes "∞" and "NaN".
+    if value.is_nan() {
+        return "NaN".into();
+    }
+    if value.is_infinite() {
+        return format!("{sign}∞");
+    }
+    let mut dec = Dec::shortest(value.abs());
     let (prefix, body) = match style {
         Style::Plain => ("", plain(&mut dec, min_frac, max_frac, true)),
         Style::Currency(p) => (p.as_str(), plain(&mut dec, min_frac, max_frac, true)),
@@ -75,7 +82,15 @@ pub(super) fn format(_: &FunctionEnv, a: &Args) -> Res {
     if !value.is_finite() {
         return Err("value is not a finite number".into());
     }
-    let decimals = opt_num(a, "decimals")?.map(|d| d.trunc().clamp(0.0, 10.0) as usize);
+    let decimals = opt_num(a, "decimals")?;
+    if decimals.is_some_and(f64::is_nan) {
+        // Intl rejects a NaN digit option; currency checks the minimum first.
+        return Err(format!(
+            "{}FractionDigits value is out of range.",
+            if kind == "currency" { "minimum" } else { "maximum" }
+        ));
+    }
+    let decimals = decimals.map(|d| d.trunc().clamp(0.0, 10.0) as usize);
     let currency = opt_text(a, "currency")?;
     // decimals caps the digits; only currency pads to it, so 600 never reads "600.0".
     let digits = |fallback_max: usize, fallback_min: usize| match decimals {
@@ -128,7 +143,9 @@ pub(super) fn plural(_: &FunctionEnv, a: &Args) -> Res {
 
 pub(super) fn pad(_: &FunctionEnv, a: &Args) -> Res {
     let value = js_string(arg(a, "value").ok_or("argument value is missing")?);
-    let length = num(a, "length")?.trunc().min(1000.0);
+    let length = num(a, "length")?.trunc();
+    // Math.min(NaN, 1000) is NaN, and padStart(NaN) pads nothing.
+    let length = if length.is_nan() { 0.0 } else { length.min(1000.0) };
     let fill = opt_text(a, "char")?.filter(|c| !c.is_empty()).unwrap_or("0");
     let units: Vec<u16> = value.encode_utf16().collect();
     if length <= units.len() as f64 {
@@ -208,7 +225,7 @@ pub(super) fn default(_: &FunctionEnv, a: &Args) -> Res {
     Ok(match arg(a, "value") {
         None => fallback,
         Some(Json::String(t)) if t.is_empty() => fallback,
-        Some(Json::Number(x)) if x.as_f64().is_some_and(f64::is_nan) => fallback,
+        Some(v) if super::number_of(v).is_some_and(f64::is_nan) => fallback,
         Some(v) => v.clone(),
     })
 }

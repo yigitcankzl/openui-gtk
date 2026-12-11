@@ -211,6 +211,10 @@ pub(super) fn chunk(_: &FunctionEnv, a: &Args) -> Res {
     if size < 1.0 {
         return Err("size must be 1 or more".into());
     }
+    if size.is_nan() {
+        // `i += NaN` ends the loop after one `slice(0, NaN)`, which is empty.
+        return Ok(Json::Array(if l.is_empty() { Vec::new() } else { vec![Json::Array(Vec::new())] }));
+    }
     let size = if size > l.len().max(1) as f64 { l.len().max(1) } else { size as usize };
     Ok(Json::Array(l.chunks(size).map(|c| Json::Array(c.to_vec())).collect()))
 }

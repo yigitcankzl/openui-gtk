@@ -11,13 +11,14 @@ the platform, easy to pick up)**. Every number below is in `artifacts/evidence-m
 | 59/59 L1 conformance fixtures (pinned upstream `spec/fixtures/1.0`) | `artifacts/test-results/conformance-l1.json` | `cargo test -p openui-gtk-tests --test conformance --locked` |
 | 12/12 L2 interaction cases on the runtime API | `conformance-l2-runtime-only.json` | same |
 | 12/12 L2 cases through real GTK widgets (+ negative control) | `conformance-l2-native.json` | `dbus-run-session -- xvfb-run -a cargo test -p openui-gtk-tests --test gtk_l2_native --locked` |
-| 46 full / 4 partial / 2 missing of 52 components; 199/10/5 of 214 props | `artifacts/coverage.json`, `docs/COVERAGE.md` | `cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check` |
-| 59/59 library functions (45 full, 14 partial), 4,896 of 4,903 upstream goldens | `functions-goldens.json` | `cargo test -p openui-gtk --test functions_golden --locked` |
+| 48 full / 2 partial / 2 missing of 52 components; 206/3/5 of 214 props | `artifacts/coverage.json`, `docs/COVERAGE.md` | `cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check` |
+| 59/59 library functions (56 full, 3 partial), 6,986 of 6,989 upstream goldens equal (3 lone-surrogate cases skipped, 0 differ); 14/14 language built-ins, 1,172 of 1,172 upstream goldens | `functions-goldens.json`, `builtin-goldens.json` | `cargo test -p openui-gtk --test functions_golden --locked` |
 | 0 new mismatches over 7,474 states vs upstream lang-core 1.3.0 | `differential-upstream.json` | `cargo test -p openui-gtk-tests --test differential --locked` |
 | Every component renders in light and dark | `artifacts/screenshots/gallery/`, `data/`, `forms/` | `xvfb-run -a cargo run -p openui-gtk-demo -- --screenshots /tmp/gallery` |
 
-Not covered, stated in the ledger: `YouTube`, `HtmlView` (need a web view), the 14 language
-built-ins have no per-function tests yet, `Math` is a TeX subset.
+Not covered, stated in the ledger: `YouTube`, `HtmlView` (need a web view), `Math` is a native
+TeX layout (754 of KaTeX's 925 commands), `Image` loads web URLs only through a host fetcher,
+`@Slice`/`@Pad`/`@Split` cannot return a lone UTF-16 surrogate.
 
 ## Streaming quality
 

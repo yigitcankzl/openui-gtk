@@ -240,13 +240,41 @@ pub fn loose_eq(a: &Value, b: &Value) -> bool {
     }
 }
 
-/// `Math.round`: halves toward +∞.
+/// `Math.round`: halves toward +∞; a result of zero from a negative input is -0
+/// (`Math.round(-0.4)` is -0).
 pub fn round(x: f64) -> f64 {
     if !x.is_finite() || x == 0.0 {
         return x;
     }
     let floor = x.floor();
-    if x - floor >= 0.5 { floor + 1.0 } else { floor }
+    let r = if x - floor >= 0.5 { floor + 1.0 } else { floor };
+    if r == 0.0 && x < 0.0 { -0.0 } else { r }
+}
+
+/// `Math.min(x, y)`: NaN wins, and -0 is below +0.
+pub fn min(x: f64, y: f64) -> f64 {
+    if x.is_nan() || y.is_nan() {
+        f64::NAN
+    } else if x == y {
+        if x.is_sign_negative() { x } else { y }
+    } else if y < x {
+        y
+    } else {
+        x
+    }
+}
+
+/// `Math.max(x, y)`: NaN wins, and +0 is above -0.
+pub fn max(x: f64, y: f64) -> f64 {
+    if x.is_nan() || y.is_nan() {
+        f64::NAN
+    } else if x == y {
+        if x.is_sign_negative() { y } else { x }
+    } else if y > x {
+        y
+    } else {
+        x
+    }
 }
 
 /// A string's `.length`: UTF-16 code units.
@@ -308,5 +336,10 @@ mod tests {
         assert_eq!(round(0.49999999999999994), 0.0);
         assert_eq!(round(-2.5), -2.0);
         assert_eq!(round(2.5), 3.0);
+        assert!(round(-0.4).is_sign_negative() && round(-0.5) == 0.0 && round(-0.5).is_sign_negative());
+        assert!(round(0.4).is_sign_positive());
+        assert!(min(0.0, -0.0).is_sign_negative() && min(-0.0, 0.0).is_sign_negative());
+        assert!(max(-0.0, 0.0).is_sign_positive() && max(0.0, -0.0).is_sign_positive());
+        assert!(min(1.0, f64::NAN).is_nan() && max(f64::NAN, 1.0).is_nan());
     }
 }

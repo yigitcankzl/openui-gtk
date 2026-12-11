@@ -21,6 +21,10 @@ pub(super) fn mix_color(_: &FunctionEnv, a: &Args) -> Res {
     let (from, to, t) = (text(a, "from")?, text(a, "to")?, num(a, "t")?);
     let (x, y) = (channels(from)?, channels(to)?);
     let k = t.clamp(0.0, 1.0);
+    if k.is_nan() {
+        // Math.round(NaN).toString(16) is "NaN" for every channel.
+        return Ok(s("#NaNNaNNaN"));
+    }
     let hex: String = (0..3).map(|i| format!("{:02x}", js::round(x[i] + (y[i] - x[i]) * k) as u8)).collect();
     Ok(s(format!("#{hex}")))
 }

@@ -156,197 +156,23 @@ fn local_to_instant(env: &FunctionEnv, wall: i64) -> i64 {
     candidates.into_iter().min().unwrap_or(wall - before)
 }
 
-/// What `new Date(text)` reads as ISO 8601 (date, date-time, optional zone, extended years),
-/// plus the space-separated and unpadded forms V8 also takes.
+/// `new Date(text)`: V8's date parser ([`super::v8_date`]), then `MakeDay`/`MakeTime`, local
+/// time to UTC when the text names no zone, and `TimeClip`.
 fn parse_js_date(env: &FunctionEnv, text: &str) -> Option<i64> {
-    parse_iso(env, text).or_else(|| parse_legacy(env, text))
-}
-
-fn parse_iso(env: &FunctionEnv, text: &str) -> Option<i64> {
-    let b = text.as_bytes();
-    // year
-    let mut i;
-    let year = if matches!(b.first(), Some(b'+' | b'-')) {
-        let neg = b[0] == b'-';
-        let digits = text.get(1..7)?;
-        let y = ascii_num(digits)?;
-        if neg && y == 0 {
-            return None;
-        }
-        i = 7;
-        if neg { -y } else { y }
-    } else {
-        i = 4;
-        ascii_num(text.get(0..4)?)?
+    let f = super::v8_date::parse(text)?;
+    let days = i128::from(days_from_civil(f.year, f.month0 + 1, 1)) + i128::from(f.day - 1);
+    let wall = days * i128::from(DAY)
+        + i128::from(f.hour) * 3_600_000
+        + i128::from(f.minute) * 60_000
+        + i128::from(f.second) * 1000
+        + i128::from(f.millisecond);
+    let ms = match f.utc_offset_secs {
+        // `DateCache::kMaxTimeBeforeUTCInMs`: the range plus ten days before the zone applies.
+        None if wall.abs() > MAX_TIME + 10 * i128::from(DAY) => return None,
+        None => i128::from(local_to_instant(env, wall as i64)),
+        Some(offset) => wall - i128::from(offset) * 1000,
     };
-    let (mut month, mut day, mut lenient) = (1, 1, false);
-    let mut has_day = false;
-    let mut has_month = false;
-    let part = |from: usize| -> Option<(i64, usize)> {
-        let rest = &text[from..];
-        let len = rest.bytes().take_while(u8::is_ascii_digit).count().min(2);
-        (len > 0).then(|| rest[..len].parse().ok().map(|v| (v, from + len))).flatten()
-    };
-    if b.get(i) == Some(&b'-') {
-        let (m, next) = part(i + 1)?;
-        lenient |= next - (i + 1) != 2;
-        month = m;
-        has_month = true;
-        i = next;
-        if b.get(i) == Some(&b'-') {
-            let (d, next) = part(i + 1)?;
-            lenient |= next - (i + 1) != 2;
-            day = d;
-            has_day = true;
-            i = next;
-        }
-    }
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
-        return None;
-    }
-    if i == b.len() {
-        // A date alone is UTC; unpadded forms ("2026-1-9") are local time.
-        let ms = make_ms(year, month - 1, day, 0, 0, 0, 0)?;
-        return Some(if lenient { local_to_instant(env, ms) } else { ms });
-    }
-    if !(has_month && has_day) || !matches!(b[i], b'T' | b't' | b' ') {
-        return None;
-    }
-    // time: HH:mm[:ss[.fff]]
-    let t = &text[i + 1..];
-    let tb = t.as_bytes();
-    if tb.len() < 5 || tb[2] != b':' {
-        return None;
-    }
-    let (hour, minute) = (ascii_num(&t[0..2])?, ascii_num(&t[3..5])?);
-    let mut j = 5;
-    let (mut sec, mut milli) = (0, 0);
-    if tb.get(j) == Some(&b':') {
-        sec = ascii_num(t.get(j + 1..j + 3)?)?;
-        j += 3;
-        if tb.get(j) == Some(&b'.') {
-            let frac: String = t[j + 1..].chars().take_while(char::is_ascii_digit).collect();
-            if frac.is_empty() {
-                return None;
-            }
-            milli = ascii_num(&format!("{:0<3}", &frac[..frac.len().min(3)]))?;
-            j += 1 + frac.len();
-        }
-    }
-    if hour > 24 || minute > 59 || sec > 59 || (hour == 24 && (minute > 0 || sec > 0 || milli > 0)) {
-        return None;
-    }
-    let wall = make_ms(year, month - 1, day, hour, minute, sec, milli)?;
-    let zone = &t[j..];
-    let ms = match zone {
-        "" => local_to_instant(env, wall),
-        "Z" | "z" => wall,
-        z if z.len() == 6 || z.len() == 5 => {
-            let sign = match z.as_bytes()[0] {
-                b'+' => 1,
-                b'-' => -1,
-                _ => return None,
-            };
-            let (hh, mm) = if z.len() == 6 {
-                if z.as_bytes()[3] != b':' {
-                    return None;
-                }
-                (ascii_num(&z[1..3])?, ascii_num(&z[4..6])?)
-            } else {
-                (ascii_num(&z[1..3])?, ascii_num(&z[3..5])?)
-            };
-            if hh > 23 || mm > 59 {
-                return None;
-            }
-            wall - sign * (hh * 60 + mm) * 60_000
-        }
-        _ => return None,
-    };
-    (i128::from(ms).abs() <= MAX_TIME).then_some(ms)
-}
-
-/// A subset of V8's legacy date parser: month names ("Oct 9, 2026", "9 October 2026",
-/// "Fri, Oct 9, 2026 9:30 PM"), "M/D/YYYY" and "YYYY/M/D", with an optional time (24-hour or with
-/// AM/PM) and an optional GMT/UTC/Z zone; local time otherwise. Anything else is not supported.
-fn parse_legacy(env: &FunctionEnv, text: &str) -> Option<i64> {
-    let (mut year, mut month, mut day): (Option<i64>, Option<i64>, Option<i64>) = (None, None, None);
-    let mut time: Option<(i64, i64, i64, i64)> = None;
-    let mut meridiem: Option<bool> = None; // true = PM
-    let mut utc = false;
-    let mut numbers: Vec<i64> = Vec::new();
-    for raw in text.split(|c: char| c.is_whitespace() || c == ',') {
-        let tok = raw.trim_matches(|c| c == '.');
-        if tok.is_empty() {
-            continue;
-        }
-        let lower = tok.to_ascii_lowercase();
-        if tok.contains('/') {
-            let parts: Vec<&str> = tok.split('/').collect();
-            let nums: Option<Vec<i64>> = parts.iter().map(|p| ascii_num(p)).collect();
-            match (nums?.as_slice(), parts.first().map(|p| p.len())) {
-                ([a, b, c], Some(4)) => (year, month, day) = (Some(*a), Some(*b), Some(*c)),
-                ([a, b, c], _) => (month, day, year) = (Some(*a), Some(*b), Some(*c)),
-                _ => return None,
-            }
-        } else if tok.contains(':') {
-            let (clock, frac) = tok.split_once('.').unwrap_or((tok, ""));
-            let parts: Vec<&str> = clock.split(':').collect();
-            if parts.len() < 2 || parts.len() > 3 {
-                return None;
-            }
-            let h = ascii_num(parts[0])?;
-            let m = ascii_num(parts[1])?;
-            let sec = parts.get(2).map_or(Some(0), |p| ascii_num(p))?;
-            let milli = if frac.is_empty() { 0 } else { ascii_num(&format!("{:0<3}", &frac[..frac.len().min(3)]))? };
-            time = Some((h, m, sec, milli));
-        } else if lower == "am" || lower == "pm" {
-            meridiem = Some(lower == "pm");
-        } else if matches!(lower.as_str(), "gmt" | "utc" | "ut" | "z") {
-            utc = true;
-        } else if let Some(n) = ascii_num(tok) {
-            numbers.push(n);
-        } else if tok.len() >= 3 && tok.bytes().all(|b| b.is_ascii_alphabetic()) {
-            if let Some(i) = MONTHS.iter().position(|m| m.to_ascii_lowercase().starts_with(&lower)) {
-                month = Some(i as i64 + 1);
-            } else if !WEEKDAYS.iter().any(|w| w.to_ascii_lowercase().starts_with(&lower)) {
-                return None;
-            }
-        } else {
-            return None;
-        }
-    }
-    // Loose numbers: with a month name, the first is the day and a later one the year.
-    for num in numbers {
-        match (day, year) {
-            (None, _) if num <= 31 && year.is_none() || (day.is_none() && num <= 31 && month.is_some()) => {
-                day = Some(num)
-            }
-            (_, None) => year = Some(num),
-            _ => return None,
-        }
-    }
-    let (mut y, mo, d) = (year?, month?, day?);
-    if (0..50).contains(&y) {
-        y += 2000;
-    } else if (50..100).contains(&y) {
-        y += 1900;
-    }
-    if !(1..=12).contains(&mo) || !(1..=31).contains(&d) {
-        return None;
-    }
-    let (mut h, mi, sec, milli) = time.unwrap_or((0, 0, 0, 0));
-    if let Some(pm) = meridiem {
-        if !(1..=12).contains(&h) {
-            return None;
-        }
-        h = h % 12 + if pm { 12 } else { 0 };
-    }
-    if h > 24 || mi > 59 || sec > 59 {
-        return None;
-    }
-    let wall = make_ms(y, mo - 1, d, h, mi, sec, milli)?;
-    let ms = if utc { wall } else { local_to_instant(env, wall) };
-    (i128::from(ms).abs() <= MAX_TIME).then_some(ms)
+    (ms.abs() <= MAX_TIME).then_some(ms as i64)
 }
 
 pub(super) fn parse_date(env: &FunctionEnv, value: &Json) -> Result<Parsed, String> {
@@ -459,7 +285,7 @@ pub(super) fn add_days(env: &FunctionEnv, a: &Args) -> Res {
 pub(super) fn add_months(env: &FunctionEnv, a: &Args) -> Res {
     let (value, months) = (date_arg(a, "date")?, num(a, "months")?.trunc());
     let (y, m, d) = ymd(parse_date(env, value)?.day()?);
-    if months.abs() > 1e12 {
+    if months.is_nan() || months.abs() > 1e12 {
         return Err(INVALID_TIME.into());
     }
     let target = m + months as i64;

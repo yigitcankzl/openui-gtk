@@ -76,6 +76,27 @@ pub fn image_info(widget: &gtk::Widget) -> Option<(String, Option<(i32, i32)>, f
     super::image::info(widget).map(|(p, s, r)| (format!("{p:?}"), s, r))
 }
 
+/// Image: the shimmer's frame time (`Some` while it animates) and the brightness (0-255) along
+/// the middle row of a `w` x `h` paint, left to right.
+pub fn image_shimmer(widget: &gtk::Widget, w: i32, h: i32) -> Option<(Option<i64>, Vec<u8>)> {
+    use gtk::prelude::*;
+    let area = widget.downcast_ref::<DataArea>()?;
+    let st = DataArea::state_of::<super::image::ImageState>(widget)?;
+    let mut surface = gtk::cairo::ImageSurface::create(gtk::cairo::Format::ARgb32, w, h).ok()?;
+    {
+        let cr = gtk::cairo::Context::new(&surface).ok()?;
+        cr.set_source_rgb(0.5, 0.5, 0.5);
+        let _ = cr.paint();
+        super::image::paint(area, &cr, w as f64, h as f64, &st);
+    }
+    let stride = surface.stride() as usize;
+    let data = surface.data().ok()?;
+    let row = &data[stride * (h as usize / 2)..];
+    let bright =
+        (0..w as usize).map(|x| ((row[x * 4] as u16 + row[x * 4 + 1] as u16 + row[x * 4 + 2] as u16) / 3) as u8);
+    Some((st.shimmer_at.get(), bright.collect()))
+}
+
 /// Flashcard: (showing the back, front word, back word, hint).
 pub fn flashcard_info(widget: &gtk::Widget) -> Option<(bool, String, String, String)> {
     super::play::flashcard_info(widget)

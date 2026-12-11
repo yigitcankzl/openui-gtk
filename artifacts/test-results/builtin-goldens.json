@@ -1,0 +1,73 @@
+{
+  "suite": "builtin-goldens",
+  "upstream": {
+    "repo": "https://github.com/thesysdev/openui",
+    "commit": "1d57534909714a1006ad5614444a6bfb3532dc1d",
+    "node": "v24.22.2",
+    "icu": "78.3"
+  },
+  "total": 1172,
+  "passed": 1172,
+  "failed": 0,
+  "known_deviations": [],
+  "skipped_lone_surrogate": [],
+  "per_function": {
+    "Abs": {
+      "cases": 54,
+      "passed": 54
+    },
+    "Avg": {
+      "cases": 64,
+      "passed": 64
+    },
+    "Ceil": {
+      "cases": 56,
+      "passed": 56
+    },
+    "Count": {
+      "cases": 14,
+      "passed": 14
+    },
+    "Each": {
+      "cases": 53,
+      "passed": 53
+    },
+    "Filter": {
+      "cases": 278,
+      "passed": 278
+    },
+    "First": {
+      "cases": 16,
+      "passed": 16
+    },
+    "Floor": {
+      "cases": 47,
+      "passed": 47
+    },
+    "Last": {
+      "cases": 16,
+      "passed": 16
+    },
+    "Max": {
+      "cases": 71,
+      "passed": 71
+    },
+    "Min": {
+      "cases": 78,
+      "passed": 78
+    },
+    "Round": {
+      "cases": 94,
+      "passed": 94
+    },
+    "Sort": {
+      "cases": 257,
+      "passed": 257
+    },
+    "Sum": {
+      "cases": 74,
+      "passed": 74
+    }
+  },
+  "failures": []
+}

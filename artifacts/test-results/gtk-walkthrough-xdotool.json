@@ -1,6 +1,6 @@
 {
   "suite": "gtk-walkthrough-xdotool",
-  "display": ":102",
+  "display": ":99",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
   "passed": 12,

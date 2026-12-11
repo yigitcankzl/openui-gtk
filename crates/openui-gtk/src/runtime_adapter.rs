@@ -24,7 +24,8 @@ pub(crate) fn function_table(functions: Arc<HashMap<String, FunctionImpl>>) -> o
         Some(f) => {
             let json: serde_json::Map<String, serde_json::Value> =
                 args.iter().map(|(k, v)| (k.clone(), crate::functions::value_to_json(v))).collect();
-            f(&json).map(|v| Value::from_json(&v))
+            // Non-finite numbers from the built-in functions come back as numbers.
+            f(&json).map(|v| crate::functions::json_to_value(&v))
         }
         None => Err(format!("no implementation of @{name}")),
     })

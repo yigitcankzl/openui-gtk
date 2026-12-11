@@ -111,39 +111,7 @@ impl FlexFactory {
     fn apply_box(&self, w: &OpenUiLayout, node: &RenderNode) {
         toggle_class(w, "openui-row", node.str_prop("direction") == Some("row"));
         w.set_padding(space(node, "padding").map_or(Padding::None, Padding::Px));
-        // Background: a token class, or a generated class from the parsed color; text on a raw
-        // color switches to dark or light ink so it stays readable.
-        let (bg, on) = match color(node.str_prop("background"), BG_TOKENS) {
-            Some(ColorValue::Token(t)) => (Some(format!("openui-bg-{t}")), None),
-            Some(ColorValue::Raw(c)) => (
-                Some(raw_class(RawRule::Bg(c))),
-                Some(if style::is_light(&c) { "openui-on-light" } else { "openui-on-dark" }),
-            ),
-            None => (None, None),
-        };
-        // Both groups share the "openui-bg-"/"openui-raw-bg-" prefixes; clear both, then set.
-        set_class_group(w, "openui-bg-", None);
-        set_class_group(w, "openui-raw-bg-", None);
-        if let Some(c) = &bg {
-            w.add_css_class(c);
-        }
-        set_class_group(w, "openui-on-", on);
-        let radius = match node.prop("radius") {
-            Some(PropValue::String(s)) if ["sm", "md", "lg", "xl", "full"].contains(&s.as_str()) => {
-                Some(format!("openui-radius-{s}"))
-            }
-            Some(PropValue::Number(n)) if n.is_finite() => Some(raw_class(RawRule::Radius(n.max(0.0).round() as u32))),
-            Some(PropValue::String(s)) => match length(Some(&PropValue::String(s.clone()))) {
-                Some(Length::Px(px)) => Some(raw_class(RawRule::Radius(px.round() as u32))),
-                _ => None,
-            },
-            _ => None,
-        };
-        set_class_group(w, "openui-radius-", None);
-        set_class_group(w, "openui-raw-radius-", None);
-        if let Some(c) = &radius {
-            w.add_css_class(c);
-        }
+        let radius = apply_background_and_radius(w.upcast_ref(), node);
         // "radius also clips the content".
         w.set_overflow(if radius.is_some() { gtk::Overflow::Hidden } else { gtk::Overflow::Visible });
         toggle_class(w, "openui-bordered", node.bool_prop("border") == Some(true));
@@ -656,4 +624,44 @@ impl ComponentFactory for PopoverFactory {
         content.extend(slot_widgets(children, "content"));
         sync_parented_children(st.content.upcast_ref(), &content);
     }
+}
+
+/// `background` (a color token, or a CSS color parsed and validated into a generated class,
+/// with readable ink on it) and `radius` (a token, a number of pixels or a CSS length) of a Box
+/// or a Pressable (upstream's shared `bg`/`onColor`/`radius` helpers). Returns the radius class.
+pub(crate) fn apply_background_and_radius(w: &gtk::Widget, node: &RenderNode) -> Option<String> {
+    // Background: a token class, or a generated class from the parsed color; text on a raw
+    // color switches to dark or light ink so it stays readable.
+    let (bg, on) = match color(node.str_prop("background"), BG_TOKENS) {
+        Some(ColorValue::Token(t)) => (Some(format!("openui-bg-{t}")), None),
+        Some(ColorValue::Raw(c)) => (
+            Some(raw_class(RawRule::Bg(c))),
+            Some(if style::is_light(&c) { "openui-on-light" } else { "openui-on-dark" }),
+        ),
+        None => (None, None),
+    };
+    // Both groups share the "openui-bg-"/"openui-raw-bg-" prefixes; clear both, then set.
+    set_class_group(w, "openui-bg-", None);
+    set_class_group(w, "openui-raw-bg-", None);
+    if let Some(c) = &bg {
+        w.add_css_class(c);
+    }
+    set_class_group(w, "openui-on-", on);
+    let radius = match node.prop("radius") {
+        Some(PropValue::String(s)) if ["sm", "md", "lg", "xl", "full"].contains(&s.as_str()) => {
+            Some(format!("openui-radius-{s}"))
+        }
+        Some(PropValue::Number(n)) if n.is_finite() => Some(raw_class(RawRule::Radius(n.max(0.0).round() as u32))),
+        Some(PropValue::String(s)) => match length(Some(&PropValue::String(s.clone()))) {
+            Some(Length::Px(px)) => Some(raw_class(RawRule::Radius(px.round() as u32))),
+            _ => None,
+        },
+        _ => None,
+    };
+    set_class_group(w, "openui-radius-", None);
+    set_class_group(w, "openui-raw-radius-", None);
+    if let Some(c) = &radius {
+        w.add_css_class(c);
+    }
+    radius
 }

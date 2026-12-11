@@ -9,7 +9,7 @@
 use gtk::prelude::*;
 
 use super::{css, field};
-use crate::bindings::{self, Choice, choice_value, choices};
+use crate::bindings::{self, Choice, FORM_PROP, choice_value, choices};
 use crate::node::{PropValue, RenderNode};
 use crate::registry::{ComponentFactory, NodeContext, UpdateOutcome};
 
@@ -395,14 +395,17 @@ impl ComponentFactory for RadioGroupFactory {
 pub(super) struct CheckboxFactory;
 
 impl CheckboxFactory {
-    fn parts(root: &gtk::Widget) -> Option<(gtk::CheckButton, gtk::Label)> {
+    /// The check, its label, and the required star after the label.
+    fn parts(root: &gtk::Widget) -> Option<(gtk::CheckButton, gtk::Label, gtk::Label)> {
         let check = field::control(root)?.downcast::<gtk::CheckButton>().ok()?;
-        let label = check.child()?.downcast::<gtk::Label>().ok()?;
-        Some((check, label))
+        let row = check.child()?;
+        let label = row.first_child()?.downcast::<gtk::Label>().ok()?;
+        let star = label.next_sibling()?.downcast::<gtk::Label>().ok()?;
+        Some((check, label, star))
     }
 
     fn apply(root: &gtk::Widget, node: &RenderNode) {
-        let Some((check, label)) = Self::parts(root) else { return };
+        let Some((check, label, star)) = Self::parts(root) else { return };
         let text = label_of(node).unwrap_or_default();
         if label.text() != text {
             label.set_text(&text);
@@ -414,6 +417,10 @@ impl CheckboxFactory {
         css::toggle_class(&label, "openui-strike", checked && node.bool_prop("lineThrough").unwrap_or(false));
         // The check's own label names it; the frame shows only the required marker and error.
         field::apply(root, node, None, check.upcast_ref(), None);
+        // The star sits after the check's own label, like a field's after its label; the check
+        // reports `required` to assistive technology (field::apply), the star is visual only.
+        // Upstream sets only aria-required here; the star keeps forms consistent.
+        star.set_visible(node.prop(FORM_PROP).is_some() && bindings::is_required(node) && !text.is_empty());
         check.update_relation(&[gtk::accessible::Relation::LabelledBy(&[label.upcast_ref()])]);
     }
 }
@@ -425,7 +432,15 @@ impl ComponentFactory for CheckboxFactory {
         label.set_use_markup(false);
         label.set_xalign(0.0);
         label.set_wrap(true);
-        check.set_child(Some(&label));
+        let star: gtk::Label = crate::widgets::decorative();
+        star.set_text("*");
+        star.add_css_class("openui-required");
+        star.set_valign(gtk::Align::Start);
+        star.set_visible(false);
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 3);
+        row.append(&label);
+        row.append(&star);
+        check.set_child(Some(&row));
         let root: gtk::Widget = field::new(&check).upcast();
         root.add_css_class("openui-checkbox");
         Self::apply(&root, node);

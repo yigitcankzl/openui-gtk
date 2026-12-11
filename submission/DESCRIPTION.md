@@ -31,10 +31,10 @@ applies backpressure. A 10,153-run seeded fuzz checks every intermediate render 
 one-shot parse of the same prefix: 0 failures.
 
 **Spec coverage.** Pinned to thesysdev/openui `1d57534`: 59/59 L1 conformance fixtures, the 12
-L2 interaction cases both on the runtime API and through real GTK widgets, 46 of 52 components
-full (4 partial, 2 web-only components deliberately not rendered), 199 of 214 props full, all 59
-library functions in pure Rust checked against 4,903 goldens generated from the upstream
-TypeScript, and a differential test against upstream lang-core over 7,474 states with 0 new
+L2 interaction cases both on the runtime API and through real GTK widgets, 48 of 52 components
+full (2 partial, 2 web-only components deliberately not rendered), 206 of 214 props full, all 59
+library functions in pure Rust and the 14 language built-ins checked against 8,161 goldens
+generated from the upstream TypeScript (0 differ), and a differential test against upstream lang-core over 7,474 states with 0 new
 mismatches. The coverage ledger lists every entry with the tests behind it, including what is
 partial or missing and why.
 
