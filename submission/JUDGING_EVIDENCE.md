@@ -36,7 +36,8 @@ built-ins have no per-function tests yet, `Math` is a TeX subset.
 | AT-SPI roles, names, states, relations, Tab order, RTL, contrast | `gtk-a11y.json` (29 checks), `docs/ACCESSIBILITY.md` |
 | 34-line host | `examples/hello/src/main.rs` |
 | Custom components and host callbacks | `examples/custom-component`, `custom-component-gtk.json` |
-| Real tools, policies, confirmation | `examples/inventory`, `inventory-gtk.json`, `gtk-security.json` |
+| Three data hosts on the same API: inventory, issue triage, `/proc` | `examples/inventory`, `examples/triage`, `examples/system`; `inventory-gtk.json`, `triage-gtk.json`, `system-gtk.json` |
+| Tool policies and destructive confirmation (`ToolOptions::destructive()` + `set_confirm_handler`) | `gtk-security.json`, `triage-gtk.json` (close refused without a handler, denied, approved) |
 | A throwaway crate outside the workspace builds and runs against the SDK | `scripts/clean-host-smoke.sh` (in test-all) |
 | fmt, clippy `-D warnings`, rustdoc, license audit (0 problems), secret scan | `./scripts/test-all.sh` |
 | Installable | `packaging/INSTALL.md`, `./scripts/package.sh` (source + Linux x86_64 binaries + SHA256SUMS) |

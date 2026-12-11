@@ -6,7 +6,7 @@
 #
 # Output (dist/ is not committed):
 #   openui-gtk-<v>-src.tar.gz             git archive of HEAD (the exact committed sources)
-#   openui-gtk-<v>-linux-x86_64.tar.gz    release binaries: Workbench + the four example hosts,
+#   openui-gtk-<v>-linux-x86_64.tar.gz    release binaries: Workbench + the five example hosts,
 #                                          the authored recordings, launchers, licenses, INSTALL.md
 #   openui-gtk-<v>-linux-x86_64/          the same tree, unpacked
 #   INSTALL.md, SHA256SUMS, BUILD-INFO.json
@@ -46,7 +46,7 @@ built_from=""
 if [ -f "$dist/BUILD-INFO.json" ]; then
   built_from="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$dist/BUILD-INFO.json")"
 fi
-bins=(openui-gtk-demo hello inventory system custom-component)
+bins=(openui-gtk-demo hello inventory system custom-component triage)
 reuse=""
 if [ -z "${FORCE_BUILD:-}" ] && [ -n "$built_from" ] && [ -x "$pkg/bin/openui-gtk-demo" ] \
   && git cat-file -e "$built_from^{commit}" 2>/dev/null \
@@ -57,7 +57,7 @@ fi
 if [ -z "$reuse" ]; then
   echo "==> cargo build --release (jobs $CARGO_BUILD_JOBS)"
   start=$(date +%s)
-  nice -n 10 cargo build --release --locked -p openui-gtk-demo -p hello -p inventory -p system -p custom-component --bins
+  nice -n 10 cargo build --release --locked -p openui-gtk-demo -p hello -p inventory -p system -p custom-component -p triage --bins
   build_s=$(( $(date +%s) - start ))
   rm -rf "$pkg"
   mkdir -p "$pkg/bin" "$pkg/share/openui-gtk"
@@ -79,7 +79,7 @@ json.dump({
     "rustc": rustc,
     "built_against": {"gtk4": gtk, "libadwaita-1": adw},
     "build_seconds": int(secs),
-    "binaries": ["openui-gtk-demo", "hello", "inventory", "system", "custom-component"],
+    "binaries": ["openui-gtk-demo", "hello", "inventory", "system", "custom-component", "triage"],
     "dynamic_libraries_needed": needed.split(),
 }, open(out, "w"), indent=2)
 open(out, "a").write("\n")

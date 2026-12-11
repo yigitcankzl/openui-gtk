@@ -9,7 +9,8 @@ Each OpenUI component maps to a GTK widget or a small custom widget on GTK primi
 height-for-width `measure`/`size_allocate` (flex, wrap, responsive grid). Charts, SVG shapes,
 math and images are drawn with Cairo and Pango. The result inherits GTK's keyboard handling,
 input methods, AT-SPI accessibility, theming and RTL. The SDK is a library: any existing GTK4
-app embeds one `OpenUiView` widget (`examples/hello` is 34 lines).
+app embeds one `OpenUiView` widget (`examples/hello` is 34 lines); three example hosts
+(inventory, issue triage, `/proc`) use the same public API with their own tools.
 
 ## 2. Identity-preserving streaming
 

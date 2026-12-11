@@ -115,17 +115,17 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T6.8 | Live SSE transport (mock server tests; real calls only if authorized) | passed against local mock servers (`transport_live`, Workbench live check); no real model call made |
 | T6.9 | Multi-model evaluation (only with authorization) | pending |
 
-## M7 — release candidate (Phase 7)
+## M7 — release candidate (Phase 7, branch `feat/release`)
 
-| # | Task | Status |
-| --- | --- | --- |
-| T7.1 | README with real GIF, quickstart, example, versions, evidence, limitations | pending |
-| T7.2 | Docs set: ARCHITECTURE, API, QUICKSTART, COVERAGE, BENCH, SECURITY, ACCESSIBILITY, EVALS, LIMITATIONS, DECISIONS, UPSTREAM, THIRD_PARTY_NOTICES, CHANGELOG, CONTRIBUTING, RELEASING | partial (API, DECISIONS, UPSTREAM, THIRD_PARTY_NOTICES) |
-| T7.3 | Linux release package / source archive / crate dry-run, checksums | pending |
-| T7.4 | Demo video automation (60-90 s, captions, honest live/replay labels) | pending |
-| T7.5 | `submission/` drafts | pending |
-| T7.6 | `artifacts/evidence-manifest.json` | pending |
-| T7.7 | Final release review (diff check, secret scan, license audit, clean build, full tests) | pending |
+| # | Task | Status | Evidence / note |
+| --- | --- | --- | --- |
+| T7.1 | README with real GIF, quickstart, example, versions, evidence, limitations | passed | `README.md` (GIF cut from the real capture, the three quickstart commands run on this machine, `examples/hello` verbatim, numbers from `artifacts/evidence-manifest.json`) |
+| T7.2 | Docs set: ARCHITECTURE, API, QUICKSTART, COVERAGE, BENCH, SECURITY, ACCESSIBILITY, EVALS, LIMITATIONS, DECISIONS, UPSTREAM, THIRD_PARTY_NOTICES, CHANGELOG, CONTRIBUTING, RELEASING | passed | new: ARCHITECTURE, QUICKSTART, EVALS, CHANGELOG, CONTRIBUTING, RELEASING; refreshed: COVERAGE (summary + all 52 components), LIMITATIONS, API (additive 0.1.0 note), BENCH (RC re-run), THIRD_PARTY_NOTICES (demo media) |
+| T7.3 | Linux release package / source archive / crate dry-run, checksums | passed (crates.io blocked) | `scripts/package.sh` → `dist/` (git-archive source tarball, stripped x86_64 binaries of the Workbench + 5 examples with launchers, INSTALL.md, BUILD-INFO.json, SHA256SUMS verified); packaged binaries smoke-run under Xvfb; Flatpak manifest written, **not built** (no flatpak-builder, needs network) |
+| T7.4 | Demo video automation (60-90 s, captions, honest live/replay labels) | passed | `scripts/capture-demo.sh` + `openui-gtk-demo --tour`: `artifacts/demo/openui-gtk-demo.mp4` (79 s, 1920x1080, no audio), GIF, 15 review frames looked at |
+| T7.5 | `submission/` drafts | passed | TITLE, DESCRIPTION, TECHNICAL_HIGHLIGHTS, JUDGING_EVIDENCE, SOCIAL_POST, VIDEO_SCRIPT, SUBMISSION_CHECKLIST; public URLs are TODO |
+| T7.6 | `artifacts/evidence-manifest.json` | passed | `scripts/evidence-manifest.py` (`--check`, `--card`) |
+| T7.7 | Final release review (diff check, secret scan, license audit, clean build, full tests) | passed | STATUS.md "Release Candidate" section |
 
 ## M8 — advanced quality loop
 

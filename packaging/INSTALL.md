@@ -33,10 +33,12 @@ cd openui-gtk-0.1.0-linux-x86_64
 ./bin/inventory                 # standalone SQLite inventory host
 ./bin/system                    # read-only /proc system inspector
 ./bin/custom-component          # host-defined components and a host callback
+./bin/triage                    # SQLite issue tracker host (destructive close needs confirmation)
 ```
 
-The inventory demos write their synthetic database to
-`$XDG_DATA_HOME/openui-gtk/inventory-demo.sqlite` (`--db FILE` for another file). Live mode in
+The inventory and triage demos write synthetic databases to
+`$XDG_DATA_HOME/openui-gtk/inventory-demo.sqlite` and `triage-demo.sqlite` (`--db FILE` for
+another file). Live mode in
 the Workbench stays off unless `OPENUI_MODEL`, `OPENAI_BASE_URL` and `OPENAI_API_KEY` are set
 (any OpenAI-compatible endpoint; see docs/EVALS.md).
 

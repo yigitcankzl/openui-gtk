@@ -67,6 +67,7 @@ recording format, OpenAI-compatible SSE client on a worker thread).
 | `examples/hello` | 34-line minimum host |
 | `examples/inventory` | SQLite host: read tools (queries) and write tools (mutations) |
 | `examples/system` | read-only `/proc` host |
+| `examples/triage` | SQLite issue tracker host: queries-only reads, mutations-only writes, a destructive `close_issue` behind `set_confirm_handler` |
 | `examples/custom-component` | host-defined components and a host callback |
 | `benches` | parser and GTK replay benchmarks (`scripts/bench.sh`) |
 | `specs/`, `tests/fixtures/upstream/` | pinned upstream spec, LibrarySpec and conformance fixtures (hashes in `UPSTREAM.md`) |

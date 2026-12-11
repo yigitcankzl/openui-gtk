@@ -45,9 +45,11 @@ screenshot modes in "More" below).
 5. Switch the theme (sun icon), resize the window, press Tab; open **Tree** and select a node
    to outline its widget and highlight its source statement; **Metrics** shows created /
    updated / reused widgets and chunk → widget latency.
-6. **Gallery** tab: the layout and text components with every declared prop.
-7. Menu → **Reset demo database** restores the seed data
-   (`$XDG_DATA_HOME/openui-gtk/inventory-demo.sqlite`).
+6. The *Triage* recordings replay an issue tracker host on its own SQLite file (closing an
+   issue asks for confirmation first).
+7. **Gallery** tab: the layout and text components with every declared prop.
+8. Menu → **Reset demo database** restores the seed data of both demo databases
+   (`$XDG_DATA_HOME/openui-gtk/inventory-demo.sqlite`, `triage-demo.sqlite`).
 
 ## 4. Embed it in your own GTK app
 
@@ -80,8 +82,9 @@ window.set_child(Some(&view.widget()));                        // one stable roo
 Next steps:
 - Your own components: `examples/custom-component` (a `ComponentFactory` for `StatusPill` and
   `ResourceMeter`, a host callback, the library spec extended with them).
-- Real tools with policies: `examples/inventory` (queries-only and mutations-only tools, JSON
-  schema, a destructive tool behind a confirmation dialog).
+- Real tools with policies: `examples/inventory` and `examples/triage` (queries-only and
+  mutations-only tools, JSON schema, destructive tools declared with
+  `ToolOptions::default().destructive()` and confirmed through `view.set_confirm_handler`).
 - Events: `view.on_event(...)` receives `continue_conversation`, `open_url` and library action
   events, and `RenderStats` after each render.
 - Limits and security options: `docs/SECURITY.md`; the full API: `docs/API.md` and
@@ -104,6 +107,7 @@ the environment only, never logged and never written into a saved recording.
 cargo run --locked -p inventory                     # standalone inventory host
 cargo run --locked -p system                        # read-only /proc inspector
 cargo run --locked -p custom-component              # host components + callback
+cargo run --locked -p triage                        # SQLite issue tracker (third host)
 ./scripts/fuzz.sh                                   # 10,153-run stream fuzz
 ./scripts/bench.sh                                  # release benchmarks (docs/BENCH.md)
 ./scripts/package.sh                                # dist/: source + binary tarballs, checksums

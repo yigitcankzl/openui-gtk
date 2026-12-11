@@ -43,7 +43,8 @@ not model output) through the same push path as live mode, the source as it stre
 generated surface, and an inspector with each node's GType, key, source statement, state,
 tool calls with timings and render metrics. A local SQLite inventory shows Query and Mutation
 doing real work: restock an item and the list, the summary, the dashboard table and the chart
-all read the new stock.
+all read the new stock. A second host, a SQLite issue tracker, uses the same SDK API with its
+own tools, and closing an issue asks the person first.
 
 **Honest status.** No live model was called for this entry (no budget for API calls); the
 OpenAI-compatible SSE transport is tested against local mock servers, and every demo is an

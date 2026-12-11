@@ -24,7 +24,9 @@ First release candidate. Local only: not published to crates.io, no remote relea
   14 partial with documented edge cases); built-in actions `@Set`, `@Reset`, `@Run`,
   `@ToAssistant`, `@OpenUrl`; `Query`, `Mutation`, `Action`.
 - **Tools**: allowlisted host tools with timeouts, concurrency limits, a JSON Schema subset,
-  per-kind allowlists, cancellation, stale-reply filtering and destructive-tool confirmation.
+  per-kind allowlists, cancellation, stale-reply filtering and one confirmation API for
+  destructive tools (`ToolOptions::destructive()` + `OpenUiView::set_confirm_handler`, deny by
+  default; the earlier `with_confirmation` wrapper was removed before release, D-022).
 - **Hardening**: limits (source bytes, statements, nesting, evaluation steps, nodes, depth,
   list items, image bytes/pixels, concurrent fetches, tool calls), URL policy, markup and CSS
   injection tests, secret redaction, AT-SPI accessibility checks, high contrast themes.
@@ -36,7 +38,8 @@ First release candidate. Local only: not published to crates.io, no remote relea
   tabs, source stream view, inspector (tree, state, effects, metrics, problems), themes,
   speed control, demo database reset; `--tour` for the scripted demo video.
 - **Examples**: `hello` (34 lines), `inventory` (SQLite read/write tools), `system` (read-only
-  `/proc`), `custom-component` (host components and callbacks).
+  `/proc`), `triage` (SQLite issue tracker, the third data host), `custom-component` (host
+  components and callbacks). Nine authored recordings replay them in the Workbench.
 - **Evidence**: conformance runners (L1 59/59, L2 12/12 runtime and native), differential test
   against upstream lang-core, 4,903 function goldens, 10,153-run stream fuzz, GTK suites under
   Xvfb, benchmarks, coverage ledger, `scripts/evidence-manifest.py`.
