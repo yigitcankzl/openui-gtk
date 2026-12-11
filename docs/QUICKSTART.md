@@ -101,6 +101,60 @@ Any OpenAI-compatible chat completions endpoint with SSE streaming works in prin
 transport was tested only against local mock servers (docs/EVALS.md). The key is read from
 the environment only, never logged and never written into a saved recording.
 
+## 6. Export and use
+
+Take a screen out of the Workbench and use it on its own.
+
+1. Replay a recording (or generate one live) until it has rendered. The header bar's
+   **Export** menu is disabled while nothing is rendered or a stream is still running.
+2. **Save program (.oui)…** writes the program as a `.oui` file: plain OpenUI Lang, optionally
+   preceded by `#` comment lines (format `# openui-gtk program v1`, then `title`,
+   `generated-by`, `source` (recording id and whether it is an authored fixture or live model
+   output), `date`, `tools`). OpenUI Lang ignores `#` comments, so the file is a valid program
+   for any renderer. Open it with the runner:
+
+   ```bash
+   cargo run --locked -p openui-gtk-run -- inventory-restock.oui      # or dist: bin/openui-gtk-run
+   openui-gtk-run --desktop inventory-restock.oui   # optional: a launcher in ~/.local/share/applications
+   ```
+
+   The runner uses the public SDK only and provides no tools: queries show the program's
+   declared defaults, and a banner plus a `tool-not-provided` diagnostic name each tool the
+   program called ("Tool "list_items" is not provided by this host"); a button whose mutation
+   is missing shows that error in the screen. Nothing crashes.
+3. **Export as Rust app…** (or `openui-gtk-run --export-app DIR FILE.oui`) writes a Cargo
+   project into a new folder:
+
+   - `Cargo.toml`: `openui-gtk` by path to this checkout (`$OPENUI_GTK_SDK_PATH` overrides;
+     the git alternative is in a comment), `serde_json`, a `[workspace]` table so it builds
+     anywhere.
+   - `src/main.rs`: a GTK window with the program embedded as an escaped string literal (it
+     is parsed at run time; nothing from the model is compiled as code) and `--check`
+     (render once, print a JSON summary, exit 0 when rendered).
+   - `src/tools.rs`: one typed argument struct and stub per tool found in the program (keys
+     and types inferred from the call sites), registered query-only or mutation-only; each
+     stub returns a documented placeholder (a query's declared defaults, `{"ok": true}` for
+     a mutation) under `// TODO: connect your data`. Mutations whose names look destructive
+     (`delete`, `close`, `discontinue`, `remove`, ...) are registered with
+     `ToolOptions::destructive()` and ask through a dialog first.
+   - `README.md` with run steps and a table of the tools.
+
+   ```bash
+   cd inventory-restock-app && cargo run
+   xvfb-run -a cargo run -- --check
+   ```
+
+4. Headless, for scripts and tests (needs a display, e.g. `xvfb-run -a`):
+
+   ```bash
+   cargo run --locked -p openui-gtk-demo -- --replay inventory-restock \
+       --export-oui screen.oui --export-app screen-app --dump-tree tree.txt
+   ```
+
+   `--replay` takes a recording id or a recording file; `--dump-tree` writes the render tree of
+   the exported program in a view with no host tools (what `openui-gtk-run --dump-tree`
+   must reproduce).
+
 ## More
 
 ```bash
@@ -113,4 +167,5 @@ cargo run --locked -p triage                        # SQLite issue tracker (thir
 ./scripts/package.sh                                # dist/: source + binary tarballs, checksums
 ./scripts/capture-demo.sh                           # the demo video, recorded on a private Xvfb
 xvfb-run -a -s "-screen 0 1920x1200x24" cargo run -p openui-gtk-demo -- --workbench-screenshots /tmp/shots
+cargo build -p openui-gtk-run && xvfb-run -a cargo run -p openui-gtk-demo -- --export-screenshots /tmp/export-shots
 ```

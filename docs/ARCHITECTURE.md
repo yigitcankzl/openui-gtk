@@ -62,7 +62,8 @@ recording format, OpenAI-compatible SSE client on a worker thread).
 | --- | --- |
 | `crates/openui-gtk` | the SDK (library crate; features `adwaita`, `live`) |
 | `vendor/openui-lang` | vendored openui-lang 0.1.1 (MIT, unofficial Rust port of `@openuidev/lang-core`) with two additive patches (`PATCHES.md`): pluggable library functions and an evaluation step budget |
-| `crates/openui-gtk-demo` | the Workbench (libadwaita app): Gallery, Live, Recordings, inspector; `--tour` drives it for the demo video |
+| `crates/openui-gtk-demo` | the Workbench (libadwaita app): Gallery, Live, Recordings, inspector, Export menu; `--tour` drives it for the demo video, `--replay ID --export-oui/--export-app` exports headless |
+| `crates/openui-gtk-run` | Export and use: the `.oui` program file, the `openui-gtk-run` runner (public SDK only) and the template-based "Export as Rust app" generator; used by the Workbench's Export menu |
 | `crates/openui-gtk-tests` | conformance, differential and GTK test suites, `spec-inventory` (coverage ledger) |
 | `examples/hello` | 34-line minimum host |
 | `examples/inventory` | SQLite host: read tools (queries) and write tools (mutations) |

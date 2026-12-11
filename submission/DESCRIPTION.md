@@ -46,6 +46,12 @@ doing real work: restock an item and the list, the summary, the dashboard table 
 all read the new stock. A second host, a SQLite issue tracker, uses the same SDK API with its
 own tools, and closing an issue asks the person first.
 
+**Export and use.** A screen generated in the Workbench can leave it: Save program (.oui)
+writes the program with its provenance, and `openui-gtk-run screen.oui` opens it as its own
+native window; Export as Rust app writes a Cargo project with the program embedded and a typed
+stub per tool to connect to real data. Every recording round-trips with an identical render
+tree, and the generated projects build and run in the test suite.
+
 **Honest status.** No live model was called for this entry (no budget for API calls); the
 OpenAI-compatible SSE transport is tested against local mock servers, and every demo is an
 offline replay. The parser/runtime is the MIT `openui-lang` Rust port, vendored with two small

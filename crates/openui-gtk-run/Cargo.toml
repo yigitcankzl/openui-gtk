@@ -1,0 +1,26 @@
+[package]
+name = "openui-gtk-run"
+description = "Run an exported OpenUI Lang program (.oui) as a native GTK window, or turn it into a ready Cargo project."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+name = "openui_gtk_run"
+
+[[bin]]
+name = "openui-gtk-run"
+path = "src/main.rs"
+
+[dependencies]
+# Public SDK only, default features (no libadwaita): the runner is what any host could write.
+openui-gtk = { path = "../openui-gtk" }
+gtk.workspace = true
+serde_json.workspace = true
+
+[[test]]
+name = "runner_gtk"
+harness = false

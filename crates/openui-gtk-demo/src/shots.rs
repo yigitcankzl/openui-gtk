@@ -127,3 +127,112 @@ pub fn run(dir: &Path, db: &Path) -> gtk::glib::ExitCode {
     window.destroy();
     if failed > 0 { gtk::glib::ExitCode::FAILURE } else { gtk::glib::ExitCode::SUCCESS }
 }
+
+/// Renders `window` and its open `popover` (a separate surface: an X grab without a
+/// compositor would paint its transparent shadow black) into one PNG.
+fn save_png_with_popover(window: &gtk::Widget, popover: &gtk::Popover, path: &Path) -> Result<(), String> {
+    use gtk::graphene::{Point, Rect};
+    let (w, h) = (window.width(), window.height());
+    let snapshot = gtk::Snapshot::new();
+    gtk::WidgetPaintable::new(Some(window)).snapshot(&snapshot, w as f64, h as f64);
+    let surface = popover.surface().ok_or("the popover is not shown")?;
+    let popup = surface.downcast::<gtk::gdk::Popup>().map_err(|_| "not a popup surface")?;
+    snapshot.save();
+    snapshot.translate(&Point::new(popup.position_x() as f32, popup.position_y() as f32));
+    gtk::WidgetPaintable::new(Some(popover)).snapshot(&snapshot, popover.width() as f64, popover.height() as f64);
+    snapshot.restore();
+    let node = snapshot.to_node().ok_or("empty snapshot")?;
+    let renderer = window.native().and_then(|n| n.renderer()).ok_or("no renderer")?;
+    let texture = renderer.render_texture(node, Some(&Rect::new(0.0, 0.0, w as f32, h as f32)));
+    texture.save_to_png(path).map_err(|e| e.to_string())
+}
+
+/// `--export-screenshots DIR`: the Export menu (disabled with nothing rendered, enabled after a
+/// replay), the toast after "Save program (.oui)", and `openui-gtk-run` showing the exported
+/// file (its own `--screenshot`). Run under Xvfb; the runner binary must be built next to this one.
+pub fn export_shots(dir: &Path, db: &Path) -> gtk::glib::ExitCode {
+    if let Err(e) = adw::init() {
+        eprintln!("libadwaita init failed: {e}");
+        return gtk::glib::ExitCode::FAILURE;
+    }
+    let _ = std::fs::create_dir_all(dir);
+    let scratch = std::env::temp_dir().join(format!("openui-export-shots-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&scratch);
+    let wb = match workbench::build(db) {
+        Ok(wb) => wb,
+        Err(e) => {
+            eprintln!("{e}");
+            return gtk::glib::ExitCode::FAILURE;
+        }
+    };
+    let _ = wb.db.borrow_mut().reset();
+    let (w, h) = (1480, 920);
+    let window = adw::Window::builder().default_width(w).default_height(h).content(&wb.root).build();
+    window.present();
+    pump_until(Duration::from_secs(2), || window.width() > 0);
+    wb.set_theme(Theme::Light);
+    let mut failed = 0;
+    let mut report = |name: &str, result: Result<(), String>| match result {
+        Ok(()) => println!("wrote {}", dir.join(name).display()),
+        Err(e) => {
+            failed += 1;
+            eprintln!("{name}: {e}");
+        }
+    };
+    let menu_shot = |name: &str| {
+        pump_until(Duration::from_millis(500), || false);
+        match wb.export_button.popover() {
+            Some(p) => save_png_with_popover(window.upcast_ref(), &p, &dir.join(name)),
+            None => Err("no popover".into()),
+        }
+    };
+
+    // 1. Nothing rendered yet: the menu's items are disabled.
+    wb.stack.set_visible_child_name("recordings");
+    wb.export_button.popup();
+    report("01-export-menu-disabled.png", menu_shot("01-export-menu-disabled.png"));
+    wb.export_button.popdown();
+
+    // 2. After a replay: enabled.
+    wb.set_speed(0.0);
+    wb.play_recording(index_of(&wb, "inventory-restock"));
+    pump_until(Duration::from_secs(10), || wb.replay.stream_state() == StreamState::Done);
+    openui_gtk_run::runner::settle(&wb.replay.view, Duration::from_secs(10));
+    wb.set_inspector_visible(false);
+    wb.export_button.popup();
+    report("02-export-menu.png", menu_shot("02-export-menu.png"));
+    wb.export_button.popdown();
+
+    // 3. Save program (.oui): the toast names the file.
+    let oui = scratch.join("inventory-restock.oui");
+    wb.export_oui_with_toast(&oui);
+    pump_until(Duration::from_millis(600), || false);
+    report("03-export-saved-toast.png", save_png(window.upcast_ref(), &dir.join("03-export-saved-toast.png")));
+    window.destroy();
+    pump_until(Duration::from_millis(300), || false);
+
+    // 4. The runner opens the exported file in its own window.
+    let runner = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join("openui-gtk-run")));
+    match runner.filter(|r| r.is_file()) {
+        Some(runner) => {
+            let png = dir.join("04-runner-window.png");
+            let out = std::process::Command::new(&runner)
+                .arg("--screenshot")
+                .arg(&png)
+                .arg(&oui)
+                .env_remove("DBUS_SESSION_BUS_ADDRESS")
+                .output();
+            match out {
+                Ok(o) if o.status.success() => report("04-runner-window.png", Ok(())),
+                Ok(o) => report("04-runner-window.png", Err(String::from_utf8_lossy(&o.stderr).to_string())),
+                Err(e) => report("04-runner-window.png", Err(e.to_string())),
+            }
+        }
+        None => {
+            failed += 1;
+            eprintln!("openui-gtk-run is not built next to this binary");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&scratch);
+    if failed > 0 { gtk::glib::ExitCode::FAILURE } else { gtk::glib::ExitCode::SUCCESS }
+}

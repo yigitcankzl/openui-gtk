@@ -52,6 +52,11 @@ pub struct Workbench {
     live_prompt: gtk::TextBuffer,
     live_buttons: (gtk::Button, gtk::Button, gtk::Button),
     system_prompt: String,
+    /// `win.export-oui` and `win.export-app` (enabled only while something is rendered).
+    pub(crate) export_oui_action: gio::SimpleAction,
+    pub(crate) export_app_action: gio::SimpleAction,
+    /// The header bar's Export menu button.
+    pub export_button: gtk::MenuButton,
 }
 
 fn tool_descriptors() -> Vec<ToolDescriptor> {
@@ -93,6 +98,16 @@ impl Workbench {
 
     fn toast(&self, text: &str) {
         self.toasts.add_toast(adw::Toast::builder().title(text).timeout(3).build());
+    }
+
+    /// A toast that stays a little longer (file paths need reading time).
+    pub(crate) fn toast_long(&self, text: &str) {
+        self.toasts.add_toast(adw::Toast::builder().title(glib::markup_escape_text(text)).timeout(6).build());
+    }
+
+    /// The live model id, when Live mode is configured.
+    pub(crate) fn live_model(&self) -> Option<String> {
+        self.live_config.as_ref().map(|c| c.model.clone())
     }
 
     pub fn set_theme(&self, theme: Theme) {
@@ -589,6 +604,20 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
     reset_button.set_action_name(Some("win.reset-view"));
     header.pack_start(&copy_button);
     header.pack_start(&reset_button);
+    let export_menu = gio::Menu::new();
+    export_menu.append(Some("Save program (.oui)…"), Some("win.export-oui"));
+    export_menu.append(Some("Export as Rust app…"), Some("win.export-app"));
+    let export_button = gtk::MenuButton::builder()
+        .label("Export")
+        .always_show_arrow(true)
+        .menu_model(&export_menu)
+        .tooltip_text("Export the rendered program: a .oui file for openui-gtk-run, or a ready Cargo project")
+        .build();
+    header.pack_start(&export_button);
+    let export_oui_action = gio::SimpleAction::new("export-oui", None);
+    let export_app_action = gio::SimpleAction::new("export-app", None);
+    export_oui_action.set_enabled(false);
+    export_app_action.set_enabled(false);
     header.pack_end(&menu_button);
     header.pack_end(&inspector_toggle);
     header.pack_end(&theme_button);
@@ -624,6 +653,9 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
         live_prompt,
         live_buttons: (generate.clone(), live_stop, save.clone()),
         system_prompt: sys,
+        export_oui_action,
+        export_app_action,
+        export_button,
     });
     wb.reload_recordings();
     install_actions(&wb);
@@ -664,7 +696,31 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
             wb.save_live_recording();
         }
     });
+    // The Export actions follow the visible studio: its stream state and its renders.
+    for studio in [&wb.live, &wb.replay] {
+        let weak = Rc::downgrade(&wb);
+        studio.connect_state(move |_| {
+            if let Some(wb) = weak.upgrade() {
+                wb.sync_export_actions();
+            }
+        });
+        let weak = Rc::downgrade(&wb);
+        studio.view.on_event(move |e| {
+            if matches!(e, openui_gtk::ViewEvent::Rendered(_))
+                && let Some(wb) = weak.upgrade()
+            {
+                wb.sync_export_actions();
+            }
+        });
+    }
+    let weak = Rc::downgrade(&wb);
+    wb.stack.connect_visible_child_name_notify(move |_| {
+        if let Some(wb) = weak.upgrade() {
+            wb.sync_export_actions();
+        }
+    });
     wb.stack.set_visible_child_name("recordings");
+    wb.sync_export_actions();
     Ok(wb)
 }
 
@@ -694,6 +750,18 @@ fn install_actions(wb: &Rc<Workbench>) {
         }),
     );
     add("toggle-inspector", Box::new(|wb| wb.set_inspector_visible(!wb.inspector_toggle.is_active())));
+    for (action, run) in [
+        (&wb.export_oui_action, Workbench::export_oui_dialog as fn(&Rc<Workbench>)),
+        (&wb.export_app_action, Workbench::export_app_dialog as fn(&Rc<Workbench>)),
+    ] {
+        let weak = Rc::downgrade(wb);
+        action.connect_activate(move |_, _| {
+            if let Some(wb) = weak.upgrade() {
+                run(&wb);
+            }
+        });
+        group.add_action(action);
+    }
     let theme = gio::SimpleAction::new_stateful("theme", Some(glib::VariantTy::STRING), &"system".to_variant());
     let weak = Rc::downgrade(wb);
     theme.connect_activate(move |a, param| {

@@ -119,10 +119,10 @@ CARGO_RESULT = re.compile(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) fai
 # test-all.sh step name -> what it runs (the step's log is artifacts/test-results/<step>.log).
 TEST_ALL_STEPS = [
     "fmt", "clippy", "build-gtk-only", "build-adwaita", "build-live", "build-workspace", "unit", "doctest",
-    "functions-goldens", "prompt-goldens", "transport-live", "inventory-db", "triage-db", "system-unit", "stream-fixtures",
+    "functions-goldens", "prompt-goldens", "transport-live", "inventory-db", "triage-db", "system-unit", "export-unit", "stream-fixtures",
     "conformance", "differential", "bench-workloads", "fixture-hashes", "coverage-ledger", "gtk-go-gate",
     "gtk-layout", "gtk-l2-native", "gtk-forms", "gtk-walkthrough", "gtk-forms-gallery", "gtk-data-widgets",
-    "gtk-stream", "gtk-security", "gtk-a11y", "inventory_gtk", "system_gtk", "custom_gtk", "workbench_gtk", "triage_gtk",
+    "gtk-stream", "gtk-security", "gtk-a11y", "inventory_gtk", "system_gtk", "custom_gtk", "workbench_gtk", "runner_gtk", "export_gtk", "triage_gtk",
     "clean-host", "doc", "secret-scan", "license-audit",
 ]
 

@@ -9,6 +9,8 @@ publish = false
 
 [dependencies]
 openui-gtk = { path = "../openui-gtk", features = ["adwaita", "live"] }
+# Export and use: the .oui format, the runner surface and the Rust app generator.
+openui-gtk-run = { path = "../openui-gtk-run" }
 gtk.workspace = true
 adw.workspace = true
 serde_json.workspace = true
@@ -19,4 +21,8 @@ triage = { path = "../../examples/triage" }
 
 [[test]]
 name = "workbench_gtk"
+harness = false
+
+[[test]]
+name = "export_gtk"
 harness = false

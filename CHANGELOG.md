@@ -3,6 +3,30 @@
 All notable changes to openui-gtk. The format follows Keep a Changelog; versions follow
 SemVer (0.x: the public API in docs/API.md may still change with a decision entry).
 
+## [Unreleased]
+
+### Added
+
+- **Export and use.** The Workbench's header bar has an **Export** menu (disabled while nothing
+  is rendered or a stream runs): **Save program (.oui)…** writes the program with a `#`-comment
+  provenance header, **Export as Rust app…** writes a ready Cargo project (program embedded as
+  an escaped string literal, one typed stub per `Query`/`Mutation` tool returning a documented
+  placeholder, destructive-looking mutations registered with `ToolOptions::destructive()` and
+  a confirmation dialog, `--check`, README). Both use `GtkFileDialog` and report the path in a
+  toast. Headless: `openui-gtk-demo --replay ID --export-oui FILE --export-app DIR --dump-tree
+  FILE`.
+- New crate `crates/openui-gtk-run`: the `.oui` format, the `openui-gtk-run FILE.oui` runner
+  (own native window; tools it does not provide fail with a `tool-not-provided` diagnostic and
+  a banner, no crash; `--export-app`, `--desktop` launcher on request, `--dump-tree`,
+  `--screenshot`), shipped in the binary package with a sample `.oui`.
+- SDK (additive): `program_tools(source) -> Vec<ProgramTool>` with `ProgramTool { name, kind,
+  statements, args: Vec<ProgramToolArg { key, sample }>, defaults }` lists the host tools a
+  program calls without a view.
+- Tests: `export-unit` (tool discovery on all recordings, `.oui` round trips, literal escaping
+  checked by compiling a probe with `rustc`), `runner_gtk`, `export_gtk` (all 9 recordings
+  round-trip into the runner with equal render trees; generated inventory, triage and
+  adversarial projects build offline and open a window).
+
 ## [0.1.0] - 2026-12-11
 
 First release candidate. Local only: not published to crates.io, no remote release.

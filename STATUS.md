@@ -574,3 +574,70 @@ actions 5/5; reserved forms 3/3. Totals: 126 full, 5 partial, 2 missing (were 99
   release builds here), so the package checksums are no longer listed; re-run
   `scripts/package.sh` and the manifest after merging to restore them.
 - Far-future local dates (after about year 3000) can differ by an hour from JS (GLib vs ICU DST).
+
+## Export and use (`feat/export`, from `main` e031540)
+
+Local only: nothing pushed. The 0.1.0 public API is unchanged (one additive function).
+
+### Completed Work
+
+- **SDK (additive):** `openui_gtk::program_tools(source) -> Vec<ProgramTool>` lists the
+  `Query`/`Mutation` tools a program calls (kind, statements, argument keys with literal or
+  `$state` samples, a query's literal defaults) by parsing with the pinned parser; never
+  evaluates. Unit tests + doctest.
+- **`crates/openui-gtk-run`** (new, in `default-members` and `dist/`): the `.oui` format
+  (program text, optionally after `#` comment header lines `# openui-gtk program v1`, title,
+  generated-by, source, date, tools; OpenUI Lang ignores them); the `openui-gtk-run FILE.oui`
+  runner (public SDK only, own window, every discovered tool fails with `tool-not-provided`
+  plus a banner; computed tool names show up through the SDK's `tool-not-registered`);
+  `--export-app DIR`, `--desktop` (launcher in `$XDG_DATA_HOME/applications`, only on request),
+  `--dump-tree`, `--screenshot`; the template-based Rust app generator (Cargo.toml with path
+  dependency + documented git alternative + `[workspace]`, `src/main.rs` with the program as an
+  escaped string literal and `--check`, `src/tools.rs` with one typed stub per tool returning a
+  documented placeholder under `// TODO: connect your data`, destructive-looking mutations via
+  `ToolOptions::destructive()` and a `GtkAlertDialog` confirm handler, README).
+- **Workbench:** header bar **Export** menu (Save program (.oui)…, Export as Rust app…) with
+  `GtkFileDialog` and a toast naming the path; disabled while nothing is rendered or a stream
+  runs. Headless: `--replay ID|FILE --export-oui FILE --export-app DIR --dump-tree FILE`;
+  `--export-screenshots DIR`.
+- **Scripts/docs:** `test-all.sh` (+ `export-unit`, `runner_gtk`, `export_gtk`),
+  `evidence-manifest.py` step list, `package.sh` (runner binary + sample `.oui`), INSTALL,
+  README (section near the top + quickstart line), QUICKSTART §6, API, ARCHITECTURE,
+  CHANGELOG (Unreleased), submission DESCRIPTION + TECHNICAL_HIGHLIGHTS.
+- Screenshots (looked at): `artifacts/screenshots/export/01-export-menu-disabled.png`,
+  `02-export-menu.png`, `03-export-saved-toast.png`, `04-runner-window.png`.
+
+### Actual Test Results
+
+`CARGO_BUILD_JOBS=2 ./scripts/test-all.sh`: **exit 0, 42 steps, "all suites passed"**.
+New: `export-unit` 6 lib + 5 integration tests (tool discovery on all 9 recordings, `.oui`
+round trips, string literals compiled with `rustc` and printed back byte for byte, generated
+sources contain program text only inside literals); `runner_gtk` 9/0 (query/mutation to a
+missing tool: diagnostic, banner, error shown in the screen, no crash; `--dump-tree`,
+`--desktop` into a temp XDG dir, exit 2 on bad arguments); `export_gtk` 23/0 (Export disabled
+with nothing rendered / while streaming / on the empty Live tab, enabled after a render; all 9
+recordings exported to `.oui` byte-exact with header provenance, reopened by the runner binary,
+render trees equal; the CLI; the triage app registers `close_issue` as destructive; inventory
+restock, triage board and an adversarial program (quotes, backslashes, `"#`/`"###`, unicode,
+keyword and non-identifier keys) generated, `cargo build --offline` into this target dir with
+no warnings, `--check` (mapped window with the exact title, root widget the `OpenUiView`, root
+`Col`, no error diagnostics, program byte count) and 3 s of a visible window found by
+xdotool). GTK totals: 17 suites, 466 checks, 0 failed. All previous suites unchanged and green. `./scripts/package.sh` exit 0 (release build of 7 binaries incl. `openui-gtk-run`,
+SHA256SUMS verified); the packaged runner opened `share/openui-gtk/examples/inventory-restock.oui`
+under Xvfb with `--dump-tree` (exit 0, settled, 40 widgets). `python3 -I
+scripts/evidence-manifest.py` regenerated, `--check` up to date.
+
+### Open
+
+- The round trip compares trees with **no host tools on either side** (queries on their
+  declared defaults): the Workbench's own replay view has live tool data, so it cannot equal a
+  tool-less runner. The `.oui` program text is checked byte-exact against the recording.
+- Generated projects depend on this checkout by path; the git alternative is a placeholder
+  until the repository is public. Building one elsewhere compiles GTK bindings from scratch.
+- Tests build generated projects with the repository's `Cargo.lock` copied in (same versions,
+  reuses the warm target); the exporter itself does not write a lockfile.
+- Child processes in tests run without `DBUS_SESSION_BUS_ADDRESS`: under `dbus-run-session` a
+  `GtkApplication` waited ~25 s for desktop portals that the headless session lacks.
+- The runner is GTK-only (no libadwaita), so its look differs slightly from the Workbench.
+- The demo video was not re-recorded and does not show the Export menu.
+

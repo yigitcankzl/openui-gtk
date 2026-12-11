@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use gtk::prelude::*;
 
 pub mod chrome;
+pub mod export;
 pub mod gallery;
 pub mod recordings;
 pub mod shots;

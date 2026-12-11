@@ -1,0 +1,125 @@
+{
+  "suite": "export-gtk",
+  "passed": 23,
+  "failed": 0,
+  "skipped": 0,
+  "gsk_renderer": "cairo",
+  "note": "round trip compares render trees with no host tools on either side (queries on their declared defaults); generated apps built offline against this checkout",
+  "checks": [
+    {
+      "check": "the openui-gtk-run binary is built next to the Workbench",
+      "status": "PASS",
+      "detail": "./target/debug/openui-gtk-run (cargo build -p openui-gtk-run)"
+    },
+    {
+      "check": "Export actions are disabled while nothing is rendered (gallery, idle recordings tab)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "the header bar has an Export menu with Save program (.oui)… and Export as Rust app…",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Export actions are enabled once a replay has rendered (every recording)",
+      "status": "PASS",
+      "detail": "9/9"
+    },
+    {
+      "check": "Save program (.oui): the file's program is the recording's text byte for byte (every recording)",
+      "status": "PASS",
+      "detail": "9/9"
+    },
+    {
+      "check": "the .oui header carries title, generator, provenance (authored fixture) and the tools list",
+      "status": "PASS",
+      "detail": "9/9"
+    },
+    {
+      "check": "openui-gtk-run opens every exported .oui: settled, mapped, header title, every query tool reported missing",
+      "status": "PASS",
+      "detail": "9/9"
+    },
+    {
+      "check": "round trip: the runner's render tree equals the Workbench library's tree of the exported program (every recording)",
+      "status": "PASS",
+      "detail": "9/9 equal: [\"inventory-dashboard\", \"inventory-editor\", \"inventory-restock\", \"system-overview\", \"system-processes\", \"system-storage\", \"triage-board\", \"triage-issue\", \"triage-workload\"]"
+    },
+    {
+      "check": "Export is disabled while a stream runs and enabled after a cancel that left a render",
+      "status": "PASS",
+      "detail": "Cancelled"
+    },
+    {
+      "check": "Export is disabled on the empty Live tab",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Export as Rust app writes Cargo.toml, src/main.rs, src/tools.rs, README.md and refuses a non-empty folder",
+      "status": "PASS",
+      "detail": "Err(\"/tmp/openui-export-gtk-2531135/inventory-restock-app exists and is not empty; choose a new folder\")"
+    },
+    {
+      "check": "CLI --replay triage-board --export-oui --export-app --dump-tree: exit 0, same program, same tree",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "CLI --replay with an unknown id fails with a message",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "triage app: close_issue (destructive-looking) is registered with ToolOptions::destructive(); queries are query-only",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "inventory restock app: cargo build --offline of the generated project succeeds with no warnings",
+      "status": "PASS",
+      "detail": "5.7 s"
+    },
+    {
+      "check": "inventory restock app --check: window mapped with its title, root widget is the OpenUiView, root component Col, every tool registered (no error diagnostics)",
+      "status": "PASS",
+      "detail": "{\"window\":\"Inventory: Restock board\",\"mapped\":true,\"root_widget\":\"box\",\"root_widget_is_view\":true,\"root_component\":\"Col\",\"mounted_widgets\":40,\"program_bytes\":3177,\"errors\":[]}"
+    },
+    {
+      "check": "inventory restock app runs for 3 s with a visible window of that title (xdotool)",
+      "status": "PASS",
+      "detail": "window found true, still running true"
+    },
+    {
+      "check": "triage board app: cargo build --offline of the generated project succeeds with no warnings",
+      "status": "PASS",
+      "detail": "1.4 s"
+    },
+    {
+      "check": "triage board app --check: window mapped with its title, root widget is the OpenUiView, root component Col, every tool registered (no error diagnostics)",
+      "status": "PASS",
+      "detail": "{\"window\":\"Triage: Triage queue\",\"mapped\":true,\"root_widget\":\"box\",\"root_widget_is_view\":true,\"root_component\":\"Col\",\"mounted_widgets\":28,\"program_bytes\":4931,\"errors\":[]}"
+    },
+    {
+      "check": "triage board app runs for 3 s with a visible window of that title (xdotool)",
+      "status": "PASS",
+      "detail": "window found true, still running true"
+    },
+    {
+      "check": "adversarial app: cargo build --offline of the generated project succeeds with no warnings",
+      "status": "PASS",
+      "detail": "0.7 s"
+    },
+    {
+      "check": "adversarial app --check: window mapped with its title, root widget is the OpenUiView, root component Col, every tool registered (no error diagnostics)",
+      "status": "PASS",
+      "detail": "{\"window\":\"Adversarial \\\"#\\\" \\\\ ✓\",\"mapped\":true,\"root_widget\":\"box\",\"root_widget_is_view\":true,\"root_component\":\"Col\",\"mounted_widgets\":4,\"program_bytes\":352,\"errors\":[]}"
+    },
+    {
+      "check": "adversarial app runs for 3 s with a visible window of that title (xdotool)",
+      "status": "PASS",
+      "detail": "window found true, still running true"
+    }
+  ]
+}

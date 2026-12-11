@@ -7,9 +7,11 @@
 # (including the fast stream fuzz: 12 seeds per program, ~1,700 runs; the full 10,000-run
 # fuzz is scripts/fuzz.sh), library function goldens, pinned conformance (L1 + runtime-only
 # L2), the differential test against the pinned upstream reference, fixture hash check,
-# coverage ledger check, bench workload checks, and the GTK suites under xvfb-run (real
-# widgets, Cairo renderer), the clean-host smoke test, rustdoc, the secret scan and the license
-# audit. Logs go to artifacts/test-results/.
+# coverage ledger check, bench workload checks, the export formats (.oui, tool discovery, the
+# Rust app generator's escaping checked by rustc), and the GTK suites under xvfb-run (real
+# widgets, Cairo renderer; including Export and use: runner, round trip, generated apps built
+# offline against this checkout), the clean-host smoke test, rustdoc, the secret scan and the
+# license audit. Logs go to artifacts/test-results/.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -42,6 +44,8 @@ run transport-live cargo test -p openui-gtk --features live --test transport_liv
 run inventory-db cargo test -p inventory --test inventory_db --locked
 run triage-db cargo test -p triage --test triage_db --locked
 run system-unit cargo test -p system --lib --locked
+# Export and use without GTK: .oui round trips, tool discovery on every recording, escaping.
+run export-unit cargo test -p openui-gtk-run --lib --test export_unit --locked
 run stream-fixtures cargo test -p openui-gtk --lib --locked stream_fuzz::stream_fixture_expectations
 run conformance cargo test -p openui-gtk-tests --test conformance --locked
 run differential cargo test -p openui-gtk-tests --test differential --locked
@@ -64,8 +68,12 @@ if command -v xvfb-run >/dev/null; then
     [ "$t" = gtk_security ] && cap=(prlimit --as=8000000000 --)
     run "${t//_/-}" "${session[@]}" xvfb-run -a -s "-screen 0 1400x1100x24" "${cap[@]}" cargo test -p openui-gtk-tests --test "$t" --locked
   done
-  # Example hosts and the Workbench (replay, inspector, live stream from a mock server).
-  for pt in inventory:inventory_gtk system:system_gtk custom-component:custom_gtk openui-gtk-demo:workbench_gtk; do
+  # Example hosts and the Workbench (replay, inspector, live stream from a mock server), the
+  # runner (missing-tool diagnostics, --desktop into a temp XDG dir) and Export and use (every
+  # recording exported and reopened by openui-gtk-run with equal render trees; generated Cargo
+  # projects built with --offline into this target dir and run; needs build-workspace above).
+  for pt in inventory:inventory_gtk system:system_gtk custom-component:custom_gtk openui-gtk-demo:workbench_gtk \
+    openui-gtk-run:runner_gtk openui-gtk-demo:export_gtk; do
     run "${pt#*:}" "${session[@]}" xvfb-run -a -s "-screen 0 1600x1000x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
   done
   # The third host (issue triage); a taller screen so the full-page screenshots fit.

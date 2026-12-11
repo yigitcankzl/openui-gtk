@@ -137,4 +137,5 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T8.4 | Wayland/X11, other GTK versions, GTK-only host tests | pending |
 | T8.5 | Flatpak, packaging, custom library example, upstream PR drafts (incl. openui-lang patch 0001) | pending |
 | T8.6 | Interface from an independent prompt with a new data source | pending |
+| T8.8 | Export and use: `.oui` program file + `openui-gtk-run` runner, "Export as Rust app" generator, Workbench Export menu + headless CLI | done (`feat/export`): `program_tools` SDK API (additive), crate `openui-gtk-run`, `export-unit` 11/0 (5 integration + 6 lib), `runner_gtk` 9/0, `export_gtk` 23/0 (9/9 recordings round-trip with equal render trees; inventory, triage and adversarial projects built offline and run); `test-all.sh` exit 0 (42 steps, 17 GTK suites, 466 checks) |
 | T8.7 | Full regression + evidence update after each improvement | done for the T8.1 loop: `test-all.sh` exit 0 (39 steps, 15 GTK suites, 434 checks, 0 failed), `fuzz.sh` 10,153 runs 0 failures, evidence manifest regenerated |

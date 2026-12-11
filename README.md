@@ -39,7 +39,7 @@ identity while the program streams in, so what the user is doing is never torn d
 | Differential vs upstream lang-core 1.3.0 | 7,474 states, **0 new mismatches** | [`differential-upstream.json`](artifacts/test-results/differential-upstream.json) |
 | Streaming fuzz | **10,153** seeded chunkings, **0 failures**, 93,212 intermediate renders checked | [`stream-fuzz.json`](artifacts/test-results/stream-fuzz.json) |
 | Keyed vs rebuild-all, 200 statements | p95 apply **1.47 ms vs 8.21 ms**; at 60 tokens/s **0 vs 1,207** missed frames | [BENCH](docs/BENCH.md) |
-| GTK suites under Xvfb | **15 suites, 434 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
+| GTK suites under Xvfb | **17 suites, 466 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
 
 ## Quickstart (offline, three commands)
 
@@ -50,6 +50,7 @@ and Rust >= 1.92 ([rustup](https://rustup.rs)). Then, in a clone of this reposit
 ./scripts/check-env.sh                    # toolchain + GTK/libadwaita versions
 cargo run --locked -p openui-gtk-demo     # the Workbench: no network, no API key
 ./scripts/test-all.sh                     # every suite (GTK ones need xvfb-run)
+cargo run --locked -p openui-gtk-run -- screen.oui   # open an exported program in its own window
 ```
 
 In the Workbench open **Recordings**, play *Inventory: Restock board*, type into Search while
@@ -58,6 +59,26 @@ a second host, an issue tracker on its own SQLite file, where closing an issue a
 Walkthrough, live
 mode and embedding: [docs/QUICKSTART.md](docs/QUICKSTART.md). Prebuilt Linux x86_64 binaries:
 `./scripts/package.sh` → `dist/` ([install notes](packaging/INSTALL.md)).
+
+## Export and use
+
+A screen the model (or a replay) built in the Workbench is not stuck there. **Export →
+Save program (.oui)…** writes the OpenUI Lang program with a provenance header (generator,
+recording or live model, date, tools it calls); **Export → Export as Rust app…** writes a
+ready Cargo project: the program embedded as a string literal, one typed stub per
+`Query`/`Mutation` tool answering a documented placeholder (`// TODO: connect your data`),
+destructive-looking mutations behind a confirmation dialog, and a README.
+
+```bash
+openui-gtk-run screen.oui                   # its own native window; missing tools say so, no crash
+openui-gtk-run --export-app my-app screen.oui && cd my-app && cargo run
+openui-gtk-demo --replay inventory-restock --export-oui s.oui --export-app app   # headless (Xvfb)
+```
+
+Tested end to end: all 9 recordings round-trip through `.oui` into the runner with equal render
+trees, and generated projects for an inventory and a triage screen build with `cargo build
+--offline` and open a real window ([`export-gtk.json`](artifacts/test-results/export-gtk.json),
+[screenshots](artifacts/screenshots/export/)). Details: [QUICKSTART](docs/QUICKSTART.md#6-export-and-use).
 
 ## Minimal host
 
@@ -184,7 +205,7 @@ A one-statement edit applies in 0.4-2.4 ms keyed vs 7.5-41 ms rebuilt. Target (<
 
 `./scripts/test-all.sh` (exit 0 on this release): fmt, clippy `-D warnings`, builds, unit and
 doc tests, function and prompt goldens, conformance, differential, fixture hashes, coverage
-ledger check, 15 GTK suites under Xvfb (434 checks: 10 SDK suites, the inventory, system, triage and custom-component hosts and the Workbench), a clean-host build of a throwaway host crate, rustdoc,
+ledger check, 17 GTK suites under Xvfb (466 checks: 10 SDK suites, the inventory, system, triage and custom-component hosts, the Workbench, the runner and Export and use with generated projects built and run), a clean-host build of a throwaway host crate, rustdoc,
 secret scan and license audit. `./scripts/fuzz.sh` runs the full stream fuzz. GTK suites run
 real widgets under Xvfb; one suite drives them with real X11 keyboard and mouse events
 (xdotool), another reads the AT-SPI accessibility tree.
