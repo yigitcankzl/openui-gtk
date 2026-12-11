@@ -23,10 +23,12 @@
 //! - **Cancellation**: `reset`, `cancel`, view drop, a timeout, or a newer fetch of the same
 //!   query (its arguments changed) cancel a call: [`ToolResponder::is_cancelled`] turns true
 //!   and its reply is ignored. A query fetch superseded before it was dispatched is never sent.
-//! - **Confirmation** (M5): a [`ToolOptions::destructive`] tool runs only after the host's
+//! - **Confirmation**: a [`ToolOptions::destructive`] tool runs only after the host's
 //!   confirm handler approves the call ([`crate::OpenUiView::set_confirm_handler`]); with no
 //!   handler, or when the user declines, it never runs (`tool-confirmation-required`,
-//!   `tool-confirmation-denied`) and the plan waiting on it stops.
+//!   `tool-confirmation-denied`) and the plan waiting on it stops. This is the only
+//!   confirmation API (D-022): it is a policy flag on the tool, so registering a handler can
+//!   never skip it, and it denies by default.
 //! - **Structured errors**: [`ToolResponder::reject`] with a [`ToolError`] (code, message,
 //!   retryable); the runtime sees the message, the diagnostic keeps the code.
 //!
@@ -415,65 +417,6 @@ pub enum ToolPhase {
     /// A reply that arrived but was dropped: `tool-stale-reply`, `tool-late-reply`, or
     /// `superseded` (a newer fetch of the same query replaced it).
     Ignored { code: String },
-}
-
-/// Wraps `handler` so every call first asks the host for confirmation: `confirm` gets the
-/// call and a [`Confirmation`]; [`Confirmation::approve`] runs the handler,
-/// [`Confirmation::deny`] (or dropping it) fails the call with code `tool-denied`, which the
-/// view records as a diagnostic and a failed mutation (the rest of its action plan stops).
-///
-/// Use it for destructive mutations. Give such a tool no timeout, or one longer than a
-/// person needs to answer, since the timeout runs while the question is open.
-pub fn with_confirmation<H, C>(handler: H, confirm: C) -> impl ToolHandler
-where
-    H: ToolHandler,
-    C: Fn(&ToolCall, Confirmation) + 'static,
-{
-    let handler = Rc::new(handler);
-    move |call: ToolCall, responder: ToolResponder| {
-        let pending = Confirmation { inner: Some((call.clone(), responder, handler.clone() as Rc<dyn ToolHandler>)) };
-        confirm(&call, pending);
-    }
-}
-
-/// A question to the host about one tool call; see [`with_confirmation`]. Answer once.
-pub struct Confirmation {
-    inner: Option<(ToolCall, ToolResponder, Rc<dyn ToolHandler>)>,
-}
-
-impl std::fmt::Debug for Confirmation {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Confirmation").field("call", &self.inner.as_ref().map(|i| &i.0)).finish()
-    }
-}
-
-impl Confirmation {
-    /// Whether the view no longer wants an answer (reset, cancel, timeout, view dropped).
-    pub fn is_cancelled(&self) -> bool {
-        self.inner.as_ref().is_none_or(|(_, r, _)| r.is_cancelled())
-    }
-
-    /// Runs the wrapped handler for this call.
-    pub fn approve(mut self) {
-        if let Some((call, responder, handler)) = self.inner.take() {
-            handler.call(call, responder);
-        }
-    }
-
-    /// Fails the call with code `tool-denied` and `reason`.
-    pub fn deny(mut self, reason: &str) {
-        if let Some((call, responder, _)) = self.inner.take() {
-            responder.reject(ToolError::new("tool-denied", format!("`{}` was not confirmed: {reason}", call.tool)));
-        }
-    }
-}
-
-impl Drop for Confirmation {
-    fn drop(&mut self) {
-        if let Some((call, responder, _)) = self.inner.take() {
-            responder.reject(ToolError::new("tool-denied", format!("`{}` was not confirmed", call.tool)));
-        }
-    }
 }
 
 #[cfg(test)]

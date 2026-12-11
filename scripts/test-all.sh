@@ -40,6 +40,7 @@ run prompt-goldens cargo test -p openui-gtk --test prompt_golden --locked
 # Live transport against local mock SSE servers (no real model call).
 run transport-live cargo test -p openui-gtk --features live --test transport_live --locked
 run inventory-db cargo test -p inventory --test inventory_db --locked
+run triage-db cargo test -p triage --test triage_db --locked
 run system-unit cargo test -p system --lib --locked
 run stream-fixtures cargo test -p openui-gtk --lib --locked stream_fuzz::stream_fixture_expectations
 run conformance cargo test -p openui-gtk-tests --test conformance --locked
@@ -67,6 +68,8 @@ if command -v xvfb-run >/dev/null; then
   for pt in inventory:inventory_gtk system:system_gtk custom-component:custom_gtk openui-gtk-demo:workbench_gtk; do
     run "${pt#*:}" "${session[@]}" xvfb-run -a -s "-screen 0 1600x1000x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
   done
+  # The third host (issue triage); a taller screen so the full-page screenshots fit.
+  run triage_gtk "${session[@]}" xvfb-run -a -s "-screen 0 1600x1600x24" cargo test -p triage --test triage_gtk --locked
   # A throwaway host crate outside the workspace (path dependency only), built, run, deleted.
   run clean-host xvfb-run -a ./scripts/clean-host-smoke.sh
 else

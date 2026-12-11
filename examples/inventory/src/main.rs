@@ -12,7 +12,7 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 use inventory::{Inventory, PROGRAMS, SharedInventory};
-use openui_gtk::{Confirmation, Library, OpenUiView, ToolCall, ViewOptions};
+use openui_gtk::{ConfirmRequest, ConfirmResponder, Library, OpenUiView, ViewOptions};
 
 fn main() -> gtk::glib::ExitCode {
     let args: Vec<String> = std::env::args().collect();
@@ -27,23 +27,26 @@ fn main() -> gtk::glib::ExitCode {
     app.run_with_args(&args[..1])
 }
 
-/// Asks a person before a destructive tool runs.
-fn confirm_dialog(window: &gtk::Window) -> impl Fn(&ToolCall, Confirmation) + 'static {
+/// Asks a person before a destructive tool runs (the view's confirm handler).
+fn confirm_dialog(window: &gtk::Window) -> impl Fn(ConfirmRequest, ConfirmResponder) + 'static {
     let window = window.downgrade();
-    move |call: &ToolCall, answer: Confirmation| {
-        let sku = call.args.get("sku").and_then(|s| s.as_str()).unwrap_or("?").to_string();
+    move |request: ConfirmRequest, answer: ConfirmResponder| {
+        let (heading, body, approve) =
+            inventory::confirmation_text(&request.tool, &request.args).unwrap_or_else(|| {
+                (format!("Run {}?", request.tool), "This changes the demo database.".into(), "Run".into())
+            });
         let dialog = gtk::AlertDialog::builder()
             .modal(true)
-            .message(format!("Discontinue {sku}?"))
-            .detail("Its remaining stock is written off. This changes the demo database.")
-            .buttons(["Cancel", "Discontinue"])
+            .message(heading)
+            .detail(body)
+            .buttons(["Cancel", approve.as_str()])
             .cancel_button(0)
             .default_button(0)
             .build();
         let answer = RefCell::new(Some(answer));
         dialog.choose(window.upgrade().as_ref(), gtk::gio::Cancellable::NONE, move |r| {
             if let Some(a) = answer.borrow_mut().take() {
-                if r == Ok(1) { a.approve() } else { a.deny("cancelled in the dialog") }
+                if r == Ok(1) { a.approve() } else { a.deny() }
             }
         });
     }
@@ -64,7 +67,8 @@ fn build(app: &gtk::Application, path: &std::path::Path) {
         .default_height(820)
         .build();
     let view = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default());
-    inventory::register_tools(&view, &db, confirm_dialog(window.upcast_ref())).expect("tools");
+    inventory::register_tools(&view, &db).expect("tools");
+    view.set_confirm_handler(confirm_dialog(window.upcast_ref()));
 
     let titles: Vec<&str> = PROGRAMS.iter().map(|p| p.1).collect();
     let pick = gtk::DropDown::from_strings(&titles);

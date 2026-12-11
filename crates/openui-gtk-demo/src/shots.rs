@@ -39,6 +39,9 @@ pub fn run(dir: &Path, db: &Path) -> gtk::glib::ExitCode {
     if let Err(e) = wb.db.borrow_mut().reset() {
         eprintln!("reset: {e}");
     }
+    if let Err(e) = wb.triage.borrow_mut().reset() {
+        eprintln!("reset: {e}");
+    }
     let window = adw::Window::builder().default_width(1480).default_height(920).content(&wb.root).build();
     window.present();
     pump_until(Duration::from_secs(2), || window.width() > 0);
@@ -106,7 +109,15 @@ pub fn run(dir: &Path, db: &Path) -> gtk::glib::ExitCode {
     shot("07-system-overview-dark.png");
     wb.set_inspector_visible(true);
 
-    // 6. Live tab (off without environment) and the gallery, light.
+    // 6. The third host: the triage board replayed against the triage tracker, light.
+    wb.set_theme(Theme::Light);
+    wb.play_recording(index_of(&wb, "triage-board"));
+    pump_until(Duration::from_secs(10), || wb.replay.stream_state() == StreamState::Done);
+    pump_until(Duration::from_secs(5), || wb.replay.view.query_status("issues").is_some_and(|s| s.has_result));
+    select_statement(&wb, "table");
+    shot("10-triage-board-light.png");
+
+    // 7. Live tab (off without environment) and the gallery, light.
     wb.set_theme(Theme::Light);
     wb.stack.set_visible_child_name("live");
     shot("08-live-tab-light.png");

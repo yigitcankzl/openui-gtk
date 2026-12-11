@@ -54,8 +54,8 @@ pub use bindings::{ERROR_PROP, FORM_PROP, STREAMING_PROP};
 pub use decoder::Utf8Decoder;
 pub use diagnostics::{Diagnostic, DiagnosticSource, Severity};
 pub use effects::{
-    Confirmation, HostEvent, QueryStatus, RenderStats, ToolActivity, ToolCall, ToolError, ToolHandler, ToolKind,
-    ToolOptions, ToolPhase, ToolResponder, ViewEvent, sync_tool, with_confirmation,
+    HostEvent, QueryStatus, RenderStats, ToolActivity, ToolCall, ToolError, ToolHandler, ToolKind, ToolOptions,
+    ToolPhase, ToolResponder, ViewEvent, sync_tool,
 };
 pub use error::{Error, ErrorKind, Result};
 pub use library::{FunctionImpl, Library};

@@ -3,8 +3,9 @@
 - **Phase:** M0, M1 (layout, text, theme, gallery), library functions, M2 (forms, actions,
   queries, mutations, native L2), M3 (data/media/drawing), M4 (streaming, identity,
   performance) and M6 part one (Workbench, recordings, live transport, examples, prompt
-  generator) are on `main`. M5 (security, limits, accessibility, CI) is on `feat/hardening`
-  (main merged in, not yet merged back).
+  generator) and M5 (security, limits, accessibility, CI) are on `main`. `feat/triage` (from
+  `main` 12372be) adds T6.5, the third host (issue triage), folds the two confirmation APIs into
+  one (D-022) and fixes the inventory restock board layout; not merged yet.
 - **Date:** 2026-12-11
 - **Branch:** `main` (local only, no remote); `feat/layout`, `feat/functions` and `feat/forms` merged.
 - **Machine:** Ubuntu 24.04.4, 16 CPUs, 14.8 GiB RAM, rustc 1.100.1, GTK 4.14.5,
@@ -96,13 +97,53 @@ runtime-only L2 12/12; fixture hashes 2; coverage ledger up to date (81 full, 19
 mouse via xdotool); `gtk_forms_gallery` 3/0/0. Result files:
 `artifacts/test-results/{conformance-l2-native,gtk-forms,gtk-walkthrough-xdotool,gtk-forms-gallery}.json`.
 
+## T6.5 third host, one confirmation API, restock polish (`feat/triage`, 2026-12-11)
+
+- **examples/triage** (third host, D-023): a seeded synthetic SQLite issue tracker (30 issues
+  of a fictional notes app, comments, change history; `$XDG_DATA_HOME/openui-gtk/triage-demo.sqlite`
+  or `--db FILE`). Read tools `list_issues` (search, status, priority, assignee, area),
+  `get_issue` (comments + history), `triage_summary` are `queries_only`; write tools
+  `update_issue` (status/assignee/priority, one transaction with history rows) and
+  `add_comment` are `mutations_only` with schemas; `close_issue` is `.destructive()` and the
+  only way to close. Registered through the public SDK API only; nothing shared with inventory.
+- Three authored programs (labelled authored fixtures, also `recordings/triage-*.json`):
+  **Triage queue** (search entry, status segments, priority/assignee selects, native Table with
+  per-row Edit that loads a dynamic edit form, close with reason), **Issue detail** (comment
+  thread, comment form, start progress, close as fixed, history), **Team workload** (donut and
+  bar Charts, stacked per-person chart, Table of unassigned issues with per-row Assign). The
+  board and detail layouts wrap below ~1100 px (checked at 720 px and in the Workbench).
+- **One confirmation API (D-022):** `with_confirmation`/`Confirmation` removed; destructive tools
+  use `ToolOptions::destructive()` + `OpenUiView::set_confirm_handler` (deny by default).
+  Inventory, its GTK suite, the inventory app and the Workbench migrated; API.md has the
+  migration, SECURITY.md updated. Hosts provide dialog text (`inventory::confirmation_text`,
+  `triage::confirmation_text`).
+- **Workbench:** registers the triage tools, opens the tracker next to the inventory DB
+  (`workbench::triage_path`), "Reset demo database" restores both; new shot
+  `artifacts/screenshots/workbench/10-triage-board-light.png`.
+- **Restock board polish:** item names no longer wrap (stock count moved under the status badge,
+  category dropped from the caption, name limited to one line); `recordings/inventory-restock.json`
+  and the Workbench screenshots regenerated.
+- Screenshots: `artifacts/screenshots/triage/{board,issue,workload}-{light,dark,narrow-light}.png`
+  (looked at; fixed raw series keys in the chart legend, a squeezed table in narrow widths, a
+  "1 comments" plural and a cut-off workload page).
+
+Results of the final `CARGO_BUILD_JOBS=2 ./scripts/test-all.sh` (exit 0): fmt, clippy
+`-D warnings`, builds, unit 126, doctests 5, `triage_db` 7, `inventory_db` 6, GO gate 22/0,
+layout 47/0, L2 native 14/0, forms 94/0, walkthrough 12/0, forms gallery 3/0, data 42/0,
+stream 51/0, security 27/0, a11y 29/0, `inventory_gtk` 12/0, `system_gtk` 19/0, `custom_gtk` 6/0,
+**`workbench_gtk` 20/0** (adds triage replay and triage reset), **`triage_gtk` 31/0** (real
+widgets: filters, edit before/after, close refused without handler / denied / approved,
+comment, assign, reopened tracker, 9 screenshots), clean-host smoke, rustdoc, secret scan,
+license audit. `triage_gtk` runs on a 1600x1600 Xvfb screen (full-page screenshots).
+
 ## M5: security, limits, accessibility, CI (`feat/hardening`, 2026-12-11)
 
 - Limits (`Limits`, `ViewOptions::with_limits`): statements, source nesting, evaluation steps
   (vendor patch 0002), render depth, nodes, list items, tool calls in flight; image bytes,
   pixels and concurrent fetches. Refusals keep the last good UI and give `limit-*` diagnostics.
 - Destructive tools: `ToolOptions::destructive()` + `set_confirm_handler`, deny by default
-  (`tool-confirmation-required` / `-denied`). Coexists with M6's `with_confirmation` (D-019).
+  (`tool-confirmation-required` / `-denied`). Since `feat/triage` the only confirmation API:
+  M6's `with_confirmation` was removed (D-022).
 - Policies: `@OpenUrl` only passes absolute http(s) (`unsafe-url`); secret redaction
   (`redact_secrets`, `register_secret`) applied to `diagnostics()` and the inspector.
 - Fixed security bugs found by the new tests: image cache let a view without file access show
@@ -312,6 +353,7 @@ xvfb-run -a cargo run -p hello          # or on a desktop: cargo run -p hello
 cargo run -p openui-gtk-demo            # Workbench (Gallery / Live / Recordings)
 OPENUI_MODEL=... OPENAI_BASE_URL=... OPENAI_API_KEY=... cargo run -p openui-gtk-demo   # enables Live
 cargo run -p inventory                  # standalone inventory host
+cargo run -p triage                     # standalone issue triage host (third host)
 xvfb-run -a -s "-screen 0 1920x1200x24" cargo run -p openui-gtk-demo -- --workbench-screenshots artifacts/screenshots/workbench
 cargo run -p openui-gtk-demo -- --author-recordings recordings   # regenerate authored fixtures
 xvfb-run -a -s "-screen 0 1280x4000x24" cargo run -p openui-gtk-demo -- --screenshots artifacts/screenshots/gallery
@@ -325,11 +367,11 @@ cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/cove
 
 ## Next actions
 
-0. Merge `feat/hardening` (M5) into `main`; then decide whether to fold `with_confirmation`
-   into `ToolOptions::destructive` (D-019) and run the CI workflow once a remote exists.
+0. Merge `feat/triage` into `main`; run the CI workflow once a remote exists.
 1. M3 is merged (data, media and drawing widgets; one Lucide 0.575 icon source for Icon,
    Badge, Button, IconButton and Timer). Next: Math beyond the TeX subset, Image loading shimmer.
-2. M6 rest: T6.5 third host, T6.9 multi-model evaluation (needs authorization for model calls).
+2. M6 rest: T6.9 multi-model evaluation (needs authorization for model calls). T8.6 (an
+   interface from an independent prompt on a new data source) could reuse the triage tracker.
 3. M2 follow-up: a direct IME preedit test.
 
 ## Library functions (task 03, branch `feat/functions`)

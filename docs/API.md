@@ -70,7 +70,8 @@ view.register_tool("save_item", |call: ToolCall, responder: ToolResponder| {
 - Unregistered tools never run: the runtime gets `tool-not-found`, a `tool-not-registered`
   diagnostic is recorded, and a plan waiting on that mutation stops.
 - M2 adds tool options, structured errors and cancellation (additive, see "M2 additions").
-  M6 adds confirmation for destructive mutations (`with_confirmation`, see "M6 additions").
+  Destructive mutations need the user's confirmation: `ToolOptions::destructive()` +
+  `set_confirm_handler`, deny by default (see "M5 additions"; the only confirmation API, D-022).
 
 ## Component registry (`registry.rs`)
 
@@ -219,10 +220,12 @@ Succeeded { result }, Failed { code, message }, Ignored { code }}`. Refusals cov
 not-registered, not-allowed and invalid-args; `Ignored` covers stale, late and superseded replies.
 Payloads are the raw values; redact before logging (see `inspect::redact`).
 
-**Confirmation.** `with_confirmation(handler, |call: &ToolCall, c: Confirmation| ...)` wraps a tool
-handler: the host asks the user and calls `c.approve()` or `c.deny(reason)` (now or later, on the
-main thread). Dropping a `Confirmation` denies. A denial rejects the call with code `tool-denied`
-and the handler never runs. `c.is_cancelled()` turns true after `reset`/`cancel`.
+**Confirmation.** M6 shipped a per-handler wrapper (`with_confirmation` / `Confirmation`, code
+`tool-denied`). It was **removed** in favour of the M5 policy flag (`ToolOptions::destructive()` +
+`OpenUiView::set_confirm_handler`, codes `tool-confirmation-required` / `-denied`), see D-022.
+Migration: register the tool with `.destructive()` instead of wrapping its handler, and move the
+dialog into `view.set_confirm_handler(|request: ConfirmRequest, responder: ConfirmResponder| ...)`
+(`responder.approve()` / `responder.deny()`; the tool name and arguments are in `request`).
 
 **Inspector (`openui_gtk::inspect`).** `Inspector::attach(&view)` listens to a view and keeps:
 `nodes() -> Vec<NodeRecord { key, depth, component, statement, native_type, outcome,
@@ -304,10 +307,18 @@ Diagnostic codes added: `renderer-key-collision`.
 | `@OpenUrl` | only absolute http(s) URLs reach the host as `open_url`; others are dropped with an `unsafe-url` warning |
 | `ToolPhase::Refused` | also for `tool-confirmation-required` / `tool-confirmation-denied`; `ToolPhase::Queued` also when the view-wide limit queues a call |
 
-`with_confirmation` (M6) and `ToolOptions::destructive` (M5) both confirm before a handler runs.
-`with_confirmation` wraps one handler (opt-in per tool; the tool's timeout runs during the
-question). `destructive` is a policy flag the view enforces with one handler for all tools and
-denies when the host set no handler. See D-019.
+This is the only confirmation API (D-022). A typical host:
+
+```rust
+view.register_tool_with("close_issue", handler, ToolOptions::default().destructive())?;
+view.set_confirm_handler(|request: ConfirmRequest, responder: ConfirmResponder| {
+    // Ask the person (a dialog naming request.tool and request.args), then, now or later:
+    responder.approve(); // or responder.deny(); dropping the responder denies too
+});
+```
+
+One handler serves every destructive tool of the view; it tells them apart by `request.tool`.
+The tool's timeout starts only after approval, so a person can take their time.
 
 ## Implementation status at 0.1.0 (supersedes the M1 list under "Implementation status")
 

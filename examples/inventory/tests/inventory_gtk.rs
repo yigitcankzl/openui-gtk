@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 use gtk::glib;
 use gtk::prelude::*;
 use inventory::{Inventory, PROGRAMS, SharedInventory};
-use openui_gtk::{Confirmation, Library, OpenUiView, ToolCall, ViewOptions};
+use openui_gtk::{ConfirmRequest, ConfirmResponder, Library, OpenUiView, ViewOptions};
 use serde_json::json;
 
 fn pump_until(timeout: Duration, mut done: impl FnMut() -> bool) -> bool {
@@ -72,14 +72,14 @@ type Answer = Rc<RefCell<Option<bool>>>;
 fn harness(db: &SharedInventory, answer: &Answer, asked: &Rc<RefCell<Vec<String>>>) -> OpenUiView {
     let view = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default());
     let (answer, asked) = (answer.clone(), asked.clone());
-    inventory::register_tools(&view, db, move |call: &ToolCall, c: Confirmation| {
-        asked.borrow_mut().push(call.args["sku"].as_str().unwrap_or("").to_string());
+    inventory::register_tools(&view, db).unwrap();
+    view.set_confirm_handler(move |request: ConfirmRequest, c: ConfirmResponder| {
+        asked.borrow_mut().push(request.args["sku"].as_str().unwrap_or("").to_string());
         match *answer.borrow() {
             Some(true) => c.approve(),
-            _ => c.deny("test said no"),
+            _ => c.deny(),
         }
-    })
-    .unwrap();
+    });
     view
 }
 
@@ -210,12 +210,12 @@ fn main() {
     if let Some(b) = button(&view.widget(), "Discontinue") {
         b.emit_clicked();
     }
-    pump_until(Duration::from_secs(2), || view.diagnostics().iter().any(|d| d.code == "tool-denied"));
+    pump_until(Duration::from_secs(2), || view.diagnostics().iter().any(|d| d.code == "tool-confirmation-denied"));
     r.check(
         "confirm: denial fails the mutation, DB unchanged",
         asked.borrow().as_slice() == ["TOO-105"]
             && db.borrow().on_hand("TOO-105").unwrap() == drill
-            && view.diagnostics().iter().any(|d| d.code == "tool-denied"),
+            && view.diagnostics().iter().any(|d| d.code == "tool-confirmation-denied"),
         format!("asked {:?}", asked.borrow()),
     );
     *answer.borrow_mut() = Some(true);

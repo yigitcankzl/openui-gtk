@@ -1,0 +1,1179 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "triage-issue",
+  "title": "Triage: Issue detail",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "Let me pick an issue, read its comment thread and change history, add a comment, start progress on it or close it as fixed.",
+  "library": "intelligent-ui",
+  "tools": [
+    "list_issues",
+    "get_issue",
+    "triage_summary",
+    "update_issue",
+    "add_comment",
+    "close_issue"
+  ],
+  "created": "2026-12-11",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root ="
+    },
+    {
+      "t_ms": 31,
+      "text": " Col([header, Row([mai"
+    },
+    {
+      "t_ms": 55,
+      "text": "n, side], 4, \"sta"
+    },
+    {
+      "t_ms": 75,
+      "text": "rt\""
+    },
+    {
+      "t_ms": 118,
+      "text": ", \"start\", true"
+    },
+    {
+      "t_ms": 161,
+      "text": ")], 4)\nheader"
+    },
+    {
+      "t_ms": 197,
+      "text": " = Ro"
+    },
+    {
+      "t_ms": 229,
+      "text": "w([Col([Title(\"Is"
+    },
+    {
+      "t_ms": 268,
+      "text": "sue detail\", \"xl\"), Cap"
+    },
+    {
+      "t_ms": 333,
+      "text": "tion(\"Comments an"
+    },
+    {
+      "t_ms": 368,
+      "text": "d chang"
+    },
+    {
+      "t_ms": 410,
+      "text": "es are writt"
+    },
+    {
+      "t_ms": 448,
+      "text": "en to t"
+    },
+    {
+      "t_ms": 474,
+      "text": "he demo tracker\""
+    },
+    {
+      "t_ms": 491,
+      "text": ")], 1), Spacer"
+    },
+    {
+      "t_ms": 516,
+      "text": "()"
+    },
+    {
+      "t_ms": 563,
+      "text": ", Box([Selec"
+    },
+    {
+      "t_ms": 622,
+      "text": "t($id, @Each(all.r"
+    },
+    {
+      "t_ms": 677,
+      "text": "ows, \"r\", "
+    },
+    {
+      "t_ms": 694,
+      "text": "{va"
+    },
+    {
+      "t_ms": 712,
+      "text": "lue: r.id, "
+    },
+    {
+      "t_ms": 730,
+      "text": "label: r.i"
+    },
+    {
+      "t_ms": 751,
+      "text": "d + "
+    },
+    {
+      "t_ms": 800,
+      "text": "\" · \" + r.title}), \""
+    },
+    {
+      "t_ms": 865,
+      "text": "Issue\")], \"col"
+    },
+    {
+      "t_ms": 923,
+      "text": "\", 0,"
+    },
+    {
+      "t_ms": 957,
+      "text": " null, null"
+    },
+    {
+      "t_ms": 996,
+      "text": ", "
+    },
+    {
+      "t_ms": 1024,
+      "text": "null, false, 36"
+    },
+    {
+      "t_ms": 1082,
+      "text": "0)], 3, \"end\")\n$i"
+    },
+    {
+      "t_ms": 1099,
+      "text": "d = \"ISS-101\"\n$body = \"\""
+    },
+    {
+      "t_ms": 1124,
+      "text": "\nall = Query(\"l"
+    },
+    {
+      "t_ms": 1170,
+      "text": "ist_is"
+    },
+    {
+      "t_ms": 1191,
+      "text": "sues\""
+    },
+    {
+      "t_ms": 1241,
+      "text": ", {statu"
+    },
+    {
+      "t_ms": 1259,
+      "text": "s: \"all\", "
+    },
+    {
+      "t_ms": 1306,
+      "text": "limit: 100}, {r"
+    },
+    {
+      "t_ms": 1331,
+      "text": "ows"
+    },
+    {
+      "t_ms": 1379,
+      "text": ": []})\nissue = Query(\"ge"
+    },
+    {
+      "t_ms": 1409,
+      "text": "t_issue\", {id: $id},"
+    },
+    {
+      "t_ms": 1430,
+      "text": " {found: false, id: \"\", "
+    },
+    {
+      "t_ms": 1479,
+      "text": "title: \"\", ar"
+    },
+    {
+      "t_ms": 1539,
+      "text": "ea: \"\", reporter: \"\", op"
+    },
+    {
+      "t_ms": 1583,
+      "text": "ened_label: \"\", u"
+    },
+    {
+      "t_ms": 1608,
+      "text": "pdated_label: "
+    },
+    {
+      "t_ms": 1642,
+      "text": "\"\", status: \"\", stat"
+    },
+    {
+      "t_ms": 1690,
+      "text": "us_label"
+    },
+    {
+      "t_ms": 1759,
+      "text": ": \"\", status_tone:"
+    },
+    {
+      "t_ms": 1810,
+      "text": " \"neu"
+    },
+    {
+      "t_ms": 1878,
+      "text": "tral\", priority_label: "
+    },
+    {
+      "t_ms": 1941,
+      "text": "\"\", priorit"
+    },
+    {
+      "t_ms": 1987,
+      "text": "y_tone: \"neutra"
+    },
+    {
+      "t_ms": 2051,
+      "text": "l\", as"
+    },
+    {
+      "t_ms": 2111,
+      "text": "signee_label: \"\","
+    },
+    {
+      "t_ms": 2146,
+      "text": " close_"
+    },
+    {
+      "t_ms": 2195,
+      "text": "reaso"
+    },
+    {
+      "t_ms": 2253,
+      "text": "n_labe"
+    },
+    {
+      "t_ms": 2279,
+      "text": "l:"
+    },
+    {
+      "t_ms": 2299,
+      "text": " \"\", comments"
+    },
+    {
+      "t_ms": 2346,
+      "text": ": 0, comment_list: [], h"
+    },
+    {
+      "t_ms": 2363,
+      "text": "istory: []}"
+    },
+    {
+      "t_ms": 2432,
+      "text": ")\nmain = Box([Ca"
+    },
+    {
+      "t_ms": 2490,
+      "text": "rd([Row([C"
+    },
+    {
+      "t_ms": 2517,
+      "text": "ol(["
+    },
+    {
+      "t_ms": 2586,
+      "text": "Title(issue.tit"
+    },
+    {
+      "t_ms": 2639,
+      "text": "le, \"lg\"), Caption(issu"
+    },
+    {
+      "t_ms": 2684,
+      "text": "e.id + \" · \""
+    },
+    {
+      "t_ms": 2727,
+      "text": " + issue.area + \" · o"
+    },
+    {
+      "t_ms": 2784,
+      "text": "pe"
+    },
+    {
+      "t_ms": 2816,
+      "text": "ned \" + issue.o"
+    },
+    {
+      "t_ms": 2865,
+      "text": "pened_l"
+    },
+    {
+      "t_ms": 2896,
+      "text": "abel "
+    },
+    {
+      "t_ms": 2936,
+      "text": "+ \" by \" + iss"
+    },
+    {
+      "t_ms": 2959,
+      "text": "ue.report"
+    },
+    {
+      "t_ms": 3017,
+      "text": "er)], 1), Badge(issue.pr"
+    },
+    {
+      "t_ms": 3086,
+      "text": "iority_label"
+    },
+    {
+      "t_ms": 3143,
+      "text": ", issue.pri"
+    },
+    {
+      "t_ms": 3183,
+      "text": "ority_tone, "
+    },
+    {
+      "t_ms": 3252,
+      "text": "\"flag\"), B"
+    },
+    {
+      "t_ms": 3314,
+      "text": "adge(issue.status_lab"
+    },
+    {
+      "t_ms": 3348,
+      "text": "el, issue.status_tone)],"
+    },
+    {
+      "t_ms": 3385,
+      "text": " 2,"
+    },
+    {
+      "t_ms": 3447,
+      "text": " \"start\"), Divider"
+    },
+    {
+      "t_ms": 3507,
+      "text": "(), Title(issu"
+    },
+    {
+      "t_ms": 3562,
+      "text": "e.comments"
+    },
+    {
+      "t_ms": 3620,
+      "text": " + "
+    },
+    {
+      "t_ms": 3681,
+      "text": "(issue."
+    },
+    {
+      "t_ms": 3711,
+      "text": "comment"
+    },
+    {
+      "t_ms": 3781,
+      "text": "s == 1 ? \" comment\" : \""
+    },
+    {
+      "t_ms": 3805,
+      "text": " comments\"), \"md"
+    },
+    {
+      "t_ms": 3828,
+      "text": "\"), thre"
+    },
+    {
+      "t_ms": 3878,
+      "text": "ad, "
+    },
+    {
+      "t_ms": 3904,
+      "text": "Form([Te"
+    },
+    {
+      "t_ms": 3934,
+      "text": "xtArea($body, \"Add "
+    },
+    {
+      "t_ms": 3965,
+      "text": "a comment\", \"Wh"
+    },
+    {
+      "t_ms": 4026,
+      "text": "at did you find?\", 3"
+    },
+    {
+      "t_ms": 4076,
+      "text": ", {required: true, "
+    },
+    {
+      "t_ms": 4095,
+      "text": "maxLength: "
+    },
+    {
+      "t_ms": 4111,
+      "text": "500}), Row([Button(\"Co"
+    },
+    {
+      "t_ms": 4141,
+      "text": "mment\", A"
+    },
+    {
+      "t_ms": 4181,
+      "text": "ction([@R"
+    },
+    {
+      "t_ms": 4196,
+      "text": "un(comment), "
+    },
+    {
+      "t_ms": 4216,
+      "text": "@Run(iss"
+    },
+    {
+      "t_ms": 4243,
+      "text": "ue)"
+    },
+    {
+      "t_ms": 4292,
+      "text": ", @Reset($body)"
+    },
+    {
+      "t_ms": 4339,
+      "text": "]), \"solid\", \"p"
+    },
+    {
+      "t_ms": 4396,
+      "text": "rimary\""
+    },
+    {
+      "t_ms": 4457,
+      "text": ", \"md\","
+    },
+    {
+      "t_ms": 4480,
+      "text": " \"message-s"
+    },
+    {
+      "t_ms": 4497,
+      "text": "quare\"),"
+    },
+    {
+      "t_ms": 4525,
+      "text": " commentResul"
+    },
+    {
+      "t_ms": 4590,
+      "text": "t], 3, \"cen"
+    },
+    {
+      "t_ms": 4605,
+      "text": "ter\""
+    },
+    {
+      "t_ms": 4664,
+      "text": ")])], \"outline\""
+    },
+    {
+      "t_ms": 4729,
+      "text": ", 3"
+    },
+    {
+      "t_ms": 4773,
+      "text": ", 5"
+    },
+    {
+      "t_ms": 4826,
+      "text": ")], \"col\","
+    },
+    {
+      "t_ms": 4869,
+      "text": " 0, null, nul"
+    },
+    {
+      "t_ms": 4902,
+      "text": "l, null, f"
+    },
+    {
+      "t_ms": 4919,
+      "text": "als"
+    },
+    {
+      "t_ms": 4943,
+      "text": "e, \"55%\", null, 1)\nthrea"
+    },
+    {
+      "t_ms": 5010,
+      "text": "d ="
+    },
+    {
+      "t_ms": 5029,
+      "text": " issue.comment"
+    },
+    {
+      "t_ms": 5077,
+      "text": "s > 0 ? List"
+    },
+    {
+      "t_ms": 5121,
+      "text": "(@Each(issue.comment_"
+    },
+    {
+      "t_ms": 5181,
+      "text": "list, \"c\""
+    },
+    {
+      "t_ms": 5242,
+      "text": ", L"
+    },
+    {
+      "t_ms": 5263,
+      "text": "is"
+    },
+    {
+      "t_ms": 5325,
+      "text": "tItem(c.author + \" · \" "
+    },
+    {
+      "t_ms": 5353,
+      "text": "+ c.at_labe"
+    },
+    {
+      "t_ms": 5373,
+      "text": "l, c.body)), \"none\","
+    },
+    {
+      "t_ms": 5428,
+      "text": " true) "
+    },
+    {
+      "t_ms": 5474,
+      "text": ": Caption("
+    },
+    {
+      "t_ms": 5514,
+      "text": "\"No comments ye"
+    },
+    {
+      "t_ms": 5556,
+      "text": "t.\")\ncomment = Mutati"
+    },
+    {
+      "t_ms": 5574,
+      "text": "on(\"add_"
+    },
+    {
+      "t_ms": 5626,
+      "text": "comment\", {id: $id, "
+    },
+    {
+      "t_ms": 5690,
+      "text": "body: $body})\ncommentRes"
+    },
+    {
+      "t_ms": 5756,
+      "text": "ul"
+    },
+    {
+      "t_ms": 5793,
+      "text": "t = c"
+    },
+    {
+      "t_ms": 5809,
+      "text": "omment.st"
+    },
+    {
+      "t_ms": 5831,
+      "text": "atus == \"succ"
+    },
+    {
+      "t_ms": 5870,
+      "text": "ess\" ? Text(\"Comment sa"
+    },
+    {
+      "t_ms": 5894,
+      "text": "ved on \" + "
+    },
+    {
+      "t_ms": 5928,
+      "text": "comme"
+    },
+    {
+      "t_ms": 5981,
+      "text": "nt."
+    },
+    {
+      "t_ms": 6008,
+      "text": "data.id + \".\", \"sm\", \"s"
+    },
+    {
+      "t_ms": 6072,
+      "text": "uccess\""
+    },
+    {
+      "t_ms": 6129,
+      "text": ") : comment.st"
+    },
+    {
+      "t_ms": 6188,
+      "text": "atus == \"error\" ? Tex"
+    },
+    {
+      "t_ms": 6252,
+      "text": "t(comment"
+    },
+    {
+      "t_ms": 6299,
+      "text": ".error, \""
+    },
+    {
+      "t_ms": 6336,
+      "text": "sm\", \"dan"
+    },
+    {
+      "t_ms": 6371,
+      "text": "ger\") :"
+    },
+    {
+      "t_ms": 6411,
+      "text": " Caption(\"Comments are "
+    },
+    {
+      "t_ms": 6479,
+      "text": "signed as You (demo).\")"
+    },
+    {
+      "t_ms": 6538,
+      "text": "\nside = Box([detailsCa"
+    },
+    {
+      "t_ms": 6557,
+      "text": "rd, histo"
+    },
+    {
+      "t_ms": 6587,
+      "text": "ry"
+    },
+    {
+      "t_ms": 6610,
+      "text": "Card], \"col\", 4, "
+    },
+    {
+      "t_ms": 6664,
+      "text": "nul"
+    },
+    {
+      "t_ms": 6708,
+      "text": "l, null, null, false,"
+    },
+    {
+      "t_ms": 6727,
+      "text": " 300)\nde"
+    },
+    {
+      "t_ms": 6760,
+      "text": "tailsCard"
+    },
+    {
+      "t_ms": 6808,
+      "text": " = Card([Title(\"D"
+    },
+    {
+      "t_ms": 6829,
+      "text": "etails\", \"md\"), Grid("
+    },
+    {
+      "t_ms": 6849,
+      "text": "[Box"
+    },
+    {
+      "t_ms": 6905,
+      "text": "(["
+    },
+    {
+      "t_ms": 6968,
+      "text": "Caption(\"Assignee\"), Te"
+    },
+    {
+      "t_ms": 7002,
+      "text": "xt(is"
+    },
+    {
+      "t_ms": 7019,
+      "text": "sue.assignee_label, \""
+    },
+    {
+      "t_ms": 7037,
+      "text": "sm\", null, \"semibold\")"
+    },
+    {
+      "t_ms": 7080,
+      "text": "], \"col\", 1), Box([Ca"
+    },
+    {
+      "t_ms": 7149,
+      "text": "ption(\"Area\"), Text(issu"
+    },
+    {
+      "t_ms": 7189,
+      "text": "e.area, \"sm\", null, \"sem"
+    },
+    {
+      "t_ms": 7251,
+      "text": "ibold"
+    },
+    {
+      "t_ms": 7273,
+      "text": "\")"
+    },
+    {
+      "t_ms": 7329,
+      "text": "], \"c"
+    },
+    {
+      "t_ms": 7355,
+      "text": "ol\", 1), "
+    },
+    {
+      "t_ms": 7401,
+      "text": "Box([Caption(\"Opened\")"
+    },
+    {
+      "t_ms": 7439,
+      "text": ", Text(issue.opened"
+    },
+    {
+      "t_ms": 7456,
+      "text": "_label, \"sm\""
+    },
+    {
+      "t_ms": 7479,
+      "text": ", null, \"sem"
+    },
+    {
+      "t_ms": 7516,
+      "text": "ibold\")], \"col\","
+    },
+    {
+      "t_ms": 7544,
+      "text": " 1), Box([Caption("
+    },
+    {
+      "t_ms": 7602,
+      "text": "\"U"
+    },
+    {
+      "t_ms": 7649,
+      "text": "pdated\"), Text(is"
+    },
+    {
+      "t_ms": 7670,
+      "text": "sue.updated_label, \"sm"
+    },
+    {
+      "t_ms": 7691,
+      "text": "\", null, \"semibold\")"
+    },
+    {
+      "t_ms": 7740,
+      "text": "], "
+    },
+    {
+      "t_ms": 7786,
+      "text": "\"col\", "
+    },
+    {
+      "t_ms": 7827,
+      "text": "1)], 2, null, 3), Di"
+    },
+    {
+      "t_ms": 7881,
+      "text": "vid"
+    },
+    {
+      "t_ms": 7950,
+      "text": "er(), issue.status == \""
+    },
+    {
+      "t_ms": 8001,
+      "text": "cl"
+    },
+    {
+      "t_ms": 8019,
+      "text": "osed\" ? Text(\"Clos"
+    },
+    {
+      "t_ms": 8080,
+      "text": "ed as \" + issue.close"
+    },
+    {
+      "t_ms": 8109,
+      "text": "_reason_label "
+    },
+    {
+      "t_ms": 8174,
+      "text": "+ \". Cl"
+    },
+    {
+      "t_ms": 8234,
+      "text": "osed"
+    },
+    {
+      "t_ms": 8280,
+      "text": " issues are re"
+    },
+    {
+      "t_ms": 8338,
+      "text": "ad-on"
+    },
+    {
+      "t_ms": 8359,
+      "text": "ly.\", \"sm\", \"muted\")"
+    },
+    {
+      "t_ms": 8387,
+      "text": " :"
+    },
+    {
+      "t_ms": 8412,
+      "text": " actions, acti"
+    },
+    {
+      "t_ms": 8454,
+      "text": "on"
+    },
+    {
+      "t_ms": 8477,
+      "text": "Result]"
+    },
+    {
+      "t_ms": 8512,
+      "text": ", \"outl"
+    },
+    {
+      "t_ms": 8568,
+      "text": "ine\", 3, "
+    },
+    {
+      "t_ms": 8593,
+      "text": "4)\nactions = Col([Butt"
+    },
+    {
+      "t_ms": 8615,
+      "text": "on("
+    },
+    {
+      "t_ms": 8652,
+      "text": "\"St"
+    },
+    {
+      "t_ms": 8680,
+      "text": "art progress\", Act"
+    },
+    {
+      "t_ms": 8720,
+      "text": "ion([@R"
+    },
+    {
+      "t_ms": 8783,
+      "text": "un(start), @Run(issue"
+    },
+    {
+      "t_ms": 8801,
+      "text": "), "
+    },
+    {
+      "t_ms": 8836,
+      "text": "@Run(all)]), \"ou"
+    },
+    {
+      "t_ms": 8897,
+      "text": "tline\", null, \"m"
+    },
+    {
+      "t_ms": 8935,
+      "text": "d\", \"play\", is"
+    },
+    {
+      "t_ms": 8982,
+      "text": "sue.status == \"in_"
+    },
+    {
+      "t_ms": 9021,
+      "text": "progr"
+    },
+    {
+      "t_ms": 9091,
+      "text": "ess\","
+    },
+    {
+      "t_ms": 9150,
+      "text": " true), Button(\"Close "
+    },
+    {
+      "t_ms": 9216,
+      "text": "as fixed\", Action([@Ru"
+    },
+    {
+      "t_ms": 9245,
+      "text": "n(close),"
+    },
+    {
+      "t_ms": 9299,
+      "text": " @Run(issue), @Run(a"
+    },
+    {
+      "t_ms": 9327,
+      "text": "ll)]), \"so"
+    },
+    {
+      "t_ms": 9359,
+      "text": "ft\", \"dange"
+    },
+    {
+      "t_ms": 9392,
+      "text": "r\", \"md\", \"circle-check"
+    },
+    {
+      "t_ms": 9419,
+      "text": "\", fal"
+    },
+    {
+      "t_ms": 9459,
+      "text": "se, true)], 2)\ns"
+    },
+    {
+      "t_ms": 9477,
+      "text": "tart = Mutation(\"up"
+    },
+    {
+      "t_ms": 9516,
+      "text": "date_issue\", {id"
+    },
+    {
+      "t_ms": 9577,
+      "text": ": $id, status: \"in"
+    },
+    {
+      "t_ms": 9622,
+      "text": "_pro"
+    },
+    {
+      "t_ms": 9643,
+      "text": "gress\"})\nclose = M"
+    },
+    {
+      "t_ms": 9693,
+      "text": "ut"
+    },
+    {
+      "t_ms": 9761,
+      "text": "ation(\"close_issue"
+    },
+    {
+      "t_ms": 9827,
+      "text": "\", {id: $id, reas"
+    },
+    {
+      "t_ms": 9890,
+      "text": "on: \"fixe"
+    },
+    {
+      "t_ms": 9960,
+      "text": "d\"})\nactionResult = c"
+    },
+    {
+      "t_ms": 10007,
+      "text": "lose.s"
+    },
+    {
+      "t_ms": 10059,
+      "text": "tatus == \"error\" "
+    },
+    {
+      "t_ms": 10128,
+      "text": "? Text(clo"
+    },
+    {
+      "t_ms": 10156,
+      "text": "se."
+    },
+    {
+      "t_ms": 10198,
+      "text": "err"
+    },
+    {
+      "t_ms": 10266,
+      "text": "or, \"sm\", "
+    },
+    {
+      "t_ms": 10282,
+      "text": "\"danger\") : close."
+    },
+    {
+      "t_ms": 10350,
+      "text": "status == \"success\""
+    },
+    {
+      "t_ms": 10378,
+      "text": " ? Text(cl"
+    },
+    {
+      "t_ms": 10422,
+      "text": "ose.data.id + \" c"
+    },
+    {
+      "t_ms": 10446,
+      "text": "losed as \" + "
+    },
+    {
+      "t_ms": 10482,
+      "text": "close.dat"
+    },
+    {
+      "t_ms": 10510,
+      "text": "a.reason_label + \"."
+    },
+    {
+      "t_ms": 10538,
+      "text": "\", \"sm\", \"w"
+    },
+    {
+      "t_ms": 10593,
+      "text": "arning"
+    },
+    {
+      "t_ms": 10646,
+      "text": "\") : start.status"
+    },
+    {
+      "t_ms": 10671,
+      "text": " == \"success\" ? Te"
+    },
+    {
+      "t_ms": 10692,
+      "text": "xt(s"
+    },
+    {
+      "t_ms": 10752,
+      "text": "tart.data.ch"
+    },
+    {
+      "t_ms": 10803,
+      "text": "ange_text, \""
+    },
+    {
+      "t_ms": 10821,
+      "text": "sm\", \"s"
+    },
+    {
+      "t_ms": 10862,
+      "text": "ucce"
+    },
+    {
+      "t_ms": 10919,
+      "text": "ss\") "
+    },
+    {
+      "t_ms": 10938,
+      "text": ": st"
+    },
+    {
+      "t_ms": 10986,
+      "text": "art.status == \"err"
+    },
+    {
+      "t_ms": 11033,
+      "text": "or\" ? T"
+    },
+    {
+      "t_ms": 11086,
+      "text": "ext(start"
+    },
+    {
+      "t_ms": 11148,
+      "text": ".error, "
+    },
+    {
+      "t_ms": 11181,
+      "text": "\"sm\", \"d"
+    },
+    {
+      "t_ms": 11213,
+      "text": "anger\") : Captio"
+    },
+    {
+      "t_ms": 11240,
+      "text": "n(\"Closing "
+    },
+    {
+      "t_ms": 11306,
+      "text": "asks for conf"
+    },
+    {
+      "t_ms": 11356,
+      "text": "irmation first.\")\nhistor"
+    },
+    {
+      "t_ms": 11373,
+      "text": "yCard = Card([Titl"
+    },
+    {
+      "t_ms": 11423,
+      "text": "e(\"Hist"
+    },
+    {
+      "t_ms": 11460,
+      "text": "ory\", \"m"
+    },
+    {
+      "t_ms": 11520,
+      "text": "d\"), @Count(is"
+    },
+    {
+      "t_ms": 11561,
+      "text": "sue"
+    },
+    {
+      "t_ms": 11594,
+      "text": ".history) > 0 ? L"
+    },
+    {
+      "t_ms": 11615,
+      "text": "ist(@Each(issu"
+    },
+    {
+      "t_ms": 11637,
+      "text": "e.history, \"h\""
+    },
+    {
+      "t_ms": 11703,
+      "text": ", ListItem(h."
+    },
+    {
+      "t_ms": 11765,
+      "text": "text, h.at_label))"
+    },
+    {
+      "t_ms": 11819,
+      "text": ", \"none\","
+    },
+    {
+      "t_ms": 11855,
+      "text": " true) : Caption"
+    },
+    {
+      "t_ms": 11920,
+      "text": "(\"No changes ye"
+    },
+    {
+      "t_ms": 11948,
+      "text": "t.\")], \"outl"
+    },
+    {
+      "t_ms": 11983,
+      "text": "ine\", 2, 4)\n"
+    }
+  ],
+  "final_sha256": "bfb6df3e167768492988b066d178681b3b3f0e2d49c5d695764d18e7b994dab2"
+}
