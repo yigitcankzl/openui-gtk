@@ -78,6 +78,8 @@
   superseded query fetches, `query_status`, `refresh`, `pending_tool_calls` (D-008, API.md
   "M2 additions").
 - GTK 4.14 dropdown focus bug found and worked around (D-009): it caused a ~30% SIGSEGV.
+- Forms styling uses the M1 theme tokens (`FORMS_CSS` in `theme.rs`, filled per scheme incl.
+  high contrast); Pressable colors/radii reuse the M1 `openui-bg-*`/`openui-radius-*` classes.
 - Screenshots: `artifacts/screenshots/forms/gallery-light.png`, `gallery-dark.png`
   (libadwaita, error/disabled/selected states), `walkthrough-xdotool.png`.
 

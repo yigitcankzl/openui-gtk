@@ -304,6 +304,47 @@ pub(crate) enum RawRule {
 }
 
 /// At most this many generated classes; later ones are ignored (the prop has no effect).
+/// Form controls (M2): field frames, button variants, choice groups, slider, timer. Native
+/// GTK/libadwaita widgets underneath; only the openui-specific parts are styled here.
+const FORMS_CSS: &str = r#"
+S .openui-form { padding: 2px 0; }
+S .openui-field-label { font-weight: 600; font-size: 0.92em; }
+S .openui-required { color: {danger}; font-weight: 700; }
+S .openui-field-error { color: {danger}; font-size: 0.86em; }
+S .openui-field-description { font-size: 0.86em; opacity: 0.7; }
+S .openui-placeholder { opacity: 0.55; }
+S .openui-textarea { border-radius: 8px; border: 1px solid alpha(currentColor, 0.15); background: alpha(currentColor, 0.04); }
+S .openui-textarea textview, S .openui-textarea textview text { background: transparent; }
+S .openui-textarea.error { border-color: {danger}; }
+S button.openui-btn-outline { background: transparent; box-shadow: inset 0 0 0 1px alpha(currentColor, 0.25); }
+S button.openui-btn-soft { background: alpha({accent}, 0.16); color: {accent_text}; }
+S button.openui-btn-soft.openui-color-danger { background: alpha({danger}, 0.16); color: {danger}; }
+S button.openui-btn-soft.openui-color-success { background: alpha({success}, 0.16); color: {success}; }
+S button.openui-btn-solid.openui-color-success { background: #1b7f4c; color: #ffffff; }
+S button.openui-btn-outline.openui-color-danger, S button.openui-btn-ghost.openui-color-danger { color: {danger}; }
+S button.openui-btn-outline.openui-color-success, S button.openui-btn-ghost.openui-color-success { color: {success}; }
+S button.openui-size-sm { min-height: 26px; padding: 2px 10px; font-size: 0.9em; }
+S button.openui-size-lg { min-height: 44px; padding: 8px 22px; font-size: 1.08em; }
+S button.openui-pressable { padding: 0; background: alpha(currentColor, 0.04); border-radius: 12px; box-shadow: inset 0 0 0 1px alpha(currentColor, 0.10); }
+S button.openui-pressable:hover { background: alpha(currentColor, 0.08); }
+S button.openui-pressable.openui-selected { background: alpha({accent}, 0.14); box-shadow: inset 0 0 0 2px {accent}; }
+S button.openui-pressable { font-weight: normal; }
+S .openui-segmented button { padding: 4px 14px; }
+S .openui-segmented button:checked { background: {accent}; color: #ffffff; }
+S .openui-radio-pills button { border-radius: 9999px; padding: 4px 14px; }
+S .openui-radio-pills button:checked { background: {accent}; color: #ffffff; }
+S .openui-radio-card { border-radius: 12px; padding: 10px 14px; background: alpha(currentColor, 0.03); box-shadow: inset 0 0 0 1px alpha(currentColor, 0.14); }
+S .openui-radio-card:checked { background: alpha({accent}, 0.12); box-shadow: inset 0 0 0 2px {accent}; color: inherit; }
+S .openui-radio-card label { font-weight: normal; }
+S .openui-radio-card .openui-radio-title { font-weight: 600; }
+S .openui-slider-readout { font-feature-settings: "tnum"; opacity: 0.75; }
+S .openui-timer { padding: 12px 14px; border-radius: 12px; background: alpha(currentColor, 0.04); }
+S .openui-timer-clock { font-size: 2.1em; font-weight: 700; font-feature-settings: "tnum"; }
+S .openui-timer.openui-timer-running .openui-timer-clock { color: {accent_text}; }
+S .openui-timer.openui-timer-done .openui-timer-clock { color: {success}; }
+S checkbutton .openui-strike { opacity: 0.6; }
+"#;
+
 const MAX_RAW_RULES: usize = 256;
 
 thread_local! {
@@ -388,6 +429,7 @@ pub(crate) fn stylesheet() -> String {
         let p = scheme.palette();
         let scope = format!(".openui-view.{}", scheme.class());
         css.push_str(&fill(COMPONENT_CSS, &scope, &p));
+        css.push_str(&fill(FORMS_CSS, &scope, &p));
         let fg = [
             ("ink", p.ink),
             ("muted", p.muted),

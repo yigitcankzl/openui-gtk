@@ -323,7 +323,7 @@
     {
       "check": "Button: solid primary is the suggested action; size lg; lucide icon mapped",
       "status": "PASS",
-      "detail": "[\"suggested-action\", \"openui-size-lg\", \"openui-node\", \"openui-btn-solid\", \"openui-button\", \"openui-color-primary\"]"
+      "detail": "[\"suggested-action\", \"openui-size-lg\", \"openui-btn-solid\", \"openui-node\", \"openui-button\", \"openui-color-primary\"]"
     },
     {
       "check": "Button: without an action it sends its label",
@@ -333,7 +333,7 @@
     {
       "check": "Button: outline danger sm block",
       "status": "PASS",
-      "detail": "[\"openui-size-sm\", \"openui-node\", \"openui-btn-outline\", \"openui-color-danger\", \"openui-button\"]"
+      "detail": "[\"openui-size-sm\", \"openui-btn-outline\", \"openui-color-danger\", \"openui-node\", \"openui-button\"]"
     },
     {
       "check": "Button: disabled is insensitive; ghost is flat",
@@ -358,7 +358,7 @@
     {
       "check": "Pressable: selected/background/radius/padding styling and its plan runs",
       "status": "PASS",
-      "detail": "[\"openui-radius-lg\", \"openui-node\", \"openui-bg-info\", \"openui-pressable\", \"openui-selected\"]"
+      "detail": "[\"openui-radius-lg\", \"openui-pressable\", \"openui-selected\", \"openui-node\", \"openui-bg-info\"]"
     },
     {
       "check": "Streaming: action controls are disabled and refuse actions; no speculative mutation",
