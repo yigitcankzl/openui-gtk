@@ -337,7 +337,7 @@ fn scenes(
     m.mark("restocked", &format!("{}  one SQLite transaction, then the Query re-ran", result.replace(':', "")));
     wb.replay.show_page("effects");
     wb.replay.refresh();
-    wait(3700);
+    wait(3400);
 
     // 4. The dashboard reads the same database: Table and Chart show the new stock.
     wb.replay.show_page("tree");
@@ -390,7 +390,7 @@ fn scenes(
     m.mark("inspector", "Inspector  native GType, stable key and source statement per node  select to outline it");
     for stmt in ["chart", "table", "filters"] {
         select_statement(wb, stmt);
-        wait(1400);
+        wait(1200);
     }
     wb.replay.show_page("metrics");
     wb.replay.refresh();
@@ -471,11 +471,10 @@ fn export_and_run(
     pump_until(Duration::from_secs(20), || wb.replay.stream_state() == StreamState::Done);
     pump_until(Duration::from_secs(5), || view.query_status("items").is_some_and(|s| s.has_result));
     pump_until(Duration::from_secs(3), || wb.export_enabled());
-    wait(250);
     click(window, wid, wb.export_button.upcast_ref());
     let pop = wb.export_button.popover();
     pump_until(Duration::from_secs(3), || pop.as_ref().is_some_and(|p| p.is_mapped()));
-    wait(400);
+    wait(300);
     let item = pop.as_ref().and_then(|p| {
         descendants::<gtk::Label>(p.upcast_ref()).into_iter().find(|l| l.text().starts_with("Save program"))
     });
@@ -508,7 +507,7 @@ fn export_and_run(
                 let (x, y) = ((window.width() - d.width()) / 2, (window.height() - d.height()) / 2);
                 xdo(&["windowmove", &did, &x.max(0).to_string(), &y.max(0).to_string()]);
             }
-            wait(800);
+            wait(700);
             let save = descendants::<gtk::Button>(d.upcast_ref())
                 .into_iter()
                 .find(|b| label_texts(b.upcast_ref()).iter().any(|t| t == "Save"));
@@ -531,7 +530,7 @@ fn export_and_run(
         return false;
     };
     println!("tour: exported {} ({} bytes)", path.display(), text.len());
-    wait(1000);
+    wait(800);
 
     // b. One command: the runner with the inventory MCP server on the same database file.
     let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -572,7 +571,7 @@ fn export_and_run(
         eprintln!("tour: runner rows or Restock button not found over AT-SPI");
         return false;
     };
-    let rest = Duration::from_millis(2300).saturating_sub(card_from.elapsed());
+    let rest = Duration::from_millis(2100).saturating_sub(card_from.elapsed());
     wait(rest.as_millis() as u64);
 
     // c. A restock through the runner's real widgets: the MCP server writes the SQLite file.
@@ -597,8 +596,8 @@ fn export_and_run(
         "mcp-restocked",
         &format!("{}  restock_item ran in the MCP server  one SQLite write", result.replace(':', "")),
     );
-    wait(2200);
+    wait(1900);
     m.mark("mcp-claim", "Exported screen + any MCP server = a native app with real data");
-    wait(2500);
+    wait(2400);
     true
 }
