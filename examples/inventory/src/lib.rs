@@ -80,13 +80,12 @@ fn read() -> ToolOptions {
     ToolOptions::default().queries_only().with_timeout(Duration::from_secs(5))
 }
 
-/// Registers every inventory tool on `view`. `discontinue_item` is destructive: set a
-/// confirm handler on the view (see [`confirmation_text`]) or every call is refused.
-pub fn register_tools(view: &OpenUiView, db: &SharedInventory) -> openui_gtk::Result<()> {
-    let schemas = schemas();
-    view.register_tool_with(
-        "list_items",
-        tool(db, |inv, a| {
+/// Runs the inventory tool `name` with `args` on `inv` (the tool bodies shared by
+/// [`register_tools`] and the `inventory-mcp` server). Arguments are expected to match
+/// [`tool_descriptors`]' schemas; the database checks ranges again.
+pub fn call_tool(inv: &mut Inventory, name: &str, a: &Value) -> Result<Value, DbError> {
+    match name {
+        "list_items" => {
             let filter = Filter {
                 search: text(a, "search").to_string(),
                 category: text(a, "category").to_string(),
@@ -97,45 +96,39 @@ pub fn register_tools(view: &OpenUiView, db: &SharedInventory) -> openui_gtk::Re
             let low = rows.iter().filter(|r| r["status"] == "low" || r["status"] == "out").count();
             let units: i64 = rows.iter().filter_map(|r| r["on_hand"].as_i64()).sum();
             Ok(json!({"rows": rows, "count": rows.len(), "low_count": low, "total_units": units}))
-        }),
-        read().with_input_schema(schemas["list_items"].clone()),
-    )?;
-    view.register_tool_with(
-        "get_item",
-        tool(db, |inv, a| inv.item(text(a, "sku"))),
-        read().with_input_schema(schemas["get_item"].clone()),
-    )?;
-    view.register_tool_with(
-        "stock_summary",
-        tool(db, |inv, _| inv.summary()),
-        read().with_input_schema(schemas["stock_summary"].clone()),
-    )?;
-    view.register_tool_with(
-        "recent_movements",
-        tool(db, |inv, a| {
+        }
+        "get_item" => inv.item(text(a, "sku")),
+        "stock_summary" => inv.summary(),
+        "recent_movements" => {
             let rows = inv.movements(int(a, "limit").unwrap_or(8).clamp(1, 50) as usize)?;
             Ok(json!({"rows": rows, "count": rows.len()}))
-        }),
-        read().with_input_schema(schemas["recent_movements"].clone()),
-    )?;
-    let write = || ToolOptions::default().mutations_only().with_max_concurrent(1).with_timeout(Duration::from_secs(5));
-    view.register_tool_with(
-        "restock_item",
-        tool(db, |inv, a| inv.restock(text(a, "sku"), int(a, "quantity").unwrap_or(0), text(a, "note"))),
-        write().with_input_schema(schemas["restock_item"].clone()),
-    )?;
-    view.register_tool_with(
-        "update_item",
-        tool(db, |inv, a| {
+        }
+        "restock_item" => inv.restock(text(a, "sku"), int(a, "quantity").unwrap_or(0), text(a, "note")),
+        "update_item" => {
             let location = a.get("location").and_then(Value::as_str).filter(|s| !s.is_empty());
             inv.update_item(text(a, "sku"), int(a, "reorder_level"), location)
-        }),
-        write().with_input_schema(schemas["update_item"].clone()),
-    )?;
+        }
+        "discontinue_item" => inv.discontinue(text(a, "sku")),
+        _ => Err(DbError { code: "not-found", message: format!("No inventory tool named {name}.") }),
+    }
+}
+
+/// Registers every inventory tool on `view`. `discontinue_item` is destructive: set a
+/// confirm handler on the view (see [`confirmation_text`]) or every call is refused.
+pub fn register_tools(view: &OpenUiView, db: &SharedInventory) -> openui_gtk::Result<()> {
+    let schemas = schemas();
+    let body = |name: &'static str| tool(db, move |inv, a| call_tool(inv, name, a));
+    for name in ["list_items", "get_item", "stock_summary", "recent_movements"] {
+        view.register_tool_with(name, body(name), read().with_input_schema(schemas[name].clone()))?;
+    }
+    let write = || ToolOptions::default().mutations_only().with_max_concurrent(1).with_timeout(Duration::from_secs(5));
+    for name in ["restock_item", "update_item"] {
+        view.register_tool_with(name, body(name), write().with_input_schema(schemas[name].clone()))?;
+    }
     // Destructive: the view asks its confirm handler first. The timeout starts after approval.
     view.register_tool_with(
         "discontinue_item",
-        tool(db, |inv, a| inv.discontinue(text(a, "sku"))),
+        body("discontinue_item"),
         write().destructive().with_input_schema(schemas["discontinue_item"].clone()),
     )?;
     Ok(())
