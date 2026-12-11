@@ -87,22 +87,31 @@ pub fn run(dir: &Path, db: &Path) -> gtk::glib::ExitCode {
     select_statement(&wb, "rows");
     shot("05-inventory-tree-dark.png");
 
-    // 4. System overview, dark, inspector hidden.
+    // 4. Stock dashboard (Table + Chart), light.
+    wb.set_theme(Theme::Light);
+    wb.play_recording(index_of(&wb, "inventory-dashboard"));
+    pump_until(Duration::from_secs(10), || wb.replay.stream_state() == StreamState::Done);
+    pump_until(Duration::from_secs(5), || wb.replay.view.query_status("summary").is_some_and(|s| s.has_result));
+    select_statement(&wb, "chart");
+    shot("06-inventory-dashboard-light.png");
+    wb.set_theme(Theme::Dark);
+
+    // 5. System overview, dark, inspector hidden.
     wb.play_recording(index_of(&wb, "system-overview"));
     pump_until(Duration::from_secs(10), || {
         wb.player.borrow().as_ref().is_some_and(|p| p.state() == PlayerState::Finished)
     });
     pump_until(Duration::from_secs(5), || wb.replay.view.query_status("cpu").is_some_and(|s| s.has_result));
     wb.set_inspector_visible(false);
-    shot("06-system-overview-dark.png");
+    shot("07-system-overview-dark.png");
     wb.set_inspector_visible(true);
 
-    // 5. Live tab (off without environment) and the gallery, light.
+    // 6. Live tab (off without environment) and the gallery, light.
     wb.set_theme(Theme::Light);
     wb.stack.set_visible_child_name("live");
-    shot("07-live-tab-light.png");
+    shot("08-live-tab-light.png");
     wb.stack.set_visible_child_name("gallery");
-    shot("08-gallery-light.png");
+    shot("09-gallery-light.png");
 
     window.destroy();
     if failed > 0 { gtk::glib::ExitCode::FAILURE } else { gtk::glib::ExitCode::SUCCESS }

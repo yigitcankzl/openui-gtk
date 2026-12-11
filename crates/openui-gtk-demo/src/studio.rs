@@ -61,6 +61,8 @@ struct Panels {
     stack: adw::ViewStack,
 }
 
+type StateListener = Rc<dyn Fn(StreamState)>;
+
 pub struct Studio {
     pub root: gtk::Widget,
     pub view: OpenUiView,
@@ -87,7 +89,7 @@ pub struct Studio {
     selected: RefCell<Option<String>>,
     highlighted: RefCell<Option<glib::WeakRef<gtk::Widget>>>,
     refresh_scheduled: Cell<bool>,
-    on_state: RefCell<Vec<Rc<dyn Fn(StreamState)>>>,
+    on_state: RefCell<Vec<StateListener>>,
 }
 
 fn label(text: &str, classes: &[&str]) -> gtk::Label {

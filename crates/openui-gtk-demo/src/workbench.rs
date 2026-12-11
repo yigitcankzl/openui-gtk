@@ -23,6 +23,8 @@ use crate::studio::{StreamState, Studio, confirm_with_dialog};
 pub const SPEEDS: &[(&str, f64)] =
     &[("0.25×", 0.25), ("0.5×", 0.5), ("1×", 1.0), ("2×", 2.0), ("4×", 4.0), ("Instant", 0.0)];
 
+type WbAction = Box<dyn Fn(&Rc<Workbench>)>;
+
 pub struct Workbench {
     pub root: gtk::Widget,
     pub stack: adw::ViewStack,
@@ -646,7 +648,7 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
 
 fn install_actions(wb: &Rc<Workbench>) {
     let group = gio::SimpleActionGroup::new();
-    let add = |name: &str, f: Box<dyn Fn(&Rc<Workbench>)>| {
+    let add = |name: &str, f: WbAction| {
         let a = gio::SimpleAction::new(name, None);
         let weak = Rc::downgrade(wb);
         a.connect_activate(move |_, _| {
