@@ -35,14 +35,14 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | # | Task | Status |
 | --- | --- | --- |
 | T1.1 | Normalized nodes: type, stable identity, typed props, slots, bindings, action plans; documented positional fallback | partial (M0 node model; typed props pending) |
-| T1.2 | Registry: typed factories with create/update/mount_children/dispose, accessibility, optional measure; custom component example (`StatusPill`/`ResourceMeter`) with host callback test | partial (contract frozen; example pending) |
-| T1.3 | Key tests: sibling insertion, reorder, conditional rendering, shared reference, root replacement, type replacement; `@Each` item keys | pending |
-| T1.4 | Layout props: gap/padding, expand, min/max, alignment, justify, wrap, grid columns/breakpoints, empty children, long text, nested scrollers | pending |
-| T1.5 | `Col`, `Row`, `Box`, `Grid`, `Card`, `Spacer`, `Divider`, `List`, `ListItem`, `Carousel` (keyboard, snap), `Popover` with all declared props | pending |
-| T1.6 | `Text`, `Title`, `Caption`, `Label`, `Badge`, `Quote`, `Code`, `Link`: wrap, ellipsis, max lines, sizes, colors, styles, selectable, escaping, link → host event | pending |
-| T1.7 | Semantic CSS tokens (light/dark/high contrast, accent, status colors, radius, spacing, type); theme switch keeps identity/state; system follow vs override | partial (scoped CSS + Light/Dark classes; HighContrast returns NotImplemented) |
-| T1.8 | Gallery generated from the spec, real renderer path, per-component fixtures and screenshots | pending |
-| T1.9 | Gate: nested layout + responsive resize fixtures; unknown/malformed never crash; text updates without full rebuild | pending |
+| T1.2 | Registry: typed factories with create/update/mount_children/dispose, accessibility, optional measure; custom component example (`StatusPill`/`ResourceMeter`) with host callback test | done: host `StatusPill` factory in a library extended with its spec, click → host event, update keeps the instance (`gtk_layout` (47/47), registry group) |
+| T1.3 | Key tests: sibling insertion, reorder, conditional rendering, shared reference, root replacement, type replacement; `@Each` item keys | done (`gtk_layout` (47/47), keys group; a ternary-chosen child and `@Each` items use positional keys per D-004) |
+| T1.4 | Layout props: gap/padding, expand, min/max, alignment, justify, wrap, grid columns/breakpoints, empty children, long text, nested scrollers | done (custom `OpenUiLayout` container, height-for-width; `gtk_layout` (47/47), layout group). Min/max beyond the spec's width/height are not in the spec |
+| T1.5 | `Col`, `Row`, `Box`, `Grid`, `Card`, `Spacer`, `Divider`, `List`, `ListItem`, `Carousel` (keyboard, snap), `Popover` with all declared props | done (`gtk_layout` (47/47); coverage.json `full`) |
+| T1.6 | `Text`, `Title`, `Caption`, `Label`, `Badge`, `Quote`, `Code`, `Link`: wrap, ellipsis, max lines, sizes, colors, styles, selectable, escaping, link → host event | done (`gtk_layout` (47/47); `Icon` partial: lucide→Adwaita map with fallback glyph) |
+| T1.7 | Semantic CSS tokens (light/dark/high contrast, accent, status colors, radius, spacing, type); theme switch keeps identity/state; system follow vs override | done: per-scheme token stylesheet (light, dark, hc-light, hc-dark) scoped under `.openui-view`, raw colors as validated generated classes, live system follow, explicit override, WCAG contrast unit test (`gtk_layout` (47/47), theme group) |
+| T1.8 | Gallery generated from the spec, real renderer path, per-component fixtures and screenshots | done: `crates/openui-gtk-demo/gallery/*.oui` (20 components, 71 examples), headers from the spec, `openui-gtk-demo --screenshots DIR`; 40 PNGs in `artifacts/screenshots/gallery/` |
+| T1.9 | Gate: nested layout + responsive resize fixtures; unknown/malformed never crash; text updates without full rebuild | done (`gtk_layout` (47/47), in `scripts/test-all.sh`) |
 
 ## M2 — forms, actions, queries, mutations (Phase 2)
 

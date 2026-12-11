@@ -30,7 +30,9 @@
     "builtin_actions": 5,
     "reserved_forms": 3,
     "status_counts": {
-      "missing": 133
+      "full": 19,
+      "missing": 113,
+      "partial": 1
     }
   },
   "components": [
@@ -40,10 +42,15 @@
       "root": true,
       "signature": "Col(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\")",
       "description": "Vertical layout. Without gap it spaces blocks like an article.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "OpenUiLayout (flex column)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: nested Row/Box/Card fixture",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: justify between, Spacer and align center",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: keys: sibling insertion / reorder / root replacement",
+        "crates/openui-gtk-demo/gallery/Col.oui"
+      ],
+      "notes": "Gap in 4px steps; without gap, article flow spacing (24 outer / 12 nested, title→text 8). Align incl. stretch.",
       "props": [
         {
           "name": "children",
@@ -57,7 +64,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "gap",
@@ -69,7 +76,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "align",
@@ -86,7 +93,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -96,10 +103,15 @@
       "root": false,
       "signature": "Row(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
       "description": "Horizontal layout; items are vertically centered.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "OpenUiLayout (flex row)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: nested Row/Box/Card fixture",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: Row wrap",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: justify between, Spacer and align center",
+        "crates/openui-gtk-demo/gallery/Row.oui"
+      ],
+      "notes": "Default gap 8, align center; justify start/center/end/between; wrap; flex grow and shrink-to-min.",
       "props": [
         {
           "name": "children",
@@ -113,7 +125,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "gap",
@@ -125,7 +137,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "align",
@@ -142,7 +154,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "justify",
@@ -159,7 +171,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "wrap",
@@ -171,7 +183,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -181,10 +193,15 @@
       "root": false,
       "signature": "Box(children?: Node[], direction?: \"row\" | \"col\", gap?: number, padding?: number, background?: Color, radius?: Radius, border?: boolean, width?: Length, height?: Length, flex?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
       "description": "Flex container, a column by default. radius also clips the content.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "OpenUiLayout (flex, row or col)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Box/Card",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props: changing layout props updates the same instance",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: percent width",
+        "crates/openui-gtk-demo/gallery/Box.oui"
+      ],
+      "notes": "Background/radius tokens or validated raw values (generated classes, contrast ink); radius clips (overflow hidden); width/height px or %, flex.",
       "props": [
         {
           "name": "children",
@@ -198,7 +215,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "direction",
@@ -213,7 +230,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "gap",
@@ -225,7 +242,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "padding",
@@ -237,7 +254,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "background",
@@ -249,7 +266,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "radius",
@@ -261,7 +278,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "border",
@@ -273,7 +290,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "width",
@@ -285,7 +302,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "height",
@@ -297,7 +314,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "flex",
@@ -309,7 +326,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "align",
@@ -326,7 +343,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "justify",
@@ -343,7 +360,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "wrap",
@@ -355,7 +372,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -365,10 +382,14 @@
       "root": false,
       "signature": "Grid(children: Node[], columns?: number, minChildWidth?: number, gap?: number)",
       "description": "Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "OpenUiLayout (grid mode)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: Grid places equal columns",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: responsive Grid drops columns below minChildWidth",
+        "crates/openui-gtk-demo/gallery/Grid.oui"
+      ],
+      "notes": "1-12 equal columns (default 2, gap 12); minChildWidth drops columns as the width shrinks.",
       "props": [
         {
           "name": "children",
@@ -382,7 +403,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "columns",
@@ -394,7 +415,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "minChildWidth",
@@ -406,7 +427,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "gap",
@@ -418,7 +439,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -428,10 +449,15 @@
       "root": false,
       "signature": "Card(children: Node[], variant?: \"outline\" | \"soft\", gap?: number, padding?: number)",
       "description": "Panel with a border; soft is a filled panel for summaries.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "OpenUiLayout + .openui-card",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: percent width; Card padding",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Box/Card",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: keys: root replacement",
+        "crates/openui-gtk-demo/gallery/Card.oui"
+      ],
+      "notes": "Outline/soft variants, padding 20 (16 nested), gap, width 100%.",
       "props": [
         {
           "name": "children",
@@ -445,7 +471,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "variant",
@@ -460,7 +486,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "gap",
@@ -472,7 +498,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "padding",
@@ -484,7 +510,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -494,10 +520,16 @@
       "root": false,
       "signature": "Carousel(children: Node[], itemWidth?: number, gap?: number)",
       "description": "Horizontal row that scrolls and snaps, each child an item itemWidth px wide (default 240): photos, cards, options, days.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkOverlay + GtkScrolledWindow + focusable item frames",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: Carousel frames",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: Carousel arrow keys",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: Carousel snaps",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: Carousel Next button",
+        "crates/openui-gtk-demo/gallery/Carousel.oui"
+      ],
+      "notes": "itemWidth clamped 80-640 (default 240); arrow/Home/End keys; prev/next buttons shown only when there is more; snaps 180 ms after scrolling stops; animation respects gtk-enable-animations.",
       "props": [
         {
           "name": "children",
@@ -511,7 +543,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "itemWidth",
@@ -523,7 +555,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "gap",
@@ -535,7 +567,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -545,10 +577,13 @@
       "root": false,
       "signature": "Popover(trigger: string | Node[], content: string | Node[])",
       "description": "Shows content in a small panel when the trigger is clicked: a definition, a source, details behind an Icon(\"info\", \"sm\"). The trigger is text or an Icon, never a Button: it is a button already.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkMenuButton + GtkPopover",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: Popover mounts trigger and content slots",
+        "crates/openui-gtk-demo/gallery/Popover.oui"
+      ],
+      "notes": "Trigger text or nodes (non-interactive inside the button), content text or nodes.",
       "props": [
         {
           "name": "trigger",
@@ -562,7 +597,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "content",
@@ -576,7 +611,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -586,9 +621,12 @@
       "root": false,
       "signature": "Divider()",
       "description": "A thin horizontal rule between blocks.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkSeparator",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Icon/Divider/Spacer",
+        "crates/openui-gtk-demo/gallery/Divider.oui"
+      ],
       "notes": "",
       "props": []
     },
@@ -598,9 +636,13 @@
       "root": false,
       "signature": "Spacer()",
       "description": "Fills the free space in a Row.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkBox (.openui-spacer, grows)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Icon/Divider/Spacer",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: layout: justify between, Spacer",
+        "crates/openui-gtk-demo/gallery/Spacer.oui"
+      ],
       "notes": "",
       "props": []
     },
@@ -610,10 +652,13 @@
       "root": false,
       "signature": "Title(text: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\", color?: Color)",
       "description": "Heading; md for a card title, lg for a section, 2xl for a big number.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkLabel (heading role, level by size)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Title",
+        "crates/openui-gtk-demo/gallery/Title.oui"
+      ],
+      "notes": "sm..3xl sizes, color token or raw, escaped text, selectable.",
       "props": [
         {
           "name": "text",
@@ -625,7 +670,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "size",
@@ -644,7 +689,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "color",
@@ -656,7 +701,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -666,10 +711,17 @@
       "root": false,
       "signature": "Text(text: string | Node[], size?: \"xs\" | \"sm\" | \"md\" | \"lg\", color?: Color, weight?: \"normal\" | \"medium\" | \"semibold\", italic?: boolean, lineThrough?: boolean, tabularNums?: boolean, maxLines?: number)",
       "description": "Paragraph; supports **bold**, *italic*, `code` and [links](https://…). text may be a list mixing strings and inline components: [Icon(\"clock\", \"sm\"), \" 25 min · \", Badge(\"Easy\")].",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkLabel (Pango markup from escaped inline Markdown) or wrap row for node lists",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Text: inline Markdown",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Text: link activation",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Text: a list with components",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: keys: stable text update",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: keys: streamed text",
+        "crates/openui-gtk-demo/gallery/Text.oui"
+      ],
+      "notes": "Inline md: code, bold, italic, strike, http(s) links (to open_url host event). maxLines → lines + ellipsis.",
       "props": [
         {
           "name": "text",
@@ -683,7 +735,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "size",
@@ -700,7 +752,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "color",
@@ -712,7 +764,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "weight",
@@ -728,7 +780,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "italic",
@@ -740,7 +792,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "lineThrough",
@@ -752,7 +804,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "tabularNums",
@@ -764,7 +816,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "maxLines",
@@ -776,7 +828,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -786,9 +838,12 @@
       "root": false,
       "signature": "Caption(text: string, color?: Color)",
       "description": "Small secondary text.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkLabel",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Caption/Label",
+        "crates/openui-gtk-demo/gallery/Caption.oui"
+      ],
       "notes": "",
       "props": [
         {
@@ -801,7 +856,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "color",
@@ -813,7 +868,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -823,9 +878,12 @@
       "root": false,
       "signature": "Label(text: string)",
       "description": "Field or group label.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkLabel",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Caption/Label",
+        "crates/openui-gtk-demo/gallery/Label.oui"
+      ],
       "notes": "",
       "props": [
         {
@@ -838,7 +896,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -848,10 +906,13 @@
       "root": false,
       "signature": "Badge(text: string, color?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"purple\" | \"pink\", icon?: string)",
       "description": "Pill tag; icon is an optional leading lucide name.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkBox [GtkImage, GtkLabel]",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Badge",
+        "crates/openui-gtk-demo/gallery/Badge.oui"
+      ],
+      "notes": "Tones neutral/info/success/warning/danger/purple/pink; icon via the lucide→Adwaita map (see Icon).",
       "props": [
         {
           "name": "text",
@@ -863,7 +924,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "color",
@@ -883,7 +944,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "icon",
@@ -895,7 +956,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -905,10 +966,13 @@
       "root": false,
       "signature": "Link(text: string, url: string)",
       "description": "Opens an http(s) URL in a new tab.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkLinkButton (http/https only)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Link",
+        "crates/openui-gtk-demo/gallery/Link.oui"
+      ],
+      "notes": "Click emits an open_url host event; nothing is opened by the SDK. Unsafe URLs render as plain text; empty text shows the host name.",
       "props": [
         {
           "name": "text",
@@ -920,7 +984,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "url",
@@ -932,7 +996,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -942,10 +1006,14 @@
       "root": false,
       "signature": "List(items: (string | ListItem)[], marker?: \"bullet\" | \"number\" | \"none\", timeline?: boolean)",
       "description": "timeline joins the markers with a line.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkBox rows with a size-grouped marker column",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props List/ListItem",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: keys: @Each items",
+        "crates/openui-gtk-demo/gallery/List.oui"
+      ],
+      "notes": "bullet / number / none / custom marker, timeline line and numbered chips.",
       "props": [
         {
           "name": "items",
@@ -959,7 +1027,7 @@
             "ListItem"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "marker",
@@ -975,7 +1043,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "timeline",
@@ -987,7 +1055,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -997,9 +1065,13 @@
       "root": false,
       "signature": "ListItem(title: string, description?: string, marker?: string, children?: Node[])",
       "description": "marker replaces the bullet or number, e.g. a time or an emoji.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkBox (title, description, children)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props List/ListItem",
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props ListItem: on its own",
+        "crates/openui-gtk-demo/gallery/ListItem.oui"
+      ],
       "notes": "",
       "props": [
         {
@@ -1012,7 +1084,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "description",
@@ -1024,7 +1096,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "marker",
@@ -1036,7 +1108,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "children",
@@ -1050,7 +1122,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1085,9 +1157,12 @@
       "root": false,
       "signature": "Quote(text: string, cite?: string)",
       "description": "A quotation or a callout with a side rule; cite names the source.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkBox (side rule, inline md text, cite)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Quote",
+        "crates/openui-gtk-demo/gallery/Quote.oui"
+      ],
       "notes": "",
       "props": [
         {
@@ -1100,7 +1175,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "cite",
@@ -1112,7 +1187,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1122,10 +1197,13 @@
       "root": false,
       "signature": "Code(code: string, language?: string)",
       "description": "Code block with a copy button.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkBox [header, GtkScrolledWindow > selectable monospace GtkLabel]",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Code",
+        "crates/openui-gtk-demo/gallery/Code.oui"
+      ],
+      "notes": "Copy writes the clipboard only on click. Plain monospace, no syntax highlighting.",
       "props": [
         {
           "name": "code",
@@ -1137,7 +1215,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "language",
@@ -1149,7 +1227,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2189,10 +2267,13 @@
       "root": false,
       "signature": "Icon(name: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\", color?: Color)",
       "description": "Lucide icon by name, e.g. \"map-pin\".",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "native_widget": "GtkImage (symbolic icon)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_layout.rs: props Icon/Divider/Spacer",
+        "crates/openui-gtk-demo/gallery/Icon.oui"
+      ],
+      "notes": "About 150 lucide names map to Adwaita symbolic icons; other names show a neutral fallback glyph. Not every lucide glyph has an exact match.",
       "props": [
         {
           "name": "name",
@@ -2204,7 +2285,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         },
         {
           "name": "size",
@@ -2221,7 +2302,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "color",
@@ -2233,7 +2314,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
