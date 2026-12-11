@@ -1,9 +1,9 @@
 # Status
 
-- **Phase:** M1 complete on branch `feat/layout` (layout, text, theme, gallery, key tests).
-  M0 GO gate still passes. Next: M2 (forms, native L2) and M3 (media/data) on their branches.
+- **Phase:** M0, M1 (layout, text, theme, gallery), library functions and M2 (forms,
+  actions, queries, mutations, native L2) are merged into `main`. Next: M3 (media/data).
 - **Date:** 2026-12-11
-- **Branch:** `feat/layout` (worktree, local only, no remote), branched from `main` after M0.
+- **Branch:** `main` (local only, no remote); `feat/layout`, `feat/functions` and `feat/forms` merged.
 - **Machine:** Ubuntu 24.04.4, 16 CPUs, 14.8 GiB RAM, rustc 1.100.1, GTK 4.14.5,
   libadwaita 1.5.0 (user-level -dev extraction in `~/.local/gtkdev`), Xvfb, xdotool, ffmpeg
   (`artifacts/environment.json`).
@@ -63,6 +63,34 @@
   Query and async Mutation through registered tools, sibling chunk keeps entry instance, text,
   caret and focus; two views isolated; patch/cancel/reset/destroy lifecycle.
 
+## M2: forms, actions, queries, mutations (merged from `feat/forms`)
+
+- 13 native form controls: `Button`, `IconButton`, `Pressable`, `Input`, `TextArea`, `Select`,
+  `SegmentedControl`, `Slider`, `Checkbox`, `RadioGroup`, `DatePicker`, `Timer`, `Form`
+  (`crates/openui-gtk/src/widgets/forms/`). 9 `full`, 4 `partial` in `coverage.json`
+  (Button/IconButton `icon`: curated lucide map of 78 names; Pressable `background`/`radius`:
+  tokens only; Checkbox: required marker only as accessible state).
+- Two-way binding with signal guards, form fields for unbound inputs, upstream validation
+  semantics (blur, clear on edit, all before a send), Enter submit, refusal while streaming
+  (`bindings.rs`, `session.rs`; DECISIONS D-007).
+- Tool policy: `register_tool_with` + `ToolOptions` (timeout, concurrency limit, JSON Schema
+  subset, per-kind allowlist), `ToolError`, cancellation, stale/late reply filtering,
+  superseded query fetches, `query_status`, `refresh`, `pending_tool_calls` (D-008, API.md
+  "M2 additions").
+- GTK 4.14 dropdown focus bug found and worked around (D-009): it caused a ~30% SIGSEGV.
+- Screenshots: `artifacts/screenshots/forms/gallery-light.png`, `gallery-dark.png`
+  (libadwaita, error/disabled/selected states), `walkthrough-xdotool.png`.
+
+M2 test results on the merged `main` (2026-12-11, `CARGO_BUILD_JOBS=4 ./scripts/test-all.sh`,
+exit 0, Xvfb 1400x1100, `GSK_RENDERER=cairo`): fmt, clippy `-D warnings`, the three builds and
+rustdoc ok; unit 52 passed; doctest 2; `functions_golden` 1; conformance L1 59/59 and
+runtime-only L2 12/12; fixture hashes 2; coverage ledger up to date (81 full, 19 partial,
+33 missing entries); GO gate 22/0/0; M1 `gtk_layout` 47/0/0; **native L2 `gtk_l2_native`
+14/0/0** (12/12 cases through real GTK widgets + 2 meta checks incl. a negative control);
+**`gtk_forms` 94/0/0** (signal level); **`gtk_walkthrough` 12/0/0** (real X11 keyboard and
+mouse via xdotool); `gtk_forms_gallery` 3/0/0. Result files:
+`artifacts/test-results/{conformance-l2-native,gtk-forms,gtk-walkthrough-xdotool,gtk-forms-gallery}.json`.
+
 ## Actual test results (2026-12-11, all run by `./scripts/test-all.sh`, exit 0)
 
 | Step | Command | Result |
@@ -77,6 +105,7 @@
 | coverage ledger | `cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check` | up to date |
 | GTK GO gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked` | **22 passed, 0 failed, 0 skipped** |
 | GTK M1 layout gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" cargo test -p openui-gtk-tests --test gtk_layout --locked` | **47 passed, 0 failed, 0 skipped** |
+| M2 suites | `gtk_l2_native`, `gtk_forms`, `gtk_walkthrough`, `gtk_forms_gallery` under `dbus-run-session -- xvfb-run` | see "M2" section |
 | rustdoc | `cargo doc -p openui-gtk --no-deps --locked` | ok |
 
 GTK suites run under Xvfb with `GSK_RENDERER=cairo`. The M1 gate groups: keys (insertion,
@@ -145,10 +174,10 @@ cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/cove
 
 ## Next actions
 
-1. Merge `feat/layout` into `main` (with the forms and functions branches).
-2. M2: forms and inputs with prop tests, native L2 runner through GTK signals.
-3. M3: media/data/drawing components; a larger lucide icon map.
-4. T0.16 prompt generator from the pinned spec.
+1. M3: media/data/drawing components; a larger lucide icon map (the forms set has its own
+   78-name map in `widgets/forms/icons.rs`; merge it with `widgets/icons.rs`).
+2. T0.16 prompt generator from the pinned spec.
+3. M2 follow-ups: confirmation for destructive mutations; a direct IME preedit test.
 
 ## Library functions (task 03, branch `feat/functions`)
 

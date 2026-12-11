@@ -15,6 +15,7 @@ sha2 = "0.10"
 [dev-dependencies]
 openui-gtk = { path = "../openui-gtk" }
 gtk.workspace = true
+adw.workspace = true
 
 [[bin]]
 name = "spec-inventory"
@@ -27,4 +28,20 @@ harness = false
 
 [[test]]
 name = "gtk_layout"
+harness = false
+
+[[test]]
+name = "gtk_l2_native"
+harness = false
+
+[[test]]
+name = "gtk_forms"
+harness = false
+
+[[test]]
+name = "gtk_walkthrough"
+harness = false
+
+[[test]]
+name = "gtk_forms_gallery"
 harness = false

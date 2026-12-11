@@ -996,7 +996,10 @@ fn theme(r: &mut Report) {
         .iter()
         .map(|k| view.widget_for_key(k))
         .collect();
-    let entry = view.widget_for_key("@root/children/@f").and_then(|w| w.last_child()).and_downcast::<gtk::Entry>();
+    // The Input field frame (M2) holds the entry between its header and its error line.
+    let entry = view
+        .widget_for_key("@root/children/@f")
+        .and_then(|w| children_of(&w).into_iter().find_map(|c| c.downcast::<gtk::Entry>().ok()));
     if let Some(e) = &entry {
         e.set_text("edited");
         e.grab_focus();

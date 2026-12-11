@@ -25,6 +25,7 @@
 //! widgets. User input flows back through [`NodeHandle`]; `Query`/`Mutation` calls go only to
 //! tools registered with [`OpenUiView::register_tool`].
 
+mod bindings;
 mod diagnostics;
 mod effects;
 mod error;
@@ -39,8 +40,12 @@ mod theme;
 mod view;
 mod widgets;
 
+pub use bindings::{ERROR_PROP, FORM_PROP, STREAMING_PROP};
 pub use diagnostics::{Diagnostic, DiagnosticSource, Severity};
-pub use effects::{HostEvent, RenderStats, ToolCall, ToolHandler, ToolKind, ToolResponder, ViewEvent, sync_tool};
+pub use effects::{
+    HostEvent, QueryStatus, RenderStats, ToolCall, ToolError, ToolHandler, ToolKind, ToolOptions, ToolResponder,
+    ViewEvent, sync_tool,
+};
 pub use error::{Error, ErrorKind, Result};
 pub use library::{FunctionImpl, Library};
 pub use node::{ActionPlan, ChildRef, PropValue, RenderNode, WidgetKey};

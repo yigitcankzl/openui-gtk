@@ -69,8 +69,8 @@ view.register_tool("save_item", |call: ToolCall, responder: ToolResponder| {
   `reset`/`cancel`/view drop is ignored and reported (`tool-stale-reply`).
 - Unregistered tools never run: the runtime gets `tool-not-found`, a `tool-not-registered`
   diagnostic is recorded, and a plan waiting on that mutation stops.
-- Planned additions (M2): timeouts, concurrency limits, argument schemas, confirmation for
-  destructive mutations.
+- M2 adds tool options, structured errors and cancellation (additive, see "M2 additions").
+  Still planned: confirmation for destructive mutations.
 
 ## Component registry (`registry.rs`)
 
@@ -132,6 +132,54 @@ none of its types appear in the public API except through `ActionPlan` (opaque).
 Implemented and tested: every method above. Built-in factories after M1: layout (`Col`, `Row`,
 `Box`, `Grid`, `Card`, `Carousel`, `Popover`, `Divider`, `Spacer`), text (`Title`, `Text`,
 `Caption`, `Label`, `Badge`, `Link`, `List`, `ListItem`, `Quote`, `Code`), `Icon` (partial
-lucide map), and from M0 `Stack`, `Form`, `Input`, `Button`. Anything else renders a visible
+lucide map), `Stack`, and from M2 the forms set (`Button`, `IconButton`, `Pressable`, `Input`,
+`TextArea`, `Select`, `SegmentedControl`, `Slider`, `Checkbox`, `RadioGroup`, `DatePicker`,
+`Timer`, `Form`). Anything else renders a visible
 placeholder with a `renderer-unknown-component` diagnostic. Per-component status and test
 references are in `artifacts/coverage.json`.
+
+## M2 additions (additive; nothing above changed meaning)
+
+Tools (`effects.rs`, `OpenUiView`):
+
+| Item | Meaning |
+| --- | --- |
+| `register_tool_with(name, handler, ToolOptions) -> Result<()>` | `register_tool` is `register_tool_with(.., ToolOptions::default())` |
+| `ToolOptions::default().with_timeout(d).with_max_concurrent(n).with_input_schema(json).queries_only()` / `.mutations_only()` | timeout (call fails with `tool-timeout`, responder marked cancelled, late reply ignored); at most `n` calls in flight (the rest queue, FIFO); arguments checked against a JSON Schema subset before the handler runs (`tool-invalid-arguments`, the handler never runs); allowlist per kind (`tool-not-allowed`, e.g. a query-only tool used by a `Mutation`) |
+| `ToolResponder::reject(ToolError)` | structured failure; `ToolError::new(code, message).retryable(bool)`; a code other than `tool-error` is also recorded as a diagnostic with that code |
+| `ToolResponder::is_cancelled()` | true once the call is superseded (a newer fetch of the same query), timed out, reset, cancelled or the view dropped; the reply is then ignored |
+| `query_status(statement) -> Option<QueryStatus { loading, error, has_result }>` | fetch state of a `Query` statement |
+| `refresh()` | re-runs every query now (no-op while streaming) |
+| `pending_tool_calls() -> usize` | calls started and not yet answered |
+
+Rules: handlers are called with no SDK borrow held (they may call back into the view); a query
+fetch made stale by a newer one of the same statement is cancelled (or skipped when both are
+queued in one flush); replies carry the view generation; nothing runs while the program
+streams (actions are refused with the `action-while-streaming` diagnostic and action controls
+are insensitive), so partial streams never start mutations.
+
+`NodeHandle` (for custom factories): `value(prop)` (the node's prop as last rendered, form
+field values included), `is_alive()`, `is_applying()`, `activate_with(prop, message,
+send_without_plan)`, `validate()` (blur: check this field's rules inside a `Form`), `submit()`
+(keyboard submit: activate the form's first sending `Button`).
+
+Forms (spec 5.3/5.4, upstream Intelligent UI semantics):
+- A field's name is its `name` prop, else its statement id, else its label. An input whose value
+  is not a `$binding` stores its edits as a form field (`{value, componentType}`), shown in
+  `state_snapshot()` and sent as `formState`.
+- Rules apply only inside a `Form`: checked on blur, cleared when the field is edited, and all
+  checked before any send (no plan, `@ToAssistant`, a library action, or `@Run` of a
+  mutation). A send with an error does nothing; `@Set`-only plans never validate.
+- Enter in a single-line `Input` inside a `Form` activates the form's first sending `Button`
+  exactly once.
+- Reserved render-tree props written by the SDK before factories run (never by the model):
+  `__openui_error` (the field's error), `__openui_form` (the enclosing form name),
+  `__openui_streaming` (on action controls while streaming). Exported as `ERROR_PROP`,
+  `FORM_PROP`, `STREAMING_PROP`.
+
+New diagnostic codes: `tool-timeout`, `tool-not-allowed`, `tool-invalid-arguments`,
+`tool-late-reply`, `action-while-streaming`, plus the code of any `ToolError` a host rejects with.
+
+Built-in form factories (M2): `Button`, `IconButton`, `Pressable`, `Input`, `TextArea`,
+`Select`, `SegmentedControl`, `Slider`, `Checkbox`, `RadioGroup`, `DatePicker`, `Timer`, `Form`.
+Statuses and the remaining gaps are in `artifacts/coverage.json`.

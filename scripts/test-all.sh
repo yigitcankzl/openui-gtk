@@ -6,7 +6,7 @@
 # Steps: fmt check, clippy (-D warnings), GTK-only and `adwaita` feature builds, unit tests,
 # library function goldens,
 # pinned conformance (L1 + runtime-only L2), fixture hash check, coverage ledger check, and the
-# GTK GO gate and the M1 layout suite under xvfb-run (real widgets, Cairo renderer). Logs go to artifacts/test-results/.
+# GTK suites under xvfb-run (real widgets, Cairo renderer). Logs go to artifacts/test-results/.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -33,16 +33,17 @@ run functions-goldens cargo test -p openui-gtk --test functions_golden --locked
 run conformance cargo test -p openui-gtk-tests --test conformance --locked
 run fixture-hashes cargo test -p openui-gtk-tests --test fixture_hashes --locked
 run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check
+# GTK suites: the GO gate, the M1 layout suite, native L2 (real widgets), forms (signal level),
+# the xdotool walkthrough (real X11 input) and the forms gallery screenshots.
+gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery)
 if command -v xvfb-run >/dev/null; then
-  if command -v dbus-run-session >/dev/null; then
-    run gtk-go-gate dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked
-    run gtk-layout dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" cargo test -p openui-gtk-tests --test gtk_layout --locked
-  else
-    run gtk-go-gate xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked
-    run gtk-layout xvfb-run -a -s "-screen 0 1280x1024x24" cargo test -p openui-gtk-tests --test gtk_layout --locked
-  fi
+  session=()
+  command -v dbus-run-session >/dev/null && session=(dbus-run-session --)
+  for t in "${gtk_suites[@]}"; do
+    run "${t//_/-}" "${session[@]}" xvfb-run -a -s "-screen 0 1400x1100x24" cargo test -p openui-gtk-tests --test "$t" --locked
+  done
 else
-  echo "==> gtk-go-gate, gtk-layout: SKIPPED (xvfb-run not installed)"
+  echo "==> ${gtk_suites[*]}: SKIPPED (xvfb-run not installed)"
 fi
 run doc cargo doc -p openui-gtk --no-deps --locked
 echo "all suites passed"

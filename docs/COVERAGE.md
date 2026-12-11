@@ -121,3 +121,18 @@ written so far; the component and prop sections belong to the widget tasks.
 | Data | `@Stats` | partial | 99 | Infinity overflow |
 
 Full notes per function are in `artifacts/coverage.json`.
+
+## Forms, actions, queries and mutations (M2)
+
+| Entry | Status | Limitation |
+| --- | --- | --- |
+| `Input`, `TextArea`, `Select`, `SegmentedControl`, `Slider`, `RadioGroup`, `DatePicker`, `Timer`, `Form` | full | IME preedit is not asserted directly (committed input-method text is, via xdotool) |
+| `Button`, `IconButton` | partial | `icon`: lucide names map to Adwaita symbolic icons for a curated set of 78 names |
+| `Pressable` | partial | `background` takes library color tokens only; a numeric `radius` snaps to the nearest token |
+| `Checkbox` | partial | a required checkbox shows no `*` (exposed as the accessible Required state) |
+| `@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl` | full | - |
+| `Query`, `Mutation`, `Action` | full | - |
+
+Tests: `gtk_forms` (signal level, 94 checks), `gtk_l2_native` (the 12 pinned L2 cases through
+real widgets), `gtk_walkthrough` (real X11 keyboard and mouse via xdotool), `gtk_forms_gallery`
+(screenshots), `bindings.rs` unit tests. Results in `artifacts/test-results/`.

@@ -1,0 +1,33 @@
+{
+  "suite": "gtk-forms-gallery",
+  "display": ":99",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "theme": "libadwaita",
+    "files": [
+      "artifacts/screenshots/forms/gallery-light.png",
+      "artifacts/screenshots/forms/gallery-dark.png"
+    ]
+  },
+  "checks": [
+    {
+      "check": "gallery shows the refused send's errors",
+      "status": "PASS",
+      "detail": "[\"Please enter a valid email\", \"This field is required\"]"
+    },
+    {
+      "check": "captured artifacts/screenshots/forms/gallery-light.png",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "captured artifacts/screenshots/forms/gallery-dark.png",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

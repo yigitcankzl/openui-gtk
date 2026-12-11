@@ -4,13 +4,13 @@
 use std::rc::Rc;
 
 use crate::diagnostics::Diagnostic;
-use crate::effects::{ToolHandler, ViewEvent};
+use crate::effects::{QueryStatus, ToolHandler, ToolOptions, ViewEvent};
 use crate::error::{Error, ErrorKind, Result};
 use crate::library::Library;
 use crate::node::RenderNode;
 use crate::registry::ComponentFactory;
 use crate::runtime_adapter::{Adapter, Phase};
-use crate::session::Session;
+use crate::session::{RegisteredTool, Session};
 use crate::theme::{self, Theme};
 
 /// Options for a new view. Construct with [`ViewOptions::default`] and the `with_*` methods.
@@ -165,14 +165,40 @@ impl OpenUiView {
         self.session.diagnostics()
     }
 
-    /// Allows the program to call tool `name` from `Query`/`Mutation` statements.
-    /// Unregistered tools never run.
+    /// Allows the program to call tool `name` from `Query`/`Mutation` statements, with the
+    /// default [`ToolOptions`] (both kinds, no timeout, no concurrency limit, no argument
+    /// schema). Unregistered tools never run.
     pub fn register_tool(&self, name: &str, handler: impl ToolHandler) -> Result<()> {
+        self.register_tool_with(name, handler, ToolOptions::default())
+    }
+
+    /// Allows the program to call tool `name` under a policy: which statement kinds may call
+    /// it, an argument schema, a timeout and a concurrency limit (see [`ToolOptions`]).
+    /// Registering a name again replaces the handler and policy for later calls.
+    pub fn register_tool_with(&self, name: &str, handler: impl ToolHandler, options: ToolOptions) -> Result<()> {
         if name.is_empty() {
             return Err(Error::new(ErrorKind::InvalidArgument, "tool name is empty"));
         }
-        self.session.tools.borrow_mut().insert(name.to_string(), Rc::new(handler));
+        let tool = RegisteredTool { handler: Rc::new(handler), options };
+        self.session.tools.borrow_mut().insert(name.to_string(), Rc::new(tool));
         Ok(())
+    }
+
+    /// The fetch state of query `statement` (loading, last error, whether a result arrived);
+    /// `None` when the program has no such query.
+    pub fn query_status(&self, statement: &str) -> Option<QueryStatus> {
+        self.session.query_status(statement)
+    }
+
+    /// Fetches every query again (a host "refresh" button); failed queries retry. Does
+    /// nothing while streaming.
+    pub fn refresh(&self) {
+        self.session.refresh();
+    }
+
+    /// Tool calls handed to handlers and not answered yet, plus calls waiting for a slot.
+    pub fn pending_tool_calls(&self) -> usize {
+        self.session.pending_tool_calls()
     }
 
     /// Renders component `name` with `factory`, replacing a built-in one. Mounted widgets of

@@ -30,9 +30,9 @@
     "builtin_actions": 5,
     "reserved_forms": 3,
     "status_counts": {
-      "full": 64,
-      "missing": 54,
-      "partial": 15
+      "full": 81,
+      "missing": 33,
+      "partial": 19
     }
   },
   "components": [
@@ -1274,9 +1274,14 @@
       "root": false,
       "signature": "Button(label: string, action?: ActionExpression, variant?: \"solid\" | \"outline\" | \"soft\" | \"ghost\", color?: \"primary\" | \"danger\" | \"success\", size?: \"sm\" | \"md\" | \"lg\", icon?: string, disabled?: boolean, block?: boolean)",
       "description": "icon is a lucide name. Without an action it sends its label to the assistant.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "partial",
+      "native_widget": "GtkButton (suggested/destructive/flat + scoped CSS), Box[Image, Label]",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_walkthrough.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
       "notes": "",
       "props": [
         {
@@ -1289,7 +1294,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "action",
@@ -1301,7 +1306,7 @@
           "bindable": false,
           "slot": null,
           "action": true,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "variant",
@@ -1318,7 +1323,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "color",
@@ -1334,7 +1339,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "size",
@@ -1350,7 +1355,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "icon",
@@ -1362,7 +1367,8 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial",
+          "notes": "lucide names map to Adwaita symbolic icons for a curated set of 78 names; others are not shown."
         },
         {
           "name": "disabled",
@@ -1374,7 +1380,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "block",
@@ -1386,7 +1392,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1396,9 +1402,12 @@
       "root": false,
       "signature": "IconButton(icon: string, action?: ActionExpression, label?: string, variant?: \"outline\" | \"ghost\" | \"solid\")",
       "description": "Round icon-only button; label is read aloud. Needs an action.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "partial",
+      "native_widget": "circular GtkButton with a symbolic icon, tooltip and accessible label",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
       "notes": "",
       "props": [
         {
@@ -1411,7 +1420,8 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial",
+          "notes": "lucide names map to Adwaita symbolic icons for a curated set of 78 names; others show the label as text."
         },
         {
           "name": "action",
@@ -1423,7 +1433,7 @@
           "bindable": false,
           "slot": null,
           "action": true,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -1435,7 +1445,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "variant",
@@ -1451,7 +1461,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1461,10 +1471,13 @@
       "root": false,
       "signature": "Pressable(children: Node[], action?: ActionExpression, selected?: boolean, padding?: number, background?: Color, radius?: Radius)",
       "description": "Makes any content clickable, such as a tile or a swatch. Needs an action.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "native_widget": "GtkButton with a vertical Box of the child nodes",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
+      "notes": "background accepts the library color tokens only (free CSS colors are ignored by design); a numeric radius maps to the nearest radius token.",
       "props": [
         {
           "name": "children",
@@ -1478,7 +1491,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "action",
@@ -1490,7 +1503,7 @@
           "bindable": false,
           "slot": null,
           "action": true,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "selected",
@@ -1502,7 +1515,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "padding",
@@ -1514,7 +1527,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "background",
@@ -1526,7 +1539,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         },
         {
           "name": "radius",
@@ -1538,7 +1551,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         }
       ]
     },
@@ -1548,10 +1561,16 @@
       "root": false,
       "signature": "Input(value: $binding<string | number>, label?: string, type?: \"text\" | \"number\", placeholder?: string, rules?: Rules)",
       "description": "Text or number field; a number field stores numbers, and null when emptied.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkEntry in a labelled field frame (label, required mark, error line)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_walkthrough.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs",
+        "crates/openui-gtk/src/bindings.rs (unit tests)"
+      ],
+      "notes": "IME preedit is not asserted directly; committed text through the input method is covered by the xdotool walkthrough.",
       "props": [
         {
           "name": "value",
@@ -1563,7 +1582,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -1575,7 +1594,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "type",
@@ -1590,7 +1609,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "placeholder",
@@ -1602,7 +1621,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rules",
@@ -1614,7 +1633,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1624,9 +1643,12 @@
       "root": false,
       "signature": "TextArea(value: $binding<string>, label?: string, placeholder?: string, rows?: number, rules?: Rules)",
       "description": "Multi-line text field; rows is 2 to 20 (default 3).",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkTextView in a GtkScrolledWindow with a placeholder overlay",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
       "notes": "",
       "props": [
         {
@@ -1639,7 +1661,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -1651,7 +1673,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "placeholder",
@@ -1663,7 +1685,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rows",
@@ -1675,7 +1697,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rules",
@@ -1687,7 +1709,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1697,9 +1719,14 @@
       "root": false,
       "signature": "Select(value: $binding<string>, options: (string | {value: string, label: string})[], label?: string, placeholder?: string, rules?: Rules)",
       "description": "Dropdown, for long option lists.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkDropDown over a GtkStringList with a placeholder overlay",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_walkthrough.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
       "notes": "",
       "props": [
         {
@@ -1712,7 +1739,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "options",
@@ -1724,7 +1751,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -1736,7 +1763,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "placeholder",
@@ -1748,7 +1775,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rules",
@@ -1760,7 +1787,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1770,9 +1797,12 @@
       "root": false,
       "signature": "SegmentedControl(value: $binding<string>, options: (string | {value: string, label: string})[], block?: boolean)",
       "description": "2 to 4 short choices in a row.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "linked, grouped GtkToggleButtons (radio-group role)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
       "notes": "",
       "props": [
         {
@@ -1785,7 +1815,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "options",
@@ -1797,7 +1827,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "block",
@@ -1809,7 +1839,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1819,9 +1849,14 @@
       "root": false,
       "signature": "Slider(value: $binding<number>, min: number, max: number, step?: number, label?: string, unit?: string, marks?: {value: number, label: string}[])",
       "description": "Shows label and value; unit like \"%\" or \"$\" formats the value.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkScale with a header readout and marks",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_walkthrough.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs",
+        "crates/openui-gtk/src/bindings.rs (unit tests)"
+      ],
       "notes": "",
       "props": [
         {
@@ -1834,7 +1869,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "min",
@@ -1846,7 +1881,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "max",
@@ -1858,7 +1893,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "step",
@@ -1870,7 +1905,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -1882,7 +1917,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "unit",
@@ -1894,7 +1929,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "marks",
@@ -1906,7 +1941,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1916,10 +1951,14 @@
       "root": false,
       "signature": "Checkbox(checked: $binding<boolean>, label: string, lineThrough?: boolean, rules?: Rules)",
       "description": "lineThrough strikes the label when checked, for to-do lists. rules takes only required.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "native_widget": "GtkCheckButton with a Label child",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_walkthrough.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
+      "notes": "A required checkbox has no visible \"*\" (it is exposed as the accessible Required state); validation and the error line work.",
       "props": [
         {
           "name": "checked",
@@ -1931,7 +1970,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -1943,7 +1982,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "lineThrough",
@@ -1955,7 +1994,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rules",
@@ -1967,7 +2006,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         }
       ]
     },
@@ -1977,9 +2016,12 @@
       "root": false,
       "signature": "RadioGroup(value: $binding<string>, options: (string | {value: string, label: string, description?: string})[], label?: string, variant?: \"list\" | \"pills\" | \"cards\", rules?: Rules)",
       "description": "pills for short choices; cards for choices that need a description line.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "grouped GtkCheckButtons (list) or GtkToggleButtons (pills, cards) in a field frame",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
       "notes": "",
       "props": [
         {
@@ -1992,7 +2034,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "options",
@@ -2004,7 +2046,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -2016,7 +2058,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "variant",
@@ -2032,7 +2074,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rules",
@@ -2044,7 +2086,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2054,9 +2096,13 @@
       "root": false,
       "signature": "DatePicker(value: $binding<string>, label?: string, min?: string, max?: string, rules?: Rules)",
       "description": "Dates, min and max are \"YYYY-MM-DD\". rules takes only required.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "GtkMenuButton + GtkPopover[GtkCalendar] in a field frame",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs",
+        "crates/openui-gtk/src/bindings.rs (unit tests)"
+      ],
       "notes": "",
       "props": [
         {
@@ -2069,7 +2115,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -2081,7 +2127,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "min",
@@ -2093,7 +2139,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "max",
@@ -2105,7 +2151,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rules",
@@ -2117,7 +2163,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2127,9 +2173,13 @@
       "root": false,
       "signature": "Timer(seconds: $binding<number>, label?: string)",
       "description": "Countdown with start, pause and reset. It counts the bound seconds down to 0, so other statements can react, e.g. $left == 0.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "clock label + Start/Pause/Resume and Reset buttons, 1 s glib timeout",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs",
+        "crates/openui-gtk/src/bindings.rs (unit tests)"
+      ],
       "notes": "",
       "props": [
         {
@@ -2142,7 +2192,7 @@
           "bindable": true,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -2154,7 +2204,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2164,9 +2214,14 @@
       "root": false,
       "signature": "Form(children: Node[])",
       "description": "Groups fields; their values go with any @ToAssistant inside, once every field's rules pass.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
+      "status": "full",
+      "native_widget": "vertical GtkBox with the form accessible role",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_walkthrough.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+      ],
       "notes": "",
       "props": [
         {
@@ -2181,7 +2236,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -4934,53 +4989,85 @@
   "builtin_actions": [
     {
       "name": "Set",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/conformance.rs"
+      ],
+      "notes": "Runs through real buttons; order and async continuation after a mutation are checked in gtk_forms (Actions)."
     },
     {
       "name": "Reset",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/conformance.rs"
+      ],
+      "notes": "Runs through real buttons; order and async continuation after a mutation are checked in gtk_forms (Actions)."
     },
     {
       "name": "Run",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/conformance.rs"
+      ],
+      "notes": "Runs through real buttons; order and async continuation after a mutation are checked in gtk_forms (Actions)."
     },
     {
       "name": "ToAssistant",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/conformance.rs"
+      ],
+      "notes": "Runs through real buttons; order and async continuation after a mutation are checked in gtk_forms (Actions)."
     },
     {
       "name": "OpenUrl",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/conformance.rs"
+      ],
+      "notes": "Runs through real buttons; order and async continuation after a mutation are checked in gtk_forms (Actions)."
     }
   ],
   "reserved_forms": [
     {
       "name": "Query",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/conformance.rs"
+      ],
+      "notes": "loading, result, error with previous result kept, refresh(), dependency change, superseded fetch cancelled, polling, reset stops polling."
     },
     {
       "name": "Mutation",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/conformance.rs"
+      ],
+      "notes": "idle/loading/success/error status binding, result binding, plan stops on error, no duplicate run while pending, refused while streaming."
     },
     {
       "name": "Action",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
+        "crates/openui-gtk-tests/tests/conformance.rs"
+      ],
+      "notes": "step lists run in order; @Run(query) after a mutation refetches it."
     }
   ]
 }

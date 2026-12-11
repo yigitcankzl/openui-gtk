@@ -1,0 +1,389 @@
+{
+  "suite": "conformance-l2-native",
+  "display": ":99",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 14,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "fixtures": "tests/fixtures/upstream/1.0",
+    "mode": "native GTK widgets (signal level); see gtk-walkthrough-xdotool.json for real X11 input",
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "cases": [
+      {
+        "case": "actions/001-several-actions",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "click GtkButton bump (clicked)",
+          "click GtkButton go (clicked)"
+        ],
+        "tool_calls": [],
+        "events": [
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "done",
+            "params": {},
+            "formState": {
+              "$n": 5,
+              "$m": 7
+            },
+            "formName": null
+          }
+        ]
+      },
+      {
+        "case": "actions/002-one-action",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "click GtkButton save (clicked)",
+          "click GtkButton pick (clicked)",
+          "click GtkButton docs (clicked)"
+        ],
+        "tool_calls": [],
+        "events": [
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Save order",
+            "params": {},
+            "formState": {
+              "$sel": "a"
+            },
+            "formName": null
+          },
+          {
+            "type": "open_url",
+            "humanFriendlyMessage": "",
+            "params": {
+              "url": "https://openui.com"
+            },
+            "formState": {
+              "$sel": "b"
+            },
+            "formName": null
+          }
+        ]
+      },
+      {
+        "case": "actions/003-event-context-any-value",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "click GtkButton save (clicked)",
+          "click GtkButton zero (clicked)"
+        ],
+        "tool_calls": [],
+        "events": [
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Save order",
+            "params": {
+              "context": {
+                "orderId": 42,
+                "tags": [
+                  "rush"
+                ]
+              }
+            },
+            "formState": {},
+            "formName": null
+          },
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Pick zero",
+            "params": {
+              "context": 0
+            },
+            "formState": {},
+            "formName": null
+          }
+        ]
+      },
+      {
+        "case": "actions/004-event-form-state-per-action",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "click GtkButton send (clicked)"
+        ],
+        "tool_calls": [],
+        "events": [
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Send",
+            "params": {},
+            "formState": {
+              "$note": "new"
+            },
+            "formName": null
+          }
+        ]
+      },
+      {
+        "case": "actions/006-query-rerun-on-state",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "type \"closed\" into GtkEntry of filter (backspace + insert-at-cursor)"
+        ],
+        "tool_calls": [
+          {
+            "tool": "listTickets",
+            "args": {
+              "status": "open"
+            }
+          },
+          {
+            "tool": "listTickets",
+            "args": {
+              "status": "closed"
+            }
+          }
+        ],
+        "events": []
+      },
+      {
+        "case": "actions/007-mutation-run",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "click GtkButton create (clicked)"
+        ],
+        "tool_calls": [
+          {
+            "tool": "createTicket",
+            "args": {
+              "title": "Bug"
+            }
+          }
+        ],
+        "events": [
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Created",
+            "params": {},
+            "formState": {
+              "$title": "Bug"
+            },
+            "formName": null
+          }
+        ]
+      },
+      {
+        "case": "actions/008-tool-not-found-stops-plan",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "click GtkButton create (clicked)"
+        ],
+        "tool_calls": [],
+        "events": []
+      },
+      {
+        "case": "actions/009-custom-action",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "click GtkButton copy (clicked)",
+          "click GtkButton both (clicked)"
+        ],
+        "tool_calls": [],
+        "events": [
+          {
+            "type": "CopyToClipboard",
+            "humanFriendlyMessage": "",
+            "params": {
+              "text": "hello"
+            },
+            "formState": {},
+            "formName": null
+          },
+          {
+            "type": "CopyToClipboard",
+            "humanFriendlyMessage": "",
+            "params": {
+              "text": "a b"
+            },
+            "formState": {},
+            "formName": null
+          },
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Copied",
+            "params": {},
+            "formState": {},
+            "formName": null
+          }
+        ]
+      },
+      {
+        "case": "actions/010-one-action-by-reference",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "click GtkButton go (clicked)",
+          "click GtkButton ask (clicked)"
+        ],
+        "tool_calls": [],
+        "events": [
+          {
+            "type": "open_url",
+            "humanFriendlyMessage": "",
+            "params": {
+              "url": "https://openui.com"
+            },
+            "formState": {
+              "$mode": "docs"
+            },
+            "formName": null
+          },
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Docs please",
+            "params": {},
+            "formState": {
+              "$mode": "docs"
+            },
+            "formName": null
+          }
+        ]
+      },
+      {
+        "case": "state/002-binding-two-way",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "type \"late\" into GtkEntry of search (backspace + insert-at-cursor)"
+        ],
+        "tool_calls": [],
+        "events": []
+      },
+      {
+        "case": "state/003-form-scope",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "type \"a@b.co\" into GtkEntry of email (backspace + insert-at-cursor)",
+          "click GtkButton send (clicked)"
+        ],
+        "tool_calls": [],
+        "events": [
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Send",
+            "params": {},
+            "formState": {
+              "contact": {
+                "email": {
+                  "value": "a@b.co",
+                  "componentType": "input"
+                }
+              }
+            },
+            "formName": "contact"
+          }
+        ]
+      },
+      {
+        "case": "state/004-form-page-level",
+        "pass": true,
+        "diffs": [],
+        "native_steps": [
+          "type \"rush\" into GtkEntry of note (backspace + insert-at-cursor)",
+          "click GtkButton send (clicked)"
+        ],
+        "tool_calls": [],
+        "events": [
+          {
+            "type": "continue_conversation",
+            "humanFriendlyMessage": "Send",
+            "params": {},
+            "formState": {
+              "note": {
+                "value": "rush",
+                "componentType": "input"
+              }
+            },
+            "formName": null
+          }
+        ]
+      }
+    ]
+  },
+  "checks": [
+    {
+      "check": "pinned suite has 12 interaction cases",
+      "status": "PASS",
+      "detail": "12 cases"
+    },
+    {
+      "check": "native L2 actions/001-several-actions",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 actions/002-one-action",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 actions/003-event-context-any-value",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 actions/004-event-form-state-per-action",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 actions/006-query-rerun-on-state",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 actions/007-mutation-run",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 actions/008-tool-not-found-stops-plan",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 actions/009-custom-action",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 actions/010-one-action-by-reference",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 state/002-binding-two-way",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 state/003-form-scope",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native L2 state/004-form-page-level",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "negative control: a wrong expected state is reported",
+      "status": "PASS",
+      "detail": "state $never: expected \"set\", got null"
+    }
+  ]
+}

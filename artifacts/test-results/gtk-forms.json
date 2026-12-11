@@ -1,0 +1,484 @@
+{
+  "suite": "gtk-forms",
+  "display": ":101",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 94,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "mode": "signal level (GTK signals on real widgets); real X11 input: gtk-walkthrough-xdotool.json"
+  },
+  "checks": [
+    {
+      "check": "Input: label, placeholder and native GtkEntry",
+      "status": "PASS",
+      "detail": "labels=\"Query | Type here\""
+    },
+    {
+      "check": "Input: a literal value shows without writing state (signal guard)",
+      "status": "PASS",
+      "detail": "state keys=[\"$q\", \"$n\"]"
+    },
+    {
+      "check": "Input: Unicode (emoji, RTL, CJK, combining) reaches state exactly",
+      "status": "PASS",
+      "detail": "$q=\"héllo 👋🏽 שלום 日本 é\""
+    },
+    {
+      "check": "Input: unrelated update keeps instance, text, selection and focus",
+      "status": "PASS",
+      "detail": "sel Some((1, 4)) -> Some((1, 4)), n=\"42\""
+    },
+    {
+      "check": "Input: explicit state change (@Set) updates the control",
+      "status": "PASS",
+      "detail": "text=\"from model\""
+    },
+    {
+      "check": "Input number: draft \"1.\" stays shown while 1 is stored",
+      "status": "PASS",
+      "detail": "$n=1 text=\"1.\""
+    },
+    {
+      "check": "Input number: emptied stores null; \"-\" is not a number and is not stored",
+      "status": "PASS",
+      "detail": "$n=null text=\"-\""
+    },
+    {
+      "check": "Input number: blur shows the stored value again",
+      "status": "PASS",
+      "detail": "text=\"\""
+    },
+    {
+      "check": "Input number: \"1,200\" stores 1200",
+      "status": "PASS",
+      "detail": "$n=1200"
+    },
+    {
+      "check": "Input: an unbound field writes a page-level form field",
+      "status": "PASS",
+      "detail": "lit=Some(Object {\"value\": String(\"x\"), \"componentType\": String(\"input\")})"
+    },
+    {
+      "check": "Input: other text reflects the state",
+      "status": "PASS",
+      "detail": "q=from model n=1200"
+    },
+    {
+      "check": "TextArea: typing (GtkTextView insert-at-cursor) writes multi-line Unicode",
+      "status": "PASS",
+      "detail": "$t=\"line one\\nline two ✓\""
+    },
+    {
+      "check": "TextArea: placeholder shows when empty, hides after typing",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "TextArea: rows sets the height (5 rows; 50 clamps to 20)",
+      "status": "PASS",
+      "detail": "heights 111 / 396, line 19"
+    },
+    {
+      "check": "TextArea: @Set replaces the text in place",
+      "status": "PASS",
+      "detail": "cursor was 19"
+    },
+    {
+      "check": "Select: native GtkDropDown with option labels and the bound value selected",
+      "status": "PASS",
+      "detail": "labels=[\"red\", \"Green\", \"Blue\"] selected=1"
+    },
+    {
+      "check": "Select: nothing chosen shows the placeholder and writes no state",
+      "status": "PASS",
+      "detail": "(None) |  | Pick a letter"
+    },
+    {
+      "check": "Select: picking a row writes the option's value",
+      "status": "PASS",
+      "detail": "\"blue\""
+    },
+    {
+      "check": "Select: an open dropdown stays open and keeps its selection across unrelated updates",
+      "status": "PASS",
+      "detail": "open true->true, selected=2"
+    },
+    {
+      "check": "Select: closing the popup returns keyboard focus to the dropdown (not a hidden row)",
+      "status": "PASS",
+      "detail": "Some(\"GtkToggleButton\")"
+    },
+    {
+      "check": "Select: reordered options keep the selected value (identity by value, same widget)",
+      "status": "PASS",
+      "detail": "same=true selected=0 $color=\"blue\""
+    },
+    {
+      "check": "Select: a removed selected option clears the display, not the state",
+      "status": "PASS",
+      "detail": "selected=4294967295 labels=Color | (None) | red | Choose…"
+    },
+    {
+      "check": "SegmentedControl: grouped toggle buttons, bound value active, block is homogeneous",
+      "status": "PASS",
+      "detail": "[false, true, false]"
+    },
+    {
+      "check": "SegmentedControl: clicking an option writes its value",
+      "status": "PASS",
+      "detail": "\"month\" [false, false, true]"
+    },
+    {
+      "check": "RadioGroup list: radio check buttons, bound value active",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "RadioGroup: a pick writes the value and the other control bound to it follows",
+      "status": "PASS",
+      "detail": "$size=\"l\""
+    },
+    {
+      "check": "RadioGroup cards: option descriptions shown, none active for an empty value",
+      "status": "PASS",
+      "detail": "Plan | Free | For one person | Pro | For teams"
+    },
+    {
+      "check": "RadioGroup cards: click writes the value",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Checkbox: toggling writes a boolean; lineThrough strikes the label only while checked",
+      "status": "PASS",
+      "detail": "struck=true"
+    },
+    {
+      "check": "Slider: native GtkScale with range, value and readout",
+      "status": "PASS",
+      "detail": "Volume | 3 | Low <b> | High"
+    },
+    {
+      "check": "Slider: pointer value snaps to the step (7.3 -> 7.5)",
+      "status": "PASS",
+      "detail": "7.5"
+    },
+    {
+      "check": "Slider: keyboard step (move-slider) adds one step",
+      "status": "PASS",
+      "detail": "8"
+    },
+    {
+      "check": "Slider: values clamp to max",
+      "status": "PASS",
+      "detail": "10"
+    },
+    {
+      "check": "Slider: no float noise (0.1 steps store 0.3)",
+      "status": "PASS",
+      "detail": "0.3"
+    },
+    {
+      "check": "Slider: unit readouts (45% style, $ prefix) and literal values do not write state",
+      "status": "PASS",
+      "detail": "Share | 40% / Budget | $500"
+    },
+    {
+      "check": "Slider: explicit @Set moves the same scale",
+      "status": "PASS",
+      "detail": "2"
+    },
+    {
+      "check": "DatePicker: shows the bound date and selects it in the GtkCalendar",
+      "status": "PASS",
+      "detail": "Arrival | Feb 28, 2028"
+    },
+    {
+      "check": "DatePicker: leap day 2028-02-29 is stored as YYYY-MM-DD",
+      "status": "PASS",
+      "detail": "\"2028-02-29\" Arrival | Feb 29, 2028"
+    },
+    {
+      "check": "DatePicker: a pick after max is refused with upstream's message",
+      "status": "PASS",
+      "detail": "Some(\"Choose Feb 29, 2028 or earlier\")"
+    },
+    {
+      "check": "DatePicker: a pick before min is refused",
+      "status": "PASS",
+      "detail": "Some(\"Choose Feb 1, 2028 or later\")"
+    },
+    {
+      "check": "DatePicker: a valid pick clears the range message",
+      "status": "PASS",
+      "detail": "\"2028-02-10\""
+    },
+    {
+      "check": "DatePicker: an impossible stored date (2026-02-30) and empty show no date",
+      "status": "PASS",
+      "detail": "Bad | Pick a date / Unset | Pick a date"
+    },
+    {
+      "check": "Timer: shows m:ss and label; Start enabled, Reset disabled",
+      "status": "PASS",
+      "detail": "Tea | 0:03 | Start | Reset"
+    },
+    {
+      "check": "Timer: Start counts the bound seconds down once a second",
+      "status": "PASS",
+      "detail": "2"
+    },
+    {
+      "check": "Timer: Pause stops the countdown",
+      "status": "PASS",
+      "detail": "2 Resume"
+    },
+    {
+      "check": "Timer: Resume runs to 0, then stops; other statements react ($left == 0)",
+      "status": "PASS",
+      "detail": "0 done"
+    },
+    {
+      "check": "Timer: Reset restores the value it started from",
+      "status": "PASS",
+      "detail": "3"
+    },
+    {
+      "check": "Timer teardown: removing a running timer stops its ticks",
+      "status": "PASS",
+      "detail": "2 -> 2"
+    },
+    {
+      "check": "Timer teardown: dropping the view while running frees the widget, no tick panics",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Form: required fields inside a form show the marker; outside a form they do not",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Form: native container has the form accessible role",
+      "status": "PASS",
+      "detail": "Form"
+    },
+    {
+      "check": "Form: a send with failing fields sends nothing and shows each first failing rule",
+      "status": "PASS",
+      "detail": "[Some(\"This field is required\"), Some(\"This field is required\"), None, Some(\"This field is required\"), Some(\"This field is required\"), Some(\"This field is required\"), None]"
+    },
+    {
+      "check": "Form: a failing entry gets the error style",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Form: a @Set-only button runs without validating",
+      "status": "PASS",
+      "detail": "$name=\"x\""
+    },
+    {
+      "check": "Form: running a @Set plan keeps the other fields' errors",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Form: editing a field clears its error at once",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Form: leaving a field checks it (blur)",
+      "status": "PASS",
+      "detail": "Some(\"Please enter a valid email\")"
+    },
+    {
+      "check": "Form: number min and pattern rules block the send",
+      "status": "PASS",
+      "detail": "Some(\"Must be at least 18\") Some(\"Invalid format\")"
+    },
+    {
+      "check": "Form: a valid send emits one event with the form's fields as {value, componentType}",
+      "status": "PASS",
+      "detail": "{\"f\":{\"email\":{\"value\":\"ada@x.io\",\"componentType\":\"input\"},\"age\":{\"value\":30,\"componentType\":\"input\"},\"bio\":{\"value\":\"short\",\"componentType\":\"textarea\"},\"code\":{\"value\":\"ABC\",\"componentType\":\"input\"},\"plan\":{\"value\":\"pro\",\"componentType\":\"select\"},\"agree\":{\"value\":true,\"componentType\":\"checkbox\"},\"when\":{\"value\":\"2027-03-14\",\"componentType\":\"date-picker\"}}}"
+    },
+    {
+      "check": "Form: all errors cleared after a valid send",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Form: Enter in a field submits through the form's send button, once per Enter",
+      "status": "PASS",
+      "detail": "3 events"
+    },
+    {
+      "check": "Form: Enter outside a form sends nothing; rules outside a form never show",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Button: solid primary is the suggested action; size lg; lucide icon mapped",
+      "status": "PASS",
+      "detail": "[\"suggested-action\", \"openui-size-lg\", \"openui-node\", \"openui-btn-solid\", \"openui-button\", \"openui-color-primary\"]"
+    },
+    {
+      "check": "Button: without an action it sends its label",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Button: outline danger sm block",
+      "status": "PASS",
+      "detail": "[\"openui-size-sm\", \"openui-node\", \"openui-btn-outline\", \"openui-color-danger\", \"openui-button\"]"
+    },
+    {
+      "check": "Button: disabled is insensitive; ghost is flat",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Button/IconButton: each click runs its plan exactly once",
+      "status": "PASS",
+      "detail": "$c=4"
+    },
+    {
+      "check": "IconButton: round, icon, tooltip and accessible label",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "IconButton/Pressable without an action do nothing; unknown icon shows its label",
+      "status": "PASS",
+      "detail": "label=Some(\"Mystery\")"
+    },
+    {
+      "check": "Pressable: selected/background/radius/padding styling and its plan runs",
+      "status": "PASS",
+      "detail": "[\"openui-radius-lg\", \"openui-node\", \"openui-bg-info\", \"openui-pressable\", \"openui-selected\"]"
+    },
+    {
+      "check": "Streaming: action controls are disabled and refuse actions; no speculative mutation",
+      "status": "PASS",
+      "detail": "calls=0 codes=[\"action-while-streaming\", \"action-while-streaming\"]"
+    },
+    {
+      "check": "Streaming: after the stream ends the same buttons work",
+      "status": "PASS",
+      "detail": "calls=1"
+    },
+    {
+      "check": "Actions: steps before a mutation run at once (@ToAssistant context as rendered); the mutation gets args evaluated when it runs; the rest waits",
+      "status": "PASS",
+      "detail": "events=1 params={\"context\":{\"k\":1}} args=Some(Object {\"a\": Number(2)})"
+    },
+    {
+      "check": "Actions: after the async reply the rest run in order (@Set, @OpenUrl, @Reset, @ToAssistant)",
+      "status": "PASS",
+      "detail": "[(\"continue_conversation\", \"first\"), (\"open_url\", \"\"), (\"continue_conversation\", \"last\")] url params={\"url\":\"https://example.com/1\"} $a=1 $b=\"after\""
+    },
+    {
+      "check": "Actions: the query re-runs once for the changed state",
+      "status": "PASS",
+      "detail": "[Object {\"b\": String(\"x\")}, Object {\"b\": String(\"after\")}]"
+    },
+    {
+      "check": "Tools: timeout fails the call, marks it cancelled, ignores the late reply",
+      "status": "PASS",
+      "detail": "codes=[\"tool-error\", \"tool-timeout\", \"tool-late-reply\"] status=Some(QueryStatus { loading: false, error: Some(\"`slow` did not answer within 100 ms\"), has_result: false }) text=[\"v=default\"]"
+    },
+    {
+      "check": "Tools: concurrency limit 1 runs three queries one at a time, all answered",
+      "status": "PASS",
+      "detail": "max in flight=1 text=[\"1,2,3\"]"
+    },
+    {
+      "check": "Tools: invalid typed args, a query-only tool used as a Mutation (unauthorized), an unregistered tool and a rejected call never run (or fail) and stop their plans",
+      "status": "PASS",
+      "detail": "ran=[\"deny\"] codes=[\"tool-invalid-arguments\", \"tool-not-allowed\", \"tool-not-registered\", \"forbidden\"] t=error/error/error/error:not allowed for this user"
+    },
+    {
+      "check": "Tools: valid typed args run and the plan continues",
+      "status": "PASS",
+      "detail": "[\"deny\", \"typed {\\\"qty\\\":2}\"]"
+    },
+    {
+      "check": "Tools: three clicks while a mutation is pending run it once (no duplicate mutation)",
+      "status": "PASS",
+      "detail": "calls=1 t=success 1"
+    },
+    {
+      "check": "Tools: a handler may call back into the view (no borrow held across callbacks)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Query: a dependency change cancels the in-flight fetch; its stale reply never renders",
+      "status": "PASS",
+      "detail": "cancelled=true stale->v=default final=v=fresh"
+    },
+    {
+      "check": "Tools: two views with the same tool name get their own results",
+      "status": "PASS",
+      "detail": "v=A v=B"
+    },
+    {
+      "check": "Query: runs at once (complete program), loading, defaults shown",
+      "status": "PASS",
+      "detail": "QueryStatus { loading: true, error: None, has_result: false }"
+    },
+    {
+      "check": "Query: success renders the result",
+      "status": "PASS",
+      "detail": "QueryStatus { loading: false, error: None, has_result: true }"
+    },
+    {
+      "check": "Query: refresh() fetches again",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Query: an error keeps the previous result and reports it",
+      "status": "PASS",
+      "detail": "QueryStatus { loading: false, error: Some(\"backend down\"), has_result: true } codes=[\"tool-error\", \"unavailable\"]"
+    },
+    {
+      "check": "Query: a dependency change fetches with the new args; the old result stays visible meanwhile",
+      "status": "PASS",
+      "detail": "Some(Object {\"s\": String(\"b\")})"
+    },
+    {
+      "check": "Mutation: idle before it runs",
+      "status": "PASS",
+      "detail": "idle:"
+    },
+    {
+      "check": "Mutation: pending while in flight",
+      "status": "PASS",
+      "detail": "loading:"
+    },
+    {
+      "check": "Mutation: success binds the result; @Run(query) after it invalidates (refetches) the query",
+      "status": "PASS",
+      "detail": "success:7"
+    },
+    {
+      "check": "Query: invalidated query shows the new result",
+      "status": "PASS",
+      "detail": "v=B2"
+    },
+    {
+      "check": "Query: refreshSeconds polls the tool again",
+      "status": "PASS",
+      "detail": "calls=2"
+    },
+    {
+      "check": "Query: reset stops polling",
+      "status": "PASS",
+      "detail": "2 -> 2"
+    }
+  ]
+}
