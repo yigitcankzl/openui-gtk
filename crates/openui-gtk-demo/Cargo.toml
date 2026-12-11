@@ -15,6 +15,7 @@ serde_json.workspace = true
 # Host examples whose tools the Workbench registers (demos stay outside the SDK).
 inventory = { path = "../../examples/inventory" }
 system = { path = "../../examples/system" }
+triage = { path = "../../examples/triage" }
 
 [[test]]
 name = "workbench_gtk"

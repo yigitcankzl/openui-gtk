@@ -941,6 +941,7 @@ pub fn confirm_with_dialog(widget: &gtk::Widget) -> impl Fn(ConfirmRequest, Conf
     let widget = widget.downgrade();
     move |request: ConfirmRequest, answer: ConfirmResponder| {
         let (heading, body, approve) = inventory::confirmation_text(&request.tool, &request.args)
+            .or_else(|| triage::confirmation_text(&request.tool, &request.args))
             .unwrap_or_else(|| {
                 (format!("Run {}?", request.tool), "The program asked to run a destructive tool.".into(), "Run".into())
             });

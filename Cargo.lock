@@ -952,6 +952,7 @@ dependencies = [
  "openui-gtk",
  "serde_json",
  "system",
+ "triage",
 ]
 
 [[package]]

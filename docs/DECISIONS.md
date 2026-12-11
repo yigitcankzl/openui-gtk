@@ -359,3 +359,18 @@ rendering. A `rebuild_all` option exists only as the benchmark baseline.
 - The SDK frozen-API rule (API.md header) is met by this entry; the removal is listed under
   "M6 additions" in API.md with the migration.
 
+## D-023 Third host: issue triage on its own SQLite tracker (T6.5)
+
+- `examples/triage` is a separate crate with its own data (a seeded synthetic tracker of 30
+  issues, comments and a change history), its own tools (`list_issues`, `get_issue`,
+  `triage_summary`, `update_issue`, `add_comment`, `close_issue`) and its own authored programs;
+  it shares nothing with `examples/inventory` but the public SDK API. SQLite (rusqlite, already
+  in the tree for inventory) over a JSON file: transactions and CHECK constraints give the same
+  before/after and failure guarantees as inventory with no new dependency.
+- `get_issue` with an empty id answers `{found: false}` instead of an error, so a program can show
+  a "pick an issue" placeholder before anything is chosen without a tool diagnostic.
+- Closing is only possible through the destructive `close_issue` (`update_issue` refuses
+  `closed`), so the confirmation cannot be bypassed through another tool.
+- The Workbench registers the triage tools next to the inventory and system tools; the triage
+  tracker lives next to the inventory database (`workbench::triage_path`) and "Reset demo
+  database" restores both.

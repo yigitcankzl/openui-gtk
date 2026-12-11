@@ -2,7 +2,7 @@
 //! Recordings), the studios, the theme menu and the window actions.
 
 use std::cell::{Cell, RefCell};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -14,6 +14,7 @@ use openui_gtk::transport::{
     ChatMessage, LiveConfig, LiveStream, PlayerState, Provenance, Recorder, ReplayPlayer, StreamEnd, StreamEvent,
 };
 use openui_gtk::{Library, OpenUiView, Theme};
+use triage::{SharedTracker, Tracker};
 
 use crate::gallery;
 use crate::recordings::{self, Entry};
@@ -34,6 +35,8 @@ pub struct Workbench {
     pub entries: RefCell<Vec<Entry>>,
     pub recording_list: gtk::ListBox,
     pub db: SharedInventory,
+    /// The triage example's demo tracker (next to the inventory database).
+    pub triage: SharedTracker,
     pub library: Library,
     gallery_views: Rc<RefCell<Vec<OpenUiView>>>,
     theme: Rc<Cell<Theme>>,
@@ -55,6 +58,7 @@ fn tool_descriptors() -> Vec<ToolDescriptor> {
     inventory::tool_descriptors()
         .iter()
         .chain(system::tool_descriptors().iter())
+        .chain(triage::tool_descriptors().iter())
         .filter_map(ToolDescriptor::from_json)
         .collect()
 }
@@ -227,13 +231,15 @@ impl Workbench {
         self.toast(&format!("Copied {} bytes of OpenUI Lang", text.len()));
     }
 
+    /// Restores both demo databases (inventory and triage) to their seed data.
     pub fn reset_database(&self) {
-        let result = self.db.borrow_mut().reset();
+        let result = self.db.borrow_mut().reset().map_err(|e| e.to_string());
+        let result = result.and_then(|()| self.triage.borrow_mut().reset().map_err(|e| e.to_string()));
         match result {
             Ok(()) => {
                 self.live.view.refresh();
                 self.replay.view.refresh();
-                self.toast("Demo database restored to its seed data");
+                self.toast("Demo databases restored to their seed data");
             }
             Err(e) => self.toast(&format!("Reset failed: {e}")),
         }
@@ -382,11 +388,25 @@ fn section(title: &str) -> gtk::Label {
     l
 }
 
-/// Builds the Workbench content (header bar included). `db_path` is the demo database.
+/// The triage demo tracker used with the inventory database at `db_path`: the triage
+/// example's default file next to the default inventory database, else `<stem>-triage.sqlite`
+/// beside `db_path` (so a test database never touches the user's demo files).
+pub fn triage_path(db_path: &Path) -> PathBuf {
+    if db_path == inventory::db::default_path() {
+        return triage::db::default_path();
+    }
+    let stem = db_path.file_stem().and_then(|s| s.to_str()).unwrap_or("inventory-demo");
+    db_path.with_file_name(format!("{stem}-triage.sqlite"))
+}
+
+/// Builds the Workbench content (header bar included). `db_path` is the inventory demo
+/// database; the triage tracker lives next to it ([`triage_path`]).
 pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
     crate::chrome::install();
     let library = Library::intelligent_ui();
     let db: SharedInventory = Rc::new(RefCell::new(Inventory::open(db_path).map_err(|e| e.to_string())?));
+    let tracker: SharedTracker =
+        Rc::new(RefCell::new(Tracker::open(&triage_path(db_path)).map_err(|e| e.to_string())?));
 
     // Recordings driver.
     let rec_driver = gtk::Box::new(gtk::Orientation::Vertical, 8);
@@ -501,10 +521,11 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
 
     // Studios: both register the same host tools and the same confirm handler.
     let register = |db: &SharedInventory| {
-        let db = db.clone();
+        let (db, tracker) = (db.clone(), tracker.clone());
         move |view: &OpenUiView| {
             inventory::register_tools(view, &db).expect("inventory tools");
             system::register_tools(view).expect("system tools");
+            triage::register_tools(view, &tracker).expect("triage tools");
             view.set_confirm_handler(confirm_with_dialog(&view.widget()));
         }
     };
@@ -587,6 +608,7 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
         entries: RefCell::new(Vec::new()),
         recording_list,
         db,
+        triage: tracker,
         library,
         gallery_views,
         theme,

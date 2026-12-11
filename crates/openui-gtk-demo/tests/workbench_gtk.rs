@@ -253,6 +253,40 @@ fn main() {
     wb.reset_database();
     r.check("reset demo database restores the seed", wb.db.borrow().on_hand(sku).unwrap() == seeded, "");
 
+    // The third host: triage recordings replay against the triage tracker (its own tools),
+    // and the reset restores that tracker too.
+    let mut triage_ok = Vec::new();
+    for (id, query) in [("triage-board", "summary"), ("triage-issue", "issue"), ("triage-workload", "summary")] {
+        let Some(i) = wb.entries.borrow().iter().position(|e| e.recording.id == id) else {
+            triage_ok.push(format!("{id}: missing"));
+            continue;
+        };
+        wb.set_speed(0.0);
+        wb.play_recording(i);
+        let done = pump_until(Duration::from_secs(10), || {
+            wb.replay.stream_state() == StreamState::Done
+                && view.pending_tool_calls() == 0
+                && view.query_status(query).is_some_and(|s| s.has_result)
+        });
+        let diags: Vec<String> = view.diagnostics().iter().map(|d| d.code.clone()).collect();
+        if !done || !diags.is_empty() {
+            triage_ok.push(format!("{id}: done={done} {diags:?}"));
+        }
+    }
+    r.check(
+        "triage: the three triage recordings replay with real tool results and no problems",
+        triage_ok.is_empty(),
+        triage_ok.join("; "),
+    );
+    let seeded = wb.triage.borrow().status("ISS-110").unwrap();
+    wb.triage.borrow_mut().close("ISS-110", "fixed").ok();
+    wb.reset_database();
+    r.check(
+        "reset demo database also restores the triage tracker",
+        wb.triage.borrow().status("ISS-110").unwrap() == seeded,
+        seeded,
+    );
+
     // Cancel mid-stream.
     wb.set_speed(1.0);
     wb.play_recording(index);
@@ -318,8 +352,10 @@ fn main() {
 
     window.destroy();
     drop(wb);
-    for s in ["", "-wal", "-shm"] {
-        let _ = std::fs::remove_file(format!("{}{s}", db.display()));
+    for file in [db.clone(), workbench::triage_path(&db)] {
+        for s in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{s}", file.display()));
+        }
     }
     let _ = std::fs::remove_dir_all(&user_dir);
 

@@ -1,0 +1,679 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "triage-workload",
+  "title": "Triage: Team workload (Table + Chart)",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "Chart open issues per person and by status and priority, and list unassigned issues by area so I can hand each one to someone.",
+  "library": "intelligent-ui",
+  "tools": [
+    "list_issues",
+    "get_issue",
+    "triage_summary",
+    "update_issue",
+    "add_comment",
+    "close_issue"
+  ],
+  "created": "2026-12-11",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root = Col([he"
+    },
+    {
+      "t_ms": 48,
+      "text": "ader, Grid([s"
+    },
+    {
+      "t_ms": 113,
+      "text": "tatusCard, priorityCard"
+    },
+    {
+      "t_ms": 146,
+      "text": "], 2, 320, 4), wo"
+    },
+    {
+      "t_ms": 195,
+      "text": "rkloadCard"
+    },
+    {
+      "t_ms": 226,
+      "text": ", "
+    },
+    {
+      "t_ms": 254,
+      "text": "waitingCard], 4)\n"
+    },
+    {
+      "t_ms": 273,
+      "text": "header = Row(["
+    },
+    {
+      "t_ms": 316,
+      "text": "Col([Title(\"Team wo"
+    },
+    {
+      "t_ms": 338,
+      "text": "rkload\", \"xl"
+    },
+    {
+      "t_ms": 362,
+      "text": "\"), Capti"
+    },
+    {
+      "t_ms": 402,
+      "text": "on(\"Open i"
+    },
+    {
+      "t_ms": 425,
+      "text": "ssues per person, "
+    },
+    {
+      "t_ms": 481,
+      "text": "status and pri"
+    },
+    {
+      "t_ms": 501,
+      "text": "ority\")], 1), Spacer(), "
+    },
+    {
+      "t_ms": 570,
+      "text": "Badge(sum"
+    },
+    {
+      "t_ms": 592,
+      "text": "mar"
+    },
+    {
+      "t_ms": 617,
+      "text": "y.t"
+    },
+    {
+      "t_ms": 642,
+      "text": "otals.active +"
+    },
+    {
+      "t_ms": 657,
+      "text": " \" active · \" + summary"
+    },
+    {
+      "t_ms": 686,
+      "text": ".totals.closed + \" "
+    },
+    {
+      "t_ms": 749,
+      "text": "closed\", \"info\", \"li"
+    },
+    {
+      "t_ms": 819,
+      "text": "st-c"
+    },
+    {
+      "t_ms": 886,
+      "text": "hecks\")], "
+    },
+    {
+      "t_ms": 952,
+      "text": "3, \"center\")\nsummary = "
+    },
+    {
+      "t_ms": 992,
+      "text": "Query(\"triage_su"
+    },
+    {
+      "t_ms": 1016,
+      "text": "mmary\", {}, {"
+    },
+    {
+      "t_ms": 1039,
+      "text": "sta"
+    },
+    {
+      "t_ms": 1100,
+      "text": "tuses: [], prioritie"
+    },
+    {
+      "t_ms": 1134,
+      "text": "s: [], people: [], wor"
+    },
+    {
+      "t_ms": 1149,
+      "text": "kload: [], totals: {acti"
+    },
+    {
+      "t_ms": 1193,
+      "text": "ve: "
+    },
+    {
+      "t_ms": 1213,
+      "text": "0, closed: "
+    },
+    {
+      "t_ms": 1239,
+      "text": "0, unassigne"
+    },
+    {
+      "t_ms": 1300,
+      "text": "d: 0}})\nstatusCard = C"
+    },
+    {
+      "t_ms": 1348,
+      "text": "ard([Title(\"By status\","
+    },
+    {
+      "t_ms": 1403,
+      "text": " \"md\"), Chart(\"don"
+    },
+    {
+      "t_ms": 1462,
+      "text": "ut\", summary.status"
+    },
+    {
+      "t_ms": 1481,
+      "text": "es, \"l"
+    },
+    {
+      "t_ms": 1505,
+      "text": "abel\", ["
+    },
+    {
+      "t_ms": 1537,
+      "text": "\"count\"]"
+    },
+    {
+      "t_ms": 1607,
+      "text": ", \"number\""
+    },
+    {
+      "t_ms": 1675,
+      "text": ")], \"outline\", 2, 4)\npri"
+    },
+    {
+      "t_ms": 1699,
+      "text": "orityCard ="
+    },
+    {
+      "t_ms": 1719,
+      "text": " Card([T"
+    },
+    {
+      "t_ms": 1745,
+      "text": "itle(\"Active by "
+    },
+    {
+      "t_ms": 1786,
+      "text": "pr"
+    },
+    {
+      "t_ms": 1818,
+      "text": "io"
+    },
+    {
+      "t_ms": 1835,
+      "text": "rity"
+    },
+    {
+      "t_ms": 1901,
+      "text": "\", \"md\""
+    },
+    {
+      "t_ms": 1966,
+      "text": "), Chart(\"bar"
+    },
+    {
+      "t_ms": 1989,
+      "text": "\", summar"
+    },
+    {
+      "t_ms": 2039,
+      "text": "y."
+    },
+    {
+      "t_ms": 2058,
+      "text": "priorities, \"label\", ["
+    },
+    {
+      "t_ms": 2082,
+      "text": "\"count\"], \"number\", fa"
+    },
+    {
+      "t_ms": 2123,
+      "text": "lse, 290)],"
+    },
+    {
+      "t_ms": 2178,
+      "text": " \"outline\", 2, 4)"
+    },
+    {
+      "t_ms": 2245,
+      "text": "\nworkloadCard = Card([Ti"
+    },
+    {
+      "t_ms": 2301,
+      "text": "tle(\"Open issues per p"
+    },
+    {
+      "t_ms": 2371,
+      "text": "er"
+    },
+    {
+      "t_ms": 2406,
+      "text": "son\", \"md\"), Char"
+    },
+    {
+      "t_ms": 2459,
+      "text": "t(\"bar\", summary.worklo"
+    },
+    {
+      "t_ms": 2518,
+      "text": "ad, "
+    },
+    {
+      "t_ms": 2565,
+      "text": "\"name\", [\"Urgent o"
+    },
+    {
+      "t_ms": 2626,
+      "text": "r high\", \"Nor"
+    },
+    {
+      "t_ms": 2645,
+      "text": "mal or low\"], \""
+    },
+    {
+      "t_ms": 2660,
+      "text": "number\", true"
+    },
+    {
+      "t_ms": 2720,
+      "text": ", 220)], \"outline\", 2, "
+    },
+    {
+      "t_ms": 2737,
+      "text": "4)\n$area = \"a"
+    },
+    {
+      "t_ms": 2764,
+      "text": "ll\"\n$owner = \"Aver"
+    },
+    {
+      "t_ms": 2792,
+      "text": "y\"\n$pick = \"\"\nwaitin"
+    },
+    {
+      "t_ms": 2844,
+      "text": "g = Quer"
+    },
+    {
+      "t_ms": 2896,
+      "text": "y(\"li"
+    },
+    {
+      "t_ms": 2951,
+      "text": "st_issues"
+    },
+    {
+      "t_ms": 3014,
+      "text": "\", {status: \"ac"
+    },
+    {
+      "t_ms": 3056,
+      "text": "tive\", ass"
+    },
+    {
+      "t_ms": 3108,
+      "text": "ignee: \"unassigned"
+    },
+    {
+      "t_ms": 3177,
+      "text": "\", area: $area, "
+    },
+    {
+      "t_ms": 3227,
+      "text": "limit: 2"
+    },
+    {
+      "t_ms": 3286,
+      "text": "0}, {rows: [], count"
+    },
+    {
+      "t_ms": 3338,
+      "text": ": 0})\nwa"
+    },
+    {
+      "t_ms": 3401,
+      "text": "itingCard = "
+    },
+    {
+      "t_ms": 3460,
+      "text": "Card([Row([Col([Tit"
+    },
+    {
+      "t_ms": 3502,
+      "text": "le("
+    },
+    {
+      "t_ms": 3570,
+      "text": "\"Waiting for"
+    },
+    {
+      "t_ms": 3603,
+      "text": " an own"
+    },
+    {
+      "t_ms": 3665,
+      "text": "er\", \"md\"), Caption(wait"
+    },
+    {
+      "t_ms": 3681,
+      "text": "ing.c"
+    },
+    {
+      "t_ms": 3726,
+      "text": "ount + \" unassig"
+    },
+    {
+      "t_ms": 3758,
+      "text": "ned\")], 1)"
+    },
+    {
+      "t_ms": 3788,
+      "text": ", Box([Select($are"
+    },
+    {
+      "t_ms": 3814,
+      "text": "a, [{value"
+    },
+    {
+      "t_ms": 3854,
+      "text": ": \"all\", lab"
+    },
+    {
+      "t_ms": 3871,
+      "text": "el: \"All areas\"}, \"Ed"
+    },
+    {
+      "t_ms": 3904,
+      "text": "itor\", \"Sync\", \"Acco"
+    },
+    {
+      "t_ms": 3920,
+      "text": "unts\", "
+    },
+    {
+      "t_ms": 3966,
+      "text": "\"Searc"
+    },
+    {
+      "t_ms": 3993,
+      "text": "h\", \"Docs\"], \"A"
+    },
+    {
+      "t_ms": 4033,
+      "text": "rea\")]"
+    },
+    {
+      "t_ms": 4052,
+      "text": ", \"col"
+    },
+    {
+      "t_ms": 4089,
+      "text": "\", 0, nul"
+    },
+    {
+      "t_ms": 4150,
+      "text": "l, null, null"
+    },
+    {
+      "t_ms": 4193,
+      "text": ", false, 180)"
+    },
+    {
+      "t_ms": 4259,
+      "text": ", Box([Select($ow"
+    },
+    {
+      "t_ms": 4284,
+      "text": "ner, @Each(summary."
+    },
+    {
+      "t_ms": 4313,
+      "text": "people"
+    },
+    {
+      "t_ms": 4363,
+      "text": ", \"p\", {value: p"
+    },
+    {
+      "t_ms": 4416,
+      "text": ".value, label: p.label"
+    },
+    {
+      "t_ms": 4450,
+      "text": "}), \"Assig"
+    },
+    {
+      "t_ms": 4489,
+      "text": "n to\")],"
+    },
+    {
+      "t_ms": 4508,
+      "text": " \"c"
+    },
+    {
+      "t_ms": 4576,
+      "text": "ol\", 0, null, "
+    },
+    {
+      "t_ms": 4599,
+      "text": "null, null, f"
+    },
+    {
+      "t_ms": 4621,
+      "text": "al"
+    },
+    {
+      "t_ms": 4663,
+      "text": "se, 2"
+    },
+    {
+      "t_ms": 4709,
+      "text": "00)], 3, \"e"
+    },
+    {
+      "t_ms": 4745,
+      "text": "nd\"), Table("
+    },
+    {
+      "t_ms": 4775,
+      "text": "[\"Iss"
+    },
+    {
+      "t_ms": 4823,
+      "text": "ue\", \"Title\", \"Ar"
+    },
+    {
+      "t_ms": 4888,
+      "text": "ea\", \"Priority\", \"Ope"
+    },
+    {
+      "t_ms": 4914,
+      "text": "ned"
+    },
+    {
+      "t_ms": 4934,
+      "text": "\", \"\"], @Each(waiting.r"
+    },
+    {
+      "t_ms": 4977,
+      "text": "ows, \"r\", [r."
+    },
+    {
+      "t_ms": 5016,
+      "text": "id, r.title, r.area, Bad"
+    },
+    {
+      "t_ms": 5036,
+      "text": "ge(r.priori"
+    },
+    {
+      "t_ms": 5052,
+      "text": "ty_label,"
+    },
+    {
+      "t_ms": 5119,
+      "text": " r.pr"
+    },
+    {
+      "t_ms": 5167,
+      "text": "iority_tone), r.op"
+    },
+    {
+      "t_ms": 5207,
+      "text": "ened_label, Button("
+    },
+    {
+      "t_ms": 5243,
+      "text": "\"Assign\", Action([@Set("
+    },
+    {
+      "t_ms": 5285,
+      "text": "$pick, r.id), @Run(ass"
+    },
+    {
+      "t_ms": 5303,
+      "text": "ign), @Run(waiting), @Ru"
+    },
+    {
+      "t_ms": 5319,
+      "text": "n(summary)]), \"outl"
+    },
+    {
+      "t_ms": 5370,
+      "text": "ine\", null, \"sm\", "
+    },
+    {
+      "t_ms": 5428,
+      "text": "\"user"
+    },
+    {
+      "t_ms": 5454,
+      "text": "-plus\")])), assigned],"
+    },
+    {
+      "t_ms": 5471,
+      "text": " \"outli"
+    },
+    {
+      "t_ms": 5541,
+      "text": "ne\", 3, "
+    },
+    {
+      "t_ms": 5583,
+      "text": "4)\nassign = Mutation(\"u"
+    },
+    {
+      "t_ms": 5600,
+      "text": "pdate_issue\", {i"
+    },
+    {
+      "t_ms": 5635,
+      "text": "d: $pick, assignee:"
+    },
+    {
+      "t_ms": 5701,
+      "text": " $owner, sta"
+    },
+    {
+      "t_ms": 5741,
+      "text": "tus: \"triaged\"})\nassi"
+    },
+    {
+      "t_ms": 5791,
+      "text": "gned = assign.s"
+    },
+    {
+      "t_ms": 5814,
+      "text": "tatu"
+    },
+    {
+      "t_ms": 5844,
+      "text": "s == \"success\""
+    },
+    {
+      "t_ms": 5859,
+      "text": " ? Te"
+    },
+    {
+      "t_ms": 5914,
+      "text": "xt(a"
+    },
+    {
+      "t_ms": 5968,
+      "text": "ssign.data.id + "
+    },
+    {
+      "t_ms": 6001,
+      "text": "\": \" + assign.da"
+    },
+    {
+      "t_ms": 6062,
+      "text": "ta.change_t"
+    },
+    {
+      "t_ms": 6097,
+      "text": "ext, \"s"
+    },
+    {
+      "t_ms": 6112,
+      "text": "m\", \"success\") : a"
+    },
+    {
+      "t_ms": 6157,
+      "text": "ssign."
+    },
+    {
+      "t_ms": 6221,
+      "text": "status == \"erro"
+    },
+    {
+      "t_ms": 6271,
+      "text": "r\" ? Text(as"
+    },
+    {
+      "t_ms": 6303,
+      "text": "sign.e"
+    },
+    {
+      "t_ms": 6347,
+      "text": "rror, "
+    },
+    {
+      "t_ms": 6376,
+      "text": "\"sm"
+    },
+    {
+      "t_ms": 6432,
+      "text": "\", \"danger"
+    },
+    {
+      "t_ms": 6471,
+      "text": "\") : Caption(\"Assi"
+    },
+    {
+      "t_ms": 6523,
+      "text": "gning also marks"
+    },
+    {
+      "t_ms": 6575,
+      "text": " the issue triaged.\""
+    },
+    {
+      "t_ms": 6601,
+      "text": ")\n"
+    }
+  ],
+  "final_sha256": "e289438c982e242be7b40300036c6b28d4a1cd818629b71335bea97a25efde94"
+}
