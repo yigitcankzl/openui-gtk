@@ -1,0 +1,18 @@
+{
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "pkg_config": "1.8.1",
+  "gtk4": "4.14.5",
+  "gtk4_pc_dir": "~/.local/gtkdev/usr/lib/x86_64-linux-gnu/pkgconfig",
+  "libadwaita": "1.5.0",
+  "librsvg": "2.58.0",
+  "xvfb_run": "/usr/bin/xvfb-run",
+  "dbus_run_session": "/usr/bin/dbus-run-session",
+  "xdotool": "xdotool version 3.20160805.1",
+  "ffmpeg": "ffmpeg version 6.1.1-3ubuntu5",
+  "os": "Ubuntu 24.04.4 LTS",
+  "cpus": "16",
+  "ram_total": "14.8 GiB",
+  "ram_available": "8.8 GiB",
+  "disk": "47G free of 457G"
+}

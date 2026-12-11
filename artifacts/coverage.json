@@ -1,0 +1,4719 @@
+{
+  "generated_by": "cargo run -p openui-gtk-tests --bin spec-inventory",
+  "statuses": [
+    "full",
+    "partial",
+    "missing"
+  ],
+  "spec": {
+    "upstream_commit": "1d57534909714a1006ad5614444a6bfb3532dc1d",
+    "library": "specs/intelligent-ui/library.json",
+    "library_sha256": "eb8c71421366003797b163cf38a75ba7cafd583d25f37669de16ecffbe66b219",
+    "language": "specs/openui-1.1/language.md",
+    "language_sha256": "0bc19bbcc483143ab8bf142a32e9e65cc022f79ea4b71536c48c0bf7aeafa1b3",
+    "root": "Col",
+    "named_types": [
+      "Node",
+      "Color",
+      "Radius",
+      "Length",
+      "ActionExpression",
+      "Rules"
+    ]
+  },
+  "summary": {
+    "components": 52,
+    "component_props": 214,
+    "library_functions": 59,
+    "library_actions": 0,
+    "builtin_functions": 14,
+    "builtin_actions": 5,
+    "reserved_forms": 3,
+    "status_counts": {
+      "missing": 133
+    }
+  },
+  "components": [
+    {
+      "name": "Col",
+      "group": "Layout",
+      "root": true,
+      "signature": "Col(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\")",
+      "description": "Vertical layout. Without gap it spaces blocks like an article.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "gap",
+          "position": 1,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "align",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Row",
+      "group": "Layout",
+      "root": false,
+      "signature": "Row(children: Node[], gap?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
+      "description": "Horizontal layout; items are vertically centered.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "gap",
+          "position": 1,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "align",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "justify",
+          "position": 3,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "wrap",
+          "position": 4,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Box",
+      "group": "Layout",
+      "root": false,
+      "signature": "Box(children?: Node[], direction?: \"row\" | \"col\", gap?: number, padding?: number, background?: Color, radius?: Radius, border?: boolean, width?: Length, height?: Length, flex?: number, align?: \"start\" | \"center\" | \"end\" | \"stretch\", justify?: \"start\" | \"center\" | \"end\" | \"between\", wrap?: boolean)",
+      "description": "Flex container, a column by default. radius also clips the content.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Node[]",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "direction",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "row",
+            "col"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "gap",
+          "position": 2,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "padding",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "background",
+          "position": 4,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "radius",
+          "position": 5,
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "border",
+          "position": 6,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "width",
+          "position": 7,
+          "type": "Length",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "height",
+          "position": 8,
+          "type": "Length",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "flex",
+          "position": 9,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "align",
+          "position": 10,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "justify",
+          "position": 11,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "start",
+            "center",
+            "end",
+            "between"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "wrap",
+          "position": 12,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Grid",
+      "group": "Layout",
+      "root": false,
+      "signature": "Grid(children: Node[], columns?: number, minChildWidth?: number, gap?: number)",
+      "description": "Equal columns, 1 to 12 (default 2). With minChildWidth (px), columns drop on narrow screens.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "columns",
+          "position": 1,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "minChildWidth",
+          "position": 2,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "gap",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Card",
+      "group": "Layout",
+      "root": false,
+      "signature": "Card(children: Node[], variant?: \"outline\" | \"soft\", gap?: number, padding?: number)",
+      "description": "Panel with a border; soft is a filled panel for summaries.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "variant",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "outline",
+            "soft"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "gap",
+          "position": 2,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "padding",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Carousel",
+      "group": "Layout",
+      "root": false,
+      "signature": "Carousel(children: Node[], itemWidth?: number, gap?: number)",
+      "description": "Horizontal row that scrolls and snaps, each child an item itemWidth px wide (default 240): photos, cards, options, days.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "itemWidth",
+          "position": 1,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "gap",
+          "position": 2,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Popover",
+      "group": "Layout",
+      "root": false,
+      "signature": "Popover(trigger: string | Node[], content: string | Node[])",
+      "description": "Shows content in a small panel when the trigger is clicked: a definition, a source, details behind an Icon(\"info\", \"sm\"). The trigger is text or an Icon, never a Button: it is a button already.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "trigger",
+          "position": 0,
+          "type": "string | Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "content",
+          "position": 1,
+          "type": "string | Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Divider",
+      "group": "Layout",
+      "root": false,
+      "signature": "Divider()",
+      "description": "A thin horizontal rule between blocks.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": []
+    },
+    {
+      "name": "Spacer",
+      "group": "Layout",
+      "root": false,
+      "signature": "Spacer()",
+      "description": "Fills the free space in a Row.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": []
+    },
+    {
+      "name": "Title",
+      "group": "Text",
+      "root": false,
+      "signature": "Title(text: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\" | \"3xl\", color?: Color)",
+      "description": "Heading; md for a card title, lg for a section, 2xl for a big number.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "size",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "color",
+          "position": 2,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Text",
+      "group": "Text",
+      "root": false,
+      "signature": "Text(text: string | Node[], size?: \"xs\" | \"sm\" | \"md\" | \"lg\", color?: Color, weight?: \"normal\" | \"medium\" | \"semibold\", italic?: boolean, lineThrough?: boolean, tabularNums?: boolean, maxLines?: number)",
+      "description": "Paragraph; supports **bold**, *italic*, `code` and [links](https://…). text may be a list mixing strings and inline components: [Icon(\"clock\", \"sm\"), \" 25 min · \", Badge(\"Easy\")].",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string | Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "size",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "xs",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "color",
+          "position": 2,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "weight",
+          "position": 3,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "normal",
+            "medium",
+            "semibold"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "italic",
+          "position": 4,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "lineThrough",
+          "position": 5,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "tabularNums",
+          "position": 6,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "maxLines",
+          "position": 7,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Caption",
+      "group": "Text",
+      "root": false,
+      "signature": "Caption(text: string, color?: Color)",
+      "description": "Small secondary text.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "color",
+          "position": 1,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Label",
+      "group": "Text",
+      "root": false,
+      "signature": "Label(text: string)",
+      "description": "Field or group label.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Badge",
+      "group": "Text",
+      "root": false,
+      "signature": "Badge(text: string, color?: \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"purple\" | \"pink\", icon?: string)",
+      "description": "Pill tag; icon is an optional leading lucide name.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "color",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "neutral",
+            "info",
+            "success",
+            "warning",
+            "danger",
+            "purple",
+            "pink"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "icon",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Link",
+      "group": "Text",
+      "root": false,
+      "signature": "Link(text: string, url: string)",
+      "description": "Opens an http(s) URL in a new tab.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "url",
+          "position": 1,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "group": "Text",
+      "root": false,
+      "signature": "List(items: (string | ListItem)[], marker?: \"bullet\" | \"number\" | \"none\", timeline?: boolean)",
+      "description": "timeline joins the markers with a line.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "items",
+          "position": 0,
+          "type": "string | ListItem[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "ListItem"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "marker",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "bullet",
+            "number",
+            "none"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "timeline",
+          "position": 2,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "ListItem",
+      "group": "Text",
+      "root": false,
+      "signature": "ListItem(title: string, description?: string, marker?: string, children?: Node[])",
+      "description": "marker replaces the bullet or number, e.g. a time or an emoji.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "title",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "description",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "marker",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "children",
+          "position": 3,
+          "type": "Node[]",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Markdown",
+      "group": "Text",
+      "root": false,
+      "signature": "Markdown(text: string)",
+      "description": "Prose with headings, lists, quotes, code and tables.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Quote",
+      "group": "Text",
+      "root": false,
+      "signature": "Quote(text: string, cite?: string)",
+      "description": "A quotation or a callout with a side rule; cite names the source.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "cite",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Code",
+      "group": "Text",
+      "root": false,
+      "signature": "Code(code: string, language?: string)",
+      "description": "Code block with a copy button.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "code",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "language",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Math",
+      "group": "Text",
+      "root": false,
+      "signature": "Math(tex: string, inline?: boolean)",
+      "description": "LaTeX formula, e.g. Math(\"E = mc^2\"); inline true to sit in a Text list.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "tex",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "inline",
+          "position": 1,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Button",
+      "group": "Inputs",
+      "root": false,
+      "signature": "Button(label: string, action?: ActionExpression, variant?: \"solid\" | \"outline\" | \"soft\" | \"ghost\", color?: \"primary\" | \"danger\" | \"success\", size?: \"sm\" | \"md\" | \"lg\", icon?: string, disabled?: boolean, block?: boolean)",
+      "description": "icon is a lucide name. Without an action it sends its label to the assistant.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "label",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "action",
+          "position": 1,
+          "type": "ActionExpression",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": true,
+          "status": "missing"
+        },
+        {
+          "name": "variant",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "solid",
+            "outline",
+            "soft",
+            "ghost"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "color",
+          "position": 3,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "primary",
+            "danger",
+            "success"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "size",
+          "position": 4,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "icon",
+          "position": 5,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "disabled",
+          "position": 6,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "block",
+          "position": 7,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "IconButton",
+      "group": "Inputs",
+      "root": false,
+      "signature": "IconButton(icon: string, action?: ActionExpression, label?: string, variant?: \"outline\" | \"ghost\" | \"solid\")",
+      "description": "Round icon-only button; label is read aloud. Needs an action.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "icon",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "action",
+          "position": 1,
+          "type": "ActionExpression",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": true,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "variant",
+          "position": 3,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "outline",
+            "ghost",
+            "solid"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Pressable",
+      "group": "Inputs",
+      "root": false,
+      "signature": "Pressable(children: Node[], action?: ActionExpression, selected?: boolean, padding?: number, background?: Color, radius?: Radius)",
+      "description": "Makes any content clickable, such as a tile or a swatch. Needs an action.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "action",
+          "position": 1,
+          "type": "ActionExpression",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": true,
+          "status": "missing"
+        },
+        {
+          "name": "selected",
+          "position": 2,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "padding",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "background",
+          "position": 4,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "radius",
+          "position": 5,
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Input",
+      "group": "Inputs",
+      "root": false,
+      "signature": "Input(value: $binding<string | number>, label?: string, type?: \"text\" | \"number\", placeholder?: string, rules?: Rules)",
+      "description": "Text or number field; a number field stores numbers, and null when emptied.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "value",
+          "position": 0,
+          "type": "string | number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "type",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "text",
+            "number"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "placeholder",
+          "position": 3,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rules",
+          "position": 4,
+          "type": "Rules",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "TextArea",
+      "group": "Inputs",
+      "root": false,
+      "signature": "TextArea(value: $binding<string>, label?: string, placeholder?: string, rows?: number, rules?: Rules)",
+      "description": "Multi-line text field; rows is 2 to 20 (default 3).",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "value",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "placeholder",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rows",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rules",
+          "position": 4,
+          "type": "Rules",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Select",
+      "group": "Inputs",
+      "root": false,
+      "signature": "Select(value: $binding<string>, options: (string | {value: string, label: string})[], label?: string, placeholder?: string, rules?: Rules)",
+      "description": "Dropdown, for long option lists.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "value",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "options",
+          "position": 1,
+          "type": "string | object[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "placeholder",
+          "position": 3,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rules",
+          "position": 4,
+          "type": "Rules",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "SegmentedControl",
+      "group": "Inputs",
+      "root": false,
+      "signature": "SegmentedControl(value: $binding<string>, options: (string | {value: string, label: string})[], block?: boolean)",
+      "description": "2 to 4 short choices in a row.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "value",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "options",
+          "position": 1,
+          "type": "string | object[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "block",
+          "position": 2,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Slider",
+      "group": "Inputs",
+      "root": false,
+      "signature": "Slider(value: $binding<number>, min: number, max: number, step?: number, label?: string, unit?: string, marks?: {value: number, label: string}[])",
+      "description": "Shows label and value; unit like \"%\" or \"$\" formats the value.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "value",
+          "position": 0,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "min",
+          "position": 1,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "max",
+          "position": 2,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "step",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 4,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "unit",
+          "position": 5,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "marks",
+          "position": 6,
+          "type": "object[]",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Checkbox",
+      "group": "Inputs",
+      "root": false,
+      "signature": "Checkbox(checked: $binding<boolean>, label: string, lineThrough?: boolean, rules?: Rules)",
+      "description": "lineThrough strikes the label when checked, for to-do lists. rules takes only required.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "checked",
+          "position": 0,
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 1,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "lineThrough",
+          "position": 2,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rules",
+          "position": 3,
+          "type": "Rules",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "RadioGroup",
+      "group": "Inputs",
+      "root": false,
+      "signature": "RadioGroup(value: $binding<string>, options: (string | {value: string, label: string, description?: string})[], label?: string, variant?: \"list\" | \"pills\" | \"cards\", rules?: Rules)",
+      "description": "pills for short choices; cards for choices that need a description line.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "value",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "options",
+          "position": 1,
+          "type": "string | object[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "variant",
+          "position": 3,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "list",
+            "pills",
+            "cards"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rules",
+          "position": 4,
+          "type": "Rules",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "DatePicker",
+      "group": "Inputs",
+      "root": false,
+      "signature": "DatePicker(value: $binding<string>, label?: string, min?: string, max?: string, rules?: Rules)",
+      "description": "Dates, min and max are \"YYYY-MM-DD\". rules takes only required.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "value",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "min",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "max",
+          "position": 3,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rules",
+          "position": 4,
+          "type": "Rules",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Timer",
+      "group": "Inputs",
+      "root": false,
+      "signature": "Timer(seconds: $binding<number>, label?: string)",
+      "description": "Countdown with start, pause and reset. It counts the bound seconds down to 0, so other statements can react, e.g. $left == 0.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "seconds",
+          "position": 0,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": true,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Form",
+      "group": "Inputs",
+      "root": false,
+      "signature": "Form(children: Node[])",
+      "description": "Groups fields; their values go with any @ToAssistant inside, once every field's rules pass.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Image",
+      "group": "Media and data",
+      "root": false,
+      "signature": "Image(src: string, alt: string, aspectRatio?: number, radius?: Radius, fit?: \"cover\" | \"contain\")",
+      "description": "Photo from a URL the user or a tool gave; never invent a URL. If it fails to load, an empty photo placeholder shows. aspectRatio is 0.2 to 5 (default 1.5).",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "src",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "alt",
+          "position": 1,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "aspectRatio",
+          "position": 2,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "radius",
+          "position": 3,
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "fit",
+          "position": 4,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "cover",
+            "contain"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Icon",
+      "group": "Media and data",
+      "root": false,
+      "signature": "Icon(name: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\", color?: Color)",
+      "description": "Lucide icon by name, e.g. \"map-pin\".",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "name",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "size",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "color",
+          "position": 2,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Table",
+      "group": "Media and data",
+      "root": false,
+      "signature": "Table(columns: string[], rows: any[][])",
+      "description": "Each row lists its cells in column order; a cell may be a component. Number columns align right.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "columns",
+          "position": 0,
+          "type": "string[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rows",
+          "position": 1,
+          "type": "any[][]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Chart",
+      "group": "Media and data",
+      "root": false,
+      "signature": "Chart(type: \"bar\" | \"line\" | \"area\" | \"pie\" | \"donut\" | \"scatter\", data: Record<string, string | number>[], x?: string, series?: string[], format?: \"number\" | \"percent\", stacked?: boolean, height?: number)",
+      "description": "Rows of data; x is the category key (a number key for scatter), series the value keys (default: every number key). format applies to pie and donut only: \"percent\" shows each slice as a share of the total, \"number\" its value. stacked stacks bar and area series. height sets the plot height in px; pie and donut ignore it and size themselves.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "type",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": [
+            "bar",
+            "line",
+            "area",
+            "pie",
+            "donut",
+            "scatter"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "data",
+          "position": 1,
+          "type": "object[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "x",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "series",
+          "position": 3,
+          "type": "string[]",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "format",
+          "position": 4,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "number",
+            "percent"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "stacked",
+          "position": 5,
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "height",
+          "position": 6,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "YouTube",
+      "group": "Media and data",
+      "root": false,
+      "signature": "YouTube(video: string, title?: string)",
+      "description": "Embedded YouTube video by id or URL. Only a video you know exists.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "video",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "title",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Flashcard",
+      "group": "Play",
+      "root": false,
+      "signature": "Flashcard(front: string | Node[], back: string | Node[], hint?: string)",
+      "description": "Card that flips between front and back when tapped. Put several in a Carousel or Grid.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "front",
+          "position": 0,
+          "type": "string | Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "back",
+          "position": 1,
+          "type": "string | Node[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Node"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "hint",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Celebration",
+      "group": "Play",
+      "root": false,
+      "signature": "Celebration(when: boolean)",
+      "description": "Bursts confetti when its condition turns true, e.g. Celebration($score == 5) at the end of a quiz.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "when",
+          "position": 0,
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Svg",
+      "group": "Drawing",
+      "root": false,
+      "signature": "Svg(children: (Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText | G)[], viewBox: string, label?: string, width?: Length, height?: Length)",
+      "description": "A drawing for steps, parts, mechanisms, diagrams and layouts. Scales to its width; its shapes take expressions, so state can move them. label says in a few words what it shows, for screen readers: always give one.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText | G[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Circle",
+            "Ellipse",
+            "Rect",
+            "Line",
+            "Path",
+            "Polyline",
+            "Polygon",
+            "SvgText",
+            "G"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "viewBox",
+          "position": 1,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "label",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "width",
+          "position": 3,
+          "type": "Length",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "height",
+          "position": 4,
+          "type": "Length",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Circle",
+      "group": "Drawing",
+      "root": false,
+      "signature": "Circle(cx: number, cy: number, r: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "fill defaults to the text color; with only a stroke it stays unfilled.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "cx",
+          "position": 0,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "cy",
+          "position": 1,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "r",
+          "position": 2,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "fill",
+          "position": 3,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "stroke",
+          "position": 4,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "strokeWidth",
+          "position": 5,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "opacity",
+          "position": 6,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Ellipse",
+      "group": "Drawing",
+      "root": false,
+      "signature": "Ellipse(cx: number, cy: number, rx: number, ry: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "fill defaults to the text color; with only a stroke it stays unfilled.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "cx",
+          "position": 0,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "cy",
+          "position": 1,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rx",
+          "position": 2,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "ry",
+          "position": 3,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "fill",
+          "position": 4,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "stroke",
+          "position": 5,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "strokeWidth",
+          "position": 6,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "opacity",
+          "position": 7,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Rect",
+      "group": "Drawing",
+      "root": false,
+      "signature": "Rect(x: number, y: number, width: number, height: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number, rx?: number)",
+      "description": "rx rounds the corners; fill defaults to the text color, and with only a stroke it stays unfilled.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "x",
+          "position": 0,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "y",
+          "position": 1,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "width",
+          "position": 2,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "height",
+          "position": 3,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "fill",
+          "position": 4,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "stroke",
+          "position": 5,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "strokeWidth",
+          "position": 6,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "opacity",
+          "position": 7,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "rx",
+          "position": 8,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Line",
+      "group": "Drawing",
+      "root": false,
+      "signature": "Line(x1: number, y1: number, x2: number, y2: number, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "Stroked in the text color, 2 wide, unless stroke and strokeWidth are set.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "x1",
+          "position": 0,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "y1",
+          "position": 1,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "x2",
+          "position": 2,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "y2",
+          "position": 3,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "stroke",
+          "position": 4,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "strokeWidth",
+          "position": 5,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "opacity",
+          "position": 6,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Path",
+      "group": "Drawing",
+      "root": false,
+      "signature": "Path(d: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "d is SVG path data only (M, L, C, A, Z...), else nothing draws; unfilled unless fill is set.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "d",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "fill",
+          "position": 1,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "stroke",
+          "position": 2,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "strokeWidth",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "opacity",
+          "position": 4,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Polyline",
+      "group": "Drawing",
+      "root": false,
+      "signature": "Polyline(points: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "points like \"0,0 10,5 20,0\".",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "points",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "fill",
+          "position": 1,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "stroke",
+          "position": 2,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "strokeWidth",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "opacity",
+          "position": 4,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "Polygon",
+      "group": "Drawing",
+      "root": false,
+      "signature": "Polygon(points: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
+      "description": "Closed shape; points like \"0,0 10,5 20,0\". fill defaults to the text color; with only a stroke it stays unfilled.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "points",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "fill",
+          "position": 1,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "stroke",
+          "position": 2,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "strokeWidth",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "opacity",
+          "position": 4,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "SvgText",
+      "group": "Drawing",
+      "root": false,
+      "signature": "SvgText(text: string, x: number, y: number, size?: number, fill?: Color, anchor?: \"start\" | \"middle\" | \"end\", weight?: \"normal\" | \"medium\" | \"semibold\")",
+      "description": "A text label at x, y; anchor sets which end sits on x.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "text",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "x",
+          "position": 1,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "y",
+          "position": 2,
+          "type": "number",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "size",
+          "position": 3,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "fill",
+          "position": 4,
+          "type": "Color",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "anchor",
+          "position": 5,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "start",
+            "middle",
+            "end"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "weight",
+          "position": 6,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": [
+            "normal",
+            "medium",
+            "semibold"
+          ],
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "G",
+      "group": "Drawing",
+      "root": false,
+      "signature": "G(children: (Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText)[], transform?: string, opacity?: number)",
+      "description": "Group; transform like \"rotate(30 50 50)\" or \"translate(10 0)\"; one with the wrong number of arguments is dropped.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "children",
+          "position": 0,
+          "type": "Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText[]",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": [
+            "Circle",
+            "Ellipse",
+            "Rect",
+            "Line",
+            "Path",
+            "Polyline",
+            "Polygon",
+            "SvgText"
+          ],
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "transform",
+          "position": 1,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "opacity",
+          "position": 2,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    },
+    {
+      "name": "HtmlView",
+      "group": "Drawing",
+      "root": false,
+      "signature": "HtmlView(html: string, height?: number, title?: string)",
+      "description": "Sandboxed HTML page with inline JS, for games and canvas. No network except script CDNs. Fits its content unless height is set.",
+      "status": "missing",
+      "native_widget": null,
+      "tests": [],
+      "notes": "",
+      "props": [
+        {
+          "name": "html",
+          "position": 0,
+          "type": "string",
+          "required": true,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "height",
+          "position": 1,
+          "type": "number",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        },
+        {
+          "name": "title",
+          "position": 2,
+          "type": "string",
+          "required": false,
+          "default": null,
+          "enum": null,
+          "bindable": false,
+          "slot": null,
+          "action": false,
+          "status": "missing"
+        }
+      ]
+    }
+  ],
+  "library_functions": [
+    {
+      "name": "Append",
+      "signature": "Append(list: any[], item: any) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "item",
+          "type": "any"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Prepend",
+      "signature": "Prepend(list: any[], item: any) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "item",
+          "type": "any"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Concat",
+      "signature": "Concat(list: any[], more: any[]) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "more",
+          "type": "any[]"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Remove",
+      "signature": "Remove(list: any[], field: string, value: any) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "any"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "RemoveAt",
+      "signature": "RemoveAt(list: any[], index: number) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "index",
+          "type": "number"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Update",
+      "signature": "Update(list: any[], field: string, value: any, setField: string, setValue: any) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "any"
+        },
+        {
+          "name": "setField",
+          "type": "string"
+        },
+        {
+          "name": "setValue",
+          "type": "any"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Toggle",
+      "signature": "Toggle(list: any[], item: any) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "item",
+          "type": "any"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Includes",
+      "signature": "Includes(list: any[] | string, item: any) → boolean",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[] | string"
+        },
+        {
+          "name": "item",
+          "type": "any"
+        }
+      ],
+      "returns": "boolean",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Find",
+      "signature": "Find(list: any[], field: string, value: any) → any",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "value",
+          "type": "any"
+        }
+      ],
+      "returns": "any",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "IndexOf",
+      "signature": "IndexOf(list: any[], item: any) → number",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "item",
+          "type": "any"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Take",
+      "signature": "Take(list: any[], n: number) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "n",
+          "type": "number"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Slice",
+      "signature": "Slice(list: any[] | string, start: number, end?: number) → any[] | string",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[] | string"
+        },
+        {
+          "name": "start",
+          "type": "number"
+        },
+        {
+          "name": "end",
+          "type": "number"
+        }
+      ],
+      "returns": "any[] | string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Unique",
+      "signature": "Unique(list: any[]) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Reverse",
+      "signature": "Reverse(list: any[]) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Range",
+      "signature": "Range(start: number, end: number, step?: number) → number[]",
+      "params": [
+        {
+          "name": "start",
+          "type": "number"
+        },
+        {
+          "name": "end",
+          "type": "number"
+        },
+        {
+          "name": "step",
+          "type": "number"
+        }
+      ],
+      "returns": "number[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Pick",
+      "signature": "Pick(list: any[]) → any",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        }
+      ],
+      "returns": "any",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Shuffle",
+      "signature": "Shuffle(list: any[]) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Flatten",
+      "signature": "Flatten(list: any[]) → any[]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Chunk",
+      "signature": "Chunk(list: any[], size: number) → any[][]",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "size",
+          "type": "number"
+        }
+      ],
+      "returns": "any[][]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Pow",
+      "signature": "Pow(base: number, exponent: number) → number",
+      "params": [
+        {
+          "name": "base",
+          "type": "number"
+        },
+        {
+          "name": "exponent",
+          "type": "number"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Sqrt",
+      "signature": "Sqrt(number: number) → number",
+      "params": [
+        {
+          "name": "number",
+          "type": "number"
+        }
+      ],
+      "returns": "number | null",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Random",
+      "signature": "Random(min: number, max: number, integer?: boolean) → number",
+      "params": [
+        {
+          "name": "min",
+          "type": "number"
+        },
+        {
+          "name": "max",
+          "type": "number"
+        },
+        {
+          "name": "integer",
+          "type": "boolean"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Clamp",
+      "signature": "Clamp(number: number, min: number, max: number) → number",
+      "params": [
+        {
+          "name": "number",
+          "type": "number"
+        },
+        {
+          "name": "min",
+          "type": "number"
+        },
+        {
+          "name": "max",
+          "type": "number"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Percent",
+      "signature": "Percent(part: number, total: number) → number",
+      "params": [
+        {
+          "name": "part",
+          "type": "number"
+        },
+        {
+          "name": "total",
+          "type": "number"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Lerp",
+      "signature": "Lerp(a: number, b: number, t: number) → number",
+      "params": [
+        {
+          "name": "a",
+          "type": "number"
+        },
+        {
+          "name": "b",
+          "type": "number"
+        },
+        {
+          "name": "t",
+          "type": "number"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Allocate",
+      "signature": "Allocate(total: number, weights: number[], decimals?: number) → number[]",
+      "params": [
+        {
+          "name": "total",
+          "type": "number"
+        },
+        {
+          "name": "weights",
+          "type": "number[]"
+        },
+        {
+          "name": "decimals",
+          "type": "number"
+        }
+      ],
+      "returns": "number[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Payment",
+      "signature": "Payment(principal: number, rate: number, periods: number) → number",
+      "params": [
+        {
+          "name": "principal",
+          "type": "number"
+        },
+        {
+          "name": "rate",
+          "type": "number"
+        },
+        {
+          "name": "periods",
+          "type": "number"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Convert",
+      "signature": "Convert(value: number, from: string, to: string) → number",
+      "params": [
+        {
+          "name": "value",
+          "type": "number"
+        },
+        {
+          "name": "from",
+          "type": "string"
+        },
+        {
+          "name": "to",
+          "type": "string"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Format",
+      "signature": "Format(value: number, kind?: \"number\" | \"currency\" | \"percent\" | \"compact\", decimals?: number, currency?: string) → string",
+      "params": [
+        {
+          "name": "value",
+          "type": "number"
+        },
+        {
+          "name": "kind",
+          "type": "string"
+        },
+        {
+          "name": "decimals",
+          "type": "number"
+        },
+        {
+          "name": "currency",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Join",
+      "signature": "Join(list: any[], sep?: string, field?: string) → string",
+      "params": [
+        {
+          "name": "list",
+          "type": "any[]"
+        },
+        {
+          "name": "sep",
+          "type": "string"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Plural",
+      "signature": "Plural(n: number, word: string, plural?: string) → string",
+      "params": [
+        {
+          "name": "n",
+          "type": "number"
+        },
+        {
+          "name": "word",
+          "type": "string"
+        },
+        {
+          "name": "plural",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Pad",
+      "signature": "Pad(value: string | number, length: number, char?: string) → string",
+      "params": [
+        {
+          "name": "value",
+          "type": "string | number"
+        },
+        {
+          "name": "length",
+          "type": "number"
+        },
+        {
+          "name": "char",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Upper",
+      "signature": "Upper(text: string) → string",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Lower",
+      "signature": "Lower(text: string) → string",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Trim",
+      "signature": "Trim(text: string) → string",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Capitalize",
+      "signature": "Capitalize(text: string) → string",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Split",
+      "signature": "Split(text: string, sep?: string) → string[]",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "sep",
+          "type": "string"
+        }
+      ],
+      "returns": "string[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Replace",
+      "signature": "Replace(text: string, find: string, replacement: string) → string",
+      "params": [
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "find",
+          "type": "string"
+        },
+        {
+          "name": "replacement",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Duration",
+      "signature": "Duration(seconds: number, style?: \"short\" | \"clock\") → string",
+      "params": [
+        {
+          "name": "seconds",
+          "type": "number"
+        },
+        {
+          "name": "style",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Default",
+      "signature": "Default(value?: any, fallback: any) → any",
+      "params": [
+        {
+          "name": "value",
+          "type": "any"
+        },
+        {
+          "name": "fallback",
+          "type": "any"
+        }
+      ],
+      "returns": "any",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "MixColor",
+      "signature": "MixColor(from: string, to: string, t: number) → string",
+      "params": [
+        {
+          "name": "from",
+          "type": "string"
+        },
+        {
+          "name": "to",
+          "type": "string"
+        },
+        {
+          "name": "t",
+          "type": "number"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Now",
+      "signature": "Now() → string",
+      "params": [],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Today",
+      "signature": "Today() → string",
+      "params": [],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "FormatDate",
+      "signature": "FormatDate(date: string | number, style?: \"date\" | \"short\" | \"long\" | \"weekday\" | \"month\" | \"time\" | \"datetime\" | \"iso\") → string",
+      "params": [
+        {
+          "name": "date",
+          "type": "string | number"
+        },
+        {
+          "name": "style",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "AddDays",
+      "signature": "AddDays(date: string | number, days: number) → string",
+      "params": [
+        {
+          "name": "date",
+          "type": "string | number"
+        },
+        {
+          "name": "days",
+          "type": "number"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "AddMonths",
+      "signature": "AddMonths(date: string | number, months: number) → string",
+      "params": [
+        {
+          "name": "date",
+          "type": "string | number"
+        },
+        {
+          "name": "months",
+          "type": "number"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "DaysBetween",
+      "signature": "DaysBetween(from: string | number, to: string | number) → number",
+      "params": [
+        {
+          "name": "from",
+          "type": "string | number"
+        },
+        {
+          "name": "to",
+          "type": "string | number"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "MonthsBetween",
+      "signature": "MonthsBetween(from: string | number, to: string | number) → number",
+      "params": [
+        {
+          "name": "from",
+          "type": "string | number"
+        },
+        {
+          "name": "to",
+          "type": "string | number"
+        }
+      ],
+      "returns": "number",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "StartOf",
+      "signature": "StartOf(date: string | number, unit: \"week\" | \"month\" | \"year\") → string",
+      "params": [
+        {
+          "name": "date",
+          "type": "string | number"
+        },
+        {
+          "name": "unit",
+          "type": "string"
+        }
+      ],
+      "returns": "string",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "GroupBy",
+      "signature": "GroupBy(rows: any[], key: string, field?: string, agg?: \"sum\" | \"avg\" | \"count\" | \"min\" | \"max\") → {key: string | number, value: number}[]",
+      "params": [
+        {
+          "name": "rows",
+          "type": "any[]"
+        },
+        {
+          "name": "key",
+          "type": "string"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "agg",
+          "type": "string"
+        }
+      ],
+      "returns": "object[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Pivot",
+      "signature": "Pivot(rows: any[], rowKey: string, colKey: string, field?: string, agg?: \"sum\" | \"avg\" | \"count\" | \"min\" | \"max\") → Record<string, string | number>[]",
+      "params": [
+        {
+          "name": "rows",
+          "type": "any[]"
+        },
+        {
+          "name": "rowKey",
+          "type": "string"
+        },
+        {
+          "name": "colKey",
+          "type": "string"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "agg",
+          "type": "string"
+        }
+      ],
+      "returns": "object[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Top",
+      "signature": "Top(rows: any[], field: string, n: number, direction?: \"desc\" | \"asc\") → any[]",
+      "params": [
+        {
+          "name": "rows",
+          "type": "any[]"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "n",
+          "type": "number"
+        },
+        {
+          "name": "direction",
+          "type": "string"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Between",
+      "signature": "Between(rows: any[], field: string, min?: any, max?: any) → any[]",
+      "params": [
+        {
+          "name": "rows",
+          "type": "any[]"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "min",
+          "type": "any"
+        },
+        {
+          "name": "max",
+          "type": "any"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Bucket",
+      "signature": "Bucket(rows: any[], dateField: string, unit: \"day\" | \"week\" | \"month\", field?: string, agg?: \"sum\" | \"avg\" | \"count\" | \"min\" | \"max\") → {key: string | number, value: number}[]",
+      "params": [
+        {
+          "name": "rows",
+          "type": "any[]"
+        },
+        {
+          "name": "dateField",
+          "type": "string"
+        },
+        {
+          "name": "unit",
+          "type": "string"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "agg",
+          "type": "string"
+        }
+      ],
+      "returns": "object[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Cumulative",
+      "signature": "Cumulative(rows: any[], field: string) → any[]",
+      "params": [
+        {
+          "name": "rows",
+          "type": "any[]"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "MovingAvg",
+      "signature": "MovingAvg(rows: any[], field: string, window: number) → any[]",
+      "params": [
+        {
+          "name": "rows",
+          "type": "any[]"
+        },
+        {
+          "name": "field",
+          "type": "string"
+        },
+        {
+          "name": "window",
+          "type": "number"
+        }
+      ],
+      "returns": "any[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Change",
+      "signature": "Change(current: number, previous: number) → number",
+      "params": [
+        {
+          "name": "current",
+          "type": "number"
+        },
+        {
+          "name": "previous",
+          "type": "number"
+        }
+      ],
+      "returns": "number | null",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Histogram",
+      "signature": "Histogram(values: number[], bins: number, min?: number, max?: number) → {key: string, value: number}[]",
+      "params": [
+        {
+          "name": "values",
+          "type": "number[]"
+        },
+        {
+          "name": "bins",
+          "type": "number"
+        },
+        {
+          "name": "min",
+          "type": "number"
+        },
+        {
+          "name": "max",
+          "type": "number"
+        }
+      ],
+      "returns": "object[]",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Stats",
+      "signature": "Stats(values: number[]) → {count: number, min: number, max: number, mean: number, median: number, stdev: number}",
+      "params": [
+        {
+          "name": "values",
+          "type": "number[]"
+        }
+      ],
+      "returns": "object",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    }
+  ],
+  "library_actions": [],
+  "builtin_functions": [
+    {
+      "name": "Count",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "First",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Last",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Sum",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Avg",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Min",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Max",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Filter",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Sort",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Round",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Abs",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Floor",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Ceil",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Each",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    }
+  ],
+  "builtin_actions": [
+    {
+      "name": "Set",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Reset",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Run",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "ToAssistant",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "OpenUrl",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    }
+  ],
+  "reserved_forms": [
+    {
+      "name": "Query",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Mutation",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    },
+    {
+      "name": "Action",
+      "status": "missing",
+      "tests": [],
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "suite": "conformance-l1",
+  "fixtures": "tests/fixtures/upstream/1.0",
+  "runtime": "vendor/openui-lang (openui-lang 0.1.1 + openui-gtk.1 patch)",
+  "total": 59,
+  "passed": 59,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "actions/001-several-actions",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/002-one-action",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/003-event-context-any-value",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/004-event-form-state-per-action",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/006-query-rerun-on-state",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/007-mutation-run",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/008-tool-not-found-stops-plan",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/009-custom-action",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/010-one-action-by-reference",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/011-action-list-is-data",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "editing/001-replace-and-add",
+      "kind": "editing",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "editing/002-delete-and-gc",
+      "kind": "editing",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "editing/003-state-delete",
+      "kind": "editing",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "editing/005-fenced-patch",
+      "kind": "editing",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "editing/006-no-root-statement-no-gc",
+      "kind": "editing",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "entry/001-root-statement",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "entry/002-first-calls-root-component",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "entry/003-root-component-later",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "entry/004-root-not-a-component",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "entry/005-first-is-state-declaration",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "entry/006-ternary-root-multiline",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "entry/007-no-root-component-call",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/001-unknown-component-dropped",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/002-unknown-function-null",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/003-no-root-unresolved-root",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/005-shape-missing-required-metric",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/006-null-required-dropped",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/007-type-mismatch-enum",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/008-type-mismatch-bare-list",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/009-excess-args-dropped",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/010-inline-reserved-array",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/012-validate-array-elements",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/013-validate-component-slot-data",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "errors/014-function-literal-args",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/001-kind-classify",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/003-ref-cycle",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/004-duplicate-later-wins",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/005-op-coerce-values",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/006-member-pluck-and-null",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/008-builtin-sort-locale",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/010-function-registered",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/011-function-null-required-arg",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "evaluation/012-kind-query-dollar-name",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "grammar/003-fence-multiple-joined",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "grammar/004-comment-strip",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "grammar/005-lex-escapes",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "grammar/006-lex-minus-and-skip",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "grammar/008-expr-precedence-and-keys",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "grammar/009-member-digits-field",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "grammar/010-roundtrip-tree",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "state/001-store-auto-declare",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "state/002-binding-two-way",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "state/003-form-scope",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "state/004-form-page-level",
+      "kind": "program",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "state/005-validation-rules",
+      "kind": "validation",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "streaming/001-worked-example",
+      "kind": "streaming",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "streaming/003-multiline-ternary-across-chunks",
+      "kind": "streaming",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "streaming/005-fence-arrives-late",
+      "kind": "streaming",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "streaming/006-truncated-string-escape",
+      "kind": "streaming",
+      "pass": true,
+      "diffs": []
+    }
+  ]
+}

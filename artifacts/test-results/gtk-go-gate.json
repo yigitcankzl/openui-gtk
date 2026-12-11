@@ -1,0 +1,121 @@
+{
+  "suite": "gtk-go-gate",
+  "display": ":99",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 22,
+  "failed": 0,
+  "skipped": 0,
+  "checks": [
+    {
+      "check": "streaming: Card/Title/Input/Button/Text in arbitrary chunks (6 splits incl. 1 char)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "native GtkEntry exists while streaming",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "typing in GtkEntry writes bound $name",
+      "status": "PASS",
+      "detail": "$name = Some(String(\"bolts\"))"
+    },
+    {
+      "check": "later sibling chunk: same GtkEntry instance",
+      "status": "PASS",
+      "detail": "same=true, sibling before=false, after=true"
+    },
+    {
+      "check": "later sibling chunk: text kept",
+      "status": "PASS",
+      "detail": "text=\"bolts\""
+    },
+    {
+      "check": "later sibling chunk: caret kept",
+      "status": "PASS",
+      "detail": "position=2"
+    },
+    {
+      "check": "later sibling chunk: focus kept",
+      "status": "PASS",
+      "detail": "focus=Some(\"GtkText\")"
+    },
+    {
+      "check": "Query: registered tool ran once at stream end and its result rendered",
+      "status": "PASS",
+      "detail": "status=Some(\"In stock: 3, saved: no\"), list_items calls=1"
+    },
+    {
+      "check": "stream end keeps the entry instance",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Mutation: button click calls registered tool with bound args",
+      "status": "PASS",
+      "detail": "save_item args=[Object {\"name\": String(\"bolts\")}]"
+    },
+    {
+      "check": "Mutation: @Set after @Run waits for the async reply",
+      "status": "PASS",
+      "detail": "$saved before reply=Some(String(\"no\")), after=Some(String(\"yes\"))"
+    },
+    {
+      "check": "state change re-renders label in place",
+      "status": "PASS",
+      "detail": "status=Some(\"In stock: 3, saved: yes\")"
+    },
+    {
+      "check": "entry instance survives the whole session",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "unregistered tool never runs and is reported",
+      "status": "PASS",
+      "detail": "codes=[\"tool-not-found\", \"tool-not-registered\"]"
+    },
+    {
+      "check": "two views do not share state",
+      "status": "PASS",
+      "detail": "a=Some(String(\"only-a\")) b=Some(String(\"\")) b entry=\"\""
+    },
+    {
+      "check": "apply_patch updates a statement and keeps the entry",
+      "status": "PASS",
+      "detail": "title=Some(\"Patched title\")"
+    },
+    {
+      "check": "cancel rejects later chunks",
+      "status": "PASS",
+      "detail": "Err(InvalidState)"
+    },
+    {
+      "check": "reset drops widgets; late tool reply is stale",
+      "status": "PASS",
+      "detail": "mounted=0, codes=[\"tool-stale-reply\"]"
+    },
+    {
+      "check": "component without a factory falls back visibly and is reported",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "set_program after reset renders",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "destroy: input on a widget outliving its view is ignored safely",
+      "status": "PASS",
+      "detail": "text=\"only-a!\""
+    },
+    {
+      "check": "real X11 key events (xdotool) reach GtkEntry and state",
+      "status": "PASS",
+      "detail": "entry=\"boltsXY\" $name=Some(String(\"boltsXY\"))"
+    }
+  ]
+}

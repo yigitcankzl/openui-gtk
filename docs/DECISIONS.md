@@ -1,0 +1,128 @@
+# Decisions
+
+Each decision records the date, the evidence and what would change it. Newest last.
+
+## D-001 Competition rules and existing work (checked 2026-12-11)
+
+Source: a separate research pass on 2026-12-11 (notes kept outside this repository, in the
+workspace file `research/gtk-field-2026-12-11.md`); not re-researched here.
+
+- Burn The Chat, Renderer track. Submissions close **2026-12-20 11:59 PM PT** per the rules
+  panel (https://www.burnthechat.com/#panel-rules; `/rules/` redirects there). The date is
+  recorded for submission preparation only; all local deliverables are produced now.
+- Renderer requirements: install steps and a working example; scored on spec coverage,
+  streaming and code quality (1-5 each). "OpenUI has to do real work in your build. AI coding
+  tools and open-source code are fine, used per its license." Using an existing parser crate is
+  allowed; the renderer must be native and easy to pick up.
+- No GTK renderer for OpenUI exists (GitHub, crates.io and thesysdev/openui issues/PRs searched).
+  Closest native work: openui-qt (PySide6), openui-weaver (own-pixel Rust renderer),
+  openui-gpui (GPUI). Rust runtime crates: `openui-lang` (wenod), its fork `openui-gpui-lang`,
+  `openui` (voxell-tech), `genui-lang`, `everruns-openui`.
+
+Re-check the rules page before submitting (M7); voting closes 2026-12-21, winners 2026-12-22.
+
+## D-002 GTK / libadwaita versions and toolchain
+
+- Minimum system versions: **GTK 4.14, libadwaita 1.5** (Ubuntu 24.04: GTK 4.14.5,
+  libadwaita 1.5.0, verified with `pkg-config --modversion gtk4 libadwaita-1`). Feature flags
+  are capped at `gtk4/v4_14` and `libadwaita/v1_5`.
+- Bindings: `gtk4` **0.11.5**, `libadwaita` **0.9.2** (the matching pair; 0.10/0.8 and 0.9/0.7
+  also have `v4_14`/`v1_5`). Chosen because the toolchain is a current stable (rustc 1.100.1)
+  and 0.11 is the maintained line.
+- **MSRV 1.92**, declared in `Cargo.toml` (`rust-version`), set by `gtk4` 0.11's own
+  `rust-version`. The vendored runtime needs edition 2024 with let-chains (>= 1.88). Only
+  rustc 1.100.1 was actually used so far; building with 1.92 itself is a pending CI task (M5).
+- `rust-toolchain.toml` pins the `stable` channel (with rustfmt and clippy).
+- No root access on the build machine: GTK/libadwaita `-dev` packages are extracted at user
+  level into `~/.local/gtkdev` and `scripts/env.sh` points `PKG_CONFIG_PATH` there only when
+  the system has no `gtk4.pc`. Runtime libraries are the system ones. `scripts/check-env.sh`
+  documents the steps.
+- `adwaita` is an optional SDK feature (GTK-only hosts do not need libadwaita); the demo crate
+  enables it. Both builds are part of `scripts/test-all.sh`.
+
+## D-003 Runtime: vendor `openui-lang` 0.1.1 with one minimal patch (no parser rewrite)
+
+Candidates examined from source (crates.io sources, 2026-12-11):
+
+| Crate | License | Scope | Verdict |
+| --- | --- | --- | --- |
+| `openui-lang` 0.1.1 (wenod) | MIT (+ Thesys MIT for ported code) | Port of lang-core 1.2.0: parser, streaming `Stream`, `Eval`, `Runtime` (state, forms, queries, mutations, actions as `Effect`s), `merge`, `check`, rules, serializer. ~5.6k lines, 6 direct deps (`icu_collator`, `indexmap`, `regex`, `serde`, `serde_json`, `url`), 74 crates in the tree, no unsafe-heavy or C deps | **chosen** |
+| `openui-gpui-lang` 0.2.0 | MIT | Fork of the above for GPUI (faster streaming, pending slots); younger, renderer-specific changes | not chosen; its streaming changes are worth studying in M4 |
+| `openui` 0.1.0 (voxell-tech) | MIT/Apache-2.0 | "Milestone 1": 53/59 fixtures by its own report; no editing, validation, forms, action execution, query scheduling | rejected: missing runtime |
+| `genui-lang` 0.2.0 | MIT | Parser/validator/evaluator + prompt generator; "nothing runs": no query/mutation/action runtime | rejected as runtime; its prompt generator is a candidate for the prompt task |
+
+What `openui-lang` 0.1.1 provides, checked in the source (`vendor/openui-lang/src`):
+- `Stream::push(chunk, complete, lib) -> Parsed`: completed statements are parsed once and
+  kept; the pending tail is auto-closed and re-parsed. Note for M4: every push re-runs
+  `prepare()` over the whole buffer and `build()` over all statements (O(n) per chunk); to be
+  measured before optimizing.
+- `Runtime`: `set_program(parsed, streaming)`, `stream_ended()`, `deliver(id, result, now)`,
+  `tick`, `write`, `set_field`, `act`, `tree()`, `problems()`, `store().snapshot()`. Effects:
+  `Fetch {id, statement, tool, args, mutation}`, `Wake {at_ms}`, `Event`, `Redraw`.
+  Stale query replies (args changed) are dropped by id; a failed or not-found mutation stops
+  the rest of the plan; `@Set` after `@Run(mutation)` waits for the reply.
+- Built-ins: the 14 functions of spec section 3.4 and the 5 actions of section 6.3 (with
+  `Action`), ICU root collation for `@Sort`.
+- State: a flat store; declared defaults fill unset or still-pristine values; values the user
+  changed are never overwritten by a later parse (exactly what streaming needs).
+- **Identity/provenance:** evaluated `Element`s carry `statement: Option<String>` (the
+  statement they were written as). No per-occurrence ids, no `dataSources`/provenance (lang-core
+  1.2's `componentId` is not ported). Decision: the SDK builds keys from statement identity plus
+  occurrence path (D-004); no text hashing.
+- Not included: prompt generation, `dataSources`/provenance.
+
+Conformance evidence with **this project's own runner** (`crates/openui-gtk-tests`, written
+from the fixture README; the crate's own tests were not used or cited):
+
+| Runtime | L1 program cases | L2 interactions (runtime-only) |
+| --- | --- | --- |
+| crates.io `openui-lang` 0.1.1, unpatched | **57/59** | 12/12 |
+| vendored `openui-lang` 0.1.1 + patch 0001 | **59/59** | 12/12 |
+
+The two unpatched failures (`evaluation/010-function-registered`,
+`errors/014-function-literal-args`) are one blocker: `Runtime` evaluates through a private host
+whose `function()` always fails, so a running page cannot call library functions at all. That
+would make all 59 Intelligent UI functions unusable in a rendered view. Result files:
+`artifacts/evaluation/openui-lang-0.1.1-unpatched-*.json`, `artifacts/test-results/conformance-*.json`.
+
+Decision: **vendor** `openui-lang` 0.1.1 at `vendor/openui-lang` with the single additive patch
+`Runtime::set_functions` (`vendor/openui-lang/PATCHES.md`; about 25 added lines, nothing removed). Reuse everything else
+unchanged. The SDK only touches it through `runtime_adapter.rs`, so swapping to a future
+upstream release that has the hook (or to the fork) is a one-file change. Pinned via the path
+dependency and the committed `Cargo.lock`.
+
+Would change it: an upstream `openui-lang` release with function support (then depend on
+crates.io), or M4 measurements showing the streaming cost needs the fork's incremental parser.
+
+## D-004 Widget keys come from statement identity and occurrence path
+
+- Root: `@<statement>`. A child written as a statement: `<parent>/<prop>/@<statement>`; the
+  n-th repeat of the same statement in the same prop gets `#n` (a shared reference never
+  collapses into one widget). Inserting/removing siblings does not change these keys.
+- Anonymous inline children: positional path `<parent>/<prop>.<index>...` (documented
+  fallback; inserting before them shifts the key). Repeated-item keys for `@Each` lists are M1.
+- Reuse rule: same key + same component type + same factory → reuse; own-prop change →
+  `update`; `UpdateOutcome::Replace` only when a factory cannot update in place.
+- Tested: `runtime_adapter` unit tests (identity, sibling insert, shared reference, equal text)
+  and the GTK GO gate (same `GtkEntry` instance, text, caret and focus across a sibling chunk,
+  stream end and a patch).
+
+## D-005 Library spec: generate from the pinned Intelligent UI package
+
+The default component library is the Intelligent UI library at the pinned commit, written with
+`library.toSpec()` (`scripts/gen-intelligent-ui-spec.cjs`). It has 52 components including the
+web-view `YouTube` and `HtmlView`. Both stay in the ledger. `HtmlView` renders HTML, which this
+project must not do (no WebKit/HTML); it will be reported as `missing` with that reason rather
+than faked. The conformance suite uses its own 12-component `library.json`.
+
+## D-006 Rendering and threading model (M0)
+
+- All GTK work on the GLib main context. User input writes the runtime state synchronously;
+  effects and re-rendering are queued and flushed once per main-loop idle (coalesced). No
+  `RefCell` borrow is held while host code (tools, listeners) runs. A signal guard (`applying`)
+  makes widget handlers ignore programmatic changes made during a render.
+- Tools: only registered tools run; unknown tools get the upstream `tool-not-found` error plus
+  a `tool-not-registered` diagnostic. Replies carry the view generation; `reset`/`cancel` make
+  older replies stale.
+- Parsing currently runs on the main thread inside `push`; moving it off-thread is an M4
+  decision to be taken from measurements.

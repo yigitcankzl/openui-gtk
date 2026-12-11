@@ -1,0 +1,83 @@
+{
+  "suite": "conformance-l2-runtime-only",
+  "fixtures": "tests/fixtures/upstream/1.0",
+  "runtime": "openui-lang 0.1.1 from crates.io, unpatched (no Runtime::set_functions; library functions cannot be supplied to a running page)",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "cases": [
+    {
+      "case": "actions/001-several-actions",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/002-one-action",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/003-event-context-any-value",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/004-event-form-state-per-action",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/006-query-rerun-on-state",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/007-mutation-run",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/008-tool-not-found-stops-plan",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/009-custom-action",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "actions/010-one-action-by-reference",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "state/002-binding-two-way",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "state/003-form-scope",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    },
+    {
+      "case": "state/004-form-page-level",
+      "kind": "interaction-runtime-only",
+      "pass": true,
+      "diffs": []
+    }
+  ],
+  "note": "Produced 2026-12-11 by this repository's own runner (crates/openui-gtk-tests) copied into a scratch crate that depends on crates.io openui-lang =0.1.1."
+}

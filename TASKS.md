@@ -1,0 +1,139 @@
+# Tasks
+
+Every item of `OPENUI_GTK_OVERNIGHT_PLAN_TR.md` as a numbered task. Status: `pending`,
+`in_progress`, `passed`, `partial`, `blocked`. A task is `passed` only with a test or artifact
+named in the evidence column. Milestones follow plan section 10; details follow section 12.
+
+## M0 — runtime spike, pinned spec, workspace (Phase 0)
+
+| # | Task | Status | Evidence / note |
+| --- | --- | --- | --- |
+| T0.1 | Verify repo root, plan file in root, environment (git, toolchain, disk, RAM, CPU, GTK, Xvfb, D-Bus, ffmpeg) | passed | `scripts/check-env.sh --record` → `artifacts/environment.json` |
+| T0.2 | Create STATUS.md, TASKS.md, docs/DECISIONS.md, artifacts/, scripts/ | passed | this file |
+| T0.3 | Check competition rules, integrations list and existing GTK renderers; record date | passed | DECISIONS D-001 (research pass 2026-12-11) |
+| T0.4 | Pin upstream spec, fixtures, Intelligent UI LibrarySpec and reference renderer version (hash, license, date) | passed | `UPSTREAM.md`, `specs/`, `tests/fixtures/upstream/` |
+| T0.5 | Generate coverage.json from the pinned spec (real counts, not 50/59) | passed | `artifacts/coverage.json`: 52 components, 214 props, 59 library functions, 0 library actions, 14 built-in functions, 5 built-in actions, 3 reserved forms; all `missing` |
+| T0.6 | Evaluate openui-lang 0.1.1 and alternatives (license, deps, Stream/Runtime/merge/deliver/Effect, builtins, state/effects, identity/provenance) | passed | DECISIONS D-003 |
+| T0.7 | Run the pinned fixtures against the port with our own runner | passed | unpatched 57/59 L1, 12/12 L2; patched 59/59, 12/12 (`artifacts/evaluation/`, `artifacts/test-results/`) |
+| T0.8 | Decide reuse vs vendor/fork; pin version and lockfile; keep attribution and patch notes | passed | `vendor/openui-lang/PATCHES.md`, `Cargo.lock` |
+| T0.9 | rust-toolchain.toml (stable) and MSRV in Cargo metadata | partial | MSRV 1.92 declared; not yet built with 1.92 itself (only 1.100.1) |
+| T0.10 | Record `pkg-config --modversion gtk4 libadwaita-1`; build GTK-only and `adwaita` separately | passed | GTK 4.14.5 / libadwaita 1.5.0; `test-all.sh` steps build-gtk-only, build-adwaita |
+| T0.11 | `scripts/check-env.sh`, install instructions (incl. no-sudo extraction), headless test wrapper | passed | `scripts/check-env.sh`, `scripts/env.sh`, `scripts/test-all.sh` |
+| T0.12 | Record upstream fixture hashes; local regressions in a separate dir | passed | `tests/fixtures/upstream/SHA256SUMS`, `specs/SHA256SUMS`, test `fixture_hashes`; `tests/fixtures/local/` reserved |
+| T0.13 | List LibrarySpec root, $defs, functions, actions, properties, required, default, binding, enum, slot programmatically | passed | `spec-inventory` bin; `--check` in test-all |
+| T0.14 | Runtime adapter proofs: batch/streaming parse, incomplete node, patch merge, state defaults, Set, Reset, Run, tool delivery, unknown component, error diagnostic | passed | `runtime_adapter` unit tests (10), conformance, GO gate |
+| T0.15 | Check port gaps in source; identity from statement/occurrence path, never text hash | passed | DECISIONS D-003/D-004; unit tests `statement_identity_*`, `shared_reference_*`, `same_text_*` |
+| T0.16 | Deterministic prompt/signature generator from the pinned spec (or licensed upstream generator); CI diff on change | pending | candidates: upstream lang-core prompt, `genui-lang` generator |
+| T0.17 | OpenUiView lifecycle smoke: create, mount, stream, interact, finish, patch, reset, destroy; two views isolated | passed | GO gate checks 1-8 + destroy |
+| T0.18 | Vertical slice: stream Card/Text/Input/Button; real input → state; host Query + Mutation; later sibling chunk keeps text, caret, focus | passed | GO gate (22/22 under Xvfb), `artifacts/screenshots/m0-go-gate.png` |
+| T0.19 | Freeze public SDK API and registry contract | passed | `docs/API.md`, `crates/openui-gtk/src/{view,registry,effects,node}.rs` |
+| T0.20 | Workspace per plan section 2 (crates, examples/hello, specs, tests/fixtures, docs) | partial | M0 crates in place; `examples/inventory`, `examples/system`, `benches/`, `recordings/`, `.github/`, `packaging/` belong to later milestones |
+| T0.21 | GO gate: build, native window, streaming, state, callback, identity smoke | passed | `scripts/test-all.sh` all steps ok |
+
+## M1 — SDK, layout, registry, text, theme (Phase 1)
+
+| # | Task | Status |
+| --- | --- | --- |
+| T1.1 | Normalized nodes: type, stable identity, typed props, slots, bindings, action plans; documented positional fallback | partial (M0 node model; typed props pending) |
+| T1.2 | Registry: typed factories with create/update/mount_children/dispose, accessibility, optional measure; custom component example (`StatusPill`/`ResourceMeter`) with host callback test | partial (contract frozen; example pending) |
+| T1.3 | Key tests: sibling insertion, reorder, conditional rendering, shared reference, root replacement, type replacement; `@Each` item keys | pending |
+| T1.4 | Layout props: gap/padding, expand, min/max, alignment, justify, wrap, grid columns/breakpoints, empty children, long text, nested scrollers | pending |
+| T1.5 | `Col`, `Row`, `Box`, `Grid`, `Card`, `Spacer`, `Divider`, `List`, `ListItem`, `Carousel` (keyboard, snap), `Popover` with all declared props | pending |
+| T1.6 | `Text`, `Title`, `Caption`, `Label`, `Badge`, `Quote`, `Code`, `Link`: wrap, ellipsis, max lines, sizes, colors, styles, selectable, escaping, link → host event | pending |
+| T1.7 | Semantic CSS tokens (light/dark/high contrast, accent, status colors, radius, spacing, type); theme switch keeps identity/state; system follow vs override | partial (scoped CSS + Light/Dark classes; HighContrast returns NotImplemented) |
+| T1.8 | Gallery generated from the spec, real renderer path, per-component fixtures and screenshots | pending |
+| T1.9 | Gate: nested layout + responsive resize fixtures; unknown/malformed never crash; text updates without full rebuild | pending |
+
+## M2 — forms, actions, queries, mutations (Phase 2)
+
+| # | Task | Status |
+| --- | --- | --- |
+| T2.1 | Prop matrix: Input, TextArea, Select, Slider, Checkbox, RadioGroup, SegmentedControl, DatePicker, Timer, Form, Button, IconButton, Pressable | pending |
+| T2.2 | Entry/TextView IME, Unicode, caret, selection, validation; select identity; slider numeric; checkbox/radio required/disabled; date bounds/leap day; timer pause/resume/reset/teardown | pending |
+| T2.3 | Action plans `@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl`, custom actions in order; host policy for clipboard/URL | partial (runtime executes plans; host policy pending) |
+| T2.4 | Form submit only with valid values; rules; no duplicate Enter/Space events; signal guards | pending |
+| T2.5 | Query/Mutation lifecycle, refresh/polling, invalidation, cancellation, stale generation filtering | partial (stale replies after reset/cancel rejected; rest pending) |
+| T2.6 | `register_tool`: typed input, timeout, async completion, cancellation, concurrency limit, allowlist, structured errors; no callbacks under GTK borrows; per-view isolation | partial (allowlist, async responder, isolation done) |
+| T2.7 | Native L2 fixture runner through real GTK signals; one real keyboard/mouse walkthrough reported separately | partial (xdotool key events in GO gate; L2 runner pending) |
+| T2.8 | Gate: all pinned L1 + applicable native L2 pass; no duplicate or unregistered mutation | pending (L1 59/59 and runtime-only L2 12/12 already pass) |
+
+## M3 — full component and function coverage (Phase 3)
+
+| # | Task | Status |
+| --- | --- | --- |
+| T3.1 | Table (GtkColumnView, sorting, interactive cells, stable row keys, recycling) | pending |
+| T3.2 | Chart (Cairo: bar, line, area, pie/donut, scatter, stacked; legend, hover, empty, a11y table) | pending |
+| T3.3 | SVG primitives (Svg, G, Rect, Circle, Ellipse, Line, Path, Polygon, Polyline, SvgText) natively, no external refs | pending |
+| T3.4 | Image/Icon with resolver, limits, placeholder, alt text | pending |
+| T3.5 | Markdown (pulldown-cmark + GTK text tags; no raw HTML) | pending |
+| T3.6 | Math (native typesetting; partial reported honestly) | pending |
+| T3.7 | Flashcard, Celebration (keyboard, reduced motion, cleanup) | pending |
+| T3.8 | All 59 library functions + 14 built-ins with input/output fixtures incl. dates, Unicode, nonfinite | pending |
+| T3.9 | Coverage generator: full/partial/missing per component/prop/function/action with test references → `docs/COVERAGE.md` + `artifacts/coverage.json` | partial (inventory + skeleton) |
+| T3.10 | `YouTube`, `HtmlView` (web-only): report as missing with reason, no WebView | pending |
+| T3.11 | Gate: priority components usable, every spec entry reported, no fake 100% | pending |
+
+## M4 — streaming, identity, performance (Phase 4)
+
+| # | Task | Status |
+| --- | --- | --- |
+| T4.1 | Chunk/UTF-8 decoder fixtures: multibyte split, CRLF, escaped quote, fences, duplicates, forward refs, multiline, truncated EOF | pending |
+| T4.2 | Dirty-set updates, skip unchanged subtrees, minimal child moves, key collision diagnostics, cleanup tests | partial (own-prop skip + minimal box moves in M0) |
+| T4.3 | Preservation regressions: focus/caret/selection, IME, scroll, popups, slider drag, row selection, timers across partial/finish/patch/theme | partial (entry text/caret/focus across sibling chunk, finish, patch) |
+| T4.4 | Frame scheduler: coalescing, ordered generations, bounded queue, cancellation, finish flush | partial (idle coalescing only) |
+| T4.5 | Profile finish vs apply; 2,000-statement stress; incremental finalize or documented baseline | pending |
+| T4.6 | 10,000+ randomized stream splits with seeds; GTK subset separately | pending |
+| T4.7 | Differential test vs pinned reference renderer (canonical tree, effects, state) | pending |
+| T4.8 | Benchmarks: rebuild-all vs keyed; 20/200/2000 flat/nested; p50/p95/p99/max; JSON/CSV | pending |
+| T4.9 | Memory lifecycle: 100+ view create/destroy cycles | pending |
+| T4.10 | Gate: zero mismatches, preservation, zero duplicate mutations, measured report | pending |
+
+## M5 — accessibility, security, CI (Phase 5)
+
+| # | Task | Status |
+| --- | --- | --- |
+| T5.1 | Security tests: allowlist, unknown tool, unauthorized mutation, duplicate click, timeout, stale callback, cross-view isolation | partial (unknown tool, stale reply, isolation in GO gate) |
+| T5.2 | Limits: source bytes, statements, nodes, depth, list size, steps, image bytes, network | partial (max_source_bytes) |
+| T5.3 | URI/path policy, SVG/markup sanitization, secret redaction, no model-generated code/CSS | pending |
+| T5.4 | Accessibility: names/roles/relations, tab order, high contrast, scaling, RTL; Orca manual test (blocked without desktop) | pending |
+| T5.5 | Visual capture matrix (light/dark, widths, scales, empty/error/loading) | pending |
+| T5.6 | CI workflows (fmt, clippy, tests, Xvfb GTK, fuzz, release, docs, license/audit); MSRV 1.92 build | pending |
+| T5.7 | Package dry-run and clean host example build | pending |
+
+## M6 — demos (Phase 6)
+
+| # | Task | Status |
+| --- | --- | --- |
+| T6.1 | Workbench (libadwaita): source/stream, generated surface, inspector, controls | pending (placeholder demo window only) |
+| T6.2 | Inspector: widget type, key, statement, changed props, state, effects, metrics | pending |
+| T6.3 | Inventory example (SQLite, real read/write tools, reset) | pending |
+| T6.4 | System inspector example (read-only) | pending |
+| T6.5 | Third host (notes/task board) | pending |
+| T6.6 | Minimum host 20-40 lines; two programs, same registry | partial (`examples/hello`) |
+| T6.7 | Replay format with provenance labels | pending |
+| T6.8 | Live SSE transport (mock server tests; real calls only if authorized) | pending |
+| T6.9 | Multi-model evaluation (only with authorization) | pending |
+
+## M7 — release candidate (Phase 7)
+
+| # | Task | Status |
+| --- | --- | --- |
+| T7.1 | README with real GIF, quickstart, example, versions, evidence, limitations | pending |
+| T7.2 | Docs set: ARCHITECTURE, API, QUICKSTART, COVERAGE, BENCH, SECURITY, ACCESSIBILITY, EVALS, LIMITATIONS, DECISIONS, UPSTREAM, THIRD_PARTY_NOTICES, CHANGELOG, CONTRIBUTING, RELEASING | partial (API, DECISIONS, UPSTREAM, THIRD_PARTY_NOTICES) |
+| T7.3 | Linux release package / source archive / crate dry-run, checksums | pending |
+| T7.4 | Demo video automation (60-90 s, captions, honest live/replay labels) | pending |
+| T7.5 | `submission/` drafts | pending |
+| T7.6 | `artifacts/evidence-manifest.json` | pending |
+| T7.7 | Final release review (diff check, secret scan, license audit, clean build, full tests) | pending |
+
+## M8 — advanced quality loop
+
+| # | Task | Status |
+| --- | --- | --- |
+| T8.1 | Close highest-impact partial/missing coverage entries | pending |
+| T8.2 | Profile and optimize top three paths with before/after on the same corpus | pending |
+| T8.3 | Soak, large trees, slow network, cancellation races | pending |
+| T8.4 | Wayland/X11, other GTK versions, GTK-only host tests | pending |
+| T8.5 | Flatpak, packaging, custom library example, upstream PR drafts (incl. openui-lang patch 0001) | pending |
+| T8.6 | Interface from an independent prompt with a new data source | pending |
+| T8.7 | Full regression + evidence update after each improvement | pending |
