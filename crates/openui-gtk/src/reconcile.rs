@@ -1,11 +1,14 @@
 //! Keyed reconciliation: the evaluated [`RenderNode`] tree → native widgets.
 //!
 //! A mounted widget is reused when a node with the same [`WidgetKey`] and component type (and
-//! the same registered factory) appears in the next tree. Its factory's `update` runs only
-//! when the node's own props changed; children are synced through `mount_children` only when
-//! the ordered child widget list changed. Everything not seen in the new tree is disposed.
+//! the same registered factory) appears in the next tree. Change analysis against the tree
+//! rendered last: an identical subtree is skipped as a whole; otherwise the factory's
+//! `update` runs only when the node's own props changed, and children are synced through
+//! `mount_children` only when the ordered child widget list changed (containers then move the
+//! fewest children). Everything not seen in the new tree is disposed; a disposed widget is
+//! never reused (its key is dropped from the mounted set before anything else can see it).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use gtk::prelude::*;
@@ -20,10 +23,14 @@ use crate::widgets::FallbackFactory;
 
 struct Mounted {
     widget: gtk::Widget,
-    node: RenderNode,
+    component: String,
     factory: Rc<dyn ComponentFactory>,
     /// Child keys in the order last mounted.
     children: Vec<WidgetKey>,
+    /// Child widgets in the order last mounted (compared by identity).
+    child_widgets: Vec<gtk::Widget>,
+    /// The render pass that last saw this key.
+    pass: u64,
 }
 
 /// Inputs a render pass needs besides the tree.
@@ -37,9 +44,23 @@ pub(crate) struct Env<'a> {
 pub(crate) struct Reconciler {
     mounted: HashMap<WidgetKey, Mounted>,
     root: Option<WidgetKey>,
+    pass: u64,
+    /// Benchmark baseline: dispose everything and create every widget again on each render.
+    rebuild_all: bool,
+}
+
+/// One render pass: the previous tree indexed by key, and what happened.
+struct Pass<'p> {
+    prev: HashMap<&'p str, &'p RenderNode>,
+    stats: RenderStats,
+    diags: Vec<Diagnostic>,
 }
 
 impl Reconciler {
+    pub(crate) fn new(rebuild_all: bool) -> Self {
+        Self { rebuild_all, ..Self::default() }
+    }
+
     /// The widget mounted for `key`, if any.
     pub(crate) fn widget(&self, key: &WidgetKey) -> Option<&gtk::Widget> {
         self.mounted.get(key).map(|m| &m.widget)
@@ -53,23 +74,36 @@ impl Reconciler {
         self.mounted.len()
     }
 
-    /// Renders `tree`; returns stats and renderer diagnostics.
-    pub(crate) fn render(&mut self, tree: Option<&RenderNode>, env: &Env<'_>) -> (RenderStats, Vec<Diagnostic>) {
-        let mut stats = RenderStats::default();
-        let mut diags = Vec::new();
-        let mut seen = HashSet::new();
+    /// Renders `tree`; `prev` is the tree the mounted widgets show now (the last one rendered).
+    /// Returns stats and renderer diagnostics.
+    pub(crate) fn render(
+        &mut self,
+        tree: Option<&RenderNode>,
+        prev: Option<&RenderNode>,
+        env: &Env<'_>,
+    ) -> (RenderStats, Vec<Diagnostic>) {
+        let mut pass = Pass { prev: HashMap::new(), stats: RenderStats::default(), diags: Vec::new() };
+        if self.rebuild_all {
+            pass.stats.disposed += self.mounted.len();
+            self.clear(env);
+        } else if let Some(p) = prev {
+            index(p, &mut pass.prev);
+        }
+        self.pass += 1;
         self.root = tree.map(|root| {
-            self.sync(root, env, &mut seen, &mut stats, &mut diags);
+            self.sync(root, env, &mut pass);
             root.key.clone()
         });
-        let gone: Vec<WidgetKey> = self.mounted.keys().filter(|k| !seen.contains(*k)).cloned().collect();
+        let current = self.pass;
+        let gone: Vec<WidgetKey> =
+            self.mounted.iter().filter(|(_, m)| m.pass != current).map(|(k, _)| k.clone()).collect();
         for key in gone {
             if let Some(m) = self.mounted.remove(&key) {
                 Self::dispose(&key, m, env);
-                stats.disposed += 1;
+                pass.stats.disposed += 1;
             }
         }
-        (stats, diags)
+        (pass.stats, pass.diags)
     }
 
     /// Disposes every mounted widget.
@@ -106,77 +140,114 @@ impl Reconciler {
         }
     }
 
-    fn sync(
-        &mut self,
-        node: &RenderNode,
-        env: &Env<'_>,
-        seen: &mut HashSet<WidgetKey>,
-        stats: &mut RenderStats,
-        diags: &mut Vec<Diagnostic>,
-    ) -> gtk::Widget {
-        seen.insert(node.key.clone());
-        let factory = Self::factory_for(node, env, diags);
+    /// Marks a mounted subtree as seen in this pass without visiting its nodes' props.
+    fn mark_subtree(&mut self, key: &WidgetKey) -> usize {
+        let pass = self.pass;
+        let mut stack = vec![key.clone()];
+        let mut n = 0;
+        while let Some(k) = stack.pop() {
+            if let Some(m) = self.mounted.get_mut(&k) {
+                m.pass = pass;
+                n += 1;
+                stack.extend(m.children.iter().cloned());
+            }
+        }
+        n
+    }
+
+    /// Whether every child of `key` as last mounted is still attached under its widget.
+    fn children_attached(&self, key: &WidgetKey) -> bool {
+        self.mounted.get(key).is_some_and(|m| m.child_widgets.iter().all(|w| w.parent().is_some()))
+    }
+
+    fn sync(&mut self, node: &RenderNode, env: &Env<'_>, pass: &mut Pass<'_>) -> gtk::Widget {
+        if self.mounted.get(&node.key).is_some_and(|m| m.pass == self.pass) {
+            // The session makes keys unique before rendering; never mount one widget twice.
+            let mut d = Diagnostic::renderer(
+                "renderer-key-collision",
+                format!("Two nodes have the key `{}`; the second was not rendered.", node.key),
+            );
+            d.key = Some(node.key.clone());
+            d.component = Some(node.component.clone());
+            pass.diags.push(d);
+            let placeholder = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            return placeholder.upcast();
+        }
+        let factory = Self::factory_for(node, env, &mut pass.diags);
         let ctx = NodeContext { handle: (env.handle_for)(&node.key), theme: env.theme };
+        let old: Option<&RenderNode> = pass.prev.get(node.key.as_str()).copied();
         // Whether `create` or `update` ran for this node in this pass.
         let mut touched = true;
+        // Whether this node's widget is new in this pass (children may hang on a dying parent).
+        let mut fresh = false;
 
-        let reusable = self.mounted.get(&node.key).is_some_and(|m| {
-            m.node.component == node.component
-                && (Rc::ptr_eq(&m.factory, &factory) || env.registry.get(&node.component).is_none())
-        });
+        let reusable = old.is_some()
+            && self.mounted.get(&node.key).is_some_and(|m| {
+                m.component == node.component
+                    && (Rc::ptr_eq(&m.factory, &factory) || env.registry.get(&node.component).is_none())
+            });
         if reusable {
+            let old = old.expect("checked");
+            // Change analysis: an identical subtree whose children are all still attached is
+            // skipped as a whole (no factory call, no GTK call, no child visit).
+            if old == node && self.children_attached(&node.key) {
+                let n = self.mark_subtree(&node.key);
+                pass.stats.reused += n;
+                pass.stats.skipped += n;
+                return self.mounted[&node.key].widget.clone();
+            }
             let m = self.mounted.get_mut(&node.key).expect("checked");
-            if m.node.same_own_props(node) {
-                stats.reused += 1;
+            if old.same_own_props(node) {
+                pass.stats.reused += 1;
                 touched = false;
             } else {
-                match m.factory.update(&m.widget, &m.node, node, &ctx) {
-                    UpdateOutcome::Updated => stats.updated += 1,
+                match m.factory.update(&m.widget, old, node, &ctx) {
+                    UpdateOutcome::Updated => pass.stats.updated += 1,
                     UpdateOutcome::Replace => {
-                        let old = self.mounted.remove(&node.key).expect("checked");
-                        Self::dispose(&node.key, old, env);
-                        stats.replaced += 1;
-                        self.create(node, factory, &ctx, stats);
+                        let gone = self.mounted.remove(&node.key).expect("checked");
+                        Self::dispose(&node.key, gone, env);
+                        pass.stats.replaced += 1;
+                        self.create(node, factory, &ctx, &mut pass.stats);
+                        fresh = true;
                     }
                 }
             }
         } else {
-            if let Some(old) = self.mounted.remove(&node.key) {
-                Self::dispose(&node.key, old, env);
-                stats.replaced += 1;
+            if let Some(gone) = self.mounted.remove(&node.key) {
+                Self::dispose(&node.key, gone, env);
+                pass.stats.replaced += 1;
             }
-            self.create(node, factory, &ctx, stats);
+            self.create(node, factory, &ctx, &mut pass.stats);
+            fresh = true;
         }
-        if let Some(m) = self.mounted.get_mut(&node.key) {
-            m.node = node.clone();
-        }
+        self.mounted.get_mut(&node.key).expect("mounted above").pass = self.pass;
 
         // Children: sync each, then mount the ordered list if it changed.
         let children = node.children();
         let mut child_widgets = Vec::with_capacity(children.len());
         for c in &children {
-            child_widgets.push(self.sync(c.node, env, seen, stats, diags));
+            child_widgets.push(self.sync(c.node, env, pass));
         }
-        let keys: Vec<WidgetKey> = children.iter().map(|c| c.node.key.clone()).collect();
         let m = self.mounted.get_mut(&node.key).expect("mounted above");
-        // A reused child whose old parent was replaced (root or type replacement) is still
-        // attached to that dying widget: detach it with the old container's own API first.
-        for w in &child_widgets {
-            if w.parent().is_some() && !w.is_ancestor(&m.widget) {
-                crate::widgets::detach(w);
+        if fresh {
+            // A reused child whose old parent was replaced (root or type replacement) is still
+            // attached to that dying widget: detach it with the old container's own API first.
+            for w in &child_widgets {
+                if w.parent().is_some() && !w.is_ancestor(&m.widget) {
+                    crate::widgets::detach(w);
+                }
             }
         }
-        // A container may hold children inside its own inner widgets (a frame, a popover), so
-        // "attached" means "somewhere under this node's widget".
-        let attached_ok = child_widgets.iter().all(|w| w.parent().is_some() && w.is_ancestor(&m.widget));
-        if touched || m.children != keys || !attached_ok {
+        let attached_ok = child_widgets.iter().all(|w| w.parent().is_some());
+        if touched || m.child_widgets != child_widgets || !attached_ok {
             let list: Vec<MountedChild<'_>> = children
                 .iter()
                 .zip(&child_widgets)
                 .map(|(c, w)| MountedChild { slot: c.slot, key: &c.node.key, widget: w })
                 .collect();
             m.factory.mount_children(&m.widget, &list, &ctx);
-            m.children = keys;
+            m.children = children.iter().map(|c| c.node.key.clone()).collect();
+            m.child_widgets = child_widgets;
         }
         m.widget.clone()
     }
@@ -191,6 +262,24 @@ impl Reconciler {
         let widget = factory.create(node, ctx);
         widget.add_css_class("openui-node");
         stats.created += 1;
-        self.mounted.insert(node.key.clone(), Mounted { widget, node: node.clone(), factory, children: Vec::new() });
+        self.mounted.insert(
+            node.key.clone(),
+            Mounted {
+                widget,
+                component: node.component.clone(),
+                factory,
+                children: Vec::new(),
+                child_widgets: Vec::new(),
+                pass: self.pass,
+            },
+        );
+    }
+}
+
+/// Indexes a tree by key.
+fn index<'p>(node: &'p RenderNode, out: &mut HashMap<&'p str, &'p RenderNode>) {
+    out.insert(node.key.as_str(), node);
+    for c in node.children() {
+        index(c.node, out);
     }
 }

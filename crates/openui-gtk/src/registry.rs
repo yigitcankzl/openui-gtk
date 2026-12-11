@@ -95,31 +95,127 @@ pub trait ComponentFactory: 'static {
 
 /// Places exactly `children` into `container`, in order, moving only what is out of place.
 /// Widgets that stay attached are never removed, so their focus, caret and scroll survive.
+/// A reorder moves the fewest children (those outside the longest run already in order).
 pub fn sync_box_children(container: &gtk::Box, children: &[MountedChild<'_>]) {
-    let desired: Vec<&gtk::Widget> = children.iter().map(|c| c.widget).collect();
-    let mut child = container.first_child();
+    let desired: Vec<gtk::Widget> = children.iter().map(|c| c.widget.clone()).collect();
+    let as_widget = container.upcast_ref::<gtk::Widget>();
+    place_children(as_widget, &desired, |w, before| {
+        // `GtkBox` only has "after": the sibling before the anchor (or the last child).
+        let after = match before {
+            Some(next) => next.prev_sibling(),
+            None => container.last_child(),
+        };
+        if after.as_ref() == Some(w) {
+            return false;
+        }
+        if w.parent().is_some() {
+            container.reorder_child_after(w, after.as_ref());
+        } else {
+            container.insert_child_after(w, after.as_ref());
+        }
+        true
+    });
+}
+
+/// Removes `parent`'s children that are not in `desired` (with `remove`), then brings the rest
+/// into `desired` order with the fewest moves: children whose current order is the longest
+/// increasing run stay put, every other one is moved (or inserted) right before its desired
+/// successor, walking from the end. `place(widget, before)` moves or inserts `widget` before
+/// `before` (`None`: at the end) and returns whether it changed anything. Returns how many
+/// widgets were moved or inserted.
+pub(crate) fn place_children_with(
+    parent: &gtk::Widget,
+    desired: &[gtk::Widget],
+    remove: impl Fn(&gtk::Widget),
+    place: impl Fn(&gtk::Widget, Option<&gtk::Widget>) -> bool,
+) -> usize {
+    use std::collections::HashSet;
+    let wanted: HashSet<&gtk::Widget> = desired.iter().collect();
+    let mut current: Vec<gtk::Widget> = Vec::new();
+    let mut child = parent.first_child();
     while let Some(c) = child {
         child = c.next_sibling();
-        if !desired.contains(&&c) {
-            container.remove(&c);
+        if wanted.contains(&c) {
+            current.push(c);
+        } else {
+            remove(&c);
         }
     }
-    let as_widget = container.upcast_ref::<gtk::Widget>();
-    for (i, w) in desired.iter().enumerate() {
-        let prev = if i == 0 { None } else { Some(desired[i - 1]) };
-        match w.parent() {
-            Some(p) if &p == as_widget => {
-                if w.prev_sibling().as_ref() != prev {
-                    container.reorder_child_after(*w, prev);
-                }
+    let position: HashMap<&gtk::Widget, usize> = current.iter().enumerate().map(|(i, w)| (w, i)).collect();
+    // For each desired widget: its current index among the kept children, if it is attached
+    // here. A widget attached elsewhere is a reconciler bug: never reparent it silently.
+    let mut seq: Vec<Option<usize>> = Vec::with_capacity(desired.len());
+    for w in desired {
+        match position.get(w) {
+            Some(&i) => seq.push(Some(i)),
+            None if w.parent().is_some() => {
+                gtk::glib::g_warning!("openui-gtk", "a child widget is attached to another parent; not moved");
+                seq.push(None);
             }
-            Some(_) => {
-                // Attached elsewhere: a reconciler bug, never reparent silently.
-                gtk::glib::g_warning!("openui-gtk", "widget for {} is attached to another parent", children[i].key);
-            }
-            None => container.insert_child_after(*w, prev),
+            None => seq.push(None),
         }
     }
+    let stay = longest_increasing(&seq);
+    let mut moved = 0;
+    let mut anchor: Option<&gtk::Widget> = None;
+    for (i, w) in desired.iter().enumerate().rev() {
+        let elsewhere = seq[i].is_none() && w.parent().is_some();
+        if !stay[i] && !elsewhere && place(w, anchor) {
+            moved += 1;
+        }
+        if !elsewhere {
+            anchor = Some(w);
+        }
+    }
+    crate::instrumentation::child_moves(moved as u64);
+    moved
+}
+
+fn place_children(
+    parent: &gtk::Widget,
+    desired: &[gtk::Widget],
+    place: impl Fn(&gtk::Widget, Option<&gtk::Widget>) -> bool,
+) {
+    let container = parent.clone();
+    place_children_with(
+        parent,
+        desired,
+        move |c| {
+            if let Some(b) = container.downcast_ref::<gtk::Box>() {
+                b.remove(c);
+            } else {
+                c.unparent();
+            }
+        },
+        place,
+    );
+}
+
+/// Marks the entries of the longest strictly increasing subsequence of the `Some` values
+/// (patience sorting, O(n log n)). `None` entries are never marked.
+pub(crate) fn longest_increasing(seq: &[Option<usize>]) -> Vec<bool> {
+    // tails[k] = index into seq of the smallest tail of an increasing run of length k + 1.
+    let mut tails: Vec<usize> = Vec::new();
+    let mut prev: Vec<Option<usize>> = vec![None; seq.len()];
+    for (i, v) in seq.iter().enumerate() {
+        let Some(v) = *v else { continue };
+        let k = tails.partition_point(|&t| seq[t].is_some_and(|tv| tv < v));
+        if k > 0 {
+            prev[i] = Some(tails[k - 1]);
+        }
+        if k == tails.len() {
+            tails.push(i);
+        } else {
+            tails[k] = i;
+        }
+    }
+    let mut keep = vec![false; seq.len()];
+    let mut at = tails.last().copied();
+    while let Some(i) = at {
+        keep[i] = true;
+        at = prev[i];
+    }
+    keep
 }
 
 /// Factories by component name.
@@ -141,5 +237,27 @@ impl Registry {
 
     pub(crate) fn get(&self, name: &str) -> Option<Rc<dyn ComponentFactory>> {
         self.map.get(name).cloned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::longest_increasing;
+
+    fn kept(seq: &[Option<usize>]) -> usize {
+        longest_increasing(seq).iter().filter(|k| **k).count()
+    }
+
+    #[test]
+    fn longest_increasing_run_gives_the_fewest_moves() {
+        // Moving the first child to the end is one move: the other three stay.
+        assert_eq!(kept(&[Some(1), Some(2), Some(3), Some(0)]), 3);
+        // Reversal: only one can stay.
+        assert_eq!(kept(&[Some(3), Some(2), Some(1), Some(0)]), 1);
+        // New widgets (None) never count as staying.
+        assert_eq!(kept(&[None, Some(0), None, Some(1)]), 2);
+        assert_eq!(kept(&[]), 0);
+        let keep = longest_increasing(&[Some(0), Some(5), Some(1), Some(2), Some(3)]);
+        assert_eq!(keep, [true, false, true, true, true]);
     }
 }

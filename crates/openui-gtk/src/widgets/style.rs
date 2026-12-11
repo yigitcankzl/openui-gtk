@@ -164,33 +164,23 @@ pub(crate) fn state<T: 'static>(widget: &impl IsA<glib::Object>) -> Option<Rc<Re
 /// `set_parent` (the SDK's own layout widget), in order, moving only what is out of place.
 /// Children that stay are never unparented, so focus, caret and scroll survive.
 pub(crate) fn sync_parented_children(parent: &gtk::Widget, desired: &[gtk::Widget]) {
-    let mut child = parent.first_child();
-    while let Some(c) = child {
-        child = c.next_sibling();
-        if !desired.contains(&c) {
-            c.unparent();
-        }
-    }
-    let mut changed = false;
-    for (i, w) in desired.iter().enumerate() {
-        let prev = if i == 0 { None } else { Some(&desired[i - 1]) };
-        match w.parent() {
-            Some(p) if &p == parent => {
-                if w.prev_sibling().as_ref() != prev {
-                    w.insert_after(parent, prev);
-                    changed = true;
-                }
+    let moved = crate::registry::place_children_with(
+        parent,
+        desired,
+        |c| c.unparent(),
+        |w, before| {
+            let in_place = match before {
+                Some(next) => w.next_sibling().as_ref() == Some(next) && w.parent().as_ref() == Some(parent),
+                None => w.parent().as_ref() == Some(parent) && w.next_sibling().is_none(),
+            };
+            if in_place {
+                return false;
             }
-            None => {
-                w.insert_after(parent, prev);
-                changed = true;
-            }
-            Some(_) => {
-                glib::g_warning!("openui-gtk", "child widget is attached to another parent; not moved");
-            }
-        }
-    }
-    if changed {
+            w.insert_before(parent, before);
+            true
+        },
+    );
+    if moved > 0 {
         parent.queue_resize();
     }
 }

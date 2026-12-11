@@ -318,14 +318,33 @@ pub struct HostEvent {
     pub form_name: Option<String>,
 }
 
-/// What the reconciler did in one render pass.
+/// What one render pass did and what it cost.
+///
+/// Counts: `created` (factory `create`), `updated` (factory `update`), `reused` (kept without
+/// an `update`), `replaced` (disposed and created again under the same key), `disposed`
+/// (left the tree), `skipped` (nodes inside unchanged subtrees that were not visited at all;
+/// also counted in `reused`). Child moves inside containers are counted in
+/// [`crate::instrumentation::counters`].
+///
+/// Timings (microseconds, main thread, added in M4): `parse_us` is the runtime work done for
+/// this pass (the vendored parser on the text received since the last pass, the runtime's
+/// program update and, on `finish`, the final parse), `build_us` the evaluated tree turned
+/// into the keyed render tree, `apply_us` the reconcile with all GTK calls. `sequence` is the
+/// stream sequence number (chunks received) the pass shows; it never decreases within one
+/// stream.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct RenderStats {
     pub created: usize,
     pub updated: usize,
     pub reused: usize,
     pub replaced: usize,
     pub disposed: usize,
+    pub skipped: usize,
+    pub parse_us: u64,
+    pub build_us: u64,
+    pub apply_us: u64,
+    pub sequence: u64,
 }
 
 /// Everything a host can observe through [`crate::OpenUiView::on_event`].

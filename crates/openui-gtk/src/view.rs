@@ -20,17 +20,54 @@ pub struct ViewOptions {
     /// The most program text (bytes) a view accepts; `push` beyond it fails with
     /// [`ErrorKind::LimitExceeded`]. Default 1 MiB.
     pub max_source_bytes: usize,
+    /// The shortest time between two renders while text streams in (default 16.667 ms, one
+    /// 60 Hz frame). Chunks arriving in between are coalesced into one parse and one apply;
+    /// the first chunk after a quiet period renders at once. When a render took longer than
+    /// this, the next waits that long instead. `Duration::ZERO` renders on every main-loop
+    /// idle (no pacing). Input, tool replies, `finish` and `set_program` are never paced.
+    pub frame_interval: std::time::Duration,
+    /// Backpressure: when more streamed text than this (bytes) waits to be parsed, `push`
+    /// parses it before returning, so a fast producer pays for its own backlog. No text is
+    /// ever dropped. Default 64 KiB.
+    pub max_unparsed_bytes: usize,
+    /// Benchmark baseline only: dispose every widget and create the whole tree again on each
+    /// render (no keyed reuse). Never use it in an application.
+    #[doc(hidden)]
+    pub rebuild_all: bool,
 }
 
 impl Default for ViewOptions {
     fn default() -> Self {
-        Self { max_source_bytes: 1 << 20 }
+        Self {
+            max_source_bytes: 1 << 20,
+            frame_interval: std::time::Duration::from_micros(16_667),
+            max_unparsed_bytes: 64 << 10,
+            rebuild_all: false,
+        }
     }
 }
 
 impl ViewOptions {
     pub fn with_max_source_bytes(mut self, bytes: usize) -> Self {
         self.max_source_bytes = bytes;
+        self
+    }
+
+    /// See [`ViewOptions::frame_interval`].
+    pub fn with_frame_interval(mut self, interval: std::time::Duration) -> Self {
+        self.frame_interval = interval;
+        self
+    }
+
+    /// See [`ViewOptions::max_unparsed_bytes`].
+    pub fn with_max_unparsed_bytes(mut self, bytes: usize) -> Self {
+        self.max_unparsed_bytes = bytes;
+        self
+    }
+
+    #[doc(hidden)]
+    pub fn with_rebuild_all(mut self, on: bool) -> Self {
+        self.rebuild_all = on;
         self
     }
 }
@@ -79,8 +116,13 @@ impl OpenUiView {
     }
 
     /// Appends a chunk of a streaming reply. Chunks may split the text anywhere (inside a
-    /// string, a statement or a token). `chunk` is text: a host reading bytes decodes them
-    /// first, joining a multibyte character split across reads.
+    /// string, a statement or a token). `chunk` is text: a host reading bytes uses
+    /// [`OpenUiView::push_bytes`] (or its own [`crate::Utf8Decoder`]), which joins a multibyte
+    /// character split across reads.
+    ///
+    /// The chunk is only appended here; it is parsed and rendered by the next scheduled
+    /// render (at most one per [`ViewOptions::frame_interval`] while streaming), or at once by
+    /// anything that reads the program (`state_snapshot`, `flush`, `finish`, input).
     pub fn push(&self, chunk: &str) -> Result<()> {
         let phase = self.session.adapter.borrow().phase();
         if phase == Phase::Complete || self.session.cancelled.get() {
@@ -96,9 +138,20 @@ impl OpenUiView {
                 format!("program text would be {len} bytes; the limit is {}", self.session.options.max_source_bytes),
             ));
         }
-        let fx = self.session.adapter.borrow_mut().push(chunk);
-        self.session.enqueue(fx);
+        if chunk.is_empty() {
+            return Ok(());
+        }
+        self.session.adapter.borrow_mut().push(chunk);
+        self.session.stream_pushed();
         Ok(())
+    }
+
+    /// Appends raw bytes of a streaming reply (UTF-8). A character split across calls is
+    /// held until its last byte arrives; invalid bytes become U+FFFD. `finish` turns an
+    /// incomplete character left at the end into U+FFFD.
+    pub fn push_bytes(&self, bytes: &[u8]) -> Result<()> {
+        let text = self.session.decoder.borrow_mut().decode(bytes);
+        self.push(&text)
     }
 
     /// Ends the stream: the final parse is rendered and queries start.
@@ -109,7 +162,11 @@ impl OpenUiView {
         if self.session.adapter.borrow().phase() == Phase::Complete {
             return Err(Error::new(ErrorKind::InvalidState, "the stream already ended"));
         }
-        let fx = self.session.adapter.borrow_mut().finish();
+        let tail = self.session.decoder.borrow_mut().finish();
+        if !tail.is_empty() {
+            self.session.adapter.borrow_mut().push(&tail);
+        }
+        let fx = self.session.timed_runtime(|a| a.finish());
         self.session.enqueue(fx);
         Ok(())
     }
@@ -121,7 +178,8 @@ impl OpenUiView {
             return Err(Error::new(ErrorKind::LimitExceeded, "program text exceeds max_source_bytes"));
         }
         self.session.cancelled.set(false);
-        let fx = self.session.adapter.borrow_mut().set_program(source);
+        *self.session.decoder.borrow_mut() = crate::decoder::Utf8Decoder::new();
+        let fx = self.session.timed_runtime(|a| a.set_program(source));
         self.session.enqueue(fx);
         Ok(())
     }
@@ -131,7 +189,7 @@ impl OpenUiView {
         if self.session.adapter.borrow().phase() == Phase::Streaming {
             return Err(Error::new(ErrorKind::InvalidState, "finish() the stream before applying a patch"));
         }
-        let fx = self.session.adapter.borrow_mut().apply_patch(patch);
+        let fx = self.session.timed_runtime(|a| a.apply_patch(patch));
         self.session.enqueue(fx);
         Ok(())
     }
@@ -149,6 +207,9 @@ impl OpenUiView {
     /// rejected, queries of the unfinished program never start, and replies to tool calls
     /// already in flight are ignored. `reset` or `set_program` start again.
     pub fn cancel(&self) {
+        // Text accepted before the cancel is part of what stays.
+        self.session.sync_source();
+        self.session.schedule_now();
         self.session.generation.set(self.session.generation.get() + 1);
         self.session.cancelled.set(true);
         self.session.drop_pending_replies();
@@ -156,6 +217,7 @@ impl OpenUiView {
 
     /// The state store: `$name` values and form values, as JSON.
     pub fn state_snapshot(&self) -> serde_json::Map<String, serde_json::Value> {
+        self.session.sync_source();
         self.session.adapter.borrow().state_snapshot()
     }
 
@@ -254,5 +316,20 @@ impl OpenUiView {
     /// How many nodes have a mounted widget.
     pub fn mounted_count(&self) -> usize {
         self.session.mounted_count()
+    }
+
+    /// Whether a render is scheduled and has not run yet (tests wait for this to clear).
+    pub fn render_scheduled(&self) -> bool {
+        self.session.render_scheduled()
+    }
+
+    /// Streamed bytes received and not parsed yet (a transport can throttle on it).
+    pub fn unparsed_bytes(&self) -> usize {
+        self.session.adapter.borrow().unparsed_bytes()
+    }
+
+    /// Chunks received in the current stream (the stream sequence number).
+    pub fn stream_sequence(&self) -> u64 {
+        self.session.adapter.borrow().sequence()
     }
 }

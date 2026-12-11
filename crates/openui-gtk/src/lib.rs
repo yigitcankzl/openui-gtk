@@ -26,10 +26,12 @@
 //! tools registered with [`OpenUiView::register_tool`].
 
 mod bindings;
+mod decoder;
 mod diagnostics;
 mod effects;
 mod error;
 pub mod functions;
+pub mod instrumentation;
 mod library;
 mod node;
 mod reconcile;
@@ -41,6 +43,7 @@ mod view;
 mod widgets;
 
 pub use bindings::{ERROR_PROP, FORM_PROP, STREAMING_PROP};
+pub use decoder::Utf8Decoder;
 pub use diagnostics::{Diagnostic, DiagnosticSource, Severity};
 pub use effects::{
     HostEvent, QueryStatus, RenderStats, ToolCall, ToolError, ToolHandler, ToolKind, ToolOptions, ToolResponder,

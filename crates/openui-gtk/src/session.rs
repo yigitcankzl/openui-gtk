@@ -67,9 +67,20 @@ pub(crate) struct Session {
     /// True while the reconciler applies a render (signal guard).
     applying: Cell<bool>,
     flushing: Cell<bool>,
-    flush_scheduled: Cell<bool>,
+    /// The one scheduled flush (at most one at a time), see [`Session::schedule`].
+    scheduled: RefCell<Option<Scheduled>>,
+    /// Monotonic time (µs) the last render ended, and what the last flush cost.
+    last_apply_end: Cell<i64>,
+    last_cost: Cell<i64>,
+    /// Runtime time (µs) spent parsing since the last render (reported in `RenderStats`).
+    parse_us: Cell<u64>,
+    /// Query refresh wake-ups waiting on the main context, by local id.
+    wakes: RefCell<HashMap<u64, glib::SourceId>>,
+    next_wake: Cell<u64>,
     dirty: Cell<bool>,
     pub(crate) cancelled: Cell<bool>,
+    /// Bytes of a character split across `push_bytes` calls.
+    pub(crate) decoder: RefCell<crate::decoder::Utf8Decoder>,
     effects: RefCell<VecDeque<RuntimeEffect>>,
     replies: RefCell<VecDeque<(u64, Result<serde_json::Value, ToolFailure>)>>,
     /// Tool calls in flight, by request id.
@@ -237,13 +248,14 @@ impl Session {
         container.add_css_class("openui-view");
         container.set_hexpand(true);
         crate::theme::apply(container.upcast_ref(), Theme::System);
+        crate::instrumentation::session(1);
         Rc::new_cyclic(|weak| Session {
             adapter: RefCell::new(adapter),
             registry: RefCell::new(Registry::with_builtins()),
             tools: RefCell::new(HashMap::new()),
             listeners: RefCell::new(Vec::new()),
             next_listener: Cell::new(1),
-            reconciler: RefCell::new(Reconciler::default()),
+            reconciler: RefCell::new(Reconciler::new(options.rebuild_all)),
             tree: RefCell::new(None),
             container,
             theme: Cell::new(Theme::System),
@@ -251,9 +263,15 @@ impl Session {
             generation: Cell::new(0),
             applying: Cell::new(false),
             flushing: Cell::new(false),
-            flush_scheduled: Cell::new(false),
+            scheduled: RefCell::new(None),
+            last_apply_end: Cell::new(0),
+            last_cost: Cell::new(0),
+            parse_us: Cell::new(0),
+            wakes: RefCell::new(HashMap::new()),
+            next_wake: Cell::new(1),
             dirty: Cell::new(false),
             cancelled: Cell::new(false),
+            decoder: RefCell::new(crate::decoder::Utf8Decoder::new()),
             effects: RefCell::new(VecDeque::new()),
             replies: RefCell::new(VecDeque::new()),
             pending: RefCell::new(HashMap::new()),
@@ -271,17 +289,156 @@ impl Session {
         self.schedule_flush();
     }
 
+    /// Something other than streamed text changed (input, a tool reply, finish, a new
+    /// program): flush on the next main-loop idle.
     fn schedule_flush(&self) {
-        if self.flush_scheduled.replace(true) {
+        self.schedule(false);
+    }
+
+    pub(crate) fn schedule_now(&self) {
+        self.schedule(false);
+    }
+
+    /// Streamed text arrived: render at the frame cadence (see [`Session::schedule`]). When
+    /// more text than `max_unparsed_bytes` waits, it is parsed now (backpressure on the
+    /// producer); text is never dropped.
+    pub(crate) fn stream_pushed(&self) {
+        let backlog = self.adapter.borrow().unparsed_bytes();
+        if backlog > self.options.max_unparsed_bytes {
+            self.sync_source();
+        }
+        self.schedule(true);
+    }
+
+    /// The minimum time between two stream renders: one frame, or as long as the last
+    /// flush took when that was longer (the main thread is then at most half busy with
+    /// streaming, so input and painting keep running).
+    fn frame_interval_us(&self) -> i64 {
+        let frame = self.options.frame_interval.as_micros() as i64;
+        if frame == 0 { 0 } else { frame.max(self.last_cost.get()) }
+    }
+
+    /// Schedules the one coalesced flush. A paced (stream) flush is due one frame interval
+    /// after the last render ended: when that time has passed it runs at the next idle,
+    /// otherwise on the widget's frame clock (when the view is mapped) or a GLib timeout.
+    /// An earlier due time replaces a later one; a later one never delays an earlier one.
+    fn schedule(&self, paced: bool) {
+        let now = glib::monotonic_time();
+        let due = if paced { (self.last_apply_end.get() + self.frame_interval_us()).max(now) } else { now };
+        if let Some(cur) = self.scheduled.borrow().as_ref()
+            && cur.due <= due
+        {
             return;
         }
+        self.cancel_scheduled();
         let weak = self.weak_self.clone();
-        glib::idle_add_local_once(move || {
-            if let Some(s) = weak.upgrade() {
-                s.flush_scheduled.set(false);
-                s.flush();
+        let mut slot = Scheduled { due, source: None, tick: None };
+        if due <= now {
+            slot.source = Some(glib::idle_add_local_once(move || {
+                if let Some(s) = weak.upgrade() {
+                    s.run_scheduled(Via::Source);
+                }
+            }));
+        } else {
+            let delay = std::time::Duration::from_micros((due - now) as u64);
+            if self.container.is_mapped() && self.container.frame_clock().is_some() {
+                let w = weak.clone();
+                slot.tick = Some(self.container.add_tick_callback(move |_, clock| match w.upgrade() {
+                    Some(s) if clock.frame_time() >= due => {
+                        s.run_scheduled(Via::Tick);
+                        glib::ControlFlow::Break
+                    }
+                    Some(_) => glib::ControlFlow::Continue,
+                    None => glib::ControlFlow::Break,
+                }));
+                // Backstop: a frame clock stops while the window is hidden.
+                let backstop = delay + std::time::Duration::from_millis(BACKSTOP_MS);
+                slot.source = Some(glib::timeout_add_local_once(backstop, move || {
+                    if let Some(s) = weak.upgrade() {
+                        s.run_scheduled(Via::Source);
+                    }
+                }));
+            } else {
+                slot.source = Some(glib::timeout_add_local_once(delay, move || {
+                    if let Some(s) = weak.upgrade() {
+                        s.run_scheduled(Via::Source);
+                    }
+                }));
             }
-        });
+        }
+        *self.scheduled.borrow_mut() = Some(slot);
+        crate::instrumentation::scheduled_render(1);
+    }
+
+    /// The scheduled flush fired (from `via`, which GLib removes itself).
+    fn run_scheduled(&self, via: Via) {
+        if let Some(slot) = self.scheduled.borrow_mut().take() {
+            crate::instrumentation::scheduled_render(-1);
+            match via {
+                Via::Source => {
+                    if let Some(t) = slot.tick {
+                        t.remove();
+                    }
+                }
+                Via::Tick => {
+                    if let Some(src) = slot.source {
+                        src.remove();
+                    }
+                }
+            }
+        }
+        self.flush();
+    }
+
+    /// Drops the scheduled flush, if any.
+    fn cancel_scheduled(&self) {
+        let slot = self.scheduled.borrow_mut().take();
+        if let Some(slot) = slot {
+            crate::instrumentation::scheduled_render(-1);
+            if let Some(src) = slot.source {
+                src.remove();
+            }
+            if let Some(t) = slot.tick {
+                t.remove();
+            }
+        }
+    }
+
+    /// Whether a flush is scheduled.
+    pub(crate) fn render_scheduled(&self) -> bool {
+        self.scheduled.borrow().is_some()
+    }
+
+    /// Parses streamed text received since the last parse (one vendored `Stream::push` for
+    /// all of it) and queues the runtime's effects. Called once per flush and before anything
+    /// reads the program, so laziness is never observable.
+    pub(crate) fn sync_source(&self) {
+        if self.adapter.borrow().unparsed_bytes() == 0 {
+            return;
+        }
+        let t = std::time::Instant::now();
+        let fx = self.adapter.borrow_mut().sync();
+        self.parse_us.set(self.parse_us.get() + t.elapsed().as_micros() as u64);
+        self.dirty.set(true);
+        self.effects.borrow_mut().extend(fx);
+    }
+
+    /// Runs `f` (a runtime call that finalizes or replaces the program) and counts its time
+    /// as parse time of the next render.
+    pub(crate) fn timed_runtime<R>(&self, f: impl FnOnce(&mut Adapter) -> R) -> R {
+        let t = std::time::Instant::now();
+        let out = f(&mut self.adapter.borrow_mut());
+        self.parse_us.set(self.parse_us.get() + t.elapsed().as_micros() as u64);
+        out
+    }
+
+    /// Cancels every pending query wake-up (reset, drop).
+    fn cancel_wakes(&self) {
+        let wakes: Vec<glib::SourceId> = self.wakes.borrow_mut().drain().map(|(_, s)| s).collect();
+        for src in wakes {
+            src.remove();
+            crate::instrumentation::wake_timer(-1);
+        }
     }
 
     pub(crate) fn add_diagnostic(&self, d: Diagnostic) {
@@ -316,6 +473,7 @@ impl Session {
     }
 
     pub(crate) fn query_status(&self, statement: &str) -> Option<QueryStatus> {
+        self.sync_source();
         let (loading, error, has_result) = self.adapter.borrow().query_status(statement)?;
         Some(QueryStatus { loading, error, has_result })
     }
@@ -337,6 +495,9 @@ impl Session {
         if self.flushing.replace(true) {
             return;
         }
+        let started = glib::monotonic_time();
+        self.cancel_scheduled();
+        self.sync_source();
         let mut processed = 0;
         loop {
             if processed >= MAX_EFFECTS_PER_FLUSH {
@@ -367,6 +528,9 @@ impl Session {
         }
         if self.dirty.replace(false) {
             self.render();
+            let end = glib::monotonic_time();
+            self.last_apply_end.set(end);
+            self.last_cost.set(end - started);
         }
         self.flushing.set(false);
     }
@@ -384,14 +548,20 @@ impl Session {
                 let generation = self.generation.get();
                 let delay = at_ms.saturating_sub(now_ms());
                 let weak = self.weak_self.clone();
-                glib::timeout_add_local_once(std::time::Duration::from_millis(delay), move || {
-                    if let Some(s) = weak.upgrade()
-                        && s.generation.get() == generation
-                    {
+                let id = self.next_wake.get();
+                self.next_wake.set(id + 1);
+                let src = glib::timeout_add_local_once(std::time::Duration::from_millis(delay), move || {
+                    let Some(s) = weak.upgrade() else { return };
+                    if s.wakes.borrow_mut().remove(&id).is_some() {
+                        crate::instrumentation::wake_timer(-1);
+                    }
+                    if s.generation.get() == generation {
                         let fx = s.adapter.borrow_mut().tick(now_ms());
                         s.enqueue(fx);
                     }
                 });
+                self.wakes.borrow_mut().insert(id, src);
+                crate::instrumentation::wake_timer(1);
             }
         }
     }
@@ -611,31 +781,27 @@ impl Session {
     }
 
     fn render(&self) {
-        let (mut tree, mut diags) = self.adapter.borrow().tree();
-        if let Some(t) = tree.as_mut() {
-            let adapter = self.adapter.borrow();
-            let errors = self.form_errors.borrow();
-            let field = |form: Option<&str>, name: &str| adapter.field_value(form, name);
-            let a = Annotation {
-                lib: &adapter.library().inner,
-                field: &field,
-                errors: &errors,
-                streaming: adapter.phase() == Phase::Streaming,
-            };
-            bindings::annotate(t, None, &a);
-        }
+        let t0 = std::time::Instant::now();
+        let (tree, mut diags) = render_tree_for(&self.adapter.borrow(), &self.form_errors.borrow());
+        let t1 = std::time::Instant::now();
         self.applying.set(true);
-        let (stats, renderer_diags) = {
+        let (mut stats, renderer_diags) = {
             let registry = self.registry.borrow();
             let weak = self.weak_self.clone();
             let handle_for = move |k: &WidgetKey| NodeHandle { session: weak.clone(), key: k.clone() };
             let env = Env { registry: &registry, theme: self.theme.get(), handle_for: &handle_for };
             let mut rec = self.reconciler.borrow_mut();
-            let out = rec.render(tree.as_ref(), &env);
+            let prev = self.tree.borrow();
+            let out = rec.render(tree.as_ref(), prev.as_ref(), &env);
+            drop(prev);
             self.place_root(rec.root_widget());
             out
         };
         self.applying.set(false);
+        stats.parse_us = self.parse_us.replace(0);
+        stats.build_us = (t1 - t0).as_micros() as u64;
+        stats.apply_us = t1.elapsed().as_micros() as u64;
+        stats.sequence = self.adapter.borrow().parsed_sequence();
         *self.tree.borrow_mut() = tree;
         diags.extend(renderer_diags);
         *self.render_diagnostics.borrow_mut() = diags;
@@ -659,6 +825,10 @@ impl Session {
 
     /// Drops every widget and pending effect (used by `reset`).
     pub(crate) fn clear(&self) {
+        *self.decoder.borrow_mut() = crate::decoder::Utf8Decoder::new();
+        self.cancel_scheduled();
+        self.cancel_wakes();
+        self.parse_us.set(0);
         self.effects.borrow_mut().clear();
         self.replies.borrow_mut().clear();
         self.cancel_tool_calls();
@@ -692,6 +862,8 @@ impl Session {
     }
 
     fn user_input(&self, key: &WidgetKey, prop: &str, field_type: &str, value: serde_json::Value) {
+        // The runtime must know every statement received before the input lands.
+        self.sync_source();
         let found = self.with_node(key, |node, form| {
             let form = form.map(bindings::form_name);
             let name = bindings::field_name(node);
@@ -821,6 +993,9 @@ impl Session {
 
 impl Drop for Session {
     fn drop(&mut self) {
+        self.cancel_scheduled();
+        self.cancel_wakes();
+        crate::instrumentation::session(-1);
         for (_, p) in self.pending.get_mut().drain() {
             p.cancelled.set(true);
             if let Some(src) = p.timeout {
@@ -833,6 +1008,87 @@ impl Drop for Session {
 enum Input {
     Bound(String),
     Field,
+}
+
+/// A safety timeout for a frame-clock flush: a hidden window's frame clock stops.
+const BACKSTOP_MS: u64 = 250;
+
+/// Which source ran a scheduled flush (GLib removes that one itself).
+#[derive(Clone, Copy)]
+enum Via {
+    Source,
+    Tick,
+}
+
+/// The one scheduled flush: its due time (monotonic µs) and the sources that may run it.
+struct Scheduled {
+    due: i64,
+    source: Option<glib::SourceId>,
+    tick: Option<gtk::TickCallbackId>,
+}
+
+/// The tree the reconciler renders: the runtime's evaluated tree, annotated with bindings,
+/// form values and errors (`bindings::annotate`), with unique keys. No GTK; the stream fuzz
+/// test drives it directly.
+pub(crate) fn render_tree_for(
+    adapter: &Adapter,
+    form_errors: &HashMap<(String, String), String>,
+) -> (Option<RenderNode>, Vec<Diagnostic>) {
+    let (mut tree, mut diags) = adapter.tree();
+    if let Some(t) = tree.as_mut() {
+        let field = |form: Option<&str>, name: &str| adapter.field_value(form, name);
+        let a = Annotation {
+            lib: &adapter.library().inner,
+            field: &field,
+            errors: form_errors,
+            streaming: adapter.phase() == Phase::Streaming,
+        };
+        bindings::annotate(t, None, &a);
+        dedupe_keys(t, &mut diags);
+    }
+    (tree, diags)
+}
+
+/// Gives every node a unique key. Statement and positional keys can only collide through map
+/// keys written by the model (`{"0.1": X, "0": {"1": Y}}` gives two `.0.1` paths); the later
+/// node gets `~n` appended and a `renderer-key-collision` warning names it.
+pub(crate) fn dedupe_keys(root: &mut RenderNode, diags: &mut Vec<Diagnostic>) {
+    fn walk(node: &mut RenderNode, seen: &mut HashSet<WidgetKey>, diags: &mut Vec<Diagnostic>) {
+        if !seen.insert(node.key.clone()) {
+            let mut n = 1;
+            let fresh = loop {
+                let k = WidgetKey::new(format!("{}~{n}", node.key.as_str()));
+                if !seen.contains(&k) {
+                    break k;
+                }
+                n += 1;
+            };
+            let mut d = Diagnostic::renderer(
+                "renderer-key-collision",
+                format!("Two nodes had the key `{}`; the later one is keyed `{}`.", node.key, fresh),
+            );
+            d.severity = Severity::Warning;
+            d.component = Some(node.component.clone());
+            d.statement = node.statement.clone();
+            d.key = Some(fresh.clone());
+            diags.push(d);
+            node.key = fresh.clone();
+            seen.insert(fresh);
+        }
+        fn children(v: &mut PropValue, seen: &mut HashSet<WidgetKey>, diags: &mut Vec<Diagnostic>) {
+            match v {
+                PropValue::Node(n) => walk(n, seen, diags),
+                PropValue::List(items) => items.iter_mut().for_each(|i| children(i, seen, diags)),
+                PropValue::Map(m) => m.values_mut().for_each(|i| children(i, seen, diags)),
+                _ => {}
+            }
+        }
+        for v in node.props.values_mut() {
+            children(v, seen, diags);
+        }
+    }
+    let mut seen = HashSet::new();
+    walk(root, &mut seen, diags);
 }
 
 fn host_event(ev: RuntimeEvent) -> HostEvent {

@@ -42,17 +42,40 @@ pub(crate) enum Phase {
 }
 
 /// One view's language state.
+///
+/// Streamed text is parsed lazily: [`Adapter::push`] only appends, and [`Adapter::sync`]
+/// hands everything received since the last sync to the vendored `Stream` in one call. The
+/// session syncs once per scheduled frame (and before anything reads the program), so a
+/// burst of chunks costs one parse instead of one per chunk. Measured in M4: the vendored
+/// `Stream::push` re-builds the whole program per call (`docs/BENCH.md`, D-012).
 pub(crate) struct Adapter {
     lib: Library,
     stream: Stream,
     runtime: Runtime,
     phase: Phase,
+    /// All program text received (parsed or not).
+    text: String,
+    /// How much of `text` the stream has seen.
+    parsed_len: usize,
+    /// Chunks received so far in this stream (the stream sequence number).
+    chunks: u64,
+    /// The sequence number the runtime's program reflects.
+    parsed_seq: u64,
 }
 
 impl Adapter {
     pub(crate) fn new(lib: Library) -> Self {
         let runtime = Self::new_runtime(&lib);
-        Self { lib, stream: Stream::new(), runtime, phase: Phase::Empty }
+        Self {
+            lib,
+            stream: Stream::new(),
+            runtime,
+            phase: Phase::Empty,
+            text: String::new(),
+            parsed_len: 0,
+            chunks: 0,
+            parsed_seq: 0,
+        }
     }
 
     fn new_runtime(lib: &Library) -> Runtime {
@@ -69,20 +92,51 @@ impl Adapter {
         self.phase
     }
 
+    /// All program text received so far (including text not parsed yet).
     pub(crate) fn source(&self) -> &str {
-        self.stream.text()
+        &self.text
     }
 
-    /// Appends a chunk of a streaming reply.
-    pub(crate) fn push(&mut self, chunk: &str) -> Vec<Effect> {
+    /// Bytes received and not parsed yet.
+    pub(crate) fn unparsed_bytes(&self) -> usize {
+        self.text.len() - self.parsed_len
+    }
+
+    /// Chunks received in this stream (monotonic until `reset`/`set_program`).
+    pub(crate) fn sequence(&self) -> u64 {
+        self.chunks
+    }
+
+    /// The stream sequence number the parsed program reflects.
+    pub(crate) fn parsed_sequence(&self) -> u64 {
+        self.parsed_seq
+    }
+
+    /// Appends a chunk of a streaming reply. Nothing is parsed until [`Adapter::sync`].
+    pub(crate) fn push(&mut self, chunk: &str) {
         self.phase = Phase::Streaming;
-        let parsed = self.stream.push(chunk, false, &self.lib.inner);
+        self.text.push_str(chunk);
+        self.chunks += 1;
+    }
+
+    /// Parses the text received since the last sync (one `Stream::push` for all of it) and
+    /// updates the runtime. Returns no effects when there was nothing new.
+    pub(crate) fn sync(&mut self) -> Vec<Effect> {
+        if self.parsed_len == self.text.len() {
+            self.parsed_seq = self.chunks;
+            return Vec::new();
+        }
+        let parsed = self.stream.push(&self.text[self.parsed_len..], false, &self.lib.inner);
+        self.parsed_len = self.text.len();
+        self.parsed_seq = self.chunks;
         self.runtime.set_program(parsed, true)
     }
 
     /// Ends the stream: the final parse, then queries may run.
     pub(crate) fn finish(&mut self) -> Vec<Effect> {
-        let parsed = self.stream.push("", true, &self.lib.inner);
+        let parsed = self.stream.push(&self.text[self.parsed_len..], true, &self.lib.inner);
+        self.parsed_len = self.text.len();
+        self.parsed_seq = self.chunks;
         self.phase = Phase::Complete;
         let mut fx = self.runtime.set_program(parsed, true);
         fx.extend(self.runtime.stream_ended());
@@ -93,13 +147,17 @@ impl Adapter {
     pub(crate) fn set_program(&mut self, text: &str) -> Vec<Effect> {
         self.stream = Stream::new();
         let parsed = self.stream.push(text, true, &self.lib.inner);
+        self.text = text.to_string();
+        self.parsed_len = text.len();
+        self.chunks = 0;
+        self.parsed_seq = 0;
         self.phase = Phase::Complete;
         self.runtime.set_program(parsed, false)
     }
 
     /// Merges an edit (changed statements only, spec section 7) into the current program.
     pub(crate) fn apply_patch(&mut self, patch: &str) -> Vec<Effect> {
-        let merged = openui_lang::merge::merge(self.stream.text(), patch);
+        let merged = openui_lang::merge::merge(&self.text, patch);
         self.set_program(&merged)
     }
 
@@ -108,6 +166,10 @@ impl Adapter {
         self.stream = Stream::new();
         self.runtime = Self::new_runtime(&self.lib);
         self.phase = Phase::Empty;
+        self.text.clear();
+        self.parsed_len = 0;
+        self.chunks = 0;
+        self.parsed_seq = 0;
     }
 
     pub(crate) fn write(&mut self, target: &str, value: serde_json::Value) -> Vec<Effect> {
@@ -342,6 +404,7 @@ mod tests {
     fn streaming_marks_incomplete_nodes_partial() {
         let mut a = Adapter::new(lib());
         a.push("root = Card([Text(\"Hel");
+        a.sync();
         let tree = a.tree().0.expect("a tree while streaming");
         assert!(tree.children()[0].node.partial, "auto-closed text is partial");
         assert_eq!(tree.children()[0].node.str_prop("text"), Some("Hel"));
