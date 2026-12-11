@@ -61,6 +61,10 @@ impl Adapter {
         runtime
     }
 
+    pub(crate) fn library(&self) -> &Library {
+        &self.lib
+    }
+
     pub(crate) fn phase(&self) -> Phase {
         self.phase
     }
@@ -141,6 +145,37 @@ impl Adapter {
     /// Time passed: due query refreshes fetch again.
     pub(crate) fn tick(&mut self, now_ms: u64) -> Vec<Effect> {
         self.runtime.tick(now_ms)
+    }
+
+    /// Fetches every query again (a host refresh); failed ones retry.
+    pub(crate) fn refresh(&mut self) -> Vec<Effect> {
+        if self.phase == Phase::Streaming {
+            return Vec::new();
+        }
+        self.runtime.refresh()
+    }
+
+    /// A form field's stored value (`{value, componentType}` unwrapped); null when unset.
+    pub(crate) fn field_value(&self, form: Option<&str>, name: &str) -> serde_json::Value {
+        self.runtime.field(form, name).to_json()
+    }
+
+    /// A query's fetch state: (fetching, error message, has a live or saved result).
+    pub(crate) fn query_status(&self, statement: &str) -> Option<(bool, Option<String>, bool)> {
+        if !self.runtime.parsed().queries.iter().any(|q| q.id == statement) {
+            return None;
+        }
+        let (loading, failed) = self.runtime.query_status(statement);
+        let error = failed
+            .then(|| {
+                self.runtime
+                    .problems()
+                    .into_iter()
+                    .find(|p| p.statement_id.as_deref() == Some(statement) && p.code.starts_with("tool-"))
+                    .map(|p| p.message)
+            })
+            .flatten();
+        Some((loading, error, self.runtime.read_at(statement).is_some()))
     }
 
     pub(crate) fn state_snapshot(&self) -> serde_json::Map<String, serde_json::Value> {
