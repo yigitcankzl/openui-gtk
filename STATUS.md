@@ -3,8 +3,10 @@
 - **Phase:** M0 complete (runtime spike, pinned spec, workspace, native input/state/tool
   roundtrip). GO gate passed. Next: M1 (layout, registry examples, text, theme, gallery).
 - **Date:** 2026-12-11
-- **Branch:** `main` (local only, no remote). Commits: see `git log`; the M0 work is the commits
-  after `a08de04`.
+- **Branch:** `main` (local only, no remote). M0 commits: `64d44a1` (upstream pin),
+  `c8b2874` (vendored runtime), `0814899` (workspace, SDK, runners, GO gate), `2d3e45f`
+  (decisions, evidence, ledger), plus this status update. Tests above were run on the tree of
+  `2d3e45f`.
 - **Machine:** Ubuntu 24.04.4, 16 CPUs, 14.8 GiB RAM, rustc 1.100.1, GTK 4.14.5,
   libadwaita 1.5.0 (user-level -dev extraction in `~/.local/gtkdev`), Xvfb, xdotool, ffmpeg
   (`artifacts/environment.json`).
