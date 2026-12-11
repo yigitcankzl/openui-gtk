@@ -1,0 +1,10 @@
+root = Col([header, filters, Row([tableCard, chartCard], 4, "start")], 4)
+header = Row([Title("Stock dashboard", "xl"), Spacer(), Badge(summary.totals.units + " units · " + summary.totals.value_label, "info", "warehouse")], 3, "center")
+$category = "all"
+filters = SegmentedControl($category, [{value: "all", label: "All"}, "Fasteners", "Electrical", "Plumbing", "Safety", "Tools"])
+items = Query("list_items", {category: $category, limit: 15}, {rows: []})
+summary = Query("stock_summary", {}, {categories: [], totals: {units: 0, value_label: ""}})
+tableCard = Box([Card([Title("Lowest stock first", "md"), table], "outline", 2, 4)], "col", 0, null, null, null, false, null, null, 3)
+table = Table(["SKU", "Item", "Bin", "On hand", "Reorder at", "Status"], @Each(items.rows, "r", [r.sku, r.name, r.location, r.on_hand, r.reorder_level, Badge(r.status_label, r.status_tone)]))
+chartCard = Box([Card([Title("Units per category", "md"), chart, Caption(summary.totals.low + " items at or below their reorder level")], "outline", 2, 4)], "col", 0, null, null, null, false, null, null, 2)
+chart = Chart("bar", summary.categories, "category", ["units"], "number", false, 220)

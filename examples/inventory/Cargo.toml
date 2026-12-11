@@ -1,0 +1,18 @@
+[package]
+name = "inventory"
+description = "Warehouse inventory host for openui-gtk: a seeded SQLite demo database with real read/write tools."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openui-gtk = { path = "../../crates/openui-gtk" }
+gtk.workspace = true
+serde_json.workspace = true
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+
+[[test]]
+name = "inventory_gtk"
+harness = false

@@ -1,0 +1,22 @@
+root = Col([header, filters, body], 4)
+header = Row([Col([Title("Warehouse stock", "xl"), Caption("Live from the local SQLite demo database")], 1), Spacer(), Badge(items.count + " items · " + items.low_count + " need restock", items.low_count > 0 ? "warning" : "success", "package")], 3, "center")
+$search = ""
+$category = "all"
+$status = "all"
+filters = Card([Row([searchBox, categoryBox, statusBox], 3, "end", "start", true)], "soft", 3, 4)
+searchBox = Box([Input($search, "Search", "text", "Name or SKU")], "col", 0, null, null, null, false, null, null, 2)
+categoryBox = Box([Select($category, [{value: "all", label: "All categories"}, "Fasteners", "Electrical", "Plumbing", "Safety", "Tools"], "Category")], "col", 0, null, null, null, false, null, null, 1)
+statusBox = SegmentedControl($status, [{value: "all", label: "All"}, {value: "low", label: "Low"}, {value: "ok", label: "In stock"}])
+items = Query("list_items", {search: $search, category: $category, status: $status, limit: 12}, {rows: [], count: 0, low_count: 0, total_units: 0})
+body = Row([stock, side], 4, "start")
+stock = Box([Card([Row([Title("Stock", "md"), Spacer(), Caption(items.total_units + " units shown")], 2, "center"), Divider(), Col(rows, 2)], "outline", 2, 4)], "col", 0, null, null, null, false, null, null, 3)
+rows = @Each(items.rows, "r", Row([Box([Text(r.name, "md", null, "medium"), Caption(r.sku + " · " + r.category + " · bin " + r.location)], "col", 0, null, null, null, false, null, null, 1), Box([Text(r.stock_label, "sm", null, null, false, false, true)], "col", 0, null, null, null, false, 70), Box([Badge(r.status_label, r.status_tone)], "col", 0, null, null, null, false, 110), Button("Restock", @Set($sku, r.sku), "ghost", null, "sm", "plus")], 2, "center"))
+side = Box([restockCard, summaryCard], "col", 4, null, null, null, false, null, null, 2)
+$sku = ""
+$qty = 25
+$note = ""
+restockCard = Card([Title("Restock an item", "md"), Form([Select($sku, @Each(items.rows, "r", {value: r.sku, label: r.name + " (" + r.sku + ")"}), "Item", "Choose an item", {required: true}), Slider($qty, 5, 200, 5, "Quantity", " units"), TextArea($note, "Note", "Supplier or PO number", 2, {maxLength: 200}), Row([Button("Restock", Action([@Run(restock), @Run(items), @Run(summary)]), "solid", "primary", "md", "package-plus"), Button("Clear", @Reset($sku, $qty, $note), "ghost")], 2)]), result], "outline", 3, 4)
+restock = Mutation("restock_item", {sku: $sku, quantity: $qty, note: $note})
+result = restock.status == "success" ? Text("Restocked " + restock.data.name + ": " + restock.data.before + " → " + restock.data.after + " units", "sm", "success") : restock.status == "error" ? Text(restock.error, "sm", "danger") : Caption("Each restock is one database transaction.")
+summary = Query("stock_summary", {}, {categories: [], totals: {units: 0, value_label: ""}})
+summaryCard = Card([Row([Title("By category", "md"), Spacer(), Caption(summary.totals.value_label)], 2, "center"), Col(@Each(summary.categories, "c", Row([Text(c.category, "sm"), Spacer(), Text(c.units + " units", "sm", "muted", null, false, false, true), Badge(c.low + " low", c.low > 0 ? "warning" : "neutral")], 2, "center")), 2)], "outline", 3, 4)

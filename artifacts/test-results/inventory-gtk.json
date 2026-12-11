@@ -1,0 +1,69 @@
+{
+  "suite": "inventory-gtk",
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "gsk_renderer": "cairo",
+  "checks": [
+    {
+      "check": "restock: queries render real DB rows",
+      "status": "PASS",
+      "detail": "first row \"Hard hat yellow\""
+    },
+    {
+      "check": "restock: no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "restock: form controls found",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "restock: the click wrote the DB (before/after)",
+      "status": "PASS",
+      "detail": "SAF-102: 0 -> 25"
+    },
+    {
+      "check": "restock: refreshed query shows the new stock",
+      "status": "PASS",
+      "detail": "result '0 → 25', row label None; ui: Warehouse stock | Live from the local SQLite demo database | 12 items · 12 need restock | Search | * | Name or SKU |  | Category | * | (None) | All categories | Search… | All categories | Fasteners | Electrical | Plumbing | Safety | Tools | Choose… |  | All | Low | In stock | Stock | 93 units shown | Utility knife | TOO-101 · Tools · bin A5-15 | 0 / 45 | Out of stock | Restock | Elbow joint 90° | PLU-103 · Plumbing · bin A3-17 | 1 / 45 | Low | Restock | Threaded rod M10 | FAS-107 · Fasteners · bin A1-17 | 2 / 30 | Low | Restock | Wall anchor 8 mm | FAS-104 · Fasteners · bin B1-13 | 6 / 25 | Lo"
+    },
+    {
+      "check": "policy: Mutation through a read-only tool is refused",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "policy: schema refuses quantity 9999",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "editor: renders the item from the DB",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "editor: no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "confirm: denial fails the mutation, DB unchanged",
+      "status": "PASS",
+      "detail": "asked [\"TOO-105\"]"
+    },
+    {
+      "check": "confirm: approval discontinues, the UI shows the outcome",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "dashboard: renders; only Table/Chart may be missing natively",
+      "status": "PASS",
+      "detail": "missing natively: [\"Table\", \"Chart\"]"
+    }
+  ]
+}
