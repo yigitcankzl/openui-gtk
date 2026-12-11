@@ -1,5 +1,6 @@
-//! The runner window's content: an `OpenUiView` showing the program, with every tool the
-//! program calls answered by a clear "not provided by this host" error, and a banner naming them.
+//! The runner window's content: an `OpenUiView` showing the program. Tools a provider (such as
+//! the MCP bridge, [`crate::mcp_bridge`]) registers are served; every other tool the program
+//! calls is answered by a clear "not provided by this host" error, and a banner names them.
 //! Built on the public openui-gtk API only.
 
 use std::cell::RefCell;
@@ -18,8 +19,9 @@ pub const NOT_PROVIDED: &str = "tool-not-provided";
 /// the view's diagnostics).
 pub fn not_provided_message(tool: &str) -> String {
     format!(
-        "Tool \"{tool}\" is not provided by this host. openui-gtk-run shows the screen only; \
-         export it as a Rust app (openui-gtk-run --export-app DIR FILE.oui) to connect data."
+        "Tool \"{tool}\" is not provided by this host. Connect an MCP server that offers it \
+         (openui-gtk-run --mcp \"COMMAND\" FILE.oui) or export the screen as a Rust app \
+         (openui-gtk-run --export-app DIR FILE.oui) to connect data."
     )
 }
 
@@ -31,7 +33,10 @@ pub struct Runner {
     /// The banner's label (hidden until a missing tool is called).
     pub banner: gtk::Label,
     banner_box: gtk::Box,
+    /// A one-line note above the screen (hidden until [`Runner::set_info`]).
+    pub info: gtk::Label,
     missing: Rc<RefCell<Vec<String>>>,
+    provided: Vec<String>,
 }
 
 impl Runner {
@@ -44,10 +49,22 @@ impl Runner {
     pub fn banner_visible(&self) -> bool {
         self.banner_box.is_visible()
     }
+
+    /// Tools the provider registered (served for real), in program order.
+    pub fn provided_tools(&self) -> Vec<String> {
+        self.provided.clone()
+    }
+
+    /// Shows `text` in the info line above the screen (empty hides it).
+    pub fn set_info(&self, text: &str) {
+        self.info.set_text(text);
+        self.info.set_visible(!text.is_empty());
+    }
 }
 
 const CSS: &str = ".oui-runner-banner { background-color: #fbefc6; color: #4d3a00; padding: 8px 12px; }\n\
-                   .oui-runner-banner label { color: #4d3a00; }";
+                   .oui-runner-banner label { color: #4d3a00; }\n\
+                   .oui-runner-info { padding: 6px 20px 0 20px; font-size: 0.9em; opacity: 0.75; }";
 
 fn install_css() {
     thread_local!(static DONE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
@@ -65,9 +82,16 @@ fn install_css() {
 /// with handlers that fail with [`NOT_PROVIDED`]; tools with computed names, which cannot be
 /// listed in advance, are refused by the SDK (`tool-not-registered`) and named in the banner too.
 pub fn build(program: &str) -> Runner {
+    build_with(program, |_| Vec::new())
+}
+
+/// [`build`], but `provide` first registers the tools it serves on the new view (before the
+/// program is set) and returns their names; the rest get the [`NOT_PROVIDED`] handler.
+pub fn build_with(program: &str, provide: impl FnOnce(&OpenUiView) -> Vec<String>) -> Runner {
     install_css();
     let view = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default());
-    let mut registered: Vec<String> = Vec::new();
+    let provided = provide(&view);
+    let mut registered: Vec<String> = provided.clone();
     for tool in program_tools(program) {
         if registered.contains(&tool.name) {
             continue;
@@ -109,7 +133,8 @@ pub fn build(program: &str) -> Runner {
         list.push(tool.clone());
         label.set_text(&format!(
             "Not provided by this host: {}. The screen shows the program's declared defaults; actions \
-             that call these tools report an error. Export as a Rust app to connect data.",
+             that call these tools report an error. Connect an MCP server (--mcp) or export as a Rust \
+             app to connect data.",
             list.join(", ")
         ));
         bx.set_visible(true);
@@ -123,14 +148,20 @@ pub fn build(program: &str) -> Runner {
     page.append(&view.widget());
     let scroller =
         gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&page).build();
+    let info = gtk::Label::new(None);
+    info.add_css_class("oui-runner-info");
+    info.set_xalign(0.0);
+    info.set_wrap(true);
+    info.set_visible(false);
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
     root.append(&banner_box);
+    root.append(&info);
     root.append(&scroller);
     if let Err(e) = view.set_program(program) {
         banner.set_text(&format!("The program was refused: {e}"));
         banner_box.set_visible(true);
     }
-    Runner { view, root: root.upcast(), banner, banner_box, missing }
+    Runner { view, root: root.upcast(), banner, banner_box, info, missing, provided }
 }
 
 /// Runs the main loop until the view rendered and no tool call or render is pending (or the

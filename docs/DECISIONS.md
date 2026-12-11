@@ -374,3 +374,49 @@ rendering. A `rebuild_all` option exists only as the benchmark baseline.
 - The Workbench registers the triage tools next to the inventory and system tools; the triage
   tracker lives next to the inventory database (`workbench::triage_path`) and "Reset demo
   database" restores both.
+
+## D-024 MCP tool bridge for the runner: a hand-written stdio client
+
+- `openui-gtk-run --mcp "COMMAND ARGS"` serves a `.oui` screen's tools from Model Context
+  Protocol servers, so an exported screen gets real data with no code. The client lives in the
+  runner crate (`mcp.rs`, no GTK; `mcp_bridge.rs`, the GTK side), not in the SDK: the SDK stays
+  transport-free and any host can do the same with `register_tool_with`.
+- **Hand-written, not `rmcp`.** The official Rust SDK (`rmcp` 3.13.0, checked with `cargo info`
+  on 2026-12-12) needs a tokio runtime for its child-process client (`transport-child-process` =
+  `client` + `tokio/process` + `tokio-util` codecs) and pulls in, depending on features,
+  `futures`, `process-wrap`, `thiserror`, `tracing`, `schemars`, `chrono`, `uuid` and more. The
+  runner is a GTK main-loop program with no async runtime; the subset it needs (stdio framing,
+  `initialize`, `notifications/initialized`, paginated `tools/list`, `tools/call`, `ping`,
+  `notifications/cancelled`) is about 600 lines over `serde_json` and std threads, with the one
+  new direct dependency `futures-channel` (already in the tree through glib) for one-shot
+  answers into `glib::MainContext::spawn_local`. Smaller and easier to audit; the cost is that
+  newer protocol features (resources, prompts, sampling, elicitation, Streamable HTTP, OAuth) are
+  not available, and server-to-client requests other than `ping` get "method not found".
+- **Protocol version** `2025-06-18` is requested (structured tool output, tool annotations);
+  `2025-11-25`, `2025-03-26` and `2024-11-05` answers are accepted, anything else is an error.
+- **Threads.** One writer thread owns stdin and drains a bounded queue (64; a full queue fails
+  the call with `mcp-busy` rather than blocking the main loop), one reader thread parses
+  newline-delimited messages with an 8 MiB limit (a longer message is discarded; its `id`,
+  read from the first bytes, fails that call with `mcp-payload-too-large`), one stderr thread
+  keeps redacted lines. EOF fails every pending call (`mcp-server-exited`).
+- **Mapping.** Only tools the program references are registered (`program_tools`), narrowed by
+  `--mcp-allow`; `inputSchema` becomes `with_input_schema` (the SDK checks its subset and
+  ignores other keywords); the call sites decide `queries_only` / `mutations_only` (both when
+  both are used); results prefer `structuredContent`, else a single JSON text content, else
+  the text; `isError` becomes `ToolError` `mcp-tool-error`. Calls the view abandons
+  (`ToolResponder::is_cancelled`, polled every 50 ms while a call is in flight) are cancelled on
+  the server.
+- **Destructive.** `destructiveHint: true`, or the exporter's destructive-name heuristic, on a
+  tool not marked `readOnlyHint: true`. The MCP default for an unannotated tool would be
+  "destructive" (`destructiveHint` defaults to true when `readOnlyHint` is false); following
+  that would put a dialog in front of every unannotated mutation such as `restock_item`, so the
+  runner uses the explicit hint plus the name list instead. This is a judgment call documented
+  in SECURITY.md.
+- **Collisions** between servers on a referenced tool are an error at start (exit 1), never a
+  silent pick; overlaps on tools the program does not use are ignored.
+- **Connecting before GTK starts.** Servers are started and listed before the window opens
+  (blocking, 10 s handshake timeout each), so a broken server is a clear command-line error
+  rather than an empty window.
+- **Generated Rust apps** only get a README paragraph pointing at `openui-gtk-run --mcp`: an
+  MCP client inside every exported project would add a dependency on the unpublished runner
+  crate.

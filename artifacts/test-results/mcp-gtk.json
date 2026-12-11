@@ -1,0 +1,105 @@
+{
+  "suite": "mcp-gtk",
+  "passed": 18,
+  "failed": 0,
+  "skipped": 0,
+  "gsk_renderer": "cairo",
+  "screenshots": [
+    "01-restock-light.png",
+    "02-restock-dark.png",
+    "03-confirm-dialog.png",
+    "04-editor-after-confirm-light.png"
+  ],
+  "checks": [
+    {
+      "check": "the inventory-mcp server binary is built next to the runner",
+      "status": "PASS",
+      "detail": "./target/debug/inventory-mcp (cargo build -p inventory --bin inventory-mcp)"
+    },
+    {
+      "check": "the inventory-restock recording is exported to .oui (header lists its tools) and reads back unchanged",
+      "status": "PASS",
+      "detail": "Some([\"list_items (query)\", \"restock_item (mutation)\", \"stock_summary (query)\"])"
+    },
+    {
+      "check": "the screen fills with real database rows from the MCP server (all 12 rows of list_items)",
+      "status": "PASS",
+      "detail": "first rows [\"Hard hat yellow\", \"Utility knife\", \"Elbow joint 90°\"]"
+    },
+    {
+      "check": "stock_summary from the server drives the header badge",
+      "status": "PASS",
+      "detail": "15 of 36 items need restock"
+    },
+    {
+      "check": "served tools: list_items, restock_item, stock_summary; no diagnostics; the info line names the server",
+      "status": "PASS",
+      "detail": "[\"list_items\", \"restock_item\", \"stock_summary\"] []"
+    },
+    {
+      "check": "a restock driven through the native Select and Restock button changes the database (+25, one movement)",
+      "status": "PASS",
+      "detail": "SAF-102: 0 -> 25, movements 36 -> 37"
+    },
+    {
+      "check": "the screen shows the server's answer and the refreshed stock_summary (category units +25)",
+      "status": "PASS",
+      "detail": "Restocked Hard hat yellow: 0 → 25 units; Safety 489 -> 514 units"
+    },
+    {
+      "check": "screenshots: the runner filled with real data, light and dark",
+      "status": "PASS",
+      "detail": "Ok(()) Ok(())"
+    },
+    {
+      "check": "editor: get_item and recent_movements come from the server; supplier_lookup (offered by no server) keeps the not-provided banner",
+      "status": "PASS",
+      "detail": "Not provided by this host: supplier_lookup. The screen shows the program's declared defaults; actions that call these tools report an error. Connect an MCP server (--mcp) or export as a Rust app to connect data. / [\"supplier_lookup\"]"
+    },
+    {
+      "check": "discontinue_item (destructiveHint) opens a confirmation dialog naming the tool and the server",
+      "status": "PASS",
+      "detail": "Run discontinue_item? | The screen asks the MCP server inventory-mcp to run \"discontinue_item\", a tool marked destructive, with {\"sku\":\"TOO-105\"}. | Cancel | Run"
+    },
+    {
+      "check": "closing the dialog without an answer denies: the server is never called, the database is unchanged",
+      "status": "PASS",
+      "detail": "[\"tool-error: Tool \\\"supplier_lookup\\\" is not provided by this host. Connect an MCP server that offers it (openui-gtk-run --mcp \\\"COMMAND\\\" FILE.oui) or export the screen as a Rust app (openui-gtk-run --export-app DIR FILE.oui) to connect data.\", \"tool-not-provided: `supplier_lookup` failed: Tool \\\"supplier_lookup\\\" is not provided by this host. Connect an MCP server that offers it (openui-gtk-run --mcp \\\"COMMAND\\\" FILE.oui) or export the screen as a Rust app (openui-gtk-run --export-app DIR FILE.oui) to connect data.\", \"tool-confirmation-denied: The user did not confirm `discontinue_item`; it was not run.\"]"
+    },
+    {
+      "check": "after \"Run\" in the dialog the server discontinues the item: the database changed and the screen says so",
+      "status": "PASS",
+      "detail": "on hand Ok(0)"
+    },
+    {
+      "check": "openui-gtk-run --dump-tree --mcp \"inventory-mcp --db FILE\" FILE.oui: real rows, three tools served, no diagnostics",
+      "status": "PASS",
+      "detail": "exit Some(0); (process:2659440): Gtk-CRITICAL **: 01:37:56.656: Unable to connect to the accessibility bus at 'unix:path=/run/user/1000/at-spi/bus_1,guid=7cf86e05d0136bd4b66378766b1978cd': Could not connect: No such file or directory"
+    },
+    {
+      "check": "no inventory-mcp process is left running after the runner exits",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "--mcp-allow list_items: only that tool is served; stock_summary falls back to not provided",
+      "status": "PASS",
+      "detail": "[\"stock_summary\"]"
+    },
+    {
+      "check": "two --mcp servers offering the same tool: exit 1 with a clear message (no window)",
+      "status": "PASS",
+      "detail": "openui-gtk-run: tool \"list_items\" is offered by more than one MCP server (inventory-mcp, inventory-mcp#2); the runner does not pick one. Remove one --mcp, or use --mcp-allow to leave the tool out"
+    },
+    {
+      "check": "start and argument errors: a missing server exits 1 naming it; --mcp-allow without --mcp and bad quoting exit 2",
+      "status": "PASS",
+      "detail": "openui-gtk-run: cannot start MCP server server (/nonexistent/server): No such file or directory (os error 2)"
+    },
+    {
+      "check": "nothing left running at the end",
+      "status": "PASS",
+      "detail": "[]"
+    }
+  ]
+}

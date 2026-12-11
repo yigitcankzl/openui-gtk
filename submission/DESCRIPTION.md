@@ -52,6 +52,12 @@ native window; Export as Rust app writes a Cargo project with the program embedd
 stub per tool to connect to real data. Every recording round-trips with an identical render
 tree, and the generated projects build and run in the test suite.
 
+- **Real data with zero code:** `openui-gtk-run screen.oui --mcp "inventory-mcp --db stock.sqlite"`
+  serves the screen's tools from any stdio MCP server the user picks. Only the tools the
+  program references are exposed, under the same schema, kind, timeout and confirmation policy
+  (destructive tools ask first, deny by default); tested against a real SQLite-backed server
+  through real widgets, with the database checked before and after.
+
 **Honest status.** No live model was called for this entry (no budget for API calls); the
 OpenAI-compatible SSE transport is tested against local mock servers, and every demo is an
 offline replay. The parser/runtime is the MIT `openui-lang` Rust port, vendored with two small

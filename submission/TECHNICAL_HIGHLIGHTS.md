@@ -61,6 +61,11 @@ parsed numbers only; markup is escaped; secrets are redacted from diagnostics.
   checked by compiling a `rustc` probe), one typed stub per tool, destructive mutations behind
   a confirmation. Tested: 9/9 recordings round-trip with equal render trees; generated projects
   build offline and open a window.
+- **MCP tool bridge.** `openui-gtk-run screen.oui --mcp "COMMAND"` connects the exported screen
+  to any stdio MCP server: a hand-written JSON-RPC client (no async runtime; bounded queues,
+  8 MiB message cap, cancellation, crash and timeout handling) maps MCP `inputSchema`,
+  annotations and `structuredContent` onto the SDK tool policy. The server is chosen by the
+  person running the command, never by the model; only referenced tools are reachable.
 
 ## 6. Tooling a judge can run
 

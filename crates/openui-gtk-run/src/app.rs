@@ -772,6 +772,11 @@ call and return JSON in the shape the program reads.
 Only registered tools ever run. Mutations whose names look destructive are registered with
 `ToolOptions::destructive()` and ask the user first (`set_confirm_dialog` in `src/tools.rs`).
 
+No code at all: if an MCP server already offers these tools, the runner can serve them
+without this project. Save the program as a `.oui` file and run
+`openui-gtk-run screen.oui --mcp "your-mcp-server --its-args"` (stdio; only the tools the
+screen calls are exposed; destructive ones ask first).
+
 ## Change the screen
 
 The program is the `PROGRAM` string in `src/main.rs` (OpenUI Lang, not Rust: it is parsed and

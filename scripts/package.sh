@@ -6,9 +6,10 @@
 #
 # Output (dist/ is not committed):
 #   openui-gtk-<v>-src.tar.gz             git archive of HEAD (the exact committed sources)
-#   openui-gtk-<v>-linux-x86_64.tar.gz    release binaries: Workbench, the openui-gtk-run runner and
-#                                          the five example hosts, the authored recordings, a sample
-#                                          .oui program, launchers, licenses, INSTALL.md
+#   openui-gtk-<v>-linux-x86_64.tar.gz    release binaries: Workbench, the openui-gtk-run runner,
+#                                          the five example hosts and the inventory-mcp demo MCP
+#                                          server, the authored recordings, sample .oui programs,
+#                                          launchers, licenses, INSTALL.md
 #   openui-gtk-<v>-linux-x86_64/          the same tree, unpacked
 #   INSTALL.md, SHA256SUMS, BUILD-INFO.json
 #
@@ -47,9 +48,9 @@ built_from=""
 if [ -f "$dist/BUILD-INFO.json" ]; then
   built_from="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$dist/BUILD-INFO.json")"
 fi
-bins=(openui-gtk-demo openui-gtk-run hello inventory system custom-component triage)
+bins=(openui-gtk-demo openui-gtk-run hello inventory inventory-mcp system custom-component triage)
 reuse=""
-if [ -z "${FORCE_BUILD:-}" ] && [ -n "$built_from" ] && [ -x "$pkg/bin/openui-gtk-demo" ] \
+if [ -z "${FORCE_BUILD:-}" ] && [ -n "$built_from" ] && [ -x "$pkg/bin/openui-gtk-demo" ] && [ -x "$pkg/bin/inventory-mcp" ] \
   && git cat-file -e "$built_from^{commit}" 2>/dev/null \
   && git diff --quiet "$built_from" HEAD -- "${code_paths[@]}"; then
   reuse=1
@@ -80,7 +81,7 @@ json.dump({
     "rustc": rustc,
     "built_against": {"gtk4": gtk, "libadwaita-1": adw},
     "build_seconds": int(secs),
-    "binaries": ["openui-gtk-demo", "openui-gtk-run", "hello", "inventory", "system", "custom-component", "triage"],
+    "binaries": ["openui-gtk-demo", "openui-gtk-run", "hello", "inventory", "inventory-mcp", "system", "custom-component", "triage"],
     "dynamic_libraries_needed": needed.split(),
 }, open(out, "w"), indent=2)
 open(out, "a").write("\n")
@@ -93,10 +94,12 @@ fi
 rm -rf "$pkg/share/openui-gtk/recordings"
 mkdir -p "$pkg/share/openui-gtk"
 cp -r recordings "$pkg/share/openui-gtk/recordings"
-# A sample program file for the runner: the restock board's final program, plain OpenUI Lang.
+# Sample program files for the runner: the restock board's and the item editor's final programs,
+# plain OpenUI Lang (try them with --mcp and bin/inventory-mcp, see INSTALL.md).
 rm -rf "$pkg/share/openui-gtk/examples"
 mkdir -p "$pkg/share/openui-gtk/examples"
-python3 -I - recordings/inventory-restock.json "$pkg/share/openui-gtk/examples/inventory-restock.oui" <<'PY'
+for id in inventory-restock inventory-editor; do
+  python3 -I - "recordings/$id.json" "$pkg/share/openui-gtk/examples/$id.oui" <<'PY'
 import json, sys
 rec = json.load(open(sys.argv[1], encoding="utf-8"))
 body = "".join(c["text"] for c in rec["chunks"])
@@ -104,6 +107,7 @@ head = ["# openui-gtk program v1", "# title: " + rec["title"], "# generated-by: 
         "# source: recording %s (authored fixture, not model output)" % rec["id"]]
 open(sys.argv[2], "w", encoding="utf-8").write("\n".join(head) + "\n\n" + body)
 PY
+done
 cp LICENSE THIRD_PARTY_NOTICES "$pkg/"
 cat >"$pkg/openui-gtk-workbench" <<'EOF'
 #!/bin/sh

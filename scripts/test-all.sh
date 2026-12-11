@@ -46,6 +46,10 @@ run triage-db cargo test -p triage --test triage_db --locked
 run system-unit cargo test -p system --lib --locked
 # Export and use without GTK: .oui round trips, tool discovery on every recording, escaping.
 run export-unit cargo test -p openui-gtk-run --lib --test export_unit --locked
+# The MCP client (stdio JSON-RPC) against a scripted fake server: handshake, errors, malformed
+# lines, crash mid-call, timeout and cancellation, size limit, environment allowlist, the
+# --mcp bridge plan.
+run mcp-protocol cargo test -p openui-gtk-run --test mcp_protocol --locked
 run stream-fixtures cargo test -p openui-gtk --lib --locked stream_fuzz::stream_fixture_expectations
 run conformance cargo test -p openui-gtk-tests --test conformance --locked
 run differential cargo test -p openui-gtk-tests --test differential --locked
@@ -71,9 +75,10 @@ if command -v xvfb-run >/dev/null; then
   # Example hosts and the Workbench (replay, inspector, live stream from a mock server), the
   # runner (missing-tool diagnostics, --desktop into a temp XDG dir) and Export and use (every
   # recording exported and reopened by openui-gtk-run with equal render trees; generated Cargo
-  # projects built with --offline into this target dir and run; needs build-workspace above).
+  # projects built with --offline into this target dir and run; needs build-workspace above),
+  # and --mcp against the real inventory-mcp server (needs its binary from build-workspace).
   for pt in inventory:inventory_gtk system:system_gtk custom-component:custom_gtk openui-gtk-demo:workbench_gtk \
-    openui-gtk-run:runner_gtk openui-gtk-demo:export_gtk; do
+    openui-gtk-run:runner_gtk openui-gtk-demo:export_gtk openui-gtk-run:mcp_gtk; do
     run "${pt#*:}" "${session[@]}" xvfb-run -a -s "-screen 0 1600x1000x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
   done
   # The third host (issue triage); a taller screen so the full-page screenshots fit.

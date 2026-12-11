@@ -39,7 +39,7 @@ identity while the program streams in, so what the user is doing is never torn d
 | Differential vs upstream lang-core 1.3.0 | 7,474 states, **0 new mismatches** | [`differential-upstream.json`](artifacts/test-results/differential-upstream.json) |
 | Streaming fuzz | **10,153** seeded chunkings, **0 failures**, 93,212 intermediate renders checked | [`stream-fuzz.json`](artifacts/test-results/stream-fuzz.json) |
 | Keyed vs rebuild-all, 200 statements | p95 apply **1.47 ms vs 8.21 ms**; at 60 tokens/s **0 vs 1,207** missed frames | [BENCH](docs/BENCH.md) |
-| GTK suites under Xvfb | **17 suites, 466 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
+| GTK suites under Xvfb | **18 suites, 484 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
 
 ## Quickstart (offline, three commands)
 
@@ -74,6 +74,20 @@ openui-gtk-run screen.oui                   # its own native window; missing too
 openui-gtk-run --export-app my-app screen.oui && cd my-app && cargo run
 openui-gtk-demo --replay inventory-restock --export-oui s.oui --export-app app   # headless (Xvfb)
 ```
+
+**Real data, zero code.** Point the runner at any stdio MCP server that offers the screen's
+tools; the inventory demo database ships as one (`inventory-mcp`):
+
+```bash
+openui-gtk-run inventory-restock.oui --mcp "inventory-mcp --db stock.sqlite"
+```
+
+The table fills with SQLite rows and **Restock** writes through the server. Only tools the
+program references are exposed (`--mcp-allow` narrows), the server's `inputSchema` becomes the
+argument schema, and destructive tools ask through a dialog first (deny by default). The
+server is chosen by whoever runs the command, never by the model
+([SECURITY](docs/SECURITY.md#mcp-servers-openui-gtk-run---mcp),
+[screenshots](artifacts/screenshots/mcp/), [`mcp-gtk.json`](artifacts/test-results/mcp-gtk.json)).
 
 Tested end to end: all 9 recordings round-trip through `.oui` into the runner with equal render
 trees, and generated projects for an inventory and a triage screen build with `cargo build
@@ -205,7 +219,7 @@ A one-statement edit applies in 0.4-2.4 ms keyed vs 7.5-41 ms rebuilt. Target (<
 
 `./scripts/test-all.sh` (exit 0 on this release): fmt, clippy `-D warnings`, builds, unit and
 doc tests, function and prompt goldens, conformance, differential, fixture hashes, coverage
-ledger check, 17 GTK suites under Xvfb (466 checks: 10 SDK suites, the inventory, system, triage and custom-component hosts, the Workbench, the runner and Export and use with generated projects built and run), a clean-host build of a throwaway host crate, rustdoc,
+ledger check, the MCP client against a scripted fake server, 18 GTK suites under Xvfb (484 checks: 10 SDK suites, the inventory, system, triage and custom-component hosts, the Workbench, the runner, Export and use with generated projects built and run, and `--mcp` against the real inventory-mcp server), a clean-host build of a throwaway host crate, rustdoc,
 secret scan and license audit. `./scripts/fuzz.sh` runs the full stream fuzz. GTK suites run
 real widgets under Xvfb; one suite drives them with real X11 keyboard and mouse events
 (xdotool), another reads the AT-SPI accessibility tree.

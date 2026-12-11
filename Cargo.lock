@@ -960,7 +960,9 @@ dependencies = [
 name = "openui-gtk-run"
 version = "0.1.0"
 dependencies = [
+ "futures-channel",
  "gtk4",
+ "inventory",
  "openui-gtk",
  "serde_json",
 ]

@@ -22,6 +22,20 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
 - SDK (additive): `program_tools(source) -> Vec<ProgramTool>` with `ProgramTool { name, kind,
   statements, args: Vec<ProgramToolArg { key, sample }>, defaults }` lists the host tools a
   program calls without a view.
+- **MCP tool bridge.** `openui-gtk-run screen.oui --mcp "COMMAND ARGS"` serves the tools a
+  screen calls from a Model Context Protocol server (stdio, JSON-RPC 2.0; a hand-written client,
+  D-024): only referenced tools are exposed (`--mcp-allow` narrows), the server's `inputSchema`
+  is the argument schema, call sites decide query/mutation, destructive tools
+  (`destructiveHint` or a destructive-looking name) ask through a dialog (deny by default),
+  `--mcp` repeats (collisions are errors), `--mcp-env KEY` passes variables (values redacted),
+  `--mcp-timeout SECS`. Library: `mcp::{McpClient, ClientOptions, split_command,
+  map_call_result}`, `mcp_bridge::{McpBridge, BridgeOptions, set_confirm_dialog}`,
+  `runner::build_with`. New demo server `inventory-mcp` (the inventory database over MCP;
+  shipped in the binary package with `inventory-editor.oui`), `inventory::call_tool`.
+  Tests: `mcp-protocol` (scripted fake server: errors, malformed lines, crash mid-call,
+  timeout, cancellation, size limit, environment) and `mcp_gtk` (real server, real widgets,
+  before/after database checks, confirmation denied and approved, screenshots in
+  `artifacts/screenshots/mcp/`).
 - Tests: `export-unit` (tool discovery on all recordings, `.oui` round trips, literal escaping
   checked by compiling a probe with `rustc`), `runner_gtk`, `export_gtk` (all 9 recordings
   round-trip into the runner with equal render trees; generated inventory, triage and

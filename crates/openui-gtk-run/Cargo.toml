@@ -20,7 +20,21 @@ path = "src/main.rs"
 openui-gtk = { path = "../openui-gtk" }
 gtk.workspace = true
 serde_json.workspace = true
+# One-shot answers from the MCP client threads to the GTK main loop (already in the tree via glib).
+futures-channel = "0.3"
 
 [[test]]
 name = "runner_gtk"
 harness = false
+
+[[test]]
+name = "mcp_protocol"
+harness = false
+
+[[test]]
+name = "mcp_gtk"
+harness = false
+
+[dev-dependencies]
+# The MCP GTK test checks the demo database before and after (the server is its inventory-mcp bin).
+inventory = { path = "../../examples/inventory" }
