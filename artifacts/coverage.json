@@ -30,9 +30,9 @@
     "builtin_actions": 5,
     "reserved_forms": 3,
     "status_counts": {
-      "full": 124,
+      "full": 125,
       "missing": 2,
-      "partial": 7
+      "partial": 6
     }
   },
   "components": [
@@ -1957,14 +1957,15 @@
       "root": false,
       "signature": "Checkbox(checked: $binding<boolean>, label: string, lineThrough?: boolean, rules?: Rules)",
       "description": "lineThrough strikes the label when checked, for to-do lists. rules takes only required.",
-      "status": "partial",
-      "native_widget": "GtkCheckButton with a Label child",
+      "status": "full",
+      "native_widget": "GtkCheckButton with a Label and a required star",
       "tests": [
-        "crates/openui-gtk-tests/tests/gtk_forms.rs",
+        "crates/openui-gtk-tests/tests/gtk_forms.rs (toggle, lineThrough, required star visible only when required, required error)",
+        "crates/openui-gtk-tests/tests/gtk_a11y.rs (AT-SPI: named check box with the required state)",
         "crates/openui-gtk-tests/tests/gtk_walkthrough.rs",
-        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
+        "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs (screenshots forms/gallery-light, gallery-dark)"
       ],
-      "notes": "A required checkbox has no visible \"*\" (it is exposed as the accessible Required state); validation and the error line work.",
+      "notes": "Inside a Form with rules {required: true} a decorative red \"*\" follows the label (as for the other fields; upstream sets only aria-required) and the check reports the accessible Required state; validation (\"required\" means ticked) and the error line work.",
       "props": [
         {
           "name": "checked",
@@ -2012,7 +2013,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         }
       ]
     },

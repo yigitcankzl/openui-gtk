@@ -3,7 +3,7 @@
   "display": ":99",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
-  "passed": 94,
+  "passed": 95,
   "failed": 0,
   "skipped": 0,
   "extra": {
@@ -257,6 +257,11 @@
     },
     {
       "check": "Form: required fields inside a form show the marker; outside a form they do not",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Form: a required Checkbox shows the star after its label; an optional one does not",
       "status": "PASS",
       "detail": ""
     },

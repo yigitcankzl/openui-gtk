@@ -90,6 +90,38 @@ fn error_text(w: &gtk::Widget) -> Option<String> {
     l.is_visible().then(|| l.text().to_string())
 }
 
+/// A visible `openui-required` star anywhere inside `w` (Checkbox puts it after the check's label).
+fn visible_star(w: &gtk::Widget) -> bool {
+    let shown = |m: &gtk::Widget| {
+        let mut at = Some(m.clone());
+        while let Some(x) = at {
+            if !x.is_visible() {
+                return false;
+            }
+            if &x == w {
+                return true;
+            }
+            at = x.parent();
+        }
+        false
+    };
+    let mut stack = vec![w.clone()];
+    while let Some(x) = stack.pop() {
+        if x.has_css_class("openui-required")
+            && x.downcast_ref::<gtk::Label>().is_some_and(|l| l.text() == "*")
+            && shown(&x)
+        {
+            return true;
+        }
+        let mut c = x.first_child();
+        while let Some(ch) = c {
+            c = ch.next_sibling();
+            stack.push(ch);
+        }
+    }
+    false
+}
+
 fn required_mark(w: &gtk::Widget) -> bool {
     w.first_child()
         .and_then(|h| h.last_child())
@@ -379,7 +411,7 @@ cb = Checkbox($done, "Buy milk", true)
     pump();
     r.check("RadioGroup cards: click writes the value", s.state("$plan") == json!("pro"), "");
     let cb = find::<gtk::CheckButton>(&s.w("cb")).unwrap();
-    let label = cb.child().and_downcast::<gtk::Label>().unwrap();
+    let label = cb.child().and_then(|row| row.first_child()).and_downcast::<gtk::Label>().unwrap();
     cb.set_active(true);
     pump();
     let struck = label.has_css_class("openui-strike");
@@ -597,7 +629,7 @@ fn forms(r: &mut Report, win: &gtk::Window) {
         win,
         r#"$name = ""
 root = Col([f, outside])
-f = Form([name, email, age, bio, code, plan, agree, when, send, plus])
+f = Form([name, email, age, bio, code, plan, agree, news, when, send, plus])
 name = Input($name, "Name", "text", null, {required: true, minLength: 2})
 email = Input("", "Email", "text", "you@example.com", {required: true, email: true})
 age = Input("", "Age", "number", null, {min: 18, max: 120})
@@ -605,6 +637,7 @@ bio = TextArea("", "Bio", null, 3, {maxLength: 10})
 code = Input("", "Code", "text", null, {pattern: "^[A-Z]{3}$"})
 plan = Select("", ["free", "pro"], "Plan", null, {required: true})
 agree = Checkbox(false, "I agree", false, {required: true})
+news = Checkbox(false, "Send me news")
 when = DatePicker("", "When", null, null, {required: true})
 send = Button("Send", @ToAssistant("Submit form"))
 plus = Button("+", @Set($name, $name + "x"))
@@ -617,6 +650,11 @@ outside = Input("", "Outside", "text", null, {required: true})
             && required_mark(&s.w("email"))
             && !required_mark(&s.w("age"))
             && !required_mark(&s.w("outside")),
+        "",
+    );
+    r.check(
+        "Form: a required Checkbox shows the star after its label; an optional one does not",
+        visible_star(&s.w("agree")) && !visible_star(&s.w("news")),
         "",
     );
     r.check(
