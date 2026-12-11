@@ -499,13 +499,13 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
     sys_note.add_css_class("dim-label");
     live_driver.append(&sys_note);
 
-    // Studios: both register the same host tools.
+    // Studios: both register the same host tools and the same confirm handler.
     let register = |db: &SharedInventory| {
         let db = db.clone();
         move |view: &OpenUiView| {
-            let w = view.widget();
-            inventory::register_tools(view, &db, confirm_with_dialog(&w)).expect("inventory tools");
+            inventory::register_tools(view, &db).expect("inventory tools");
             system::register_tools(view).expect("system tools");
+            view.set_confirm_handler(confirm_with_dialog(&view.widget()));
         }
     };
     let live = Studio::new(

@@ -34,7 +34,7 @@ selector.
   all tools. Replies after `cancel()`, `reset()` or a new program are dropped
   (`tool-stale-reply`); replies after the view is dropped are ignored. `NodeHandle` calls after
   the view is dropped are no-ops.
-- **Destructive mutations need confirmation (M5).** `ToolOptions::destructive()` marks a
+- **Destructive mutations need confirmation.** `ToolOptions::destructive()` marks a
   mutation as destructive. Before each call the view asks the host's handler
   (`OpenUiView::set_confirm_handler`) with a `ConfirmRequest` (tool, arguments, statement,
   request id). **Default deny:** with no handler the call fails with
@@ -42,7 +42,12 @@ selector.
   `tool-confirmation-denied`. A destructive tool cannot run from a `Query`. An answer that
   arrives after `cancel()`/`reset()` is ignored; an approval for a tool that was unregistered
   meanwhile does not run anything. Double clicks while a confirmation is open do not ask twice
-  or run twice.
+  or run twice. This is the only confirmation API: the earlier per-handler wrapper
+  (`with_confirmation`) was removed because a host could register a destructive handler
+  without it and nothing would ask (D-022). The confirmation is a property of the tool's
+  registration, so the same handler code cannot be exposed unconfirmed by mistake. The
+  inventory (`discontinue_item`) and triage (`close_issue`) examples and the Workbench use it,
+  each host with its own dialog text.
 - **Failed validation.** A form submit with invalid fields runs no action plan, asks for no
   confirmation and calls no tool.
 
