@@ -1,0 +1,926 @@
+//! `Chart(type, data, x?, series?, format?, stacked?, height?)`: bar, line, area, pie, donut
+//! and scatter drawn with Cairo in one [`DataArea`]. The numbers come from
+//! [`super::chart_math`]; this file maps them to pixels, draws hover tooltips, and keeps the
+//! legend and an accessible data table as GTK widgets beside the drawing. A data change
+//! updates the same widgets in place (no replacement, no animation).
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+use gtk::cairo;
+use gtk::glib;
+use gtk::pango;
+use gtk::prelude::*;
+
+use super::area::DataArea;
+use super::chart_math::{self as cm, ChartKind, ChartModel, Linear};
+use super::paint::{Palette, format_grouped, rounded_rect, set_source};
+use crate::node::RenderNode;
+use crate::registry::{ComponentFactory, NodeContext, UpdateOutcome};
+
+const DEFAULT_HEIGHT: f64 = 260.0;
+const RADIAL_HEIGHT: i32 = 260;
+const EMPTY_HEIGHT: i32 = 120;
+
+/// What the pointer (or keyboard) points at.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Hover {
+    Category(usize),
+    Point { series: usize, row: usize },
+    Slice(usize),
+}
+
+/// Pixel layout of the last draw, for hit testing.
+#[derive(Clone, Copy, Debug, Default)]
+struct Frame {
+    plot_x: f64,
+    plot_y: f64,
+    plot_w: f64,
+    plot_h: f64,
+    cx: f64,
+    cy: f64,
+    r_in: f64,
+    r_out: f64,
+}
+
+pub struct ChartState {
+    pub model: RefCell<ChartModel>,
+    pub hover: Cell<Option<Hover>>,
+    pointer: Cell<Option<(f64, f64)>>,
+    frame: Cell<Frame>,
+}
+
+fn model_of(node: &RenderNode) -> ChartModel {
+    let kind = ChartKind::parse(node.str_prop("type"));
+    let rows = cm::rows_of(node.prop("data"));
+    let series = match node.prop("series") {
+        Some(crate::node::PropValue::List(items)) => {
+            Some(items.iter().filter_map(|i| i.as_str().map(str::to_string)).collect::<Vec<_>>())
+        }
+        _ => None,
+    };
+    ChartModel::new(
+        kind,
+        &rows,
+        node.str_prop("x"),
+        series,
+        node.str_prop("format") == Some("percent"),
+        node.bool_prop("stacked").unwrap_or(false),
+        node.f64_prop("height"),
+    )
+}
+
+fn plot_height(m: &ChartModel) -> i32 {
+    if m.is_empty() {
+        EMPTY_HEIGHT
+    } else if m.kind.is_radial() {
+        RADIAL_HEIGHT
+    } else {
+        m.height.unwrap_or(DEFAULT_HEIGHT).round().max(40.0) as i32
+    }
+}
+
+fn small_layout(widget: &impl IsA<gtk::Widget>, text: &str, scale: f64, weight: pango::Weight) -> pango::Layout {
+    let layout = widget.as_ref().create_pango_layout(Some(text));
+    let mut fd = widget.as_ref().pango_context().font_description().unwrap_or_default();
+    let base = if fd.size() > 0 { fd.size() as f64 } else { 11.0 * pango::SCALE as f64 };
+    if fd.is_size_absolute() {
+        fd.set_absolute_size(base * scale);
+    } else {
+        fd.set_size((base * scale) as i32);
+    }
+    fd.set_weight(weight);
+    layout.set_font_description(Some(&fd));
+    layout
+}
+
+fn text_size(l: &pango::Layout) -> (f64, f64) {
+    let (_, r) = l.pixel_extents();
+    (r.width() as f64, r.height() as f64)
+}
+
+fn show(cr: &cairo::Context, l: &pango::Layout, x: f64, y: f64) {
+    cr.move_to(x, y);
+    pangocairo::functions::show_layout(cr, l);
+}
+
+fn series_color(pal: &Palette, m: &ChartModel, i: usize) -> gtk::gdk::RGBA {
+    let _ = m;
+    pal.chart(i)
+}
+
+/// Draws the whole chart into `w`×`h`.
+fn draw(area: &DataArea, cr: &cairo::Context, w: f64, h: f64, st: &ChartState) {
+    let pal = Palette::of(area);
+    let m = st.model.borrow();
+    if m.is_empty() {
+        rounded_rect(cr, 1.0, 1.0, w - 2.0, h - 2.0, 10.0);
+        set_source(cr, &pal.border(), 1.0);
+        cr.set_line_width(1.0);
+        cr.set_dash(&[4.0, 4.0], 0.0);
+        let _ = cr.stroke();
+        cr.set_dash(&[], 0.0);
+        let l = small_layout(area, "No data to chart", 1.0, pango::Weight::Normal);
+        let (tw, th) = text_size(&l);
+        set_source(cr, &pal.muted(), 1.0);
+        show(cr, &l, (w - tw) / 2.0, (h - th) / 2.0);
+        return;
+    }
+    match m.kind {
+        ChartKind::Pie | ChartKind::Donut => draw_radial(area, cr, w, h, st, &m, &pal),
+        _ => draw_cartesian(area, cr, w, h, st, &m, &pal),
+    }
+}
+
+fn draw_cartesian(
+    area: &DataArea,
+    cr: &cairo::Context,
+    w: f64,
+    h: f64,
+    st: &ChartState,
+    m: &ChartModel,
+    pal: &Palette,
+) {
+    let scatter = m.kind == ChartKind::Scatter;
+    let (lo, hi) = if scatter {
+        let (a, b) = m.y_extent_data();
+        (a, b)
+    } else {
+        m.value_extent()
+    };
+    let target = ((h / 48.0).round() as usize).clamp(2, 8);
+    let yt = cm::nice_ticks(lo, hi, target);
+    let y_labels: Vec<pango::Layout> = yt
+        .values
+        .iter()
+        .map(|v| {
+            small_layout(
+                area,
+                &cm::tick_label(*v, yt.step, yt.min.abs().max(yt.max.abs())),
+                0.85,
+                pango::Weight::Normal,
+            )
+        })
+        .collect();
+    let y_label_w = y_labels.iter().map(|l| text_size(l).0).fold(0.0, f64::max);
+    let x_label_h = text_size(&small_layout(area, "Ag", 0.85, pango::Weight::Normal)).1;
+    let plot_x = y_label_w + 10.0;
+    let plot_y = 10.0;
+    let plot_w = (w - plot_x - 8.0).max(10.0);
+    let plot_h = (h - plot_y - x_label_h - 10.0).max(10.0);
+    st.frame.set(Frame { plot_x, plot_y, plot_w, plot_h, ..Frame::default() });
+    let ys = Linear { d0: yt.min, d1: yt.max, r0: plot_y + plot_h, r1: plot_y };
+
+    // Grid and y labels.
+    cr.set_line_width(1.0);
+    for (v, l) in yt.values.iter().zip(&y_labels) {
+        let y = ys.map(*v).round() + 0.5;
+        set_source(cr, &pal.ink, if *v == 0.0 { 0.28 } else { 0.08 });
+        cr.move_to(plot_x, y);
+        cr.line_to(plot_x + plot_w, y);
+        let _ = cr.stroke();
+        let (tw, th) = text_size(l);
+        set_source(cr, &pal.muted(), 1.0);
+        show(cr, l, plot_x - 8.0 - tw, y - th / 2.0);
+    }
+
+    let n = m.rows();
+    let hover = st.hover.get();
+    let label_y = plot_y + plot_h + 6.0;
+
+    if scatter {
+        let (xa, xb) = m.x_extent();
+        let xt = cm::nice_ticks(xa, xb, ((plot_w / 90.0).round() as usize).clamp(2, 8));
+        let xs = Linear { d0: xt.min, d1: xt.max, r0: plot_x + 6.0, r1: plot_x + plot_w - 6.0 };
+        for v in &xt.values {
+            let l = small_layout(
+                area,
+                &cm::tick_label(*v, xt.step, xt.min.abs().max(xt.max.abs())),
+                0.85,
+                pango::Weight::Normal,
+            );
+            let (tw, _) = text_size(&l);
+            set_source(cr, &pal.muted(), 1.0);
+            show(cr, &l, (xs.map(*v) - tw / 2.0).clamp(0.0, w - tw), label_y);
+        }
+        for (s, series) in m.values.iter().enumerate() {
+            let c = series_color(pal, m, s);
+            for (r, v) in series.iter().enumerate() {
+                let (Some(x), Some(y)) = (m.xs[r], *v) else { continue };
+                let hovered = hover == Some(Hover::Point { series: s, row: r });
+                let rad = if hovered { 6.5 } else { 4.5 };
+                cr.new_path();
+                cr.arc(xs.map(x), ys.map(y), rad, 0.0, std::f64::consts::TAU);
+                set_source(cr, &c, if hovered { 1.0 } else { 0.82 });
+                let _ = cr.fill_preserve();
+                set_source(cr, &pal.canvas(), 1.0);
+                cr.set_line_width(1.25);
+                let _ = cr.stroke();
+            }
+        }
+        if let Some(Hover::Point { series, row }) = hover
+            && let (Some(x), Some(y)) =
+                (m.xs.get(row).copied().flatten(), m.values.get(series).and_then(|v| v.get(row)).copied().flatten())
+        {
+            let title = format!("{} {}", m.category, format_grouped(x, 2));
+            let lines = vec![(series_color(pal, m, series), m.series[series].clone(), format_grouped(y, 2))];
+            tooltip(area, cr, pal, w, h, (xs.map(x), ys.map(y)), &title, &lines);
+        }
+        return;
+    }
+
+    // Category labels, thinned so they never overlap.
+    let points = matches!(m.kind, ChartKind::Line | ChartKind::Area);
+    let slot = if points && n > 1 {
+        (plot_w - 2.0 * (plot_w / n as f64 / 2.0).min(24.0)) / (n - 1) as f64
+    } else {
+        plot_w / n as f64
+    };
+    let label_layouts: Vec<pango::Layout> =
+        m.labels.iter().map(|t| small_layout(area, t, 0.85, pango::Weight::Normal)).collect();
+    let max_label = label_layouts.iter().map(|l| text_size(l).0).fold(0.0, f64::max).min(140.0);
+    let stride = cm::label_stride(slot, max_label);
+    let center = |i: usize| {
+        if points {
+            cm::point_x(plot_x, plot_w, n, i)
+        } else {
+            let (x, bw) = cm::band(plot_x, plot_w, n, i);
+            x + bw / 2.0
+        }
+    };
+    for (i, l) in label_layouts.iter().enumerate() {
+        if i % stride != 0 {
+            continue;
+        }
+        l.set_width(((slot * stride as f64 - 6.0).max(12.0) * pango::SCALE as f64) as i32);
+        l.set_ellipsize(pango::EllipsizeMode::End);
+        l.set_alignment(pango::Alignment::Center);
+        let lw = l.width() as f64 / pango::SCALE as f64;
+        set_source(cr, &pal.muted(), 1.0);
+        show(cr, l, center(i) - lw / 2.0, label_y);
+    }
+
+    let hovered_cat = match hover {
+        Some(Hover::Category(i)) if i < n => Some(i),
+        _ => None,
+    };
+    if let Some(i) = hovered_cat {
+        if points {
+            let x = center(i).round() + 0.5;
+            set_source(cr, &pal.ink, 0.18);
+            cr.set_line_width(1.0);
+            cr.move_to(x, plot_y);
+            cr.line_to(x, plot_y + plot_h);
+            let _ = cr.stroke();
+        } else {
+            let (x, bw) = cm::band(plot_x, plot_w, n, i);
+            rounded_rect(cr, x + 2.0, plot_y, bw - 4.0, plot_h, 6.0);
+            set_source(cr, &pal.ink, 0.05);
+            let _ = cr.fill();
+        }
+    }
+
+    let zero = ys.map(0.0f64.clamp(yt.min, yt.max));
+    match m.kind {
+        ChartKind::Bar => {
+            let k = m.series.len().max(1);
+            let stacks = cm::stack(&m.values);
+            for i in 0..n {
+                let (bx, bw) = cm::band(plot_x, plot_w, n, i);
+                if m.stacked {
+                    let bar_w = (bw * 0.62).clamp(2.0, 56.0);
+                    let x = bx + (bw - bar_w) / 2.0;
+                    let top_pos = (0..k).rev().find(|s| m.values[*s][i].is_some_and(|v| v > 0.0));
+                    let bottom_neg = (0..k).rev().find(|s| m.values[*s][i].is_some_and(|v| v < 0.0));
+                    for (s, st_s) in stacks.iter().enumerate() {
+                        let (y0, y1) = st_s[i];
+                        if (y1 - y0).abs() < 1e-12 {
+                            continue;
+                        }
+                        let (py0, py1) = (ys.map(y1), ys.map(y0));
+                        let r = if Some(s) == top_pos || Some(s) == bottom_neg { 4.0 } else { 0.0 };
+                        bar_path(cr, x, py0, bar_w, py1 - py0, r, y0 < 0.0);
+                        set_source(cr, &series_color(pal, m, s), 1.0);
+                        let _ = cr.fill();
+                        // A hairline between segments.
+                        set_source(cr, &pal.canvas(), 1.0);
+                        cr.set_line_width(1.0);
+                        cr.move_to(x, ys.map(if y0 < 0.0 { y1 } else { y0 }));
+                        cr.line_to(x + bar_w, ys.map(if y0 < 0.0 { y1 } else { y0 }));
+                        let _ = cr.stroke();
+                    }
+                } else {
+                    let inner = (bw * 0.74).min(56.0 * k as f64);
+                    let gap = if k > 1 { (inner * 0.08).min(4.0) } else { 0.0 };
+                    let bar_w = ((inner - gap * (k - 1) as f64) / k as f64).max(1.0);
+                    let x0 = bx + (bw - inner) / 2.0;
+                    for (s, series) in m.values.iter().enumerate() {
+                        let Some(v) = series[i] else { continue };
+                        let x = x0 + s as f64 * (bar_w + gap);
+                        let y = ys.map(v);
+                        let (top, height) = if v >= 0.0 { (y, zero - y) } else { (zero, y - zero) };
+                        if height <= 0.0 {
+                            continue;
+                        }
+                        bar_path(cr, x, top, bar_w, height, 4.0_f64.min(bar_w / 2.0), v < 0.0);
+                        set_source(cr, &series_color(pal, m, s), 1.0);
+                        let _ = cr.fill();
+                    }
+                }
+            }
+        }
+        ChartKind::Line | ChartKind::Area => {
+            let stacks = cm::stack(&m.values);
+            // The edge away from zero (`outer`) and the edge toward it (`inner`) of a series.
+            let outer = |s: usize, i: usize| {
+                let v = m.values[s][i].unwrap_or(0.0);
+                if !m.stacked {
+                    v
+                } else if v < 0.0 {
+                    stacks[s][i].0
+                } else {
+                    stacks[s][i].1
+                }
+            };
+            let inner = |s: usize, i: usize| {
+                let v = m.values[s][i].unwrap_or(0.0);
+                if !m.stacked {
+                    0.0
+                } else if v < 0.0 {
+                    stacks[s][i].1
+                } else {
+                    stacks[s][i].0
+                }
+            };
+            // Areas first, so every line sits on top.
+            if m.kind == ChartKind::Area {
+                for (s, series) in m.values.iter().enumerate().rev() {
+                    let c = series_color(pal, m, s);
+                    for run in runs(series) {
+                        cr.new_path();
+                        for (j, i) in run.clone().enumerate() {
+                            let (x, y) = (center(i), ys.map(outer(s, i)));
+                            if j == 0 { cr.move_to(x, y) } else { cr.line_to(x, y) }
+                        }
+                        for i in run.clone().rev() {
+                            cr.line_to(center(i), ys.map(inner(s, i)));
+                        }
+                        cr.close_path();
+                        let grad = cairo::LinearGradient::new(0.0, plot_y, 0.0, plot_y + plot_h);
+                        grad.add_color_stop_rgba(0.0, c.red() as f64, c.green() as f64, c.blue() as f64, 0.32);
+                        grad.add_color_stop_rgba(1.0, c.red() as f64, c.green() as f64, c.blue() as f64, 0.06);
+                        let _ = cr.set_source(&grad);
+                        let _ = cr.fill();
+                    }
+                }
+            }
+            for (s, series) in m.values.iter().enumerate() {
+                let c = series_color(pal, m, s);
+                let value_at = |i: usize| outer(s, i);
+                set_source(cr, &c, 1.0);
+                cr.set_line_width(2.25);
+                cr.set_line_join(cairo::LineJoin::Round);
+                cr.set_line_cap(cairo::LineCap::Round);
+                for run in runs(series) {
+                    cr.new_path();
+                    let len = run.len();
+                    for (j, i) in run.enumerate() {
+                        let (x, y) = (center(i), ys.map(value_at(i)));
+                        if j == 0 {
+                            cr.move_to(x, y)
+                        } else {
+                            cr.line_to(x, y)
+                        }
+                        if len == 1 {
+                            cr.new_sub_path();
+                            cr.arc(x, y, 2.5, 0.0, std::f64::consts::TAU);
+                        }
+                    }
+                    let _ = cr.stroke();
+                }
+                let dots = n <= 24;
+                for (i, v) in series.iter().enumerate() {
+                    if v.is_none() || !(dots || hovered_cat == Some(i)) {
+                        continue;
+                    }
+                    let big = hovered_cat == Some(i);
+                    cr.new_path();
+                    cr.arc(center(i), ys.map(value_at(i)), if big { 5.0 } else { 3.25 }, 0.0, std::f64::consts::TAU);
+                    set_source(cr, &c, 1.0);
+                    let _ = cr.fill_preserve();
+                    set_source(cr, &pal.canvas(), 1.0);
+                    cr.set_line_width(1.5);
+                    let _ = cr.stroke();
+                }
+            }
+        }
+        _ => {}
+    }
+
+    if let Some(i) = hovered_cat {
+        let lines: Vec<_> = m
+            .series
+            .iter()
+            .enumerate()
+            .map(|(s, name)| {
+                (
+                    series_color(pal, m, s),
+                    name.clone(),
+                    m.values[s][i].map_or_else(|| "–".into(), |v| format_grouped(v, 2)),
+                )
+            })
+            .collect();
+        let anchor = (center(i), plot_y + plot_h * 0.25);
+        tooltip(area, cr, pal, w, h, anchor, &m.labels[i], &lines);
+    }
+}
+
+/// Contiguous index runs of present values (a missing value breaks a line).
+fn runs(series: &[Option<f64>]) -> Vec<std::ops::Range<usize>> {
+    let mut out = Vec::new();
+    let mut start = None;
+    for (i, v) in series.iter().enumerate() {
+        match (v.is_some(), start) {
+            (true, None) => start = Some(i),
+            (false, Some(s)) => {
+                out.push(s..i);
+                start = None;
+            }
+            _ => {}
+        }
+    }
+    if let Some(s) = start {
+        out.push(s..series.len());
+    }
+    out
+}
+
+/// A bar with its value end rounded (the bottom end for negative values).
+fn bar_path(cr: &cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64, negative: bool) {
+    let r = r.min(w / 2.0).min(h).max(0.0);
+    let pi = std::f64::consts::PI;
+    cr.new_path();
+    if r == 0.0 {
+        cr.rectangle(x, y, w, h);
+    } else if negative {
+        cr.move_to(x, y);
+        cr.line_to(x + w, y);
+        cr.line_to(x + w, y + h - r);
+        cr.arc(x + w - r, y + h - r, r, 0.0, pi / 2.0);
+        cr.arc(x + r, y + h - r, r, pi / 2.0, pi);
+        cr.close_path();
+    } else {
+        cr.move_to(x, y + h);
+        cr.line_to(x, y + r);
+        cr.arc(x + r, y + r, r, pi, 1.5 * pi);
+        cr.arc(x + w - r, y + r, r, 1.5 * pi, 2.0 * pi);
+        cr.line_to(x + w, y + h);
+        cr.close_path();
+    }
+}
+
+fn draw_radial(area: &DataArea, cr: &cairo::Context, w: f64, h: f64, st: &ChartState, m: &ChartModel, pal: &Palette) {
+    let values = m.values.first().cloned().unwrap_or_default();
+    let slices = cm::pie_slices(&values);
+    let r_out = ((w.min(h) / 2.0) - 10.0).clamp(10.0, 120.0);
+    let r_in = if m.kind == ChartKind::Donut { r_out * 0.62 } else { 0.0 };
+    let (cx, cy) = (w / 2.0, h / 2.0);
+    st.frame.set(Frame { cx, cy, r_in, r_out, ..Frame::default() });
+    let hover = match st.hover.get() {
+        Some(Hover::Slice(i)) => Some(i),
+        _ => None,
+    };
+    if slices.is_empty() {
+        cr.arc(cx, cy, r_out, 0.0, std::f64::consts::TAU);
+        set_source(cr, &pal.border(), 1.0);
+        cr.set_line_width(1.0);
+        let _ = cr.stroke();
+    }
+    for (k, s) in slices.iter().enumerate() {
+        let grow = if hover == Some(k) { 5.0 } else { 0.0 };
+        let (ro, ri) = (r_out + grow, r_in);
+        cr.new_path();
+        if slices.len() == 1 {
+            cr.arc(cx, cy, ro, 0.0, std::f64::consts::TAU);
+            if ri > 0.0 {
+                cr.new_sub_path();
+                cr.arc_negative(cx, cy, ri, std::f64::consts::TAU, 0.0);
+            }
+        } else {
+            cr.arc(cx, cy, ro, s.start, s.end);
+            if ri > 0.0 {
+                cr.arc_negative(cx, cy, ri, s.end, s.start);
+            } else {
+                cr.line_to(cx, cy);
+            }
+            cr.close_path();
+        }
+        set_source(cr, &pal.chart(s.row), if hover.is_some() && hover != Some(k) { 0.55 } else { 1.0 });
+        let _ = cr.fill_preserve();
+        set_source(cr, &pal.canvas(), 1.0);
+        cr.set_line_width(2.0);
+        cr.set_line_join(cairo::LineJoin::Round);
+        let _ = cr.stroke();
+    }
+    if m.kind == ChartKind::Donut {
+        let total: f64 = slices.iter().map(|s| s.value).sum();
+        let big = small_layout(area, &super::paint::format_compact(total), 1.5, pango::Weight::Semibold);
+        let (bw, bh) = text_size(&big);
+        let cap = small_layout(area, "Total", 0.8, pango::Weight::Normal);
+        let (tw, th) = text_size(&cap);
+        set_source(cr, &pal.ink, 1.0);
+        show(cr, &big, cx - bw / 2.0, cy - (bh + th) / 2.0);
+        set_source(cr, &pal.muted(), 1.0);
+        show(cr, &cap, cx - tw / 2.0, cy - (bh + th) / 2.0 + bh);
+    }
+    if let Some(k) = hover {
+        let s = slices[k];
+        let mid = (s.start + s.end) / 2.0;
+        let anchor = (cx + mid.cos() * (r_in + r_out) / 2.0, cy + mid.sin() * (r_in + r_out) / 2.0);
+        let value = if m.percent { cm::format_percent(s.share) } else { format_grouped(s.value, 2) };
+        let lines = vec![(pal.chart(s.row), m.series.first().cloned().unwrap_or_default(), value)];
+        tooltip(area, cr, pal, w, h, anchor, &m.labels[s.row], &lines);
+    }
+}
+
+/// A tooltip card near `anchor`, kept inside the drawing.
+#[allow(clippy::too_many_arguments)]
+fn tooltip(
+    area: &DataArea,
+    cr: &cairo::Context,
+    pal: &Palette,
+    w: f64,
+    h: f64,
+    anchor: (f64, f64),
+    title: &str,
+    lines: &[(gtk::gdk::RGBA, String, String)],
+) {
+    let t = small_layout(area, title, 0.9, pango::Weight::Semibold);
+    let rows: Vec<(pango::Layout, pango::Layout)> = lines
+        .iter()
+        .map(|(_, name, value)| {
+            (
+                small_layout(area, name, 0.85, pango::Weight::Normal),
+                small_layout(area, value, 0.85, pango::Weight::Semibold),
+            )
+        })
+        .collect();
+    let (tw, th) = text_size(&t);
+    let row_h = rows.iter().map(|(a, b)| text_size(a).1.max(text_size(b).1)).fold(0.0, f64::max).max(14.0);
+    let name_w = rows.iter().map(|(a, _)| text_size(a).0).fold(0.0, f64::max);
+    let val_w = rows.iter().map(|(_, b)| text_size(b).0).fold(0.0, f64::max);
+    let pad = 10.0;
+    let box_w = (tw.max(14.0 + name_w + 16.0 + val_w) + 2.0 * pad).min(w - 4.0);
+    let box_h = th + 6.0 + rows.len() as f64 * (row_h + 2.0) + 2.0 * pad - 2.0;
+    let mut x = anchor.0 + 14.0;
+    if x + box_w > w - 2.0 {
+        x = anchor.0 - 14.0 - box_w;
+    }
+    let x = x.clamp(2.0, (w - box_w - 2.0).max(2.0));
+    let y = (anchor.1 - box_h / 2.0).clamp(2.0, (h - box_h - 2.0).max(2.0));
+    // Soft shadow, card, hairline border.
+    rounded_rect(cr, x, y + 2.0, box_w, box_h, 8.0);
+    cr.set_source_rgba(0.0, 0.0, 0.0, if pal.dark { 0.35 } else { 0.08 });
+    let _ = cr.fill();
+    rounded_rect(cr, x, y, box_w, box_h, 8.0);
+    set_source(cr, &pal.canvas(), 1.0);
+    let _ = cr.fill_preserve();
+    set_source(cr, &pal.ink, 0.12);
+    cr.set_line_width(1.0);
+    let _ = cr.stroke();
+    set_source(cr, &pal.ink, 1.0);
+    show(cr, &t, x + pad, y + pad);
+    let mut ry = y + pad + th + 6.0;
+    for ((color, _, _), (name, value)) in lines.iter().zip(&rows) {
+        rounded_rect(cr, x + pad, ry + (row_h - 8.0) / 2.0, 8.0, 8.0, 2.0);
+        set_source(cr, color, 1.0);
+        let _ = cr.fill();
+        set_source(cr, &pal.muted(), 1.0);
+        show(cr, name, x + pad + 14.0, ry);
+        set_source(cr, &pal.ink, 1.0);
+        show(cr, value, x + box_w - pad - text_size(value).0, ry);
+        ry += row_h + 2.0;
+    }
+}
+
+/// The hover target under a pointer position (pure apart from the stored frame).
+fn hit(st: &ChartState, x: f64, y: f64) -> Option<Hover> {
+    let m = st.model.borrow();
+    if m.is_empty() {
+        return None;
+    }
+    let f = st.frame.get();
+    match m.kind {
+        ChartKind::Pie | ChartKind::Donut => {
+            let slices = cm::pie_slices(m.values.first().map(Vec::as_slice).unwrap_or(&[]));
+            cm::slice_at(&slices, x - f.cx, y - f.cy, f.r_in, f.r_out + 5.0).map(Hover::Slice)
+        }
+        ChartKind::Scatter => {
+            let (lo, hi) = m.y_extent_data();
+            let h = f.plot_h + f.plot_y + 30.0;
+            let yt = cm::nice_ticks(lo, hi, ((h / 48.0).round() as usize).clamp(2, 8));
+            let (xa, xb) = m.x_extent();
+            let xt = cm::nice_ticks(xa, xb, ((f.plot_w / 90.0).round() as usize).clamp(2, 8));
+            let xs = Linear { d0: xt.min, d1: xt.max, r0: f.plot_x + 6.0, r1: f.plot_x + f.plot_w - 6.0 };
+            let ys = Linear { d0: yt.min, d1: yt.max, r0: f.plot_y + f.plot_h, r1: f.plot_y };
+            let mut pts = Vec::new();
+            for (s, series) in m.values.iter().enumerate() {
+                for (r, v) in series.iter().enumerate() {
+                    if let (Some(px), Some(py)) = (m.xs[r], v) {
+                        pts.push((s * 1_000_000 + r, xs.map(px), ys.map(*py)));
+                    }
+                }
+            }
+            cm::nearest(&pts, x, y, 14.0).map(|id| Hover::Point { series: id / 1_000_000, row: id % 1_000_000 })
+        }
+        kind => {
+            if y < f.plot_y - 4.0 || y > f.plot_y + f.plot_h + 4.0 {
+                return None;
+            }
+            let points = matches!(kind, ChartKind::Line | ChartKind::Area);
+            cm::category_at(x, f.plot_x, f.plot_w, m.rows(), points).map(Hover::Category)
+        }
+    }
+}
+
+/// Moves the keyboard highlight by `delta` (wrapping).
+fn step_hover(st: &ChartState, delta: i32) {
+    let m = st.model.borrow();
+    if m.is_empty() {
+        return;
+    }
+    let (count, make): (usize, Box<dyn Fn(usize) -> Hover>) = match m.kind {
+        ChartKind::Pie | ChartKind::Donut => {
+            (cm::pie_slices(m.values.first().map(Vec::as_slice).unwrap_or(&[])).len(), Box::new(Hover::Slice))
+        }
+        ChartKind::Scatter => (m.rows(), Box::new(|r| Hover::Point { series: 0, row: r })),
+        _ => (m.rows(), Box::new(Hover::Category)),
+    };
+    if count == 0 {
+        return;
+    }
+    let cur = match st.hover.get() {
+        Some(Hover::Category(i) | Hover::Slice(i) | Hover::Point { row: i, .. }) => i as i32,
+        None => {
+            if delta > 0 {
+                -1
+            } else {
+                count as i32
+            }
+        }
+    };
+    let next = (cur + delta).rem_euclid(count as i32) as usize;
+    st.hover.set(Some(make(next)));
+}
+
+/// `Chart` factory.
+pub struct ChartFactory;
+
+struct Parts {
+    area: DataArea,
+    legend: gtk::FlowBox,
+    toggle: gtk::ToggleButton,
+    revealer: gtk::Revealer,
+}
+
+fn parts(widget: &gtk::Widget) -> Option<Parts> {
+    let area = widget.first_child()?.downcast::<DataArea>().ok()?;
+    let footer = area.next_sibling()?;
+    let legend = footer.first_child()?.downcast::<gtk::FlowBox>().ok()?;
+    let toggle = legend.next_sibling()?.downcast::<gtk::ToggleButton>().ok()?;
+    let revealer = footer.next_sibling()?.downcast::<gtk::Revealer>().ok()?;
+    Some(Parts { area, legend, toggle, revealer })
+}
+
+fn swatch(color: gtk::gdk::RGBA) -> gtk::Widget {
+    let d = gtk::DrawingArea::new();
+    d.set_content_width(10);
+    d.set_content_height(10);
+    d.set_valign(gtk::Align::Center);
+    d.set_draw_func(move |_, cr, w, h| {
+        rounded_rect(cr, 0.0, 0.0, w as f64, h as f64, 3.0);
+        set_source(cr, &color, 1.0);
+        let _ = cr.fill();
+    });
+    d.upcast()
+}
+
+fn fill_legend(legend: &gtk::FlowBox, m: &ChartModel) {
+    while let Some(c) = legend.first_child() {
+        legend.remove(&c);
+    }
+    let pal = Palette::light(); // chart colors are the same in both themes
+    let items: Vec<(gtk::gdk::RGBA, String)> = if m.kind.is_radial() {
+        let values = m.values.first().cloned().unwrap_or_default();
+        let total: f64 = values.iter().flatten().filter(|v| **v > 0.0).sum();
+        (0..m.rows())
+            .map(|r| {
+                let v = values[r];
+                let value = match v {
+                    Some(v) if m.percent && total > 0.0 && v > 0.0 => cm::format_percent(v / total),
+                    Some(v) => format_grouped(v, 2),
+                    None => "–".into(),
+                };
+                (pal.chart(r), format!("{} · {}", m.labels[r], value))
+            })
+            .collect()
+    } else if m.series.len() > 1 {
+        m.series.iter().enumerate().map(|(i, s)| (pal.chart(i), s.clone())).collect()
+    } else {
+        Vec::new()
+    };
+    legend.set_visible(!items.is_empty() && !m.is_empty());
+    for (c, text) in items.into_iter().take(200) {
+        let b = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        b.append(&swatch(c));
+        let l = gtk::Label::new(Some(&text));
+        l.add_css_class("openui-chart-legend-label");
+        l.set_ellipsize(pango::EllipsizeMode::End);
+        l.set_max_width_chars(32);
+        b.append(&l);
+        legend.append(&b);
+    }
+}
+
+fn fill_table(revealer: &gtk::Revealer, m: &ChartModel) {
+    let (head, rows) = m.table();
+    let grid = gtk::Grid::new();
+    grid.add_css_class("openui-chart-table");
+    grid.set_column_spacing(16);
+    grid.set_row_spacing(4);
+    for (c, h) in head.iter().enumerate() {
+        let l = gtk::Label::new(Some(h));
+        l.add_css_class("openui-chart-table-head");
+        l.set_xalign(if c == 0 { 0.0 } else { 1.0 });
+        grid.attach(&l, c as i32, 0, 1, 1);
+    }
+    for (r, row) in rows.iter().enumerate().take(1_000) {
+        for (c, v) in row.iter().enumerate() {
+            let l = gtk::Label::new(Some(v));
+            l.set_xalign(if c == 0 { 0.0 } else { 1.0 });
+            l.set_selectable(true);
+            grid.attach(&l, c as i32, r as i32 + 1, 1, 1);
+        }
+    }
+    let scroller = gtk::ScrolledWindow::new();
+    scroller.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Never);
+    scroller.set_propagate_natural_height(true);
+    scroller.set_child(Some(&grid));
+    revealer.set_child(Some(&scroller));
+}
+
+fn apply(p: &Parts, st: &ChartState, model: ChartModel) {
+    let changed = *st.model.borrow() != model;
+    p.area.set_content_height(plot_height(&model));
+    p.area.update_property(&[gtk::accessible::Property::Label(&model.summary())]);
+    let (head, rows) = model.table();
+    let mut desc = head.join(", ");
+    for r in rows.iter().take(50) {
+        desc.push_str("; ");
+        desc.push_str(&r.join(", "));
+    }
+    p.area.update_property(&[gtk::accessible::Property::Description(&desc)]);
+    if changed {
+        fill_legend(&p.legend, &model);
+        fill_table(&p.revealer, &model);
+        p.toggle.set_visible(!model.is_empty());
+        if st.hover.get().is_some() {
+            st.hover.set(None);
+        }
+        *st.model.borrow_mut() = model;
+    }
+    p.area.queue_draw();
+}
+
+impl ComponentFactory for ChartFactory {
+    fn create(&self, node: &RenderNode, _ctx: &NodeContext) -> gtk::Widget {
+        let outer = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        outer.add_css_class("openui-chart");
+        let area = DataArea::new(gtk::AccessibleRole::Img);
+        area.set_hexpand(true);
+        area.set_content_width(200);
+        area.set_focusable(true);
+        let st = Rc::new(ChartState {
+            model: RefCell::new(ChartModel::new(ChartKind::Bar, &[], None, None, false, false, None)),
+            hover: Cell::new(None),
+            pointer: Cell::new(None),
+            frame: Cell::new(Frame::default()),
+        });
+        area.set_state(st.clone());
+        let weak = Rc::downgrade(&st);
+        area.set_draw_func(move |a, cr, w, h| {
+            if let (Some(st), Some(a)) = (weak.upgrade(), a.downcast_ref::<DataArea>()) {
+                draw(a, cr, w as f64, h as f64, &st);
+            }
+        });
+        let motion = gtk::EventControllerMotion::new();
+        let weak = Rc::downgrade(&st);
+        motion.connect_motion(move |c, x, y| {
+            let Some(st) = weak.upgrade() else { return };
+            st.pointer.set(Some((x, y)));
+            let h = hit(&st, x, y);
+            if st.hover.get() != h {
+                st.hover.set(h);
+                if let Some(w) = c.widget() {
+                    w.queue_draw();
+                }
+            }
+        });
+        let weak = Rc::downgrade(&st);
+        motion.connect_leave(move |c| {
+            if let Some(st) = weak.upgrade() {
+                st.pointer.set(None);
+                if st.hover.replace(None).is_some()
+                    && let Some(w) = c.widget()
+                {
+                    w.queue_draw();
+                }
+            }
+        });
+        area.add_controller(motion);
+        let keys = gtk::EventControllerKey::new();
+        let weak = Rc::downgrade(&st);
+        keys.connect_key_pressed(move |c, key, _, _| {
+            let Some(st) = weak.upgrade() else { return glib::Propagation::Proceed };
+            let handled = match key {
+                gtk::gdk::Key::Right | gtk::gdk::Key::Down => {
+                    step_hover(&st, 1);
+                    true
+                }
+                gtk::gdk::Key::Left | gtk::gdk::Key::Up => {
+                    step_hover(&st, -1);
+                    true
+                }
+                gtk::gdk::Key::Escape => st.hover.replace(None).is_some(),
+                _ => false,
+            };
+            if handled {
+                if let Some(w) = c.widget() {
+                    w.queue_draw();
+                }
+                glib::Propagation::Stop
+            } else {
+                glib::Propagation::Proceed
+            }
+        });
+        area.add_controller(keys);
+        outer.append(&area);
+
+        let footer = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let legend = gtk::FlowBox::new();
+        legend.set_selection_mode(gtk::SelectionMode::None);
+        legend.set_hexpand(true);
+        legend.set_max_children_per_line(12);
+        legend.set_row_spacing(2);
+        legend.set_column_spacing(14);
+        legend.set_homogeneous(false);
+        legend.set_valign(gtk::Align::Start);
+        legend.add_css_class("openui-chart-legend");
+        footer.append(&legend);
+        let toggle = gtk::ToggleButton::with_label("Show data");
+        toggle.set_hexpand(true);
+        toggle.add_css_class("flat");
+        toggle.add_css_class("openui-chart-data-toggle");
+        toggle.set_valign(gtk::Align::Start);
+        toggle.set_halign(gtk::Align::End);
+        footer.append(&toggle);
+        outer.append(&footer);
+        let revealer = gtk::Revealer::new();
+        revealer.set_transition_type(gtk::RevealerTransitionType::SlideDown);
+        outer.append(&revealer);
+        let rv = revealer.clone();
+        toggle.connect_toggled(move |t| {
+            rv.set_reveal_child(t.is_active());
+            t.set_label(if t.is_active() { "Hide data" } else { "Show data" });
+        });
+        let p = Parts { area, legend, toggle, revealer };
+        // Force the first fill even though the empty default model may equal the new one.
+        fill_legend(&p.legend, &st.model.borrow());
+        fill_table(&p.revealer, &st.model.borrow());
+        apply(&p, &st, model_of(node));
+        p.toggle.set_visible(!st.model.borrow().is_empty());
+        outer.upcast()
+    }
+
+    fn update(&self, widget: &gtk::Widget, _old: &RenderNode, new: &RenderNode, _ctx: &NodeContext) -> UpdateOutcome {
+        let Some(p) = parts(widget) else { return UpdateOutcome::Replace };
+        let Some(st) = p.area.state::<ChartState>() else { return UpdateOutcome::Replace };
+        apply(&p, &st, model_of(new));
+        UpdateOutcome::Updated
+    }
+}
+
+/// Test hooks: the state behind a chart widget.
+pub fn chart_state(widget: &gtk::Widget) -> Option<Rc<ChartState>> {
+    parts(widget)?.area.state::<ChartState>()
+}
+
+/// Test hook: hover the target under (x, y) in the drawing's coordinates.
+pub fn hover_at(widget: &gtk::Widget, x: f64, y: f64) -> Option<Hover> {
+    let p = parts(widget)?;
+    let st = p.area.state::<ChartState>()?;
+    let h = hit(&st, x, y);
+    st.hover.set(h);
+    p.area.queue_draw();
+    h
+}

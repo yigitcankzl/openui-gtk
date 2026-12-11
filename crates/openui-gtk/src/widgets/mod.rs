@@ -8,6 +8,8 @@ use gtk::prelude::*;
 use crate::node::{PropValue, RenderNode};
 use crate::registry::{ComponentFactory, MountedChild, NodeContext, Registry, UpdateOutcome, sync_box_children};
 
+pub(crate) mod data;
+
 pub(crate) fn register_builtins(r: &mut Registry) {
     let column: Rc<dyn ComponentFactory> = Rc::new(BoxFactory { orientation: gtk::Orientation::Vertical, class: None });
     r.insert("Col", column.clone());
@@ -19,6 +21,7 @@ pub(crate) fn register_builtins(r: &mut Registry) {
     r.insert("Title", Rc::new(LabelFactory { class: Some("openui-title") }));
     r.insert("Input", Rc::new(InputFactory));
     r.insert("Button", Rc::new(ButtonFactory));
+    data::register(r);
 }
 
 /// A vertical or horizontal `gtk::Box` holding the node's children in order.

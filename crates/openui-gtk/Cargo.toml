@@ -21,6 +21,10 @@ openui-lang.workspace = true
 serde_json.workspace = true
 indexmap.workspace = true
 regex = "1"
+# Markdown (CommonMark + GFM tables, task lists, strikethrough); no HTML output feature.
+pulldown-cmark = { version = "0.13", default-features = false }
+# Pango text inside Cairo drawings (charts, SVG text, math).
+pangocairo = "0.22"
 
 [dev-dependencies]
 # Exact float parsing for the golden comparison (the default parser can be 1 ULP off).

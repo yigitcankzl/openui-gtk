@@ -101,6 +101,32 @@ impl NodeHandle {
     }
 }
 
+impl NodeHandle {
+    /// The user followed a link inside this node (a Markdown or table-cell link): emits a
+    /// [`HostEvent`] of kind `open_url` with `params.url`, exactly as an `@OpenUrl` step does.
+    /// The SDK never opens anything itself; the host applies its URL policy. Ignored while the
+    /// view applies a render.
+    pub fn open_url(&self, url: &str) {
+        if let Some(s) = self.session.upgrade()
+            && !s.applying.get()
+        {
+            s.emit(ViewEvent::Host(HostEvent {
+                kind: "open_url".into(),
+                params: serde_json::json!({ "url": url }),
+                message: String::new(),
+                form_state: serde_json::Value::Null,
+                form_name: None,
+            }));
+        }
+    }
+
+    /// Whether the view's program is still streaming (`push` without `finish`). Widgets that
+    /// react to value changes (`Celebration`) wait for the stream to end.
+    pub fn is_streaming(&self) -> bool {
+        self.session.upgrade().is_some_and(|s| s.adapter.borrow().phase() == crate::runtime_adapter::Phase::Streaming)
+    }
+}
+
 /// Finds `key` in `node`, with the name of the nearest enclosing `Form` that has one.
 fn find_with_form<'a>(
     node: &'a RenderNode,
