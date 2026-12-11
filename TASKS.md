@@ -23,11 +23,11 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T0.13 | List LibrarySpec root, $defs, functions, actions, properties, required, default, binding, enum, slot programmatically | passed | `spec-inventory` bin; `--check` in test-all |
 | T0.14 | Runtime adapter proofs: batch/streaming parse, incomplete node, patch merge, state defaults, Set, Reset, Run, tool delivery, unknown component, error diagnostic | passed | `runtime_adapter` unit tests (10), conformance, GO gate |
 | T0.15 | Check port gaps in source; identity from statement/occurrence path, never text hash | passed | DECISIONS D-003/D-004; unit tests `statement_identity_*`, `shared_reference_*`, `same_text_*` |
-| T0.16 | Deterministic prompt/signature generator from the pinned spec (or licensed upstream generator); CI diff on change | pending | candidates: upstream lang-core prompt, `genui-lang` generator |
+| T0.16 | Deterministic prompt/signature generator from the pinned spec (or licensed upstream generator); CI diff on change | passed | `openui_gtk::prompt` (Rust port of lang-core 1.3.0 `generateSystemPrompt`); 30 byte-exact goldens in `tests/fixtures/local/prompts/`, test `prompt_golden` in test-all |
 | T0.17 | OpenUiView lifecycle smoke: create, mount, stream, interact, finish, patch, reset, destroy; two views isolated | passed | GO gate checks 1-8 + destroy |
 | T0.18 | Vertical slice: stream Card/Text/Input/Button; real input → state; host Query + Mutation; later sibling chunk keeps text, caret, focus | passed | GO gate (22/22 under Xvfb), `artifacts/screenshots/m0-go-gate.png` |
 | T0.19 | Freeze public SDK API and registry contract | passed | `docs/API.md`, `crates/openui-gtk/src/{view,registry,effects,node}.rs` |
-| T0.20 | Workspace per plan section 2 (crates, examples/hello, specs, tests/fixtures, docs) | partial | M0 crates in place; `examples/inventory`, `examples/system`, `benches/`, `recordings/`, `.github/`, `packaging/` belong to later milestones |
+| T0.20 | Workspace per plan section 2 (crates, examples/hello, specs, tests/fixtures, docs) | partial | M0 crates, `examples/{hello,inventory,system,custom-component}` and `recordings/` in place; `benches/`, `.github/`, `packaging/` belong to later milestones |
 | T0.21 | GO gate: build, native window, streaming, state, callback, identity smoke | passed | `scripts/test-all.sh` all steps ok |
 
 ## M1 — SDK, layout, registry, text, theme (Phase 1)
@@ -104,14 +104,14 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 
 | # | Task | Status |
 | --- | --- | --- |
-| T6.1 | Workbench (libadwaita): source/stream, generated surface, inspector, controls | pending (placeholder demo window only) |
-| T6.2 | Inspector: widget type, key, statement, changed props, state, effects, metrics | pending |
-| T6.3 | Inventory example (SQLite, real read/write tools, reset) | pending |
-| T6.4 | System inspector example (read-only) | pending |
+| T6.1 | Workbench (libadwaita): source/stream, generated surface, inspector, controls | passed: `crates/openui-gtk-demo` (Gallery/Live/Recordings), test `workbench_gtk`, `artifacts/screenshots/workbench/` |
+| T6.2 | Inspector: widget type, key, statement, changed props, state, effects, metrics | passed: `openui_gtk::inspect` + Workbench pages; totals checked against `RenderStats` |
+| T6.3 | Inventory example (SQLite, real read/write tools, reset) | passed: `examples/inventory`, tests `inventory_db`, `inventory_gtk` |
+| T6.4 | System inspector example (read-only) | passed: `examples/system` (/proc only, no command lines, env or host name), tests `system` lib, `system_gtk` |
 | T6.5 | Third host (notes/task board) | pending |
-| T6.6 | Minimum host 20-40 lines; two programs, same registry | partial (`examples/hello`) |
-| T6.7 | Replay format with provenance labels | pending |
-| T6.8 | Live SSE transport (mock server tests; real calls only if authorized) | pending |
+| T6.6 | Minimum host 20-40 lines; two programs, same registry | passed (build only): `examples/hello` (34 lines, streamed + `set_program`, one `Library`); custom components in `examples/custom-component` (test `custom_gtk`) |
+| T6.7 | Replay format with provenance labels | passed: `openui-gtk-recording/1`, `recordings/*.json` (authored fixtures, labelled), `ReplayPlayer` |
+| T6.8 | Live SSE transport (mock server tests; real calls only if authorized) | passed against local mock servers (`transport_live`, Workbench live check); no real model call made |
 | T6.9 | Multi-model evaluation (only with authorization) | pending |
 
 ## M7 — release candidate (Phase 7)
