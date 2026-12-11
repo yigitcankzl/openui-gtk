@@ -89,7 +89,7 @@ wait "$ff_pid" 2>/dev/null || true
 ff_pid=""
 kill "$xvfb_pid" 2>/dev/null || true
 xvfb_pid=""
-cp "$scratch/markers.tsv" "$out/markers.tsv"
+sed 's/[[:space:]]*$//' "$scratch/markers.tsv" >"$out/markers.tsv"   # no trailing tab on the "end" line
 cp "$scratch/tour.log" "$out/tour.log"
 [ "$tour_status" = 0 ] || { echo "tour failed ($tour_status), see artifacts/demo/tour.log" >&2; exit 1; }
 

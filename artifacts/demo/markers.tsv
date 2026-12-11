@@ -11,4 +11,4 @@
 1796994322333	keyboard	Keyboard  Tab walks the native focus chain of the generated UI
 1796994326245	inspector	Inspector  native GType, stable key and source statement per node  select to outline it
 1796994331376	metrics	Metrics  created, updated and reused widgets  chunk to widgets latency from RenderStats
-1796994335392	end	
+1796994335392	end
