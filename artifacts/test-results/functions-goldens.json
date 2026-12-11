@@ -1,0 +1,283 @@
+{
+  "suite": "functions-goldens",
+  "upstream": {
+    "repo": "https://github.com/thesysdev/openui",
+    "commit": "1d57534909714a1006ad5614444a6bfb3532dc1d",
+    "node": "v24.22.2",
+    "icu": "78.3"
+  },
+  "total": 4903,
+  "passed": 4896,
+  "failed": 4,
+  "known_deviations": [
+    {
+      "program": "root = Probe(@GroupBy([{\"k\":\"a\",\"v\":1e308},{\"k\":\"a\",\"v\":1e308}], \"k\", \"v\"))",
+      "reason": "the sum overflows to Infinity; JS keeps it in the row and prints null, while a function result crosses the SDK boundary as JSON, where Infinity is null and the declared number field then fails validation"
+    },
+    {
+      "program": "root = Probe(@Stats([1e308,1e308]))",
+      "reason": "mean, median and stdev overflow to Infinity (same JSON boundary reason as GroupBy)"
+    },
+    {
+      "program": "root = Probe(@FormatDate([1]))",
+      "reason": "a list is not a valid date; JS coerces it to the text \"1\" and its legacy parser reads year 2001"
+    },
+    {
+      "program": "root = Probe(@FormatDate([1,2,3]))",
+      "reason": "a list is not a valid date; JS coerces it to the text \"1,2,3\" and its legacy parser reads Jan 2, 2003"
+    }
+  ],
+  "skipped_lone_surrogate": [
+    "root = Probe(@Slice(\"😀a\", 0, 1)) (lone-surrogate)",
+    "root = Probe(@Pad(\"abc\", 6, \"😀\")) (lone-surrogate)",
+    "root = Probe(@Split(\"é😀\", \"\")) (lone-surrogate)"
+  ],
+  "per_function": {
+    "AddDays": {
+      "cases": 182,
+      "passed": 182
+    },
+    "AddMonths": {
+      "cases": 152,
+      "passed": 152
+    },
+    "Allocate": {
+      "cases": 179,
+      "passed": 179
+    },
+    "Append": {
+      "cases": 18,
+      "passed": 18
+    },
+    "Between": {
+      "cases": 71,
+      "passed": 71
+    },
+    "Bucket": {
+      "cases": 82,
+      "passed": 82
+    },
+    "Capitalize": {
+      "cases": 32,
+      "passed": 32
+    },
+    "Chain": {
+      "cases": 18,
+      "passed": 18
+    },
+    "Change": {
+      "cases": 22,
+      "passed": 22
+    },
+    "Chunk": {
+      "cases": 16,
+      "passed": 16
+    },
+    "Clamp": {
+      "cases": 16,
+      "passed": 16
+    },
+    "Concat": {
+      "cases": 13,
+      "passed": 13
+    },
+    "Convert": {
+      "cases": 344,
+      "passed": 344
+    },
+    "Cumulative": {
+      "cases": 97,
+      "passed": 97
+    },
+    "DaysBetween": {
+      "cases": 144,
+      "passed": 144
+    },
+    "Default": {
+      "cases": 22,
+      "passed": 22
+    },
+    "Duration": {
+      "cases": 137,
+      "passed": 137
+    },
+    "Find": {
+      "cases": 19,
+      "passed": 19
+    },
+    "Flatten": {
+      "cases": 14,
+      "passed": 14
+    },
+    "Format": {
+      "cases": 587,
+      "passed": 587
+    },
+    "FormatDate": {
+      "cases": 505,
+      "passed": 503
+    },
+    "GroupBy": {
+      "cases": 74,
+      "passed": 73
+    },
+    "Histogram": {
+      "cases": 116,
+      "passed": 116
+    },
+    "Includes": {
+      "cases": 23,
+      "passed": 23
+    },
+    "IndexOf": {
+      "cases": 16,
+      "passed": 16
+    },
+    "Join": {
+      "cases": 24,
+      "passed": 24
+    },
+    "Lerp": {
+      "cases": 96,
+      "passed": 96
+    },
+    "Lower": {
+      "cases": 18,
+      "passed": 18
+    },
+    "MixColor": {
+      "cases": 125,
+      "passed": 125
+    },
+    "MonthsBetween": {
+      "cases": 148,
+      "passed": 148
+    },
+    "MovingAvg": {
+      "cases": 100,
+      "passed": 100
+    },
+    "Now": {
+      "cases": 15,
+      "passed": 15
+    },
+    "Pad": {
+      "cases": 24,
+      "passed": 24
+    },
+    "Payment": {
+      "cases": 219,
+      "passed": 219
+    },
+    "Percent": {
+      "cases": 97,
+      "passed": 97
+    },
+    "Pick": {
+      "cases": 12,
+      "passed": 12
+    },
+    "Pivot": {
+      "cases": 60,
+      "passed": 60
+    },
+    "Plural": {
+      "cases": 84,
+      "passed": 84
+    },
+    "Pow": {
+      "cases": 226,
+      "passed": 226
+    },
+    "Prepend": {
+      "cases": 12,
+      "passed": 12
+    },
+    "Random": {
+      "cases": 20,
+      "passed": 20
+    },
+    "Range": {
+      "cases": 107,
+      "passed": 107
+    },
+    "Remove": {
+      "cases": 22,
+      "passed": 22
+    },
+    "RemoveAt": {
+      "cases": 18,
+      "passed": 18
+    },
+    "Replace": {
+      "cases": 17,
+      "passed": 17
+    },
+    "Reverse": {
+      "cases": 12,
+      "passed": 12
+    },
+    "Shuffle": {
+      "cases": 13,
+      "passed": 13
+    },
+    "Slice": {
+      "cases": 24,
+      "passed": 24
+    },
+    "Split": {
+      "cases": 20,
+      "passed": 20
+    },
+    "Sqrt": {
+      "cases": 18,
+      "passed": 18
+    },
+    "StartOf": {
+      "cases": 174,
+      "passed": 174
+    },
+    "Stats": {
+      "cases": 99,
+      "passed": 98
+    },
+    "Take": {
+      "cases": 18,
+      "passed": 18
+    },
+    "Today": {
+      "cases": 20,
+      "passed": 20
+    },
+    "Toggle": {
+      "cases": 18,
+      "passed": 18
+    },
+    "Top": {
+      "cases": 65,
+      "passed": 65
+    },
+    "Trim": {
+      "cases": 19,
+      "passed": 19
+    },
+    "Unique": {
+      "cases": 19,
+      "passed": 19
+    },
+    "Update": {
+      "cases": 17,
+      "passed": 17
+    },
+    "Upper": {
+      "cases": 21,
+      "passed": 21
+    }
+  },
+  "failures": [
+    "FormatDate-890 root = Probe(@FormatDate([1]))\n    want \"Jan 1, 2001\" errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @FormatDate threw: invalid date \\\"1\\\"\"] parse []",
+    "GroupBy-1101 root = Probe(@GroupBy([{\"k\":\"a\",\"v\":1e308},{\"k\":\"a\",\"v\":1e308}], \"k\", \"v\"))\n    want [{\"key\":\"a\",\"value\":null}] errors [] parse []\n    got  [] errors [\"Evaluating prop \\\"value\\\" on Probe failed: @GroupBy: required field \\\"/returns/0/value\\\" cannot be null\"] parse []",
+    "Stats-1276 root = Probe(@Stats([1e308,1e308]))\n    want {\"count\":2,\"min\":1e+308,\"max\":1e+308,\"mean\":null,\"median\":null,\"stdev\":null} errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/mean\\\" cannot be null\", \"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/median\\\" cannot be null\", \"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/stdev\\\" cannot be null\"] parse []",
+    "FormatDate-1588 root = Probe(@FormatDate([1,2,3]))\n    want \"Jan 2, 2003\" errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @FormatDate threw: invalid date \\\"1,2,3\\\"\"] parse []"
+  ]
+}

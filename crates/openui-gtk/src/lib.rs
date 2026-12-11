@@ -28,6 +28,7 @@
 mod diagnostics;
 mod effects;
 mod error;
+pub mod functions;
 mod library;
 mod node;
 mod reconcile;

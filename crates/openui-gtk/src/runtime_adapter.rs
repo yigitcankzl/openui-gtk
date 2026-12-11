@@ -23,7 +23,7 @@ pub(crate) fn function_table(functions: Arc<HashMap<String, FunctionImpl>>) -> o
     Arc::new(move |name: &str, args: &openui_lang::Map| match functions.get(name) {
         Some(f) => {
             let json: serde_json::Map<String, serde_json::Value> =
-                args.iter().map(|(k, v)| (k.clone(), v.to_json())).collect();
+                args.iter().map(|(k, v)| (k.clone(), crate::functions::value_to_json(v))).collect();
             f(&json).map(|v| Value::from_json(&v))
         }
         None => Err(format!("no implementation of @{name}")),

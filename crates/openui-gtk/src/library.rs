@@ -51,8 +51,15 @@ impl Library {
         Ok(Self { inner: Arc::new(inner), spec: Arc::new(spec), functions: Arc::new(HashMap::new()) })
     }
 
-    /// The pinned upstream Intelligent UI library spec, without function implementations.
+    /// The pinned upstream Intelligent UI library spec with the implementations of its 59
+    /// library functions (system clock, time zone and random source; see
+    /// [`FunctionEnv`](crate::functions::FunctionEnv) to inject others).
     pub fn intelligent_ui() -> Self {
+        Self::intelligent_ui_spec_only().with_intelligent_ui_functions(crate::functions::FunctionEnv::system())
+    }
+
+    /// The pinned upstream Intelligent UI library spec without function implementations.
+    pub fn intelligent_ui_spec_only() -> Self {
         Self::from_json_str(INTELLIGENT_UI_SPEC).expect("the pinned Intelligent UI spec is valid")
     }
 
