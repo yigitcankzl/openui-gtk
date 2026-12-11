@@ -168,7 +168,7 @@
       "detail": "Some([\"Alone\"])"
     },
     {
-      "check": "props Icon/Divider/Spacer: lucide → symbolic name, size, color; fallback glyph; native separator; spacer class",
+      "check": "props Icon/Divider/Spacer: Lucide icon, size, color; fallback glyph; native separator; spacer class",
       "status": "PASS",
       "detail": ""
     },

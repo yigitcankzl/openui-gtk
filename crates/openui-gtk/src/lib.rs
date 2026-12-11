@@ -53,6 +53,11 @@ pub use registry::{ComponentFactory, MountedChild, NodeContext, UpdateOutcome, s
 pub use session::NodeHandle;
 pub use theme::Theme;
 pub use view::{OpenUiView, SubscriptionId, ViewOptions};
+pub use widgets::data::image::{ImageFactory, ImageFetchDone, ImagePolicy};
+
+/// Test hooks for the data widgets (not a stable API).
+#[doc(hidden)]
+pub use widgets::data::testing as __data_testing;
 
 /// Re-export of the `gtk4` crate version this SDK is built against.
 pub use gtk;

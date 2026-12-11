@@ -30,9 +30,9 @@
     "builtin_actions": 5,
     "reserved_forms": 3,
     "status_counts": {
-      "full": 81,
-      "missing": 33,
-      "partial": 19
+      "full": 99,
+      "missing": 16,
+      "partial": 18
     }
   },
   "components": [
@@ -912,7 +912,7 @@
         "crates/openui-gtk-tests/tests/gtk_layout.rs: props Badge",
         "crates/openui-gtk-demo/gallery/Badge.oui"
       ],
-      "notes": "Tones neutral/info/success/warning/danger/purple/pink; icon via the lucide→Adwaita map (see Icon).",
+      "notes": "Tones neutral/info/success/warning/danger/purple/pink; icon from the Lucide set (see Icon).",
       "props": [
         {
           "name": "text",
@@ -1132,10 +1132,13 @@
       "root": false,
       "signature": "Markdown(text: string)",
       "description": "Prose with headings, lists, quotes, code and tables.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkBox of GtkLabel/GtkGrid blocks (pulldown-cmark)",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/markdown.rs::tests (blocks, escaping, links, tables, task lists, partial fences, limits)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::markdown_checks (native labels, heading role, open_url links, char-by-char streaming) + screenshots markdown-light/dark"
+      ],
+      "notes": "pulldown-cmark with GFM tables, task lists and strikethrough; every text escaped (raw HTML shows as text); links only http(s), sent to the host as an open_url event; images show their alt text; an unclosed code fence renders as code while streaming; finished blocks keep their widgets.",
       "props": [
         {
           "name": "text",
@@ -1147,7 +1150,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -1237,10 +1240,13 @@
       "root": false,
       "signature": "Math(tex: string, inline?: boolean)",
       "description": "LaTeX formula, e.g. Math(\"E = mc^2\"); inline true to sit in a Text list.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "native_widget": "GtkDrawingArea (Pango + Cairo TeX layout)",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/math_tex.rs::tests (parser, Greek/symbols, unsupported input, scripts, fractions, limits, radicals/delimiters/matrices, spacing)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::math_checks (typesetting, matrix height, unsupported commands, in-place update, accessible label) + screenshots math-light/dark"
+      ],
+      "notes": "Native TeX subset, not KaTeX: fractions (frac/dfrac/tfrac/binom), radicals with index, sub/superscripts, Greek, ~150 symbols, big operators with display limits, \\left/\\right stretchy delimiters drawn with Cairo, matrix/pmatrix/bmatrix/vmatrix/cases/aligned/array, \\text/\\mathrm/\\mathbf/\\mathbb/\\mathcal/\\operatorname, accents, spacing, \\color. Unsupported commands draw as red TeX source and are named in the tooltip; input over 4,000 characters or nesting 48 deep shows as source. Glyphs come from the system serif font, so spacing and sizes are close to but not identical to KaTeX.",
       "props": [
         {
           "name": "tex",
@@ -1252,7 +1258,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         },
         {
           "name": "inline",
@@ -1264,7 +1270,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         }
       ]
     },
@@ -1274,7 +1280,7 @@
       "root": false,
       "signature": "Button(label: string, action?: ActionExpression, variant?: \"solid\" | \"outline\" | \"soft\" | \"ghost\", color?: \"primary\" | \"danger\" | \"success\", size?: \"sm\" | \"md\" | \"lg\", icon?: string, disabled?: boolean, block?: boolean)",
       "description": "icon is a lucide name. Without an action it sends its label to the assistant.",
-      "status": "partial",
+      "status": "full",
       "native_widget": "GtkButton (suggested/destructive/flat + scoped CSS), Box[Image, Label]",
       "tests": [
         "crates/openui-gtk-tests/tests/gtk_forms.rs",
@@ -1282,7 +1288,7 @@
         "crates/openui-gtk-tests/tests/gtk_l2_native.rs",
         "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
       ],
-      "notes": "",
+      "notes": "icon: any Lucide 0.575 name (shared set with Icon); unknown names show text (Button: no icon; IconButton: its label).",
       "props": [
         {
           "name": "label",
@@ -1367,7 +1373,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial",
+          "status": "full",
           "notes": "lucide names map to Adwaita symbolic icons for a curated set of 78 names; others are not shown."
         },
         {
@@ -1402,13 +1408,13 @@
       "root": false,
       "signature": "IconButton(icon: string, action?: ActionExpression, label?: string, variant?: \"outline\" | \"ghost\" | \"solid\")",
       "description": "Round icon-only button; label is read aloud. Needs an action.",
-      "status": "partial",
-      "native_widget": "circular GtkButton with a symbolic icon, tooltip and accessible label",
+      "status": "full",
+      "native_widget": "circular GtkButton with a Lucide symbolic paintable, tooltip and accessible label",
       "tests": [
         "crates/openui-gtk-tests/tests/gtk_forms.rs",
         "crates/openui-gtk-tests/tests/gtk_forms_gallery.rs"
       ],
-      "notes": "",
+      "notes": "icon: any Lucide 0.575 name (shared set with Icon); unknown names show text (Button: no icon; IconButton: its label).",
       "props": [
         {
           "name": "icon",
@@ -1420,7 +1426,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial",
+          "status": "full",
           "notes": "lucide names map to Adwaita symbolic icons for a curated set of 78 names; others show the label as text."
         },
         {
@@ -2246,10 +2252,13 @@
       "root": false,
       "signature": "Image(src: string, alt: string, aspectRatio?: number, radius?: Radius, fit?: \"cover\" | \"contain\")",
       "description": "Photo from a URL the user or a tool gave; never invent a URL. If it fails to load, an empty photo placeholder shows. aspectRatio is 0.2 to 5 (default 1.5).",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "partial",
+      "native_widget": "GtkDrawingArea (Cairo, gdk-pixbuf)",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/image.rs::tests (source policy, asset-dir confinement, aspect ratio, YouTube ids)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (data: URI, placeholder and alt, height from ratio, host policy: asset dir, pixel limit, host fetcher, timeout) + screenshots media-light/dark"
+      ],
+      "notes": "data: URIs load by default; local files only under a host asset directory; http(s) only through a host fetcher (ImagePolicy), otherwise the empty photo placeholder shows (upstream loads web URLs directly). Byte, pixel (checked before decoding) and time limits. cover/contain, radius tokens, aspectRatio 0.2-5 (default 1.5), alt as the accessible label. No loading shimmer.",
       "props": [
         {
           "name": "src",
@@ -2261,7 +2270,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         },
         {
           "name": "alt",
@@ -2273,7 +2282,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         },
         {
           "name": "aspectRatio",
@@ -2285,7 +2294,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         },
         {
           "name": "radius",
@@ -2297,7 +2306,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         },
         {
           "name": "fit",
@@ -2312,7 +2321,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "partial"
         }
       ]
     },
@@ -2322,13 +2331,15 @@
       "root": false,
       "signature": "Icon(name: string, size?: \"sm\" | \"md\" | \"lg\" | \"xl\", color?: Color)",
       "description": "Lucide icon by name, e.g. \"map-pin\".",
-      "status": "partial",
-      "native_widget": "GtkImage (symbolic icon)",
+      "status": "full",
+      "native_widget": "GtkImage showing a Lucide symbolic paintable (Cairo, Lucide 0.575 path data)",
       "tests": [
+        "crates/openui-gtk/src/widgets/data/icon.rs::tests (catalog with aliases, name resolution like upstream)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (name resolution, size) + screenshots media-light/dark",
         "crates/openui-gtk-tests/tests/gtk_layout.rs: props Icon/Divider/Spacer",
         "crates/openui-gtk-demo/gallery/Icon.oui"
       ],
-      "notes": "About 150 lucide names map to Adwaita symbolic icons; other names show a neutral fallback glyph. Not every lucide glyph has an exact match.",
+      "notes": "All 1,688 Lucide 0.575.0 icons and 248 aliases vendored as path data (widgets/data/icon.rs, the single icon source of the SDK); names resolve like upstream IconWrapper (exact, kebab candidates, word permutations, shorter prefixes) with circle-dot as the fallback; sizes 14/18/24/32 px; token colors through the theme classes.",
       "props": [
         {
           "name": "name",
@@ -2340,7 +2351,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "partial"
+          "status": "full"
         },
         {
           "name": "size",
@@ -2379,10 +2390,13 @@
       "root": false,
       "signature": "Table(columns: string[], rows: any[][])",
       "description": "Each row lists its cells in column order; a cell may be a component. Number columns align right.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkColumnView",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/table.rs::tests (type detection, typed compare with empties last, stable row keys)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::table_checks (sorting by type, numeric alignment, component cells across sorting, in-place edits keep focus, 10,000-row virtualization, empty table) + screenshots table-light/dark"
+      ],
+      "notes": "Sortable columns (text case-insensitive, numbers and amounts by value, empty-like cells last both ways), right-aligned number columns, null shown as an em dash, inline markdown in text cells, single-row selection, component cells mounted through setup/bind/unbind/teardown and keyed by row so actions follow the row after sorting. Header alignment of number columns is best-effort (GTK has no public header alignment API).",
       "props": [
         {
           "name": "columns",
@@ -2394,7 +2408,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rows",
@@ -2406,7 +2420,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2416,10 +2430,14 @@
       "root": false,
       "signature": "Chart(type: \"bar\" | \"line\" | \"area\" | \"pie\" | \"donut\" | \"scatter\", data: Record<string, string | number>[], x?: string, series?: string[], format?: \"number\" | \"percent\", stacked?: boolean, height?: number)",
       "description": "Rows of data; x is the category key (a number key for scatter), series the value keys (default: every number key). format applies to pie and donut only: \"percent\" shows each slice as a share of the total, \"number\" its value. stacked stacks bar and area series. height sets the plot height in px; pie and donut ignore it and size themselves.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkDrawingArea (Cairo) + legend FlowBox + Revealer data table",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/chart_math.rs::tests (defaults, missing values, stacking, nice ticks, compact labels, pie slices, hit-testing)",
+        "crates/openui-gtk/src/widgets/data/paint.rs::tests (number formatting, colors)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::chart_checks (model, accessible image, size, hover hit-test, in-place update, data table) + screenshots chart-bar, chart-bar-hover, chart-bar-table, chart-gallery light/dark"
+      ],
+      "notes": "bar/line/area/pie/donut/scatter drawn natively; nice-number scales with a zero baseline, negative and stacked (diverging) domains, missing values as gaps (not zero), thinned/ellipsized labels, compact tick labels, legend, hover tooltip (pointer and arrow keys), empty state, width-responsive, theme chart colors, no animation (nothing to reduce). Accessible: summary label plus a 'Show data' table.",
       "props": [
         {
           "name": "type",
@@ -2438,7 +2456,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "data",
@@ -2450,7 +2468,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "x",
@@ -2462,7 +2480,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "series",
@@ -2474,7 +2492,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "format",
@@ -2489,7 +2507,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "stacked",
@@ -2501,7 +2519,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "height",
@@ -2513,7 +2531,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2524,9 +2542,11 @@
       "signature": "YouTube(video: string, title?: string)",
       "description": "Embedded YouTube video by id or URL. Only a video you know exists.",
       "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "native_widget": "placeholder card",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (placeholder, open_url)"
+      ],
+      "notes": "Not embedded: playback needs a web view, which this renderer does not use. A native card shows the title and, for a valid video id or URL, an 'Open video' button that sends the watch URL to the host as open_url.",
       "props": [
         {
           "name": "video",
@@ -2560,10 +2580,12 @@
       "root": false,
       "signature": "Flashcard(front: string | Node[], back: string | Node[], hint?: string)",
       "description": "Card that flips between front and back when tapped. Put several in a Carousel or Grid.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkToggleButton + GtkStack",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (flip, pressed state, markdown face, node faces, default hint) + screenshots media-light/dark"
+      ],
+      "notes": "Toggle button (pressed = back), string faces as inline markdown in large type, node faces mounted per slot, hint default 'Tap to flip'. The turn is GTK's rotate transition (no 3D perspective), none with animations off.",
       "props": [
         {
           "name": "front",
@@ -2577,7 +2599,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "back",
@@ -2591,7 +2613,7 @@
             "Node"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "hint",
@@ -2603,7 +2625,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2613,10 +2635,13 @@
       "root": false,
       "signature": "Celebration(when: boolean)",
       "description": "Bursts confetti when its condition turns true, e.g. Celebration($score == 5) at the end of a quiz.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "zero-size widget drawing over its window",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/play.rs::tests (piece motion within the burst)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (needs a user action, one 2.2 s burst then cleanup, reduced motion) + screenshot celebration-light"
+      ],
+      "notes": "70 confetti pieces for 2.2 s in the theme chart colors, only on a false-to-true change after a click or key press in the window, ignored while the answer streams; none when GTK animations are off; tick callback and window controller removed on dispose.",
       "props": [
         {
           "name": "when",
@@ -2628,7 +2653,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2638,10 +2663,14 @@
       "root": false,
       "signature": "Svg(children: (Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText | G)[], viewBox: string, label?: string, width?: Length, height?: Length)",
       "description": "A drawing for steps, parts, mechanisms, diagrams and layouts. Scales to its width; its shapes take expressions, so state can move them. label says in a few words what it shows, for screen readers: always give one.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "GtkDrawingArea (Cairo)",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Native Cairo drawing; viewBox fit (meet), nested transforms, opacity groups, round caps/joins (as upstream), nonzero fill so compound paths keep holes, full path syntax with arcs. No external references, scripts, foreignObject or DTD exist in the prop schema; paths and points accept only path characters. Budgets: 20,000 path characters/segments, 5,000 items, depth 16.",
       "props": [
         {
           "name": "children",
@@ -2663,7 +2692,7 @@
             "G"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "viewBox",
@@ -2675,7 +2704,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "label",
@@ -2687,7 +2716,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "width",
@@ -2699,7 +2728,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "height",
@@ -2711,7 +2740,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2721,10 +2750,14 @@
       "root": false,
       "signature": "Circle(cx: number, cy: number, r: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
       "description": "fill defaults to the text color; with only a stroke it stays unfilled.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Geometry and paint as upstream (fill/stroke/strokeWidth/opacity defaults); invalid numbers skip the shape; outside an Svg it draws on its own 0-100 grid.",
       "props": [
         {
           "name": "cx",
@@ -2736,7 +2769,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "cy",
@@ -2748,7 +2781,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "r",
@@ -2760,7 +2793,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "fill",
@@ -2772,7 +2805,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "stroke",
@@ -2784,7 +2817,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "strokeWidth",
@@ -2796,7 +2829,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "opacity",
@@ -2808,7 +2841,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2818,10 +2851,14 @@
       "root": false,
       "signature": "Ellipse(cx: number, cy: number, rx: number, ry: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
       "description": "fill defaults to the text color; with only a stroke it stays unfilled.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Geometry and paint as upstream (fill/stroke/strokeWidth/opacity defaults); invalid numbers skip the shape; outside an Svg it draws on its own 0-100 grid.",
       "props": [
         {
           "name": "cx",
@@ -2833,7 +2870,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "cy",
@@ -2845,7 +2882,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rx",
@@ -2857,7 +2894,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "ry",
@@ -2869,7 +2906,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "fill",
@@ -2881,7 +2918,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "stroke",
@@ -2893,7 +2930,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "strokeWidth",
@@ -2905,7 +2942,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "opacity",
@@ -2917,7 +2954,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -2927,10 +2964,14 @@
       "root": false,
       "signature": "Rect(x: number, y: number, width: number, height: number, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number, rx?: number)",
       "description": "rx rounds the corners; fill defaults to the text color, and with only a stroke it stays unfilled.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Geometry and paint as upstream (fill/stroke/strokeWidth/opacity defaults); invalid numbers skip the shape; outside an Svg it draws on its own 0-100 grid.",
       "props": [
         {
           "name": "x",
@@ -2942,7 +2983,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "y",
@@ -2954,7 +2995,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "width",
@@ -2966,7 +3007,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "height",
@@ -2978,7 +3019,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "fill",
@@ -2990,7 +3031,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "stroke",
@@ -3002,7 +3043,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "strokeWidth",
@@ -3014,7 +3055,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "opacity",
@@ -3026,7 +3067,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "rx",
@@ -3038,7 +3079,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -3048,10 +3089,14 @@
       "root": false,
       "signature": "Line(x1: number, y1: number, x2: number, y2: number, stroke?: Color, strokeWidth?: number, opacity?: number)",
       "description": "Stroked in the text color, 2 wide, unless stroke and strokeWidth are set.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Geometry and paint as upstream (fill/stroke/strokeWidth/opacity defaults); invalid numbers skip the shape; outside an Svg it draws on its own 0-100 grid.",
       "props": [
         {
           "name": "x1",
@@ -3063,7 +3108,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "y1",
@@ -3075,7 +3120,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "x2",
@@ -3087,7 +3132,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "y2",
@@ -3099,7 +3144,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "stroke",
@@ -3111,7 +3156,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "strokeWidth",
@@ -3123,7 +3168,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "opacity",
@@ -3135,7 +3180,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -3145,10 +3190,14 @@
       "root": false,
       "signature": "Path(d: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
       "description": "d is SVG path data only (M, L, C, A, Z...), else nothing draws; unfilled unless fill is set.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Geometry and paint as upstream (fill/stroke/strokeWidth/opacity defaults); invalid numbers skip the shape; outside an Svg it draws on its own 0-100 grid.",
       "props": [
         {
           "name": "d",
@@ -3160,7 +3209,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "fill",
@@ -3172,7 +3221,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "stroke",
@@ -3184,7 +3233,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "strokeWidth",
@@ -3196,7 +3245,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "opacity",
@@ -3208,7 +3257,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -3218,10 +3267,14 @@
       "root": false,
       "signature": "Polyline(points: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
       "description": "points like \"0,0 10,5 20,0\".",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Geometry and paint as upstream (fill/stroke/strokeWidth/opacity defaults); invalid numbers skip the shape; outside an Svg it draws on its own 0-100 grid.",
       "props": [
         {
           "name": "points",
@@ -3233,7 +3286,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "fill",
@@ -3245,7 +3298,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "stroke",
@@ -3257,7 +3310,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "strokeWidth",
@@ -3269,7 +3322,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "opacity",
@@ -3281,7 +3334,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -3291,10 +3344,14 @@
       "root": false,
       "signature": "Polygon(points: string, fill?: Color, stroke?: Color, strokeWidth?: number, opacity?: number)",
       "description": "Closed shape; points like \"0,0 10,5 20,0\". fill defaults to the text color; with only a stroke it stays unfilled.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Geometry and paint as upstream (fill/stroke/strokeWidth/opacity defaults); invalid numbers skip the shape; outside an Svg it draws on its own 0-100 grid.",
       "props": [
         {
           "name": "points",
@@ -3306,7 +3363,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "fill",
@@ -3318,7 +3375,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "stroke",
@@ -3330,7 +3387,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "strokeWidth",
@@ -3342,7 +3399,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "opacity",
@@ -3354,7 +3411,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -3364,10 +3421,14 @@
       "root": false,
       "signature": "SvgText(text: string, x: number, y: number, size?: number, fill?: Color, anchor?: \"start\" | \"middle\" | \"end\", weight?: \"normal\" | \"medium\" | \"semibold\")",
       "description": "A text label at x, y; anchor sets which end sits on x.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Pango text with anchor and weight; x/y/size as upstream.",
       "props": [
         {
           "name": "text",
@@ -3379,7 +3440,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "x",
@@ -3391,7 +3452,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "y",
@@ -3403,7 +3464,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "size",
@@ -3415,7 +3476,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "fill",
@@ -3427,7 +3488,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "anchor",
@@ -3443,7 +3504,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "weight",
@@ -3459,7 +3520,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -3469,10 +3530,14 @@
       "root": false,
       "signature": "G(children: (Circle | Ellipse | Rect | Line | Path | Polyline | Polygon | SvgText)[], transform?: string, opacity?: number)",
       "description": "Group; transform like \"rotate(30 50 50)\" or \"translate(10 0)\"; one with the wrong number of arguments is dropped.",
-      "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "status": "full",
+      "native_widget": "drawn by its Svg (Cairo); standalone 160x160 drawing outside one",
+      "tests": [
+        "crates/openui-gtk/src/widgets/data/svg_geom.rs::tests (view box, transforms, path syntax and arcs, malformed paths, segment budget, bounds)",
+        "crates/openui-gtk/src/widgets/data/svg.rs::tests (shape geometry, paint defaults)",
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::svg_checks (mount, view-box scaling, in-place update, standalone shape, malformed input) + screenshots svg-light/dark"
+      ],
+      "notes": "Groups children with a transform list (translate/scale/rotate/skew/matrix, invalid lists ignored) and inherited paint.",
       "props": [
         {
           "name": "children",
@@ -3493,7 +3558,7 @@
             "SvgText"
           ],
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "transform",
@@ -3505,7 +3570,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         },
         {
           "name": "opacity",
@@ -3517,7 +3582,7 @@
           "bindable": false,
           "slot": null,
           "action": false,
-          "status": "missing"
+          "status": "full"
         }
       ]
     },
@@ -3528,9 +3593,12 @@
       "signature": "HtmlView(html: string, height?: number, title?: string)",
       "description": "Sandboxed HTML page with inline JS, for games and canvas. No network except script CDNs. Fits its content unless height is set.",
       "status": "missing",
-      "native_widget": null,
-      "tests": [],
-      "notes": "",
+      "native_widget": "none (SDK fallback placeholder)",
+      "tests": [
+        "crates/openui-gtk-tests/tests/gtk_data_widgets.rs::media_checks (fallback; HTML never shown or run)",
+        "crates/openui-gtk-tests/tests/gtk_go_gate.rs (component without a factory falls back visibly and is reported)"
+      ],
+      "notes": "Not rendered: HTML and JavaScript need a web view, which this renderer forbids. No factory is registered, so the SDK shows its visible \"Unsupported component\" placeholder and reports renderer-unknown-component; the HTML is never displayed or executed.",
       "props": [
         {
           "name": "html",

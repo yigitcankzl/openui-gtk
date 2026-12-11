@@ -45,3 +45,7 @@ harness = false
 [[test]]
 name = "gtk_forms_gallery"
 harness = false
+
+[[test]]
+name = "gtk_data_widgets"
+harness = false

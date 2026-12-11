@@ -13,7 +13,7 @@ use std::time::Duration;
 use gtk::glib;
 use gtk::prelude::*;
 
-use super::{css, icons};
+use super::css;
 use crate::bindings::{STREAMING_PROP, clock, timer_seconds};
 use crate::node::{PropValue, RenderNode, WidgetKey};
 use crate::registry::{ComponentFactory, NodeContext, UpdateOutcome};
@@ -75,7 +75,7 @@ fn button_content(b: &gtk::Button, icon: &str, text: &str) {
         }
     };
     if let Some(img) = content.first_child().and_downcast::<gtk::Image>() {
-        img.set_icon_name(icons::symbolic(icon));
+        crate::widgets::data::icon::set_image_if_known(&img, Some(icon));
     }
     if let Some(l) = content.last_child().and_downcast::<gtk::Label>()
         && l.text() != text

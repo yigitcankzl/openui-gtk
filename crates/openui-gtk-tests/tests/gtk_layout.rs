@@ -30,6 +30,11 @@ use openui_gtk::{
 };
 use serde_json::json;
 
+/// The Lucide icon an image shows (name, whether the requested name matched).
+fn lucide(w: &gtk::Widget) -> Option<(&'static str, bool)> {
+    openui_gtk::__data_testing::icon_info(w)
+}
+
 fn pump() {
     let ctx = glib::MainContext::default();
     for _ in 0..4 {
@@ -721,8 +726,7 @@ fn props(r: &mut Report) {
         "props Badge: text, tone class, icon shown only when named",
         a.as_ref().is_some_and(|w| {
             w.has_css_class("openui-tone-success")
-                && icon_of(w)
-                    .is_some_and(|i| i.is_visible() && i.icon_name().as_deref() == Some("network-wireless-symbolic"))
+                && icon_of(w).is_some_and(|i| i.is_visible() && lucide(i.upcast_ref()) == Some(("wifi", true)))
                 && texts_under(w) == ["Live"]
         }) && b
             .as_ref()
@@ -850,9 +854,12 @@ fn props(r: &mut Report) {
     let i = h.w("@root/children/@i").and_then(|w| w.downcast::<gtk::Image>().ok());
     let u = h.w("@root/children/@u").and_then(|w| w.downcast::<gtk::Image>().ok());
     r.check(
-        "props Icon/Divider/Spacer: lucide → symbolic name, size, color; fallback glyph; native separator; spacer class",
-        i.is_some_and(|i| i.icon_name().as_deref() == Some("mark-location-symbolic") && i.pixel_size() == 32 && i.has_css_class("openui-fg-danger"))
-            && u.is_some_and(|u| u.icon_name().as_deref() == Some("media-record-symbolic"))
+        "props Icon/Divider/Spacer: Lucide icon, size, color; fallback glyph; native separator; spacer class",
+        i.is_some_and(|i| {
+            lucide(i.upcast_ref()) == Some(("map-pin", true))
+                && i.pixel_size() == 32
+                && i.has_css_class("openui-fg-danger")
+        }) && u.is_some_and(|u| lucide(u.upcast_ref()) == Some(("circle-dot", false)))
             && h.w("@root/children.2").is_some_and(|d| d.is::<gtk::Separator>())
             && h.w("@root/children.3").is_some_and(|s| s.has_css_class("openui-spacer")),
         "",

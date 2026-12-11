@@ -321,7 +321,7 @@
       "detail": ""
     },
     {
-      "check": "Button: solid primary is the suggested action; size lg; lucide icon mapped",
+      "check": "Button: solid primary is the suggested action; size lg; Lucide icon shown",
       "status": "PASS",
       "detail": "[\"suggested-action\", \"openui-size-lg\", \"openui-btn-solid\", \"openui-node\", \"openui-button\", \"openui-color-primary\"]"
     },

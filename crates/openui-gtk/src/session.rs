@@ -201,6 +201,14 @@ impl NodeHandle {
     }
 }
 
+impl NodeHandle {
+    /// Whether the view's program is still streaming (`push` without `finish`). Widgets that
+    /// react to value changes (`Celebration`) wait for the stream to end.
+    pub fn is_streaming(&self) -> bool {
+        self.session.upgrade().is_some_and(|s| s.adapter.borrow().phase() == crate::runtime_adapter::Phase::Streaming)
+    }
+}
+
 /// Finds `key` in `node`, with the nearest enclosing `Form`.
 fn find_with_form<'a>(
     node: &'a RenderNode,

@@ -184,3 +184,33 @@ Three separate result files: `conformance-l2-runtime-only.json` (runtime replay,
 `GtkEntry` with GtkText's key-binding signals, `clicked` on `GtkButton`) and
 `gtk-walkthrough-xdotool.json` (X11 key and pointer events from xdotool under Xvfb). Signal-level
 form checks are in `gtk-forms.json`. A pass in one is never reported as a pass in another.
+
+## D-012 Data, media and drawing widgets (M3)
+
+- Drawing is Cairo in `gtk::DrawingArea` subclasses that carry their state (`DataArea`), so
+  `update` changes the data and queues a draw instead of replacing the widget. The pure parts
+  (path syntax, chart scales and stacking, TeX parsing and layout, markdown blocks, table
+  sorting) have no GTK types and are unit-tested without a display.
+- Table: `GtkColumnView` over a `gio::ListStore` behind a `SortListModel` with one
+  `CustomSorter` per column, so only visible rows build cells. Row identity is the statement
+  key of the first component cell, else the row index (duplicates get `~n`). `null` shows an
+  em dash; empty-like cells (`null`, "", "n/a", "-", ...) sort last in both directions.
+- Chart: missing values are gaps, not zeros; the scatter y axis uses the data extent, the
+  other types include zero. Ticks above 10,000 use compact units on every tick of the axis.
+  There is no entry animation, so reduced motion needs nothing extra.
+- SVG shapes are widgets the reconciler keeps (so state can move them), but they stay
+  unparented: their `Svg` draws them. Round caps and joins and the nonzero fill rule follow
+  upstream; the spec has no cap/join/fill-rule props.
+- Markdown is a `gtk::Box` of native blocks (labels with Pango markup, grids for tables)
+  rather than one `GtkTextView`: blocks wrap and select like the rest of the view, links go
+  through `open_url`, and streaming only touches the last block.
+- Math is a native TeX subset typeset with Pango metrics and drawn with Cairo (no KaTeX, no
+  WebView); unsupported commands are drawn as source and listed, so the status stays partial.
+- Image decodes with gdk-pixbuf (pixel limit checked in `size-prepared`, before allocation) and
+  draws with Cairo (cover/contain, rounded clip). The SDK has no HTTP client: web images need
+  a host fetcher (`ImagePolicy`).
+- Icons: the Lucide 0.575.0 set (same major line as upstream's `lucide-react` ^0.575) is
+  vendored as path data (`widgets/data/lucide.txt`, ISC) and drawn with the SVG path code.
+- YouTube and HtmlView are web content and stay `missing`. YouTube shows a native card whose
+  button sends the watch URL to the host; HtmlView has no factory (the visible fallback and a
+  `renderer-unknown-component` diagnostic, D-005).

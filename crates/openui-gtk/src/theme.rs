@@ -205,6 +205,24 @@ const HC_DARK: Palette = Palette {
     pink_soft: "rgba(244,143,177,0.24)",
 };
 
+/// The token palette of the view `widget` is in (from the scheme class on the view's root),
+/// `None` outside a view. Cairo drawings (charts, SVG, math, icons) read their colors here.
+pub(crate) fn palette_of(widget: &gtk::Widget) -> Option<Palette> {
+    let mut w = Some(widget.clone());
+    while let Some(x) = w {
+        if let Some(s) = Scheme::ALL.iter().find(|s| x.has_css_class(s.class())) {
+            return Some(s.palette());
+        }
+        w = x.parent();
+    }
+    None
+}
+
+/// The light or dark token palette (for drawings outside a view).
+pub(crate) fn default_palette(dark: bool) -> Palette {
+    if dark { DARK } else { LIGHT }
+}
+
 /// Chart colors are the same in every scheme (upstream defaults).
 pub(crate) const CHART: [&str; 6] = ["#0285ff", "#00a67d", "#8b5cf6", "#f4a340", "#e46d91", "#4b9ca6"];
 

@@ -1,4 +1,4 @@
---- normal: Lucide names mapped to symbolic desktop icons
+--- normal: Lucide icons by name, drawn natively
 root = Row([Icon("home"), Icon("search"), Icon("calendar"), Icon("map-pin"), Icon("mail"), Icon("settings"), Icon("star"), Icon("heart")], 3)
 --- optional: Sizes and colors
 root = Row([Icon("check-circle", "sm", "success"), Icon("alert-triangle", "md", "warning"), Icon("alert-circle", "lg", "danger"), Icon("info", "xl", "info")], 3)

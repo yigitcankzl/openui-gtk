@@ -16,5 +16,14 @@ Third-party material in this repository
    Changes: vendor/openui-lang/PATCHES.md
 
 3. Rust crates from crates.io (not vendored; exact versions in Cargo.lock), including
-   gtk4-rs / libadwaita-rs (MIT), serde_json, indexmap, regex, url, icu_collator, sha2
+   gtk4-rs / libadwaita-rs / pangocairo (MIT), pulldown-cmark (MIT), serde_json, indexmap, regex,
+   url, icu_collator, sha2
    (MIT and/or Apache-2.0, Unicode-3.0 for ICU data). Their licenses ship with the crates.
+
+4. Lucide icons 0.575.0 (path data derived from lucide-static)
+   Source: https://lucide.dev (npm package lucide-static@0.575.0)
+   Files:  crates/openui-gtk/src/widgets/data/lucide.txt
+   License: ISC, Copyright (c) Lucide Contributors 2026; portions MIT, Copyright (c)
+            Cole Bemis 2013-2026 (Feather)
+   Full text: crates/openui-gtk/src/widgets/data/lucide.LICENSE
+
