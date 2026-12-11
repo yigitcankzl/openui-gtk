@@ -565,8 +565,9 @@ fn export_and_run(
         return false;
     };
     // No window manager on the capture display: place and size it ourselves.
-    xdo(&["windowsize", &rwid, "1240", "890"]);
-    xdo(&["windowmove", &rwid, "640", "45"]);
+    // Flush right, tall enough to cover the Workbench's "Saved" toast.
+    xdo(&["windowsize", &rwid, "1320", "920"]);
+    xdo(&["windowmove", &rwid, "600", "45"]);
     let Some(found) = atspi("openui-gtk-run", 15, &["push button|Restock *", "push button|Restock"]) else {
         eprintln!("tour: runner rows or Restock button not found over AT-SPI");
         return false;

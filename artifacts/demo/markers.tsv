@@ -1,14 +1,19 @@
-1797012023798	start	Replay of an authored OpenUI Lang fixture (not model output) through the live push path
-1797012027300	stream	Left  the source as it streams    Centre  native GTK4 widgets    Right  live inspector
-1797012030301	typing	Typing into a native GtkEntry while new controls stream in  focus and caret stay put
-1797012045721	done	Stream finished  the same GtkEntry still holds the text  queries ran on the local SQLite file
-1797012048926	restock	Drag, click  Restock runs a Mutation → host tool → SQLite write → queries re-run
-1797012053188	restocked	Restocked Hard hat yellow 0 → 100 units  one SQLite transaction, then the Query re-ran
-1797012057412	dashboard	A second fixture streams a native GtkColumnView table and a Cairo bar chart
-1797012061784	same-db	Same SQLite file  the table and chart already read Hard hat yellow at 100 units
-1797012065387	theme	Theme switch keeps every widget instance and its state  dark  high contrast  light
-1797012070547	resize	Resize  the same native widgets reflow to the new width
-1797012074355	keyboard	Keyboard  Tab walks the native focus chain of the generated UI
-1797012078263	inspector	Inspector  native GType, stable key and source statement per node  select to outline it
-1797012083393	metrics	Metrics  created, updated and reused widgets  chunk to widgets latency from RenderStats
-1797012087409	end
+1797032509569	start	Replay of an authored OpenUI Lang fixture (not model output) through the live push path
+1797032513074	stream	Left  the source as it streams    Centre  native GTK4 widgets    Right  live inspector
+1797032516117	typing	Typing into a native GtkEntry while new controls stream in  focus and caret stay put
+1797032531557	done	Stream finished  the same GtkEntry still holds the text  queries ran on the local SQLite file
+1797032534059	restock	Drag, click  Restock runs a Mutation → host tool → SQLite write → queries re-run
+1797032537992	restocked	Restocked Hard hat yellow 0 → 100 units  one SQLite transaction, then the Query re-ran
+1797032541414	dashboard	A second fixture streams a native GtkColumnView table and a Cairo bar chart
+1797032545792	same-db	Same SQLite file  the table and chart already read Hard hat yellow at 100 units
+1797032548894	theme	Theme switch keeps every widget instance and its state  dark  high contrast  light
+1797032553138	resize	Resize  the same native widgets reflow to the new width
+1797032556445	keyboard	Keyboard  Tab walks the native focus chain of the generated UI
+1797032559904	inspector	Inspector  native GType, stable key and source statement per node  select to outline it
+1797032563528	metrics	Metrics  created, updated and reused widgets  chunk to widgets latency from RenderStats
+1797032566253	export	Export  Save program (.oui) writes the finished screen as a plain OpenUI Lang file
+1797032573825	command	One command opens the file as its own app  its tools come from a local MCP server	openui-gtk-run inventory-restock.oui --mcp "inventory-mcp --db demo.db"
+1797032575928	runner	openui-gtk-run  a separate native window  rows live from the inventory-mcp server
+1797032578068	mcp-restocked	Restocked Utility knife 0 → 25 units  restock_item ran in the MCP server  one SQLite write
+1797032579973	mcp-claim	Exported screen + any MCP server = a native app with real data
+1797032582374	end
