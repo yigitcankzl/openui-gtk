@@ -28,7 +28,7 @@
     {
       "check": "restock: refreshed query shows the new stock",
       "status": "PASS",
-      "detail": "result '0 → 25', row label None; ui: Warehouse stock | Live from the local SQLite demo database | 12 items · 12 need restock | Search | * | Name or SKU |  | Category | * | (None) | All categories | Search… | All categories | Fasteners | Electrical | Plumbing | Safety | Tools | Choose… |  | All | Low | In stock | Stock | 93 units shown | Utility knife | TOO-101 · Tools · bin A5-15 | 0 / 45 | Out of stock | Restock | Elbow joint 90° | PLU-103 · Plumbing · bin A3-17 | 1 / 45 | Low | Restock | Threaded rod M10 | FAS-107 · Fasteners · bin A1-17 | 2 / 30 | Low | Restock | Wall anchor 8 mm | FAS-104 · Fasteners · bin B1-13 | 6 / 25 | Lo"
+      "detail": "result '0 → 25', row label None; ui: Warehouse stock | Live from the local SQLite demo database | 14 of 36 items need restock | Search | * | Name or SKU |  | Category | * | (None) | All categories | Search… | All categories | Fasteners | Electrical | Plumbing | Safety | Tools | Choose… |  | All | Low | In stock | Stock | 93 units shown | Utility knife | TOO-101 · Tools · bin A5-15 | 0 / 45 | Out of stock | Elbow joint 90° | PLU-103 · Plumbing · bin A3-17 | 1 / 45 | Low | Threaded rod M10 | FAS-107 · Fasteners · bin A1-17 | 2 / 30 | Low | Wall anchor 8 mm | FAS-104 · Fasteners · bin B1-13 | 6 / 25 | Low | Sanding pads P120 | TOO-1"
     },
     {
       "check": "policy: Mutation through a read-only tool is refused",
@@ -61,9 +61,9 @@
       "detail": ""
     },
     {
-      "check": "dashboard: renders; only Table/Chart may be missing natively",
+      "check": "dashboard: Table and Chart render natively with real DB rows, no diagnostics",
       "status": "PASS",
-      "detail": "missing natively: [\"Table\", \"Chart\"]"
+      "detail": "diagnostics: []"
     }
   ]
 }

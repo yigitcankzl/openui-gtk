@@ -228,21 +228,28 @@ fn main() {
     });
     r.check("confirm: approval discontinues, the UI shows the outcome", gone && asked.borrow().len() == 2, "");
 
-    // 3. Dashboard (Table + Chart): renders; placeholders before M3 are reported, not hidden.
+    // 3. Dashboard (Table + Chart, native since M3): renders with no diagnostics at all.
     view.reset();
     view.set_program(PROGRAMS[2].3).unwrap();
     pump_until(Duration::from_secs(5), || view.query_status("summary").is_some_and(|s| s.has_result));
-    let unknown: Vec<String> = view
-        .diagnostics()
-        .iter()
-        .filter(|d| d.code == "renderer-unknown-component")
-        .filter_map(|d| d.component.clone())
-        .collect();
-    let other: Vec<_> = view.diagnostics().into_iter().filter(|d| d.code != "renderer-unknown-component").collect();
+    let codes: Vec<String> = view.diagnostics().iter().map(|d| d.code.clone()).collect();
+    let native = |name: &str| {
+        let mut found = false;
+        let mut stack = vec![view.widget()];
+        while let Some(w) = stack.pop() {
+            found |= w.css_classes().iter().any(|c| c.as_str() == name);
+            let mut c = w.first_child();
+            while let Some(x) = c {
+                c = x.next_sibling();
+                stack.push(x);
+            }
+        }
+        found
+    };
     r.check(
-        "dashboard: renders; only Table/Chart may be missing natively",
-        other.is_empty() && unknown.iter().all(|c| c == "Table" || c == "Chart"),
-        format!("missing natively: {unknown:?}"),
+        "dashboard: Table and Chart render natively with real DB rows, no diagnostics",
+        codes.is_empty() && native("openui-table") && native("openui-chart"),
+        format!("diagnostics: {codes:?}"),
     );
     window.destroy();
     drop(view);
