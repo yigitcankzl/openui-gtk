@@ -133,7 +133,19 @@ impl Adapter {
     }
 
     /// Ends the stream: the final parse, then queries may run.
+    ///
+    /// Incremental finalize: when everything was parsed already and the text does not end
+    /// in a `$name` (the only thing the vendored `Stream` parses differently once the stream
+    /// is complete, see `trailing_state` in `vendor/openui-lang/src/stream.rs`), the final
+    /// parse would equal the last one, so the runtime keeps its program and only learns that
+    /// the stream ended. This avoids a second whole-program build on `finish` (measured in
+    /// M4: it was the largest single main-thread stall of the 2,000-statement stress case).
     pub(crate) fn finish(&mut self) -> Vec<Effect> {
+        if self.parsed_len == self.text.len() && self.chunks > 0 && !ends_with_state_ref(&self.text) {
+            self.parsed_seq = self.chunks;
+            self.phase = Phase::Complete;
+            return self.runtime.stream_ended();
+        }
         let parsed = self.stream.push(&self.text[self.parsed_len..], true, &self.lib.inner);
         self.parsed_len = self.text.len();
         self.parsed_seq = self.chunks;
@@ -257,6 +269,17 @@ impl Adapter {
         });
         (node, problems.iter().map(Diagnostic::from_problem).collect())
     }
+}
+
+/// `/\$\w+$/`: the text ends in a `$name` that may still be growing (mirrors the vendored
+/// stream's `trailing_state`).
+fn ends_with_state_ref(text: &str) -> bool {
+    let b = text.as_bytes();
+    let mut i = b.len();
+    while i > 0 && (b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_') {
+        i -= 1;
+    }
+    i > 0 && i < b.len() && b[i - 1] == b'$'
 }
 
 /// Why a tool call failed, as the host reports it.
