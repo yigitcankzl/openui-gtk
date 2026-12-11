@@ -1,7 +1,8 @@
 # Status
 
 - **Phase:** M0, M1 (layout, text, theme, gallery), library functions and M2 (forms,
-  actions, queries, mutations, native L2) are merged into `main`. Next: M3 (media/data).
+  actions, queries, mutations, native L2) are merged into `main`. M4 (streaming, identity,
+  performance) is done on `feat/stream` (based on `main` before the M3 merge), not merged yet.
 - **Date:** 2026-12-11
 - **Branch:** `main` (local only, no remote); `feat/layout`, `feat/functions` and `feat/forms` merged.
 - **Machine:** Ubuntu 24.04.4, 16 CPUs, 14.8 GiB RAM, rustc 1.100.1, GTK 4.14.5,
@@ -93,6 +94,30 @@ runtime-only L2 12/12; fixture hashes 2; coverage ledger up to date (81 full, 19
 mouse via xdotool); `gtk_forms_gallery` 3/0/0. Result files:
 `artifacts/test-results/{conformance-l2-native,gtk-forms,gtk-walkthrough-xdotool,gtk-forms-gallery}.json`.
 
+## M4: streaming, identity, performance (`feat/stream`)
+
+- Streaming input: `push` only appends; one parse per render covers all text received since
+  the last (anything that reads the program parses first). `push_bytes` + `Utf8Decoder` for
+  byte streams. Frame scheduler: one scheduled flush per view, paced to the frame clock while
+  streaming, unpaced for input/replies/finish/patch, backpressure at 64 KiB unparsed, cancel
+  and reset clear everything scheduled (D-013). `finish` skips the final parse when it would
+  equal the last one.
+- Reconciler: compares with the last rendered tree, skips identical subtrees, moves the
+  fewest children (LIS), renames colliding keys with a `renderer-key-collision` warning,
+  never reuses a disposed widget; Timer sources stop on replacement and drop (D-014).
+- No vendor patch: measured, the parser's cost is the whole-program `build` (D-012,
+  `vendor/openui-lang/PATCHES.md`).
+- Instrumentation: `instrumentation::counters()` (live sessions, scheduled renders, wake
+  timers, Timer sources, child moves); `RenderStats` gains `skipped`, parse/build/apply µs and
+  the stream sequence.
+- Tests: `stream_fuzz` (12 fixtures, fast fuzz in the unit tests, full 10,153-run fuzz in
+  `scripts/fuzz.sh`: 0 failures, 93,212 intermediate renders checked, one oracle error found
+  and kept as a regression), `differential` against the pinned upstream lang-core (7,474
+  states: 7,445 exact, 19 key-order only, 10 allowlisted known mismatches, 0 new),
+  `gtk_stream` (47 checks: scheduler, reconcile, preservation, popups, slider drag, Timer,
+  2,000-statement stress, GTK fuzz subset of 249 runs, 120-cycle lifecycle).
+- Benchmarks: `scripts/bench.sh`, `docs/BENCH.md`, `artifacts/benchmarks/`.
+
 ## Actual test results (2026-12-11, all run by `./scripts/test-all.sh`, exit 0)
 
 | Step | Command | Result |
@@ -100,14 +125,19 @@ mouse via xdotool); `gtk_forms_gallery` 3/0/0. Result files:
 | fmt | `cargo fmt --all --check` | ok |
 | clippy | `cargo clippy --workspace --all-targets --locked -- -D warnings` | ok, 0 warnings |
 | builds | `cargo build -p openui-gtk --locked`, `... --features adwaita`, `cargo build --workspace --all-targets --locked` | ok |
-| unit | `cargo test -p openui-gtk --lib --locked` | 20 passed |
+| unit | `cargo test -p openui-gtk --lib --locked` | 58 passed (includes the fast stream fuzz, ~1,700 runs) |
 | doctest | `cargo test -p openui-gtk --doc --locked` | 2 passed (compile-only `no_run`) |
 | conformance | `cargo test -p openui-gtk-tests --test conformance --locked` | L1 59/59, L2 runtime-only 12/12, runner negative controls pass |
+| stream fixtures | `cargo test -p openui-gtk --lib --locked stream_fuzz::stream_fixture_expectations` | 1 passed (12 streaming fixtures) |
+| differential | `cargo test -p openui-gtk-tests --test differential --locked` | 2 passed (0 new semantic mismatches vs upstream) |
+| bench workloads | `cargo test -p openui-gtk-bench --locked` | 2 passed |
 | fixture hashes | `cargo test -p openui-gtk-tests --test fixture_hashes --locked` | 2 passed |
 | coverage ledger | `cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check` | up to date |
 | GTK GO gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked` | **22 passed, 0 failed, 0 skipped** |
 | GTK M1 layout gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" cargo test -p openui-gtk-tests --test gtk_layout --locked` | **47 passed, 0 failed, 0 skipped** |
-| M2 suites | `gtk_l2_native`, `gtk_forms`, `gtk_walkthrough`, `gtk_forms_gallery` under `dbus-run-session -- xvfb-run` | see "M2" section |
+| M2 suites | `gtk_l2_native`, `gtk_forms`, `gtk_walkthrough`, `gtk_forms_gallery` under `dbus-run-session -- xvfb-run` | 14, 94, 12, 3 passed, 0 failed (M4 run) |
+| M4 GTK streaming | `gtk_stream` under `dbus-run-session -- xvfb-run` | **47 passed, 0 failed, 0 skipped** |
+| full stream fuzz (separate) | `./scripts/fuzz.sh` | 10,153 runs, 0 failures (`artifacts/test-results/stream-fuzz.json`) |
 | rustdoc | `cargo doc -p openui-gtk --no-deps --locked` | ok |
 
 GTK suites run under Xvfb with `GSK_RENDERER=cairo`. The M1 gate groups: keys (insertion,
@@ -134,7 +164,10 @@ through GTK signals is M2. The GO gate already drives real widgets (GtkText `ins
 
 ## Measured performance
 
-None yet (M4). Known: `Stream::push` re-prepares the whole buffer each chunk (O(n) per push).
+See `docs/BENCH.md` (M4, release, Xvfb). Keyed p95 apply at 200 statements: 0.95-6.2 ms for
+flat/nested/table-like and form at 60 tokens/s; 14.9 ms (form, 64-byte bursts) and 14.6 ms
+(chart-like) miss the 8 ms target. The vendored parser's whole-program `build` per push is the
+main cost at 2,000 statements.
 
 ## Specification coverage
 
@@ -150,7 +183,9 @@ factories for `Stack`, `Form`, `Input`, `Button` stay `missing` until M2 attache
 - A child chosen by a ternary has no statement in the evaluated tree, so it gets a positional
   key (D-004); a sibling inserted before it can shift that key.
 - A user scroll during a Carousel scroll animation is overridden by the animation's end value.
-- Parsing runs on the main thread; no frame scheduler beyond idle coalescing.
+- Parsing runs on the main thread. It is coalesced to one parse per render (at most one per
+  frame, stretched when a flush is slower), but each parse rebuilds the whole program, so
+  2,000-statement programs flush in 26-97 ms (p95) while streaming fast.
 - No prompt generator yet (T0.16).
 
 ## Blocked external tasks
