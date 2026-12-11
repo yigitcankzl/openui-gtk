@@ -30,8 +30,8 @@
     "builtin_actions": 5,
     "reserved_forms": 3,
     "status_counts": {
-      "full": 99,
-      "missing": 16,
+      "full": 113,
+      "missing": 2,
       "partial": 18
     }
   },
@@ -4971,87 +4971,129 @@
   "builtin_functions": [
     {
       "name": "Count",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (14 cases for @Count, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "First",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (16 cases for @First, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Last",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (16 cases for @Last, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Sum",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (74 cases for @Sum, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Avg",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (64 cases for @Avg, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Min",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (78 cases for @Min, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Max",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (71 cases for @Max, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Filter",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (278 cases for @Filter, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format). Field paths read like upstream resolveField (length, canonical indices, string units); names of Object.prototype members (toString, constructor) read as missing fields, where JS would find a function."
     },
     {
       "name": "Sort",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (257 cases for @Sort, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format). Same order as V8's TimSort for inconsistent mixed number/text keys (vendor patch 0003); text compares with root-locale ICU collation, upstream with the runtime's default locale (the goldens use en-US). Field paths read like upstream resolveField (length, canonical indices, string units); names of Object.prototype members (toString, constructor) read as missing fields, where JS would find a function."
     },
     {
       "name": "Round",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (94 cases for @Round, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Abs",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (54 cases for @Abs, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Floor",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (47 cases for @Floor, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Ceil",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (56 cases for @Ceil, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format)."
     },
     {
       "name": "Each",
-      "status": "missing",
-      "tests": [],
-      "notes": ""
+      "status": "full",
+      "tests": [
+        "crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator (53 cases for @Each, generated from the pinned upstream evaluator by scripts/gen-builtin-goldens.cjs)",
+        "crates/openui-gtk-tests/tests/conformance.rs (pinned upstream evaluation fixtures, L1 59/59)"
+      ],
+      "notes": "All goldens match (value, runtime errors and parse errors), including empty, null and wrong-type inputs, mixed types and negative zero (through @Format). Values, components, nested and shadowed loop variables, member access on the loop variable."
     }
   ],
   "builtin_actions": [

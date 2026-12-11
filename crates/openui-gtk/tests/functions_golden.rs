@@ -40,6 +40,12 @@ const KNOWN_DEVIATIONS: &[(&str, &str)] = &[
     ),
 ];
 
+/// Built-in goldens the runtime knowingly does not reproduce (same rule as above).
+const KNOWN_BUILTIN_DEVIATIONS: &[(&str, &str)] = &[];
+
+/// The clock of `goldens.json` (2026-12-11T21:30:45.123Z), for suites that do not set one.
+const DEFAULT_CLOCK_MS: i64 = 1_797_024_645_123;
+
 fn fixtures() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/local/functions")
 }
@@ -122,15 +128,16 @@ fn run(lib: &Arc<Library>, program: &str, env: FunctionEnv) -> Outcome {
     Outcome { value, errors: problems.iter().map(|p| p.message.clone()).collect(), parse_errors }
 }
 
-#[test]
-fn goldens_match_the_upstream_implementation() {
+/// Runs every case of `goldens` through the pinned runtime and writes
+/// `artifacts/test-results/<suite>.json`; panics unless exactly the `known` programs differ.
+fn check_suite(suite: &str, goldens_file: PathBuf, known_deviations: &[(&str, &str)], min_cases: usize) {
     let dir = fixtures();
-    let goldens: J = serde_json::from_str(&std::fs::read_to_string(dir.join("goldens.json")).unwrap()).unwrap();
+    let goldens: J = serde_json::from_str(&std::fs::read_to_string(goldens_file).unwrap()).unwrap();
     let lib_text = std::fs::read_to_string(dir.join("library.json")).unwrap();
     let lib = Arc::new(Library::from_text(&lib_text).expect("generated library spec"));
-    let default_clock = goldens["header"]["environment"]["defaultClockMs"].as_i64().unwrap();
+    let default_clock = goldens["header"]["environment"]["defaultClockMs"].as_i64().unwrap_or(DEFAULT_CLOCK_MS);
     let cases = goldens["cases"].as_array().unwrap();
-    assert!(cases.len() > 1500, "goldens look truncated: {} cases", cases.len());
+    assert!(cases.len() > min_cases, "goldens look truncated: {} cases", cases.len());
 
     let mut failures: Vec<String> = Vec::new();
     let mut skipped: Vec<String> = Vec::new();
@@ -173,24 +180,24 @@ fn goldens_match_the_upstream_implementation() {
     let dir_out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../artifacts/test-results");
     let _ = std::fs::create_dir_all(&dir_out);
     let doc = serde_json::json!({
-        "suite": "functions-goldens",
+        "suite": suite,
         "upstream": goldens["header"]["upstream"],
         "total": cases.len(),
         "passed": cases.len() - failures.len() - skipped.len(),
         "failed": failures.len(),
-        "known_deviations": KNOWN_DEVIATIONS.iter().map(|(p, why)| serde_json::json!({"program": p, "reason": why})).collect::<Vec<_>>(),
+        "known_deviations": known_deviations.iter().map(|(p, why)| serde_json::json!({"program": p, "reason": why})).collect::<Vec<_>>(),
         "skipped_lone_surrogate": skipped,
         "per_function": per_fn.iter().map(|(f, (t, p))| (f.clone(), serde_json::json!({"cases": t, "passed": p}))).collect::<serde_json::Map<_, _>>(),
         "failures": failures,
     });
-    let _ = std::fs::write(dir_out.join("functions-goldens.json"), serde_json::to_string_pretty(&doc).unwrap() + "\n");
-    let known: Vec<&str> = KNOWN_DEVIATIONS.iter().map(|(p, _)| *p).collect();
+    let _ = std::fs::write(dir_out.join(format!("{suite}.json")), serde_json::to_string_pretty(&doc).unwrap() + "\n");
+    let known: Vec<&str> = known_deviations.iter().map(|(p, _)| *p).collect();
     let (expected_failures, unexpected): (Vec<&String>, Vec<&String>) =
         failures.iter().partition(|f| known.iter().any(|k| f.split('\n').next().is_some_and(|l| l.ends_with(k))));
     assert_eq!(
         expected_failures.len(),
         known.len(),
-        "every known deviation must still differ (remove fixed ones from KNOWN_DEVIATIONS)"
+        "every known deviation must still differ (remove fixed ones from the known list)"
     );
     assert!(
         unexpected.is_empty(),
@@ -200,4 +207,17 @@ fn goldens_match_the_upstream_implementation() {
         summary.join(", "),
         unexpected.iter().take(60).map(|f| f.as_str()).collect::<Vec<_>>().join("\n")
     );
+}
+
+#[test]
+fn goldens_match_the_upstream_implementation() {
+    check_suite("functions-goldens", fixtures().join("goldens.json"), KNOWN_DEVIATIONS, 1500);
+}
+
+/// The 14 language built-ins (`@Count` ... `@Each`), from `scripts/gen-builtin-goldens.cjs`
+/// (the upstream evaluator, same probe library).
+#[test]
+fn builtin_goldens_match_the_upstream_evaluator() {
+    let file = fixtures().join("../builtins/goldens.json");
+    check_suite("builtin-goldens", file, KNOWN_BUILTIN_DEVIATIONS, 900);
 }

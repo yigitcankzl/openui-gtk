@@ -66,8 +66,10 @@ impl Value {
         match self {
             Value::Null | Value::Expr(_) => J::Null,
             Value::Bool(b) => J::Bool(*b),
-            // Whole numbers as integers, as JSON.stringify writes them.
-            Value::Num(n) if n.fract() == 0.0 && n.abs() < 9_007_199_254_740_992.0 => J::from(*n as i64),
+            // Whole numbers as integers, as JSON.stringify writes them (every whole f64 below
+            // 2^63 in magnitude is exactly an i64, and below 2^64 a u64).
+            Value::Num(n) if n.fract() == 0.0 && n.abs() < 9_223_372_036_854_775_808.0 => J::from(*n as i64),
+            Value::Num(n) if n.fract() == 0.0 && *n > 0.0 && *n < 18_446_744_073_709_551_616.0 => J::from(*n as u64),
             Value::Num(n) => serde_json::Number::from_f64(*n).map(J::Number).unwrap_or(J::Null),
             Value::Str(s) => J::String(s.clone()),
             Value::List(items) => J::Array(items.iter().map(Value::to_json).collect()),

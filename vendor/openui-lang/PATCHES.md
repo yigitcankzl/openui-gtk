@@ -37,6 +37,33 @@ outside `Runtime` (`parse.rs` constant folding, `check.rs`) keep `MAX_STEPS`.
 Used by `openui-gtk`'s `Limits::max_eval_steps` (configurable per view). The patch file applies on top
 of 0001 (`patch -p1` in `vendor/openui-lang`). Upstreamable: yes.
 
+## 0003-builtins-match-upstream.patch (M8, `feat/m8`)
+
+The 14 built-in functions (`src/builtins.rs`, `@Each` in `src/eval.rs`) were checked against
+1,172 goldens generated from the pinned upstream evaluator (`@openuidev/lang-core` 1.3.0 at
+`1d57534`, `scripts/gen-builtin-goldens.cjs`, `tests/fixtures/local/builtins/goldens.json`);
+58 differed before this patch, 0 after. Fixes, each matching upstream's `builtins.ts` /
+`evaluator.ts`:
+
+- `@Sort` runs V8's `Array.prototype.sort` (TimSort with binary insertion sort, run merging and
+  galloping, ported from V8's `array-sort.tq`) instead of a plain merge sort. Upstream's
+  comparator is not a consistent order when numbers and text mix, so the result depends on the
+  exact comparisons; with V8's algorithm the order is the same (checked on 257 sort goldens,
+  including 144 seeded arrays of 40 to 1,567 elements). Sort keys are computed once per
+  element.
+- Field paths (`@Sort`, `@Filter`) read like `resolveField`: `length` of lists and strings,
+  canonical list indices only (`"01"` and `"+1"` are no index), string indices (one UTF-16
+  unit), and null along the path is `undefined`.
+- `@Sum` and `@Avg` start from +0 like `reduce(..., 0)` (Rust's float `sum()` starts from -0,
+  so `@Sum([])` was -0, visible as "-0" through `@Format`).
+- `@Min` and `@Max` order -0 below +0 like `Math.min` / `Math.max`; `js::round` (`@Round`)
+  returns -0 for a negative input that rounds to zero, like `Math.round`.
+- `@Each` with an empty loop variable name returns `[]` (upstream `if (!varName) return []`).
+- `Value::to_json` writes every whole number below 2^64 in magnitude as a JSON integer, as
+  `JSON.stringify` does (it stopped at 2^53, so 2^53 came out as `9007199254740992.0`).
+
+Upstreamable: yes (each item is a behaviour difference from the TypeScript reference).
+
 ## Considered in M4, not applied: incremental streaming parse
 
 Measured with `benches/src/bin/bench-parser.rs` (numbers in `docs/BENCH.md`,
