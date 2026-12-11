@@ -950,9 +950,19 @@ dependencies = [
  "inventory",
  "libadwaita",
  "openui-gtk",
+ "openui-gtk-run",
  "serde_json",
  "system",
  "triage",
+]
+
+[[package]]
+name = "openui-gtk-run"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "openui-gtk",
+ "serde_json",
 ]
 
 [[package]]
