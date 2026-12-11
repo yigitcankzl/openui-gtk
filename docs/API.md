@@ -308,3 +308,12 @@ Diagnostic codes added: `renderer-key-collision`.
 `with_confirmation` wraps one handler (opt-in per tool; the tool's timeout runs during the
 question). `destructive` is a policy flag the view enforces with one handler for all tools and
 denies when the host set no handler. See D-019.
+
+## Implementation status at 0.1.0 (supersedes the M1 list under "Implementation status")
+
+Every component of the pinned Intelligent UI library has a built-in factory except `HtmlView`
+(no web view; it renders the SDK's visible fallback) and `YouTube` (a placeholder card with an
+"Open video" host event). Per-component and per-prop status with test references:
+`docs/COVERAGE.md` and `artifacts/coverage.json`. No public signature changed in M7; the
+Workbench gained `openui-gtk-demo --tour MARKERS [--size WxH]` (demo binary only, not SDK API),
+used by `scripts/capture-demo.sh`.

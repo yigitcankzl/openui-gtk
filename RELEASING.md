@@ -1,0 +1,54 @@
+# Releasing
+
+How a release of openui-gtk is cut. 0.1.0 was prepared locally only: no tag was pushed, no
+GitHub release was created and nothing was published.
+
+## 1. Verify
+
+```bash
+git status --short                       # clean tree
+git diff --check $(git rev-list --max-parents=0 HEAD) HEAD
+./scripts/secret-scan.sh --history
+python3 -I scripts/license-audit.py      # writes artifacts/licenses.json
+./scripts/test-all.sh                    # exit 0 required
+./scripts/fuzz.sh                        # 0 failures required
+./scripts/bench.sh                       # optional; compare with docs/BENCH.md on the same machine
+xvfb-run -a ./scripts/clean-host-smoke.sh
+```
+
+## 2. Package
+
+```bash
+./scripts/package.sh                     # dist/: src + linux-x86_64 tarballs, INSTALL.md, BUILD-INFO.json, SHA256SUMS
+(cd dist && sha256sum -c SHA256SUMS)
+```
+
+The binary tarball is rebuilt only when Rust sources, manifests or the lockfile changed since
+the commit in `dist/BUILD-INFO.json` (`FORCE_BUILD=1` to rebuild anyway); `target/release` is
+deleted after a build.
+
+Smoke-test the unpacked binaries on a machine with only the runtime packages
+(`libgtk-4-1 libadwaita-1-0 libssl3t64`): `./openui-gtk-workbench`, `./bin/hello`.
+
+## 3. Evidence and media
+
+```bash
+./scripts/capture-demo.sh                # artifacts/demo/: video, README GIF, review frames
+python3 -I scripts/evidence-manifest.py  # artifacts/evidence-manifest.json
+```
+
+Every number in README.md and submission/ must match the manifest's `headline` block. Videos
+over 20 MB stay out of git (upload them; link from the README).
+
+## 4. Publish (needs the maintainer's accounts)
+
+1. Update `CHANGELOG.md` (date, version) and the workspace `version` in `Cargo.toml`.
+2. `git tag -a v0.1.0 -m "openui-gtk 0.1.0"`; push the branch and the tag.
+3. Create a GitHub release from the tag; attach the two tarballs, `INSTALL.md` and
+   `SHA256SUMS` from `dist/`.
+4. crates.io: **blocked** for now. The vendored, patched `openui-lang` has to be upstreamed or
+   published under another name, and the pinned LibrarySpec has to move inside the crate
+   (docs/LIMITATIONS.md). Check with `cargo package -p openui-gtk --locked`.
+5. Flatpak: `packaging/flatpak/dev.openui.gtk.Workbench.yml` builds locally with network access
+   (untested). A Flathub submission needs vendored crate sources (flatpak-cargo-generator),
+   a desktop file, AppStream metainfo and icons.

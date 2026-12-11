@@ -37,10 +37,10 @@ for tool in Xvfb xdotool ffmpeg dbus-run-session python3; do
 done
 [ -f "$font" ] && [ -f "$bold" ] || { echo "missing DejaVu fonts" >&2; exit 1; }
 
-# The Workbench binary: BIN, else the packaged release binary, else a debug build.
+# The Workbench: BIN, else the packaged release build (scripts/package.sh), else a debug build.
 if [ -z "${BIN:-}" ]; then
-  if [ -x "$root/dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-workbench" ]; then
-    BIN="$root/dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-workbench"
+  if [ -x "$root/dist/openui-gtk-0.1.0-linux-x86_64/openui-gtk-workbench" ]; then
+    BIN="$root/dist/openui-gtk-0.1.0-linux-x86_64/openui-gtk-workbench"   # packaged release build
   else
     nice -n 10 cargo build --locked -p openui-gtk-demo
     BIN="$root/target/debug/openui-gtk-demo"
