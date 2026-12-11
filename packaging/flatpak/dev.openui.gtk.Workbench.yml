@@ -1,0 +1,44 @@
+# Local Flatpak manifest for the OpenUI GTK Workbench. NOT BUILT OR TESTED (no flatpak-builder
+# on the build machine). The build needs network access: the GNOME runtime and SDK, the Rust
+# SDK extension and the crates. A Flathub submission would instead vendor the crates with
+# flatpak-cargo-generator and drop --share=network from the build.
+#
+#   flatpak install flathub org.gnome.Platform//49 org.gnome.Sdk//49 org.freedesktop.Sdk.Extension.rust-stable//25.08
+#   flatpak-builder --user --install --force-clean build-dir packaging/flatpak/dev.openui.gtk.Workbench.yml
+#   flatpak run dev.openui.gtk.Workbench
+#
+# GNOME 49 ships GTK and libadwaita newer than the 4.14 / 1.5 minimums the crate targets;
+# GNOME 46 (GTK 4.14, libadwaita 1.5) matches them but its Rust extension predates MSRV 1.92.
+app-id: dev.openui.gtk.Workbench
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: openui-gtk-workbench
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Live mode only (OpenAI-compatible SSE); everything else works offline.
+  - --share=network
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/openui-gtk/cargo
+modules:
+  - name: openui-gtk
+    buildsystem: simple
+    build-options:
+      build-args:
+        - --share=network
+    build-commands:
+      - cargo build --release --locked -p openui-gtk-demo
+      - install -Dm755 target/release/openui-gtk-demo /app/bin/openui-gtk-demo
+      - install -d /app/share/openui-gtk
+      - cp -r recordings /app/share/openui-gtk/recordings
+      - install -Dm755 packaging/flatpak/openui-gtk-workbench.sh /app/bin/openui-gtk-workbench
+    sources:
+      - type: dir
+        path: ../..

@@ -2,6 +2,6 @@
 **/*.rs.bk
 .env
 .env.*
-/dist/*.tar*
+/dist/
 /artifacts/tmp/
 *.log
