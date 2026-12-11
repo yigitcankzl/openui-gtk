@@ -1,0 +1,63 @@
+# Upstream pins
+
+Everything this project takes from other repositories, with the exact version, date, license
+and file hashes. Vendored files are byte-identical to the pinned sources unless a patch is
+listed. `cargo test -p openui-gtk-tests --test fixture_hashes` fails if a vendored spec or
+fixture file changes.
+
+## thesysdev/openui (spec, conformance fixtures, Intelligent UI library)
+
+- Repository: https://github.com/thesysdev/openui
+- Commit: `1d57534909714a1006ad5614444a6bfb3532dc1d`
+- Commit date: 2026-12-10T19:41:11Z ("docs(cookbooks): add Nebius Token Factory cookbook (#1922)")
+- Checked out: 2026-12-11
+- License: MIT, Copyright (c) 2011-2024 Thesys Inc. (copied next to every vendored folder as `LICENSE`)
+- Last commit touching `spec/`: `eaac2468cb7248f69bcd2097c017a40ac5280868` (2026-11-04)
+- Package versions at the pin: `@openuidev/lang-core` 1.3.0, `@openuidev/react-lang` 1.3.0
+  (reference renderer), `@openuidev/intelligent-ui-library` 0.0.6, `@openuidev/react-ui` 0.20.3.
+
+| Vendored path | Upstream source | Notes |
+| --- | --- | --- |
+| `specs/openui-1.1/language.md`, `prompt.md`, `overview.md` | `spec/*.md` | OpenUI Lang **1.1** (language.md header) |
+| `tests/fixtures/upstream/1.0/` | `spec/fixtures/1.0/` | 59 case folders (12 with `interactions.json`), unchanged |
+| `specs/intelligent-ui/library.json` | generated from `packages/libraries/intelligent-ui` | `library.toSpec()` at the pin, see below |
+
+Hashes: `tests/fixtures/upstream/SHA256SUMS` (144 files + LICENSE) and `specs/SHA256SUMS`.
+`specs/intelligent-ui/library.json` sha256 = `eb8c71421366003797b163cf38a75ba7cafd583d25f37669de16ecffbe66b219`.
+
+### How `specs/intelligent-ui/library.json` was produced
+
+Upstream does not commit the Intelligent UI `LibrarySpec` JSON; the Swift and Kotlin ports keep
+`expected-spec.json` files that drop the two web-view components and were last written on
+2026-12-06, before later library commits. To pin the exact current spec, the library was built
+at the pinned commit and `library.toSpec()` was written unchanged with
+`scripts/gen-intelligent-ui-spec.cjs` (the file header lists the commands). Re-running it gave
+a byte-identical file. Cross-check: removing `YouTube` and `HtmlView` from it gives exactly
+upstream's `packages/libraries/intelligent-ui-swift/.../expected-spec.json` (and the identical
+Kotlin copy), so the library spec did not change between 2026-12-06 and the pin.
+
+Counts at the pin (from `cargo run -p openui-gtk-tests --bin spec-inventory`, written to
+`artifacts/coverage.json`): **52 components** (50 + the web-only `YouTube` and `HtmlView`),
+**214 component props**, **59 library functions**, **0 library actions**; the language spec adds
+**14 built-in functions** (section 3.4) and **5 built-in actions** (section 6.3).
+
+## openui-lang (Rust runtime), vendored with a minimal patch
+
+- Crate: https://crates.io/crates/openui-lang/0.1.1 (unofficial Rust port of
+  `@openuidev/lang-core` 1.2.0 by wenod; not affiliated with Thesys)
+- Repository: https://github.com/wenod/openui-lang, commit
+  `ae21983c2754a44d7ef02f576227cadeedf58559` (2026-12-03, tag-equivalent of 0.1.1; the crate's
+  `.cargo_vcs_info.json` names the same commit and its `src/` is identical to the repository's)
+- License: MIT (`vendor/openui-lang/LICENSE`), plus Thesys' MIT license for the ported code
+  (`vendor/openui-lang/LICENSE-openui`)
+- Vendored at `vendor/openui-lang/` (sources, licenses, README; the crate's own tests and its
+  copy of the fixtures are not vendored: this project runs its own runner on the pinned fixtures).
+- Patches: see `vendor/openui-lang/PATCHES.md`. Version string `0.1.1+openui-gtk.1`.
+- Why vendored instead of a crates.io dependency: `docs/DECISIONS.md` (D-003).
+
+## Rust crates (crates.io)
+
+Exact versions are pinned by the committed `Cargo.lock`. Direct dependencies: `gtk4` 0.11.5
+(feature `v4_14` only), `libadwaita` 0.9.2 (optional, feature `v1_5` only), `serde_json` 1,
+`indexmap` 2, `sha2` 0.10 (tests only). The vendored runtime brings `regex`, `url`,
+`icu_collator` 2, `serde`.
