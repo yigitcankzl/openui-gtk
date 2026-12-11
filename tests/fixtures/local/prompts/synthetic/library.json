@@ -1,0 +1,23 @@
+{
+  "id": "synthetic-prompt-edge-cases",
+  "components": {
+    "Stack": { "signature": "Stack(children: any[], gap?: \"s\" | \"m\")", "description": "Vertical stack" },
+    "Field": { "signature": "Field(label: string, value?: $binding<string>)", "description": "" },
+    "Badge": { "signature": "Badge(text: string)" },
+    "2": { "signature": "Two()", "description": "Integer-like key, sorts first in JavaScript" },
+    "Loose": { "signature": "Loose(x: number)", "description": "Not in any group" }
+  },
+  "componentGroups": [
+    { "name": "Layout", "components": ["Stack", "Missing", "Stack"], "notes": ["- Stack children render top to bottom."] },
+    { "name": "Inputs", "components": ["Field", "Badge", "2"] },
+    { "name": "Empty group", "components": [], "notes": [] }
+  ],
+  "functions": {
+    "Double": { "signature": "Double(n: number) → number", "description": "Twice n" },
+    "Plain": { "signature": "Plain()" }
+  },
+  "actions": {
+    "Beep": { "signature": "Beep(times?: number)", "description": "Plays a beep" },
+    "Log": { "signature": "Log(text: string)" }
+  }
+}

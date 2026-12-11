@@ -183,3 +183,17 @@ New diagnostic codes: `tool-timeout`, `tool-not-allowed`, `tool-invalid-argument
 Built-in form factories (M2): `Button`, `IconButton`, `Pressable`, `Input`, `TextArea`,
 `Select`, `SegmentedControl`, `Slider`, `Checkbox`, `RadioGroup`, `DatePicker`, `Timer`, `Form`.
 Statuses and the remaining gaps are in `artifacts/coverage.json`.
+
+## Prompt generation (T0.16)
+
+`openui_gtk::prompt::generate_system_prompt(&spec_json, &PromptOptions)` (or
+`Library::system_prompt(&PromptOptions)`) is a pure-Rust port of upstream
+`generateSystemPrompt({ library, promptOptions })` (`@openuidev/lang-core` 1.3.0) and returns the
+same bytes (`tests/fixtures/local/prompts/`, test `prompt_golden`). `PromptOptions` mirrors the
+upstream options (spec `prompt.md` 4.2): `tool_calls` / `bindings` (`None` = upstream default),
+`builtin_functions` (true = `builtinFunctions: true`), `disable_builtin_functions`
+(`builtinFunctions: false`), `edit_mode`, `inline_mode`, `tools: Vec<ToolDescriptor>`, `preamble`,
+`examples`, `tool_examples`, `additional_rules`, with `with_*` builders and
+`from_json` / `to_json` for upstream's JSON form. A `ToolDescriptor` with no description, schemas
+or annotations is a bare tool name. Options are merged over the spec's top-level keys, as upstream
+does.
