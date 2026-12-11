@@ -1459,15 +1459,15 @@
     "files": [
       {
         "file": "dist/openui-gtk-0.1.0-src.tar.gz",
-        "sha256": "9a32d445d900ee80af89bcba8a2f50a4f1458e30a4ac989fc2082da7ea0e7422",
+        "sha256": "01d898505b946bc266d3399692eb73a8f14dd378bdacf0f1989d3b5537829798",
         "verified": true,
-        "bytes": 20821893
+        "bytes": 20839180
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64.tar.gz",
-        "sha256": "97d8cf92ab43b08a20101f638eb65456ea99223a06d312048ee2eef94001b105",
+        "sha256": "7de0e68fda3c13c3d28b7c1bb923962daa5db17780a9c2f0782343c1c7d00241",
         "verified": true,
-        "bytes": 19508369
+        "bytes": 19508463
       },
       {
         "file": "dist/INSTALL.md",
