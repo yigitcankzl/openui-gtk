@@ -1,0 +1,150 @@
+{
+  "suite": "gtk-security",
+  "display": ":99",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 27,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "fuzz_seed": "0x5eed0005",
+    "fuzz_cases": 240
+  },
+  "checks": [
+    {
+      "check": "Confirm: a destructive tool without a confirm handler is refused (deny by default) and its plan stops",
+      "status": "PASS",
+      "detail": "runs=0 codes=[\"tool-confirmation-required\"] $done=\"no\""
+    },
+    {
+      "check": "Confirm: the host sees tool, args and statement; a declined call never runs and its plan stops",
+      "status": "PASS",
+      "detail": "asked=1 req=Some(ConfirmRequest { tool: \"delete_item\", args: Object {\"id\": Number(7)}, statement: \"del\", request_id: 1 }) pending=1 runs=0 codes=[\"tool-confirmation-denied\"]"
+    },
+    {
+      "check": "Confirm: approved asynchronously it runs exactly once (three clicks while asking) and the plan continues",
+      "status": "PASS",
+      "detail": "asked=1 runs=1 $done=\"yes\""
+    },
+    {
+      "check": "Confirm: a confirm handler that drops the responder unanswered denies the call",
+      "status": "PASS",
+      "detail": "runs=0 codes=[\"tool-confirmation-denied\"]"
+    },
+    {
+      "check": "Confirm: reset while the user decides cancels the request; a late approval never runs the tool",
+      "status": "PASS",
+      "detail": "cancelled=true runs=0"
+    },
+    {
+      "check": "Confirm: a destructive tool used by a Query is refused before any confirmation (destructive implies mutations only)",
+      "status": "PASS",
+      "detail": "runs=0 asks=0 codes=[\"tool-error\", \"tool-not-allowed\"]"
+    },
+    {
+      "check": "Confirm: a form with a failing rule never asks and never runs the destructive mutation",
+      "status": "PASS",
+      "detail": "runs=0 asks=0"
+    },
+    {
+      "check": "Sessions: cancel() marks in-flight calls cancelled and ignores their replies",
+      "status": "PASS",
+      "detail": "cancelled=true codes=[\"tool-stale-reply\"] text=[\"v=default\"]"
+    },
+    {
+      "check": "Sessions: a reply after the view was dropped is ignored without a crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Sessions: a widget handle used after its view was dropped does nothing (no tool call, no URL, no crash)",
+      "status": "PASS",
+      "detail": "alive_before=true runs=0 open_url accepted=false"
+    },
+    {
+      "check": "Sessions: Limits::max_tool_calls_in_flight = 2 holds across five different tools; all answer",
+      "status": "PASS",
+      "detail": "max in flight=2 done=5 text=[\"5\"]"
+    },
+    {
+      "check": "Limits: a chunk over max_source_bytes is refused, the stream stops, the rendered part stays, diagnostic limit-source-bytes",
+      "status": "PASS",
+      "detail": "over=Err(LimitExceeded) after=Err(InvalidState) codes=[\"limit-source-bytes\"] text=[\"kept\"]"
+    },
+    {
+      "check": "Limits: programs over the nesting or statement limit are refused before parsing; the previous program stays",
+      "status": "PASS",
+      "detail": "deep=Err(LimitExceeded) many=Err(LimitExceeded) codes=[\"limit-source-depth\"]"
+    },
+    {
+      "check": "Limits: a stream that nests too deep is stopped at the chunk that crosses the limit",
+      "status": "PASS",
+      "detail": "refused=Some((18, LimitExceeded))"
+    },
+    {
+      "check": "Limits: a 400-deep reference chain renders only max_depth (12) levels, diagnostic limit-depth",
+      "status": "PASS",
+      "detail": "mounted=12 codes=[\"too-deep\", \"limit-depth\"]"
+    },
+    {
+      "check": "Limits: 5,000 generated components are cut at max_nodes (300), diagnostic limit-nodes",
+      "status": "PASS",
+      "detail": "mounted=300 codes=[\"limit-nodes\"]"
+    },
+    {
+      "check": "Limits: a 2,000-row table is cut to max_list_items (50), diagnostic limit-list-size",
+      "status": "PASS",
+      "detail": "rows=Some(50) codes=[\"limit-list-size\"]"
+    },
+    {
+      "check": "Limits: nested @Each over 4,000,000 items stops at the evaluation step budget, diagnostic too-large, view responsive",
+      "status": "PASS",
+      "detail": "took=1.133244294s mounted=7600 codes=[\"too-large\"]"
+    },
+    {
+      "check": "Images: PNG (60000x60000) and GIF (65535x65535) pixel bombs are refused before any pixel buffer is allocated",
+      "status": "PASS",
+      "detail": "[\"Empty(\\\"image has too many pixels\\\")\", \"Empty(\\\"image has too many pixels\\\")\"]"
+    },
+    {
+      "check": "Images: the shared decode cache never bypasses a view's own policy (no file access, smaller pixel limit)",
+      "status": "PASS",
+      "detail": "a=[\"Loaded\"] b=[\"Empty(\\\"local files are off\\\")\"] c=[\"Empty(\\\"image has too many pixels\\\")\"]"
+    },
+    {
+      "check": "Images: at most 2 host fetches run at once (with_max_concurrent_fetches); the rest start as slots free",
+      "status": "PASS",
+      "detail": "first=2 in_flight=2 answered=5"
+    },
+    {
+      "check": "URI policy: @OpenUrl reaches the host only with http(s); javascript:, file:, data: and relative URLs are dropped with unsafe-url",
+      "status": "PASS",
+      "detail": "urls=[String(\"https://example.com/ok\")] unsafe-url=4"
+    },
+    {
+      "check": "Markup: tags in every text prop render literally (Title, Text, Caption, Badge, Button, Label, Quote, Code, Markdown, List, Link); no javascript: link exists or opens",
+      "status": "PASS",
+      "detail": "missing=[] js_links=[] link_buttons=0 opened=0"
+    },
+    {
+      "check": "CSS: injected color/background/radius strings never become CSS classes or rules (only renderer-generated class names)",
+      "status": "PASS",
+      "detail": "bad classes: []"
+    },
+    {
+      "check": "Redaction: provider keys, host-registered secrets and bearer tokens never appear in diagnostics or Debug output",
+      "status": "PASS",
+      "detail": "401 for key [REDACTED] and [REDACTED]; Authorization: [REDACTED]\n`fail` failed: 401 for key [REDACTED] and [REDACTED]; Authorization: [REDACTED]"
+    },
+    {
+      "check": "Isolation: one view's confirm handler, theme, state, diagnostics and reset never reach another view",
+      "status": "PASS",
+      "detail": "runs a=1 b=0 a_dark=true b_dark=false"
+    },
+    {
+      "check": "Fuzz: 240 mutated programs (seed 0x5eed0005) with nasty fragments, random chunking and clicks never panic",
+      "status": "PASS",
+      "detail": "panics=0 rendered=215 refused=0 took=55.027253987s"
+    }
+  ]
+}

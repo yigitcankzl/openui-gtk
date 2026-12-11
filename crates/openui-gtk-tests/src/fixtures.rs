@@ -9,8 +9,14 @@ use serde_json::{Value as J, json};
 
 use crate::canonical;
 
-/// The repository root (two levels above this crate).
+/// The repository root (two levels above this crate). `OPENUI_REPO_ROOT` overrides it at run
+/// time: several checkouts (git worktrees) sharing one `CARGO_TARGET_DIR` get the same artifact
+/// hashes, so a binary may carry another checkout's compile-time path (`scripts/test-all.sh`
+/// sets it).
 pub fn repo_root() -> PathBuf {
+    if let Some(root) = std::env::var_os("OPENUI_REPO_ROOT") {
+        return PathBuf::from(root);
+    }
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().expect("repo root")
 }
 

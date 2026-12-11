@@ -49,3 +49,11 @@ harness = false
 [[test]]
 name = "gtk_data_widgets"
 harness = false
+
+[[test]]
+name = "gtk_security"
+harness = false
+
+[[test]]
+name = "gtk_a11y"
+harness = false
