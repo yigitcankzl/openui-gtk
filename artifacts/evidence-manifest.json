@@ -9,7 +9,7 @@
   "build": {
     "commit": "1792080e0465fe2155fe73c8f06e0bad446c1085",
     "commit_note": "last commit that changed anything outside artifacts/",
-    "branch": "feat/m8",
+    "branch": "main",
     "source_tree_dirty": false,
     "workspace_version": "0.1.0"
   },
@@ -1362,94 +1362,94 @@
       },
       {
         "path": "artifacts/demo/frames/01-start.png",
-        "bytes": 153276,
-        "sha256": "fccc9d599c3b9b59c9b33999938762f0dea97ea1a9438d8802de762004315cb7"
+        "bytes": 154154,
+        "sha256": "73cfa5cbf8b8770eae861d6c14e1db02c14dd054880f02c4c27db155d8c71144"
       },
       {
         "path": "artifacts/demo/frames/02-stream.png",
-        "bytes": 206164,
-        "sha256": "5536992f22eaed617944058167cbadef9ce330068cf77ee29b4f9c818342dfae"
+        "bytes": 208744,
+        "sha256": "e0e6326223e40d5aaff536db2a0d52bd23c319ce12d8bf6755b7a9002f4b3aab"
       },
       {
         "path": "artifacts/demo/frames/03-typing.png",
-        "bytes": 212908,
-        "sha256": "43c6dea39befbacb47bb126c8e8d085e63e4876558937359b7523806bacd97f7"
+        "bytes": 239338,
+        "sha256": "00d9ba7051174a83791d628bd82ba17de47f271b27a67ef62880455cd4c13c93"
       },
       {
         "path": "artifacts/demo/frames/04-done.png",
-        "bytes": 297907,
-        "sha256": "90b1e1fe63dd020eb23aea9c2e96c6cc2f9af48d27bc098140aaf38d55c704e6"
+        "bytes": 298665,
+        "sha256": "4aa3f2912c692745fbda0079a171d7eeb138bc6c65be756067b26db60a70661d"
       },
       {
         "path": "artifacts/demo/frames/05-restock.png",
-        "bytes": 261985,
-        "sha256": "a2aa72bf0aba8fc144c587afe10d9aa1c00539b17d2b45f69370c8a7d57b79b4"
+        "bytes": 261847,
+        "sha256": "6cbe2241cd751d964d01e06b6bb42cfa7f2e73860e10f8a85ceb99a838592df5"
       },
       {
         "path": "artifacts/demo/frames/06-restocked.png",
-        "bytes": 304273,
-        "sha256": "4d20de1b155e563c9b11a55006474360cfa7dc67a369bcecdb5b7834ed7916c1"
+        "bytes": 303667,
+        "sha256": "a21515a9604282d5a428f7c1d65024ae093487179d49b348626a9c3f0ccbb9fe"
       },
       {
         "path": "artifacts/demo/frames/07-dashboard.png",
-        "bytes": 180159,
-        "sha256": "4d1ee43b25faab3e1cb7d64136599d6eb870caeebe7115d51834c87b099f60bd"
+        "bytes": 180052,
+        "sha256": "37e79f91fd28809c53f466e7de7b729209725a898db343a40bdcf5dbaf25e411"
       },
       {
         "path": "artifacts/demo/frames/08-same-db.png",
-        "bytes": 281619,
-        "sha256": "5aca710c8a4c8a53bda972b4ae08622f60ef98a5e688475788e9d8c26c5a2ba8"
+        "bytes": 278747,
+        "sha256": "2450ed06f1a5626212a068398749f8e7dd7895f74e80cd4bc8a58211fb649bec"
       },
       {
         "path": "artifacts/demo/frames/09-theme.png",
-        "bytes": 287808,
-        "sha256": "f7e0409a0fef5bda83812c3bea129b28aefde3a94f930662fcd682b101080f0d"
+        "bytes": 284230,
+        "sha256": "a21f3728cf9b7e00d96ac8eecf950ed6b8e41b563cef09e2b24564921d7c1ccb"
       },
       {
         "path": "artifacts/demo/frames/10-resize.png",
-        "bytes": 253867,
-        "sha256": "72caf2689ef7611fef8908f2faaacd5deca9b13b6b543deaab192ddfe4f7b39d"
+        "bytes": 253086,
+        "sha256": "2e8b69d6796c5dd0e37c5e5fe7a5de497143331d9782c8ee87fbbc17fd7f2762"
       },
       {
         "path": "artifacts/demo/frames/11-keyboard.png",
-        "bytes": 265970,
-        "sha256": "4b6b663da99b0e05ffadbff1f7f844063db11ebfd45c999b429e02d262e31eb2"
+        "bytes": 260679,
+        "sha256": "6e18b843642b241971ce7b1440b2df7ac7c44f5a345b143e73353dc94149b9dc"
       },
       {
         "path": "artifacts/demo/frames/12-inspector.png",
-        "bytes": 284676,
-        "sha256": "904f5d8787cc784138763423270ddb23c96f05c8559b2d08247c21c935066c0d"
+        "bytes": 279062,
+        "sha256": "c0e2c7522329c4a1245ab43f225ced985b3412f7fc2d5ea3c4a46d18beea6e4f"
       },
       {
         "path": "artifacts/demo/frames/13-metrics.png",
-        "bytes": 257468,
-        "sha256": "53824014734e0bbe0d3d9dfbd378034dcef33250e7ea007850c2672b05c32439"
+        "bytes": 256675,
+        "sha256": "6c7b7f8a0827661db69f321bbd3993dd8ee5f9d061e349cdb66a9fa14757b797"
       },
       {
         "path": "artifacts/demo/frames/99-closing.png",
-        "bytes": 152276,
-        "sha256": "2704d95be8a6d8e37a5ed0f79a44b099850f0bf13594edf8164a981f35147ba5"
+        "bytes": 152249,
+        "sha256": "2087590986cf4acd4f3b1af911c709eafd6661b242be475e42352d2bb687c4b1"
       },
       {
         "path": "artifacts/demo/openui-gtk-demo.mp4",
-        "bytes": 3615017,
-        "sha256": "086225513ff8b0931edf5aca0042e3710089fef8b328dbe9a378de1561a4c3b8",
-        "duration_s": 78.2,
+        "bytes": 3582859,
+        "sha256": "d0d2dcf0781eed26d659b0c2d11a547a95ccc5e80d233f5e69b38afe148b617a",
+        "duration_s": 78.1,
         "resolution": "1920x1080",
         "audio_streams": 0,
         "committed_to_git": true
       },
       {
         "path": "artifacts/demo/openui-gtk-streaming.gif",
-        "bytes": 3780604,
-        "sha256": "f10ca3be2559d3755da2347fdc551f050fc36a6d7206c93ae9b4dd92b970c955"
+        "bytes": 3755483,
+        "sha256": "c1a18137a2c7120cb581ad24f446f3f392c308f2a1c8853a44f9897b05f0ee57"
       }
     ],
     "video": {
       "path": "artifacts/demo/openui-gtk-demo.mp4",
-      "bytes": 3615017,
-      "sha256": "086225513ff8b0931edf5aca0042e3710089fef8b328dbe9a378de1561a4c3b8",
-      "duration_s": 78.2,
+      "bytes": 3582859,
+      "sha256": "d0d2dcf0781eed26d659b0c2d11a547a95ccc5e80d233f5e69b38afe148b617a",
+      "duration_s": 78.1,
       "resolution": "1920x1080",
       "audio_streams": 0,
       "committed_to_git": true
