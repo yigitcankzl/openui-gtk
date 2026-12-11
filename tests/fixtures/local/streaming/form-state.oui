@@ -1,0 +1,6 @@
+$name = ""
+$level = 5
+root = Form([field, level, save])
+field = Input($name, "Name", "text", "Your name")
+level = Slider($level, 0, 10, 1, "Level")
+save = Button("Save", @ToAssistant("save"))

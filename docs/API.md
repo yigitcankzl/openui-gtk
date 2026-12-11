@@ -262,3 +262,29 @@ on a worker thread with a bounded channel; the host drains it with `try_next()` 
 `cancel()` never blocks (it shuts the socket down); `[DONE]`, connect/idle/total timeouts, HTTP
 errors, provider errors, non-SSE responses and disconnects end the stream with a typed event.
 Tested against local mock servers only (`tests/transport_live.rs`).
+## M4 additions (streaming, scheduling, instrumentation; additive)
+
+| Item | Meaning |
+| --- | --- |
+| `push(chunk)` | unchanged signature; now only appends. The text received since the last render is parsed in one call at the next render, or at once by anything that reads the program (`state_snapshot`, `query_status`, `flush`, `finish`, `cancel`, user input), so the laziness is not observable |
+| `push_bytes(bytes) -> Result<()>` | raw UTF-8 bytes; a character split across calls is held until complete, invalid bytes become U+FFFD; `finish` turns an incomplete tail into U+FFFD |
+| `Utf8Decoder` (`decode`, `finish`, `pending_bytes`, `replacements`) | the same streaming decoder for hosts that decode themselves |
+| `ViewOptions::frame_interval` / `with_frame_interval(d)` | the shortest time between two renders while text streams (default 16.667 ms; when a flush took longer, the next waits that long, so streaming uses at most about half the main thread). `Duration::ZERO`: render on every idle. Input, tool replies, `finish`, `set_program`, `apply_patch` are never paced |
+| `ViewOptions::max_unparsed_bytes` / `with_max_unparsed_bytes(n)` | backpressure: when more streamed text than this waits, `push` parses it before returning (default 64 KiB); text is never dropped |
+| `render_scheduled() -> bool` | a render is scheduled and has not run (tests wait for it) |
+| `unparsed_bytes() -> usize`, `stream_sequence() -> u64` | the backlog a transport can throttle on; chunks received in this stream |
+| `RenderStats` (now `#[non_exhaustive]`) | adds `skipped` (nodes in unchanged subtrees, not visited), `parse_us`, `build_us`, `apply_us` (main-thread time of the runtime work, the render tree build and the GTK apply of this pass) and `sequence` (stream sequence shown; never decreases within a stream) |
+| `instrumentation::counters() -> Counters` | per-thread live objects: `live_sessions`, `scheduled_renders`, `wake_timers` (query refreshes), `timer_sources` (running `Timer` widgets), and the cumulative `child_moves` |
+| `sync_box_children` | same signature; a reorder now moves the fewest children (those outside the longest run already in order) |
+
+Scheduling: at most one flush is scheduled per view. A paced flush runs on the widget's frame
+clock when the view is mapped (with a 250 ms backstop timeout for a hidden window), else on a
+GLib timeout; an unpaced one at the next idle. `reset` and dropping the view cancel the
+scheduled flush and all query wake-ups; `cancel` renders the text accepted before it.
+
+Reconciler: compares the new tree with the one rendered last. An identical subtree whose
+children are still attached is skipped as a whole (no factory or GTK call). Keys that collide
+(only possible through model-written map keys) get `~n` appended and a
+`renderer-key-collision` warning. A disposed widget is never reused.
+
+Diagnostic codes added: `renderer-key-collision`.

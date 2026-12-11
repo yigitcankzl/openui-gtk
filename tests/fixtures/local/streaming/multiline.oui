@@ -1,0 +1,8 @@
+root = Col([
+  Title("Multiline", "md"),
+  card
+])
+$open = true
+card = $open
+  ? Card([Text("open")])
+  : Text("closed")

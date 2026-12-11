@@ -1,0 +1,12 @@
+{
+  "note": "Known semantic mismatches between the Rust runtime and the upstream reference summaries. Each entry: case (id or prefix*), split (batch, merge, a split pattern or *), phase (batch, intermediate, end or *), field, one-line reason. The differential test fails on any mismatch not listed here and reports entries that no longer occur.",
+  "mismatches": [
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "split": "fixed7",
+      "phase": "intermediate",
+      "field": "state",
+      "reason": "Streaming-model difference, not a runtime bug: the chunk '$items = Query' briefly parses as a state declaration ($items: null); the reference summary is the per-parse stateDeclarations (fresh store each state), while the Rust runtime keeps one store across chunks and, exactly like upstream's own store.initialize (runtime/store.ts: 'keys are never deleted: declarations can briefly disappear while streaming'), keeps the key until the end of the stream."
+    }
+  ]
+}

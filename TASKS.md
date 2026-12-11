@@ -77,16 +77,16 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 
 | # | Task | Status |
 | --- | --- | --- |
-| T4.1 | Chunk/UTF-8 decoder fixtures: multibyte split, CRLF, escaped quote, fences, duplicates, forward refs, multiline, truncated EOF | pending |
-| T4.2 | Dirty-set updates, skip unchanged subtrees, minimal child moves, key collision diagnostics, cleanup tests | partial (own-prop skip + minimal box moves in M0) |
-| T4.3 | Preservation regressions: focus/caret/selection, IME, scroll, popups, slider drag, row selection, timers across partial/finish/patch/theme | partial (entry text/caret/focus across sibling chunk, finish, patch) |
-| T4.4 | Frame scheduler: coalescing, ordered generations, bounded queue, cancellation, finish flush | partial (idle coalescing only) |
-| T4.5 | Profile finish vs apply; 2,000-statement stress; incremental finalize or documented baseline | pending |
-| T4.6 | 10,000+ randomized stream splits with seeds; GTK subset separately | pending |
-| T4.7 | Differential test vs pinned reference renderer (canonical tree, effects, state) | pending |
-| T4.8 | Benchmarks: rebuild-all vs keyed; 20/200/2000 flat/nested; p50/p95/p99/max; JSON/CSV | pending |
-| T4.9 | Memory lifecycle: 100+ view create/destroy cycles | pending |
-| T4.10 | Gate: zero mismatches, preservation, zero duplicate mutations, measured report | pending |
+| T4.1 | Chunk/UTF-8 decoder fixtures: multibyte split, CRLF, escaped quote, fences, duplicates, forward refs, multiline, truncated EOF | passed | `Utf8Decoder` + `push_bytes` (unit tests: every 1- and 2-cut split, invalid/truncated bytes = lossy decoding); `tests/fixtures/local/streaming/*.oui` (12 fixtures) with `stream_fixture_expectations`; `gtk_stream` byte-at-a-time check |
+| T4.2 | Dirty-set updates, skip unchanged subtrees, minimal child moves, key collision diagnostics, cleanup tests | passed | change analysis against the last tree (D-016), LIS child moves, `renderer-key-collision`; `gtk_stream` reconcile group (skip counts, 1 move for a rotation, Timer→Text replacement stops the source and finalizes the widget) |
+| T4.3 | Preservation regressions: focus/caret/selection, IME, scroll, popups, slider drag, row selection, timers across partial/finish/patch/theme | passed (IME partial) | `gtk_stream`: entry instance/text/selection/focus, radio + dropdown selection, scroll position across 4 stages; Table row selection (same row object while rows stream in, after finish, a patch to another row and a theme change); open popover (5 stages) and open dropdown popup; slider drag with xdotool mid-stream; Timer; unrelated patch vs explicit `@Set`. IME preedit not asserted directly |
+| T4.4 | Frame scheduler: coalescing, ordered generations, bounded queue, cancellation, finish flush | passed | D-015; `gtk_stream` scheduler group (one scheduled apply for 50 chunks, ≤1 render per 16.7 ms, monotonic sequences, finish at next idle, backpressure without loss, cancel, no stale redraw after reset) |
+| T4.5 | Profile finish vs apply; 2,000-statement stress; incremental finalize or documented baseline | passed | `RenderStats` parse/build/apply µs; finish skips the redundant final parse (incremental finalize, `8fac055`); stress in `gtk_stream` (finish == batch, tree and widget type per key) and `bench-gtk` (release numbers in `docs/BENCH.md`) |
+| T4.6 | 10,000+ randomized stream splits with seeds; GTK subset separately | passed | `scripts/fuzz.sh`: 10,153 runs, 93,212 intermediate renders, 0 failures (headless SDK pipeline); one oracle error found and saved in `regressions.json`; GTK-integrated subset in `gtk_stream` (249 runs, real widgets) |
+| T4.7 | Differential test vs pinned reference renderer (canonical tree, effects, state) | passed | `differential` test vs upstream lang-core 1.3.0 at the pin: 7,474 states (129 programs × batch + 5 split patterns), 7,445 exact, 19 normalization-only (key order), 10 known semantic (allowlisted, persistent store vs per-parse summary), 0 new |
+| T4.8 | Benchmarks: rebuild-all vs keyed; 20/200/2000 flat/nested; p50/p95/p99/max; JSON/CSV | passed | `scripts/bench.sh` → `artifacts/benchmarks/{parser,gtk-replay}.{json,csv}`, `docs/BENCH.md` (Xvfb, labelled) |
+| T4.9 | Memory lifecycle: 100+ view create/destroy cycles | passed | `gtk_stream` lifecycle: 120 view cycles + 120 stream/reset cycles; sessions, scheduled renders, wake timers, Timer sources back to 0; all 2,160 tracked widgets finalized (weak refs) |
+| T4.10 | Gate: zero mismatches, preservation, zero duplicate mutations, measured report | passed | fuzz 0 failures, differential 0 new semantic mismatches, preservation checks pass, duplicate-mutation checks from M2 still pass, `docs/BENCH.md` |
 
 ## M5 — accessibility, security, CI (Phase 5)
 

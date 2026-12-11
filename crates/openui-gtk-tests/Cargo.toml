@@ -49,3 +49,7 @@ harness = false
 [[test]]
 name = "gtk_data_widgets"
 harness = false
+
+[[test]]
+name = "gtk_stream"
+harness = false

@@ -24,3 +24,12 @@ Evidence: this repository's conformance runner, run against unpatched crates.io 
 (`artifacts/evaluation/openui-lang-0.1.1-unpatched-conformance-l1.json`). With the patch: 59/59.
 
 Upstreamable: yes; a PR to wenod/openui-lang can be drafted later (not sent).
+
+## Considered in M4, not applied: incremental streaming parse
+
+Measured with `benches/src/bin/bench-parser.rs` (numbers in `docs/BENCH.md`,
+`artifacts/benchmarks/parser.json`): `Stream::push` keeps completed statements but re-runs
+`prepare` and `build` over the whole program on every call, and `build` is most of the cost
+(65-100%). A patch that only re-scans the new statements would leave `build` in place, so it
+was not made. The SDK instead parses once per render (D-014 in `docs/DECISIONS.md`) and skips
+the redundant final parse on `finish`. The vendored sources are unchanged; L1 stays 59/59.

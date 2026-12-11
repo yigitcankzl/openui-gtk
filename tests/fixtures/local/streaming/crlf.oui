@@ -1,0 +1,3 @@
+root = Col([a, b])
+a = Text("first line")
+b = Card([Title("CRLF", "md"), Text("second")])

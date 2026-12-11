@@ -20,6 +20,12 @@ fn pump() {
     for _ in 0..4 {
         while ctx.iteration(false) {}
     }
+    // Streamed text renders on the frame scheduler; wait for a paced render (2 s cap).
+    let start = Instant::now();
+    while openui_gtk::instrumentation::counters().scheduled_renders > 0 && start.elapsed() < Duration::from_secs(2) {
+        while ctx.iteration(false) {}
+        std::thread::sleep(Duration::from_millis(1));
+    }
 }
 
 fn pump_for(d: Duration) {

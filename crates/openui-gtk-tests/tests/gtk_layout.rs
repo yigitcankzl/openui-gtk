@@ -36,9 +36,18 @@ fn lucide(w: &gtk::Widget) -> Option<(&'static str, bool)> {
 }
 
 fn pump() {
+    // Streamed text renders at the frame cadence (M4 scheduler): also wait until no render
+    // is scheduled, at most 2 s.
     let ctx = glib::MainContext::default();
-    for _ in 0..4 {
-        while ctx.iteration(false) {}
+    let start = std::time::Instant::now();
+    loop {
+        for _ in 0..4 {
+            while ctx.iteration(false) {}
+        }
+        if openui_gtk::instrumentation::counters().scheduled_renders == 0 || start.elapsed().as_secs() >= 2 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1));
     }
 }
 

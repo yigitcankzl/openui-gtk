@@ -112,15 +112,34 @@ pub fn summary(parsed: Parsed, lib: &Arc<Library>) -> J {
     let functions = fixture_functions();
     let mut rt = Runtime::new(lib.clone());
     rt.set_functions(functions.clone());
-    let errors_parser = parsed.errors.clone();
-    let unresolved = parsed.unresolved.clone();
-    let orphans = parsed.orphans.clone();
-    let incomplete = parsed.incomplete;
     let _ = rt.set_program(parsed, false);
+    let mut out = runtime_summary(&rt, lib, functions);
+    let tree = rt.tree().0;
+    let serialized = tree.as_ref().map(|el| openui_lang::serialize::program(el, &rt.store().snapshot(), lib));
+    out["serialized"] = json!(serialized);
+    out
+}
+
+/// Like [`summary`], with the library's own function implementations (for libraries other than
+/// the fixture library). No `serialized` key.
+pub fn summary_with(parsed: Parsed, lib: &Arc<Library>, functions: openui_lang::runtime::Functions) -> J {
+    let mut rt = Runtime::new(lib.clone());
+    rt.set_functions(functions.clone());
+    let _ = rt.set_program(parsed, false);
+    runtime_summary(&rt, lib, functions)
+}
+
+/// The canonical summary of what a runtime holds now (`root`, `errors` with their structural
+/// fields, `unresolved`, `orphans`, `incomplete`, `state`), for a runtime a test drives itself,
+/// e.g. while streaming. `functions` must be the ones installed on the runtime; they evaluate
+/// `Set` values.
+pub fn runtime_summary(rt: &Runtime, lib: &Arc<Library>, functions: openui_lang::runtime::Functions) -> J {
+    let parsed = rt.parsed();
     let (tree, eval_problems) = rt.tree();
-    let host = EndOfStream { rt: &rt, lib, functions };
+    let host = EndOfStream { rt, lib, functions };
     let root = tree.as_ref().map_or(J::Null, |el| element(el, &host));
-    let errors: Vec<J> = errors_parser
+    let errors: Vec<J> = parsed
+        .errors
         .iter()
         .chain(eval_problems.iter())
         .map(|p| {
@@ -141,14 +160,12 @@ pub fn summary(parsed: Parsed, lib: &Arc<Library>) -> J {
         .collect();
     let state: serde_json::Map<String, J> =
         rt.store().snapshot().iter().map(|(k, v)| (k.clone(), v.to_json())).collect();
-    let serialized = tree.as_ref().map(|el| openui_lang::serialize::program(el, &rt.store().snapshot(), lib));
     json!({
         "root": root,
         "errors": errors,
-        "unresolved": unresolved,
-        "orphans": orphans,
-        "incomplete": incomplete,
+        "unresolved": parsed.unresolved,
+        "orphans": parsed.orphans,
+        "incomplete": parsed.incomplete,
         "state": state,
-        "serialized": serialized,
     })
 }

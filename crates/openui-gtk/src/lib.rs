@@ -26,11 +26,13 @@
 //! tools registered with [`OpenUiView::register_tool`].
 
 mod bindings;
+mod decoder;
 mod diagnostics;
 mod effects;
 mod error;
 pub mod functions;
 pub mod inspect;
+pub mod instrumentation;
 mod library;
 mod node;
 pub mod prompt;
@@ -38,6 +40,8 @@ mod reconcile;
 mod registry;
 mod runtime_adapter;
 mod session;
+#[cfg(test)]
+mod stream_fuzz;
 mod theme;
 #[cfg(feature = "transport")]
 pub mod transport;
@@ -45,6 +49,7 @@ mod view;
 mod widgets;
 
 pub use bindings::{ERROR_PROP, FORM_PROP, STREAMING_PROP};
+pub use decoder::Utf8Decoder;
 pub use diagnostics::{Diagnostic, DiagnosticSource, Severity};
 pub use effects::{
     Confirmation, HostEvent, QueryStatus, RenderStats, ToolActivity, ToolCall, ToolError, ToolHandler, ToolKind,

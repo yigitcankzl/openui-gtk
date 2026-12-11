@@ -234,3 +234,64 @@ form checks are in `gtk-forms.json`. A pass in one is never reported as a pass i
   `OPENAI_API_KEY`, `OPENUI_TIMEOUT_SECS`); the key is a `Secret` and is stripped from errors.
 - **Inspector is SDK API, not demo code.** `openui_gtk::inspect` derives per-node outcomes from
   render events and widget identity so any host can show them; the Workbench is one consumer.
+## D-014 Streaming cost: coalesce parses in the SDK; no vendor parser patch (M4)
+
+Measured (release, `bench-parser`, headless, `artifacts/benchmarks/parser.json`): the
+vendored `Stream::push` keeps completed statements, but every call still re-prepares the
+whole buffer and, above all, re-`build`s the whole program (entry resolution and
+materialization of the full element tree). For one full-buffer parse of the 200-statement
+workloads the breakdown is: `prepare` 0.04-0.13 ms, tokenize/parse of statements 0.13-0.55 ms,
+clone of the completed set 0.03-0.12 ms, `build` 0.46-8.6 ms (chart-like: every bar inlines
+the shared data list). Per streamed token the cost therefore grows with the program, and a
+token-per-push stream is quadratic (table-like 200 statements: 7.0 s of parsing in total vs
+2.5 ms for one batch parse; chart-like 200: 32 s).
+
+Incremental parsing of completed statements (what D-003 anticipated) would remove only the
+`prepare` + statement re-scan share, under 20% of a push, because `build` needs the whole
+program. So no vendor patch; `PATCHES.md` is unchanged. Instead the SDK:
+- parses lazily: `push` appends; one `Stream::push` per render covers everything received
+  since the last one (and anything that reads the program parses first);
+- renders at most once per frame interval while streaming, stretched to the last flush's cost
+  when that is longer (main thread at most about half busy with streaming);
+- skips the final parse on `finish` when it would equal the last one (no new text, no
+  trailing `$name`).
+
+Would change it: a vendored or upstream runtime with incremental `build` (per-statement
+materialization cache), or measurements of real model streams showing the per-frame parse
+over budget at typical sizes.
+
+## D-015 Frame scheduler (M4)
+
+One scheduled flush per view. Streamed text is paced (due one frame interval after the last
+render; the first chunk after a quiet period renders at once); everything else (input, tool
+replies, finish, set_program, patch) flushes at the next idle and replaces a later paced
+flush. When mapped, a paced flush runs on the widget's frame clock (tick callback) with a
+250 ms backstop timeout (a hidden window's clock stops); otherwise on a GLib timeout. Text is
+never dropped: above `max_unparsed_bytes` (64 KiB) `push` parses before returning
+(backpressure on the producer). `reset` and drop cancel the scheduled flush and query
+wake-ups; `cancel` renders what was accepted. GTK test pumps wait for
+`instrumentation::counters().scheduled_renders == 0`.
+
+## D-016 Reconciler change analysis (M4)
+
+The reconciler keeps no per-node copy of the tree any more; it indexes the tree it rendered
+last by key and compares. An identical subtree with attached children is skipped as a whole
+(stats `skipped`); otherwise own props decide `update`, and the child widget list (by
+identity) decides `mount_children`. Containers move the fewest children (longest increasing
+subsequence of current positions stays). Duplicate keys (only possible through map keys
+written by the model) are renamed `~n` with a `renderer-key-collision` warning before
+rendering. A `rebuild_all` option exists only as the benchmark baseline.
+
+## D-017 Fuzz and differential oracles (M4)
+
+- Stream fuzz (headless, SDK adapter + render tree): intermediate renders must equal the
+  one-chunk parse of the same prefix; final tree and diagnostics must equal batch; final
+  state equals batch after one normalization: a `$name` absent from the batch state with a
+  null value is dropped (the store never deletes keys, like upstream `store.ts`; a prefix
+  such as `$items = Query` is a state declaration for one chunk). Edit merges compare with
+  the same edit on the batch path, not with a fresh batch of the merged text (the store
+  keeps state the old program declared).
+- Differential test against the pinned upstream `lang-core`: normalization rules are listed
+  in `crates/openui-gtk-tests/tests/differential.rs`; only `key-order` (JS puts integer-like
+  object keys first) was needed. One known semantic mismatch is allowlisted with its reason
+  (per-parse reference summary vs a persistent runtime store, same cause as above).
