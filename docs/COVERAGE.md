@@ -12,19 +12,22 @@ LibrarySpec). A status is `full` only when the tests named in the ledger cover i
 
 | Kind | Total | Full | Partial | Missing |
 | --- | ---: | ---: | ---: | ---: |
-| Components | 52 | 46 | 4 | 2 |
-| Component props | 214 | 199 | 10 | 5 |
-| Library functions | 59 | 45 | 14 | 0 |
+| Components | 52 | 48 | 2 | 2 |
+| Component props | 214 | 206 | 3 | 5 |
+| Library functions | 59 | 56 | 3 | 0 |
 | Library actions | 0 | - | - | - |
 | Built-in actions | 5 | 5 | 0 | 0 |
 | Reserved forms (`Query`, `Mutation`, `Action`) | 3 | 3 | 0 | 0 |
-| Language built-in functions | 14 | 0 | 0 | 14 |
+| Language built-in functions | 14 | 14 | 0 | 0 |
 
 The 14 language built-in functions (`@Count`, `@First`, `@Last`, `@Sum`, `@Avg`, `@Min`, `@Max`,
 `@Filter`, `@Sort`, `@Round`, `@Abs`, `@Floor`, `@Ceil`, `@Each`) are implemented by the vendored
-runtime (`vendor/openui-lang/src/builtins.rs`); `@Each` and `@Count` drive the demo programs, and `@Count`,
-`@Filter` and `@Sort` appear in the pinned conformance fixtures. No per-function tests are
-attached to them yet, so the ledger keeps them `missing` rather than claim coverage.
+runtime (`vendor/openui-lang/src/builtins.rs`) and checked against 1,172 goldens generated from the
+pinned upstream evaluator (`scripts/gen-builtin-goldens.cjs`, `tests/fixtures/local/builtins/`,
+run by `crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator`):
+empty, null and mixed-type lists, NaN and negative zero, every `@Filter` operator, `@Sort` on mixed
+keys and stability (V8's TimSort, ported), nested `@Each`, plus seeded random lists up to 1,567
+items. All 1,172 match; the 58 that differed before M8 were fixed by vendor patch 0003.
 
 ### All components
 
@@ -52,21 +55,21 @@ Generated from the ledger (`props` = full props / declared props).
 | `Markdown` | Text | full | GtkBox of GtkLabel/GtkGrid blocks (pulldown-cmark) | 1/1 |  |
 | `Quote` | Text | full | GtkBox (side rule, inline md text, cite) | 2/2 |  |
 | `Code` | Text | full | GtkBox [header, GtkScrolledWindow > selectable monospace GtkLabel] | 2/2 |  |
-| `Math` | Text | partial | GtkDrawingArea (Pango + Cairo TeX layout) | 0/2 | Native TeX subset, not KaTeX: fractions (frac/dfrac/tfrac/binom), radicals with index, sub/superscripts, Greek, ~150 symbols, big operators with display limits, \left/\right stretchy delimiters drawn with Cairo, matrix/pmatrix/bmatrix/vmatrix/cases/aligned/array, \text/\mathrm/\mathbf/\mathbb/\mathcal/\operatorname, accents, spacing, \color. Unsupported commands draw as red TeX source and are named in the tooltip; input over 4,000 characters or nesting 48 deep shows as source. Glyphs come from the system serif font, so spacing and sizes are close to but not identical to KaTeX. |
+| `Math` | Text | partial | GtkDrawingArea (Pango + Cairo TeX layout) | 0/2 | Native TeX subset, not KaTeX (so partial): KaTeX 0.16.44 (the version upstream renders with) knows 925 commands that render on their own; 754 of them are typeset here, the other 171 draw as red TeX source and are named in the tooltip (size switches \tiny..\Huge, \colorbox/\fcolorbox, \llap/\rlap/\clap, harpoon and hook extensible arrows, \overgroup/\underbracket-style wide accents, the mathtools colon family, the Khan Academy color names, macro definitions such as \newcommand). The 444-entry symbol table is generated from KaTeX (scripts/gen-katex-symbols.cjs); on top: fractions and binomials, radicals with index, scripts, big operators with display limits, \left/\middle/\right stretchy delimiters, matrix/pmatrix/bmatrix/vmatrix/cases/aligned/array, \substack, \overset/\underset/\stackrel, \overbrace/\underbrace with labels, \xrightarrow-style arrows as wide as their labels, \not, \cancel/\bcancel/\xcancel/\sout, \phantom/\hphantom/\vphantom/\smash, \mathrel-style class commands, \text/\mathrm/\mathbf/\mathbb/\mathcal/\mathfrak/\operatorname(*) and the old \rm/\bf/\it/\cal switches, 16 accents, spacing, \color/\textcolor and KaTeX's \red-style color macros, bra-ket. \href, \url, \includegraphics and \htmlClass/Id/Style/Data show only their red name, as KaTeX does with upstream's trust: false. Input over 4,000 characters or nesting 48 deep shows as source. Glyphs come from the system serif font, so spacing and sizes are close to but not identical to KaTeX. |
 | `Button` | Inputs | full | GtkButton (suggested/destructive/flat + scoped CSS), Box[Image, Label] | 8/8 |  |
 | `IconButton` | Inputs | full | circular GtkButton with a Lucide symbolic paintable, tooltip and accessible label | 4/4 |  |
-| `Pressable` | Inputs | partial | GtkButton with a vertical Box of the child nodes | 4/6 | background accepts the library color tokens only (free CSS colors are ignored by design); a numeric radius maps to the nearest radius token. |
+| `Pressable` | Inputs | full | GtkButton with a vertical Box of the child nodes | 6/6 |  |
 | `Input` | Inputs | full | GtkEntry in a labelled field frame (label, required mark, error line) | 5/5 |  |
 | `TextArea` | Inputs | full | GtkTextView in a GtkScrolledWindow with a placeholder overlay | 5/5 |  |
 | `Select` | Inputs | full | GtkDropDown over a GtkStringList with a placeholder overlay | 5/5 |  |
 | `SegmentedControl` | Inputs | full | linked, grouped GtkToggleButtons (radio-group role) | 3/3 |  |
 | `Slider` | Inputs | full | GtkScale with a header readout and marks | 7/7 |  |
-| `Checkbox` | Inputs | partial | GtkCheckButton with a Label child | 3/4 | A required checkbox has no visible "*" (it is exposed as the accessible Required state); validation and the error line work. |
+| `Checkbox` | Inputs | full | GtkCheckButton with a Label and a required star | 4/4 |  |
 | `RadioGroup` | Inputs | full | grouped GtkCheckButtons (list) or GtkToggleButtons (pills, cards) in a field frame | 5/5 |  |
 | `DatePicker` | Inputs | full | GtkMenuButton + GtkPopover[GtkCalendar] in a field frame | 5/5 |  |
 | `Timer` | Inputs | full | clock label + Start/Pause/Resume and Reset buttons, 1 s glib timeout | 2/2 |  |
 | `Form` | Inputs | full | vertical GtkBox with the form accessible role | 1/1 |  |
-| `Image` | Media and data | partial | GtkDrawingArea (Cairo, gdk-pixbuf) | 0/5 | data: URIs load by default; local files only under a host asset directory; http(s) only through a host fetcher (ImagePolicy), otherwise the empty photo placeholder shows (upstream loads web URLs directly). Byte, pixel (checked before decoding) and time limits. cover/contain, radius tokens, aspectRatio 0.2-5 (default 1.5), alt as the accessible label. No loading shimmer. |
+| `Image` | Media and data | partial | GtkDrawingArea (Cairo, gdk-pixbuf) | 4/5 | Partial by design: http(s) images load only through a host fetcher (ImagePolicy::with_http_fetcher), never from the SDK itself; without one a web URL shows the empty photo placeholder, while upstream loads web URLs directly. data: URIs load by default; local files only under a host asset directory. Byte, pixel (checked before decoding) and time limits. A shimmer band sweeps while a fetch is pending (still with GTK animations off, as upstream under reduced motion). cover/contain, radius tokens or pixels, aspectRatio 0.2-5 (default 1.5), alt as the accessible label. |
 | `Icon` | Media and data | full | GtkImage showing a Lucide symbolic paintable (Cairo, Lucide 0.575 path data) | 3/3 |  |
 | `Table` | Media and data | full | GtkColumnView | 2/2 |  |
 | `Chart` | Media and data | full | GtkDrawingArea (Cairo) + legend FlowBox + Revealer data table | 7/7 |  |
@@ -88,7 +91,7 @@ Generated from the ledger (`props` = full props / declared props).
 
 ## Library functions (59 declared by the pinned Intelligent UI LibrarySpec)
 
-**45 full, 14 partial, 0 missing.** All 59 are implemented in pure Rust (`crates/openui-gtk/src/functions/`, no GTK types) and wired through `Runtime::set_functions`, so they work in every rendered view: `Library::intelligent_ui()` includes them.
+**56 full, 3 partial, 0 missing.** All 59 are implemented in pure Rust (`crates/openui-gtk/src/functions/`, no GTK types) and wired through `Runtime::set_functions`, so they work in every rendered view: `Library::intelligent_ui()` includes them.
 
 ### How they are checked
 
@@ -101,10 +104,13 @@ Generated from the ledger (`props` = full props / declared props).
 - `crates/openui-gtk/tests/functions_golden.rs` runs every case through the pinned Rust runtime
   with our functions and compares value (including object key order), runtime error messages and
   parse error codes. Result file: `artifacts/test-results/functions-goldens.json`.
-- Cases: hand-written edge cases for every function (collections, dot paths, numeric ops,
+- Cases (6,989): hand-written edge cases for every function (collections, dot paths, numeric ops,
   aggregates, dates with a fixed clock and America/New_York incl. DST edges, text and Unicode,
   null/missing/wrong-type arguments for all 59, composed calls) plus seeded fuzz (mulberry32,
-  seed 20261211: Format, Pow, Payment, Convert, Allocate, dates, data functions).
+  seed 20261211: Format, Pow, Payment, Convert, Allocate, dates, data functions); since M8 also
+  Infinity, -Infinity and NaN in every argument position of all 59 (made in a program by
+  overflowing `@Stats`), sums that overflow, and 1,199 date strings (about 130 hand-written legacy
+  forms plus seed 20261213 random token strings and plausible shapes).
 - Non-determinism: `@Now`, `@Today` and timestamps read a clock and time zone from `FunctionEnv`;
   `@Random`, `@Pick`, `@Shuffle` read its random source. Goldens fix the clock (2026-12-11T21:30:45.123Z
   unless a case sets one) and replay a cycling list for `Math.random` on the TypeScript side and
@@ -116,89 +122,89 @@ Generated from the ledger (`props` = full props / declared props).
 
 ### Known limitations (exact)
 
-- **JSON boundary**: function results cross the SDK as JSON. Infinity cannot be carried, so a sum
-  or mean that overflows to Infinity (needs values near 1.8e308) is null with a validation
-  diagnostic, where JS keeps Infinity in the row and prints null. Affects `GroupBy`, `Pivot`,
-  `Bucket`, `Stats`. (`Cumulative` and `MovingAvg` overflow the same way but their rows read the same
-  either way: null.) (`1/0` in a program is 0 by the language rules, so non-finite arguments
-  cannot occur; non-finite results of `Pow`, `Payment`, `Lerp` and others throw like the source.)
-  Negative zero is preserved on the way in.
-- **Date text**: ISO 8601 and a legacy subset (month names, M/D/YYYY, YYYY/M/D, optional time and
-  GMT/UTC) are read like V8; other legacy formats are an invalid date. Lists/objects as dates are
-  not coerced like JS (`@FormatDate([1])` is year 2001 in JS). Affects `FormatDate`, `AddDays`,
-  `AddMonths`, `DaysBetween`, `MonthsBetween`, `StartOf`, `Between`, `Bucket`.
+- **Non-finite numbers**: results cross the function layer as JSON, which has no Infinity or NaN;
+  they travel as marker strings that carry a per-process random token (model text cannot forge
+  one) and become numbers again in the runtime, so an overflowing `@Stats` mean is Infinity and
+  reads as `Infinity`, `∞` or `null` exactly where JavaScript does. The plain JSON API
+  (`functions::call`) still writes null, as `JSON.stringify`.
+- **Date text**: read by a port of V8's date parser (ES5 ISO forms, then the legacy fallback:
+  month and weekday names, M/D/Y, time zone names and offsets, parentheses, AM/PM, two-digit
+  years, a lone number as January 2001). Lists and objects as dates are coerced like JS.
 - **UTF-16**: cutting a surrogate pair gives a lone surrogate in JS; Rust text reads U+FFFD.
   Affects `Slice`, `Pad` (multi-unit fill), `Split` with an empty separator (3 goldens skipped,
-  listed in the result file).
+  listed in the result file). The only remaining partial functions.
 - **Locale**: `Format` and `Plural` are en-US only, as upstream (`LOCALE = "en-US"`), with ICU 78
   rules and data taken from Node 24.
 - **Math**: `Pow` and `Payment` use the platform `powf`; no difference found on 450 cases.
 - **Time zone**: the system zone comes from GLib (`TZ` or the system setting); hosts can inject
-  another through `FunctionEnv::with_utc_offset`.
+  another through `FunctionEnv::with_utc_offset`. The goldens run in America/New_York from GLib's
+  IANA data up to 2100 and the current US rule after it: GLib stops applying DST around year
+  3000, while ICU (and so JS) applies the rule forever, so dates that far out may differ by an
+  hour with the system zone.
 
 ### Per function
 
 | Family | Function | Status | Golden cases | Limitation (see above) |
 | --- | --- | --- | --- | --- |
-| Lists | `@Append` | full | 18 | - |
-| Lists | `@Prepend` | full | 12 | - |
-| Lists | `@Concat` | full | 13 | - |
-| Lists | `@Remove` | full | 22 | - |
-| Lists | `@RemoveAt` | full | 18 | - |
-| Lists | `@Update` | full | 17 | - |
-| Lists | `@Toggle` | full | 18 | - |
-| Lists | `@Includes` | full | 23 | - |
-| Lists | `@Find` | full | 19 | - |
-| Lists | `@IndexOf` | full | 16 | - |
-| Lists | `@Take` | full | 18 | - |
-| Lists | `@Slice` | partial | 24 | UTF-16 |
-| Lists | `@Unique` | full | 19 | - |
-| Lists | `@Reverse` | full | 12 | - |
-| Lists | `@Range` | full | 107 | - |
-| Lists | `@Pick` | full | 12 | injected random source |
-| Lists | `@Shuffle` | full | 13 | injected random source |
-| Lists | `@Flatten` | full | 14 | - |
-| Lists | `@Chunk` | full | 16 | - |
-| Numbers | `@Pow` | full | 226 | platform powf |
-| Numbers | `@Sqrt` | full | 18 | - |
-| Numbers | `@Random` | full | 20 | injected random source |
-| Numbers | `@Clamp` | full | 16 | - |
-| Numbers | `@Percent` | full | 97 | - |
-| Numbers | `@Lerp` | full | 96 | - |
-| Numbers | `@Allocate` | full | 179 | - |
-| Numbers | `@Payment` | full | 219 | platform powf |
-| Numbers | `@Convert` | full | 344 | - |
-| Text | `@Format` | full | 587 | en-US, ICU 78 |
-| Text | `@Join` | full | 24 | - |
-| Text | `@Plural` | full | 84 | en-US, ICU 78 |
-| Text | `@Pad` | partial | 24 | UTF-16 |
-| Text | `@Upper` | full | 21 | Unicode version |
-| Text | `@Lower` | full | 18 | Unicode version |
-| Text | `@Trim` | full | 19 | - |
-| Text | `@Capitalize` | full | 32 | - |
-| Text | `@Split` | partial | 20 | UTF-16 |
-| Text | `@Replace` | full | 17 | - |
-| Text | `@Duration` | full | 137 | - |
-| Text | `@Default` | full | 22 | - |
-| Color | `@MixColor` | full | 125 | - |
+| Lists | `@Append` | full | 34 | - |
+| Lists | `@Prepend` | full | 24 | - |
+| Lists | `@Concat` | full | 26 | - |
+| Lists | `@Remove` | full | 45 | - |
+| Lists | `@RemoveAt` | full | 30 | - |
+| Lists | `@Update` | full | 52 | - |
+| Lists | `@Toggle` | full | 34 | - |
+| Lists | `@Includes` | full | 40 | - |
+| Lists | `@Find` | full | 42 | - |
+| Lists | `@IndexOf` | full | 33 | - |
+| Lists | `@Take` | full | 30 | - |
+| Lists | `@Slice` | partial | 43 | UTF-16 |
+| Lists | `@Unique` | full | 27 | - |
+| Lists | `@Reverse` | full | 20 | - |
+| Lists | `@Range` | full | 126 | - |
+| Lists | `@Pick` | full | 19 | injected random source |
+| Lists | `@Shuffle` | full | 19 | injected random source |
+| Lists | `@Flatten` | full | 22 | - |
+| Lists | `@Chunk` | full | 30 | - |
+| Numbers | `@Pow` | full | 239 | platform powf |
+| Numbers | `@Sqrt` | full | 25 | - |
+| Numbers | `@Random` | full | 39 | injected random source |
+| Numbers | `@Clamp` | full | 34 | - |
+| Numbers | `@Percent` | full | 110 | - |
+| Numbers | `@Lerp` | full | 114 | - |
+| Numbers | `@Allocate` | full | 198 | - |
+| Numbers | `@Payment` | full | 238 | platform powf |
+| Numbers | `@Convert` | full | 362 | - |
+| Text | `@Format` | full | 624 | en-US, ICU 78 |
+| Text | `@Join` | full | 38 | - |
+| Text | `@Plural` | full | 98 | en-US, ICU 78 |
+| Text | `@Pad` | partial | 43 | UTF-16 |
+| Text | `@Upper` | full | 28 | Unicode version |
+| Text | `@Lower` | full | 25 | Unicode version |
+| Text | `@Trim` | full | 26 | - |
+| Text | `@Capitalize` | full | 39 | - |
+| Text | `@Split` | partial | 33 | UTF-16 |
+| Text | `@Replace` | full | 36 | - |
+| Text | `@Duration` | full | 143 | - |
+| Text | `@Default` | full | 38 | - |
+| Color | `@MixColor` | full | 143 | - |
 | Dates | `@Now` | full | 15 | injected clock |
 | Dates | `@Today` | full | 20 | injected clock and zone |
-| Dates | `@FormatDate` | partial | 505 | date text; list as date |
-| Dates | `@AddDays` | partial | 182 | date text |
-| Dates | `@AddMonths` | partial | 152 | date text |
-| Dates | `@DaysBetween` | partial | 144 | date text |
-| Dates | `@MonthsBetween` | partial | 148 | date text |
-| Dates | `@StartOf` | partial | 174 | date text |
-| Data | `@GroupBy` | partial | 74 | Infinity overflow |
-| Data | `@Pivot` | partial | 60 | Infinity overflow |
-| Data | `@Top` | full | 65 | - |
-| Data | `@Between` | partial | 71 | date text |
-| Data | `@Bucket` | partial | 82 | date text; Infinity overflow |
-| Data | `@Cumulative` | full | 97 | - |
-| Data | `@MovingAvg` | full | 100 | - |
-| Data | `@Change` | full | 22 | - |
-| Data | `@Histogram` | full | 116 | - |
-| Data | `@Stats` | partial | 99 | Infinity overflow |
+| Dates | `@FormatDate` | full | 1717 | - |
+| Dates | `@AddDays` | full | 195 | - |
+| Dates | `@AddMonths` | full | 165 | - |
+| Dates | `@DaysBetween` | full | 157 | - |
+| Dates | `@MonthsBetween` | full | 161 | - |
+| Dates | `@StartOf` | full | 187 | - |
+| Data | `@GroupBy` | full | 96 | - |
+| Data | `@Pivot` | full | 87 | - |
+| Data | `@Top` | full | 86 | - |
+| Data | `@Between` | full | 98 | - |
+| Data | `@Bucket` | full | 109 | - |
+| Data | `@Cumulative` | full | 112 | - |
+| Data | `@MovingAvg` | full | 121 | - |
+| Data | `@Change` | full | 34 | - |
+| Data | `@Histogram` | full | 130 | - |
+| Data | `@Stats` | full | 109 | - |
 
 Full notes per function are in `artifacts/coverage.json`.
 
@@ -208,12 +214,12 @@ Full notes per function are in `artifacts/coverage.json`.
 | --- | --- | --- |
 | `Input`, `TextArea`, `Select`, `SegmentedControl`, `Slider`, `RadioGroup`, `DatePicker`, `Timer`, `Form` | full | IME preedit is not asserted directly (committed input-method text is, via xdotool) |
 | `Button`, `IconButton` | full | `icon`: any Lucide 0.575 name (the shared set in `widgets/data/icon.rs`) |
-| `Pressable` | partial | `background` takes library color tokens only; a numeric `radius` snaps to the nearest token |
-| `Checkbox` | partial | a required checkbox shows no `*` (exposed as the accessible Required state) |
+| `Pressable` | full | `background`: tokens or a CSS color validated into a generated rule (never raw model CSS); `radius`: tokens, pixels or a CSS length |
+| `Checkbox` | full | inside a `Form` with `required`, a decorative `*` follows the label and the check reports the accessible Required state |
 | `@Set`, `@Reset`, `@Run`, `@ToAssistant`, `@OpenUrl` | full | - |
 | `Query`, `Mutation`, `Action` | full | - |
 
-Tests: `gtk_forms` (signal level, 94 checks), `gtk_l2_native` (the 12 pinned L2 cases through
+Tests: `gtk_forms` (signal level, 97 checks), `gtk_l2_native` (the 12 pinned L2 cases through
 real widgets), `gtk_walkthrough` (real X11 keyboard and mouse via xdotool), `gtk_forms_gallery`
 (screenshots), `bindings.rs` unit tests. Results in `artifacts/test-results/`.
 
@@ -232,8 +238,8 @@ Checked by unit tests in `crates/openui-gtk/src/widgets/data/` (pure logic, no d
 | `Svg` | full | DrawingArea (Cairo) | - |
 | `Circle`, `Ellipse`, `Rect`, `Line`, `Path`, `Polyline`, `Polygon`, `SvgText`, `G` | full | drawn by `Svg` (standalone 160×160 outside one) | - |
 | `Markdown` | full | Box of labels/grids (pulldown-cmark) | images show alt text |
-| `Math` | partial (`tex` partial) | DrawingArea (Pango + Cairo) | native TeX subset, not KaTeX; unsupported commands drawn as red source |
-| `Image` | partial (`src` partial) | DrawingArea (Cairo, gdk-pixbuf) | web URLs need a host fetcher (`ImagePolicy`); no loading shimmer |
+| `Math` | partial (`tex`, `inline` partial) | DrawingArea (Pango + Cairo) | native TeX layout, not KaTeX: 754 of KaTeX's 925 commands typeset, the rest drawn as red source and named |
+| `Image` | partial (`src` partial) | DrawingArea (Cairo, gdk-pixbuf) | web URLs load only through a host fetcher (`ImagePolicy`), by design; loading shimmer while a fetch is pending |
 | `Icon` | full | GtkImage with a Lucide symbolic paintable | - |
 | `Flashcard` | full | ToggleButton + Stack | 2D rotate transition instead of a 3D flip |
 | `Celebration` | full | zero-size widget drawing over the window | - |

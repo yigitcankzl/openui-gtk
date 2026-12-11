@@ -63,13 +63,17 @@ accessibility gaps in ACCESSIBILITY.md; this page lists them briefly and adds th
 - The demo video was recorded on Xvfb with the Cairo renderer; a desktop compositor, GL and
   real vsync were not used.
 
-## Coverage gaps (0.1.0)
+## Coverage gaps (M8)
 
-- The 14 language built-in functions are implemented by the vendored runtime but have no
-  per-function tests, so the ledger lists them as `missing` (COVERAGE.md).
-- `Math` is a native TeX subset (unsupported commands are drawn as red source); `Image` needs a
-  host fetcher for web URLs and has no loading shimmer; `Pressable` takes color tokens only;
-  `Checkbox` shows no required star; `YouTube` and `HtmlView` are not rendered.
+- `Math` is a native TeX layout, not KaTeX: 754 of KaTeX's 925 commands are typeset; the rest
+  (size switches, `\colorbox`, `\llap`/`\rlap`, harpoon and hook extensible arrows, some wide
+  accents, macro definitions) are drawn as red source and named. Glyphs come from the system
+  serif font.
+- `Image` loads web URLs only through a host fetcher (a security choice; upstream loads them
+  directly). `YouTube` and `HtmlView` are not rendered (they need a web view).
+- `@Slice`, `@Pad`, `@Split` cannot return a lone UTF-16 surrogate (3 goldens skipped).
+- Far-future dates (after about year 3000) in the system time zone: GLib stops applying DST
+  there while JavaScript's ICU does not, so local times may differ by an hour.
 - Only the Intelligent UI library (52 components) is targeted; the larger default OpenUI
   library is not.
 
