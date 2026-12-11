@@ -24,3 +24,11 @@ path = "src/bin/spec_inventory.rs"
 [[test]]
 name = "gtk_go_gate"
 harness = false
+
+[[test]]
+name = "gtk_l2_native"
+harness = false
+
+[[test]]
+name = "gtk_forms"
+harness = false

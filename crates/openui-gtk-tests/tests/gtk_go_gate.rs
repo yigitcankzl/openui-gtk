@@ -83,8 +83,23 @@ fn split(text: &str, seed: u64, max: usize) -> Vec<String> {
     out
 }
 
+/// The first descendant of type `T` (depth-first), the widget itself included.
+fn find<T: IsA<gtk::Widget>>(w: &gtk::Widget) -> Option<T> {
+    if let Some(t) = w.downcast_ref::<T>() {
+        return Some(t.clone());
+    }
+    let mut c = w.first_child();
+    while let Some(child) = c {
+        if let Some(t) = find::<T>(&child) {
+            return Some(t);
+        }
+        c = child.next_sibling();
+    }
+    None
+}
+
 fn entry_of(view: &OpenUiView) -> Option<gtk::Entry> {
-    view.widget_for_key(FIELD)?.last_child()?.downcast::<gtk::Entry>().ok()
+    find::<gtk::Entry>(&view.widget_for_key(FIELD)?)
 }
 
 fn text_widget(entry: &gtk::Entry) -> gtk::Text {
@@ -135,7 +150,7 @@ fn streaming_sweep(r: &mut Report) {
             tree.as_ref().map(|t| t.children().iter().map(|c| c.node.component.clone()).collect()).unwrap_or_default();
         let natives = [
             view.widget_for_key("@root").is_some_and(|w| w.is::<gtk::Box>() && w.has_css_class("openui-card")),
-            view.widget_for_key(FIELD).is_some_and(|w| w.last_child().is_some_and(|e| e.is::<gtk::Entry>())),
+            view.widget_for_key(FIELD).is_some_and(|w| find::<gtk::Entry>(&w).is_some()),
             view.widget_for_key(SAVE).is_some_and(|w| w.is::<gtk::Button>()),
             view.widget_for_key(STATUS).is_some_and(|w| w.is::<gtk::Label>()),
             view.widget_for_key(EXTRA).is_some_and(|w| w.is::<gtk::Label>()),
