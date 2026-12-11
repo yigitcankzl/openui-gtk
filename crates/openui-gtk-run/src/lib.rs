@@ -6,12 +6,17 @@
 //!   but this host does not provide fail with a clear `tool-not-provided` diagnostic).
 //! - [`app`]: "Export as Rust app", a template-based project generator.
 //! - [`desktop`]: an optional `.desktop` launcher for a `.oui` file.
+//! - [`mcp`]: a minimal MCP client (stdio, JSON-RPC 2.0; no GTK).
+//! - [`mcp_bridge`]: `--mcp`, serving the program's tools from MCP servers through the SDK's
+//!   tool policy (schemas, kinds, timeouts, destructive confirmation).
 //!
 //! The binary `openui-gtk-run` (see `src/main.rs`) drives these from the command line; the
 //! Workbench's Export menu uses the same functions.
 
 pub mod app;
 pub mod desktop;
+pub mod mcp;
+pub mod mcp_bridge;
 pub mod oui;
 pub mod runner;
 
