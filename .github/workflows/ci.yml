@@ -49,6 +49,7 @@ jobs:
       - run: cargo test -p openui-gtk --test prompt_golden --locked
       - run: cargo test -p openui-gtk --features live --test transport_live --locked
       - run: cargo test -p inventory --test inventory_db --locked
+      - run: cargo test -p triage --test triage_db --locked
       - run: cargo test -p system --lib --locked
       - run: cargo test -p openui-gtk-tests --test conformance --locked
       - run: cargo test -p openui-gtk-tests --test differential --locked
@@ -100,13 +101,15 @@ jobs:
           - system:system_gtk
           - custom-component:custom_gtk
           - openui-gtk-demo:workbench_gtk
+          - triage:triage_gtk
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y $APT_PACKAGES
       - uses: dtolnay/rust-toolchain@stable
       - run: |
           pt='${{ matrix.pt }}'
-          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
+          # 1600 px tall: the triage suite captures full pages (up to ~1500 px).
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1600x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
 
   msrv:
     runs-on: ubuntu-24.04

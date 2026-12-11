@@ -9,6 +9,7 @@ members = [
     "examples/custom-component",
     "examples/inventory",
     "examples/system",
+    "examples/triage",
     "vendor/openui-lang",
 ]
 default-members = [
@@ -20,6 +21,7 @@ default-members = [
     "examples/custom-component",
     "examples/inventory",
     "examples/system",
+    "examples/triage",
 ]
 
 [workspace.package]

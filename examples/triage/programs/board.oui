@@ -1,0 +1,29 @@
+root = Col([header, filters, body], 4)
+header = Row([Col([Title("Triage queue", "xl"), Caption("Live from the local SQLite demo tracker")], 1), Spacer(), Badge(summary.totals.unassigned + " unassigned · " + summary.totals.urgent + " urgent", summary.totals.urgent > 0 ? "danger" : "success", "inbox")], 3, "center")
+$search = ""
+$status = "active"
+$priority = "all"
+$assignee = "all"
+filters = Card([Row([searchBox, statusBox, priorityBox, assigneeBox], 3, "end", "start", true)], "soft", 3, 4)
+searchBox = Box([Input($search, "Search", "text", "Title or issue id")], "col", 0, null, null, null, false, "25%", null, 2)
+statusBox = SegmentedControl($status, [{value: "active", label: "Active"}, {value: "new", label: "New"}, {value: "blocked", label: "Blocked"}, {value: "closed", label: "Closed"}])
+priorityBox = Box([Select($priority, [{value: "all", label: "Any priority"}, {value: "urgent", label: "Urgent"}, {value: "high", label: "High"}, {value: "normal", label: "Normal"}, {value: "low", label: "Low"}], "Priority")], "col", 0, null, null, null, false, null, null, 1)
+assigneeBox = Box([Select($assignee, @Concat([{value: "all", label: "Anyone"}, {value: "unassigned", label: "Unassigned"}], @Each(summary.people, "p", {value: p.value, label: p.label})), "Assignee")], "col", 0, null, null, null, false, null, null, 1)
+issues = Query("list_issues", {search: $search, status: $status, priority: $priority, assignee: $assignee, limit: 30}, {rows: [], count: 0})
+summary = Query("triage_summary", {}, {people: [], totals: {active: 0, unassigned: 0, urgent: 0}})
+body = Row([tableCard, editor], 4, "start", "start", true)
+tableCard = Box([Card([Row([Title("Issues", "md"), Spacer(), Caption(issues.count + " shown · most urgent first")], 2, "center"), table], "outline", 2, 4)], "col", 0, null, null, null, false, "60%", null, 1)
+table = Table(["Issue", "Title", "Priority", "Status", "Assignee", ""], @Each(issues.rows, "r", [r.id, r.title, Badge(r.priority_label, r.priority_tone), Badge(r.status_label, r.status_tone), r.assignee_label, Button("Edit", Action([@Set($id, r.id), @Set($newStatus, r.status), @Set($newAssignee, r.assignee_value), @Set($newPriority, r.priority)]), "ghost", null, "sm", "pencil")]))
+$id = ""
+$newStatus = ""
+$newAssignee = ""
+$newPriority = ""
+$reason = "fixed"
+issue = Query("get_issue", {id: $id}, {found: false, id: "", title: "", status: "", status_label: "", status_tone: "neutral", area: "", reporter: "", opened_label: "", comments: 0, close_reason_label: ""})
+editor = Box([issue.found ? editCard : pickCard], "col", 0, null, null, null, false, 340)
+pickCard = Card([Title("Edit an issue", "md"), Caption("Press Edit on a row to change its status, assignee or priority, or to close it.")], "soft", 2, 4)
+editCard = Card([Row([Title(issue.id, "md"), Spacer(), Badge(issue.status_label, issue.status_tone)], 2, "center"), Text(issue.title, "md", null, "medium"), Caption(issue.area + " · reported by " + issue.reporter + " on " + issue.opened_label + " · " + issue.comments + (issue.comments == 1 ? " comment" : " comments")), Divider(), issue.status == "closed" ? Text("Closed as " + issue.close_reason_label + ". Closed issues are read-only.", "sm", "muted") : editForm, outcome], "outline", 3, 4)
+editForm = Col([Form([Select($newStatus, [{value: "new", label: "New"}, {value: "triaged", label: "Triaged"}, {value: "in_progress", label: "In progress"}, {value: "blocked", label: "Blocked"}], "Status"), Select($newAssignee, @Concat([{value: "unassigned", label: "Unassigned"}], @Each(summary.people, "p", {value: p.value, label: p.label})), "Assignee"), Label("Priority"), SegmentedControl($newPriority, [{value: "urgent", label: "Urgent"}, {value: "high", label: "High"}, {value: "normal", label: "Normal"}, {value: "low", label: "Low"}], true), Button("Save changes", Action([@Run(save), @Run(issue), @Run(issues), @Run(summary)]), "solid", "primary", "md", "check", false, true)]), Divider(), Row([Box([Select($reason, [{value: "fixed", label: "Fixed"}, {value: "duplicate", label: "Duplicate"}, {value: "wont_fix", label: "Won't fix"}, {value: "cannot_reproduce", label: "Cannot reproduce"}], "Close as")], "col", 0, null, null, null, false, null, null, 1), Button("Close issue", Action([@Run(close), @Run(issue), @Run(issues), @Run(summary)]), "soft", "danger", "md", "circle-check")], 2, "end")], 3)
+save = Mutation("update_issue", {id: $id, status: $newStatus, assignee: $newAssignee, priority: $newPriority})
+close = Mutation("close_issue", {id: $id, reason: $reason})
+outcome = close.status == "error" ? Text(close.error, "sm", "danger") : close.status == "success" ? Text(close.data.id + " closed as " + close.data.reason_label + " (was " + close.data.was + ").", "sm", "warning") : save.status == "success" ? Text(save.data.change_text, "sm", "success") : save.status == "error" ? Text(save.error, "sm", "danger") : Caption("Closing an issue asks for confirmation first.")

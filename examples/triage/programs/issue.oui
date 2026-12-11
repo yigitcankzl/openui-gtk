@@ -1,0 +1,17 @@
+root = Col([header, Row([main, side], 4, "start", "start", true)], 4)
+header = Row([Col([Title("Issue detail", "xl"), Caption("Comments and changes are written to the demo tracker")], 1), Spacer(), Box([Select($id, @Each(all.rows, "r", {value: r.id, label: r.id + " · " + r.title}), "Issue")], "col", 0, null, null, null, false, 360)], 3, "end")
+$id = "ISS-101"
+$body = ""
+all = Query("list_issues", {status: "all", limit: 100}, {rows: []})
+issue = Query("get_issue", {id: $id}, {found: false, id: "", title: "", area: "", reporter: "", opened_label: "", updated_label: "", status: "", status_label: "", status_tone: "neutral", priority_label: "", priority_tone: "neutral", assignee_label: "", close_reason_label: "", comments: 0, comment_list: [], history: []})
+main = Box([Card([Row([Col([Title(issue.title, "lg"), Caption(issue.id + " · " + issue.area + " · opened " + issue.opened_label + " by " + issue.reporter)], 1), Badge(issue.priority_label, issue.priority_tone, "flag"), Badge(issue.status_label, issue.status_tone)], 2, "start"), Divider(), Title(issue.comments + (issue.comments == 1 ? " comment" : " comments"), "md"), thread, Form([TextArea($body, "Add a comment", "What did you find?", 3, {required: true, maxLength: 500}), Row([Button("Comment", Action([@Run(comment), @Run(issue), @Reset($body)]), "solid", "primary", "md", "message-square"), commentResult], 3, "center")])], "outline", 3, 5)], "col", 0, null, null, null, false, "55%", null, 1)
+thread = issue.comments > 0 ? List(@Each(issue.comment_list, "c", ListItem(c.author + " · " + c.at_label, c.body)), "none", true) : Caption("No comments yet.")
+comment = Mutation("add_comment", {id: $id, body: $body})
+commentResult = comment.status == "success" ? Text("Comment saved on " + comment.data.id + ".", "sm", "success") : comment.status == "error" ? Text(comment.error, "sm", "danger") : Caption("Comments are signed as You (demo).")
+side = Box([detailsCard, historyCard], "col", 4, null, null, null, false, 300)
+detailsCard = Card([Title("Details", "md"), Grid([Box([Caption("Assignee"), Text(issue.assignee_label, "sm", null, "semibold")], "col", 1), Box([Caption("Area"), Text(issue.area, "sm", null, "semibold")], "col", 1), Box([Caption("Opened"), Text(issue.opened_label, "sm", null, "semibold")], "col", 1), Box([Caption("Updated"), Text(issue.updated_label, "sm", null, "semibold")], "col", 1)], 2, null, 3), Divider(), issue.status == "closed" ? Text("Closed as " + issue.close_reason_label + ". Closed issues are read-only.", "sm", "muted") : actions, actionResult], "outline", 3, 4)
+actions = Col([Button("Start progress", Action([@Run(start), @Run(issue), @Run(all)]), "outline", null, "md", "play", issue.status == "in_progress", true), Button("Close as fixed", Action([@Run(close), @Run(issue), @Run(all)]), "soft", "danger", "md", "circle-check", false, true)], 2)
+start = Mutation("update_issue", {id: $id, status: "in_progress"})
+close = Mutation("close_issue", {id: $id, reason: "fixed"})
+actionResult = close.status == "error" ? Text(close.error, "sm", "danger") : close.status == "success" ? Text(close.data.id + " closed as " + close.data.reason_label + ".", "sm", "warning") : start.status == "success" ? Text(start.data.change_text, "sm", "success") : start.status == "error" ? Text(start.error, "sm", "danger") : Caption("Closing asks for confirmation first.")
+historyCard = Card([Title("History", "md"), @Count(issue.history) > 0 ? List(@Each(issue.history, "h", ListItem(h.text, h.at_label)), "none", true) : Caption("No changes yet.")], "outline", 2, 4)
