@@ -34,7 +34,14 @@ cd openui-gtk-0.1.0-linux-x86_64
 ./bin/system                    # read-only /proc system inspector
 ./bin/custom-component          # host-defined components and a host callback
 ./bin/triage                    # SQLite issue tracker host (destructive close needs confirmation)
+./bin/openui-gtk-run share/openui-gtk/examples/inventory-restock.oui   # an exported program in its own window
 ```
+
+`openui-gtk-run FILE.oui` opens any program saved with the Workbench's **Export → Save
+program (.oui)…**; `--export-app DIR` turns it into a Cargo project, `--desktop` adds a launcher
+to `~/.local/share/applications` (only when asked). Generated projects depend on openui-gtk by
+path (`$OPENUI_GTK_SDK_PATH`, else the checkout the binary was built from); see
+docs/QUICKSTART.md, "Export and use".
 
 The inventory and triage demos write synthetic databases to
 `$XDG_DATA_HOME/openui-gtk/inventory-demo.sqlite` and `triage-demo.sqlite` (`--db FILE` for
