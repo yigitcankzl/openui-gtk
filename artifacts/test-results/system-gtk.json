@@ -68,7 +68,7 @@
     {
       "check": "processes: typing a search re-queries and finds this test process",
       "status": "PASS",
-      "detail": "search=\"system_gtk-2949\" want \"PID 1879762\", rows=1 diags=[]"
+      "detail": "search=\"system_gtk-2949\" want \"PID 1966825\", rows=1 diags=[]"
     },
     {
       "check": "processes: captured artifacts/screenshots/system/processes.png (Processes)",

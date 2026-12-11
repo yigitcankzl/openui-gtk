@@ -163,6 +163,8 @@ pub struct Runtime {
     now_ms: u64,
     /// openui-gtk patch: the library's function implementations.
     functions: Option<Functions>,
+    /// openui-gtk patch: the step budget of each evaluation (default `eval::MAX_STEPS`).
+    max_steps: usize,
 }
 
 impl Runtime {
@@ -180,12 +182,20 @@ impl Runtime {
             min_refresh_ms: 0,
             now_ms: 0,
             functions: None,
+            max_steps: crate::eval::MAX_STEPS,
         }
     }
 
     /// openui-gtk patch: the implementations of the library's functions (spec §3.6).
     pub fn set_functions(&mut self, functions: Functions) {
         self.functions = Some(functions);
+    }
+
+    /// openui-gtk patch: the step budget of every evaluation this runtime runs (the page
+    /// tree, query arguments, action plans); past it the rest evaluates to null and a
+    /// `too-large` problem is reported.
+    pub fn set_max_steps(&mut self, steps: usize) {
+        self.max_steps = steps;
     }
 
     pub fn library(&self) -> &Library {
@@ -271,7 +281,7 @@ impl Runtime {
             }
             let (tool, args) = {
                 let host = Page(self);
-                let ev = Eval::new(&self.lib, &host);
+                let ev = Eval::with_max_steps(&self.lib, &host, self.max_steps);
                 let tool = q.tool.as_ref().map_or(Value::Null, |t| ev.eval(t, false));
                 let args = q.args.as_ref().map_or(Value::Map(Map::new()), |a| ev.eval(a, false));
                 (tool, args)
@@ -371,7 +381,8 @@ impl Runtime {
     fn refresh_ms(&self, name: &str) -> Option<u64> {
         let q = self.parsed.queries.iter().find(|q| q.id == name)?;
         let host = Page(self);
-        let secs = js::to_number(&Eval::new(&self.lib, &host).eval(q.refresh.as_ref()?, false));
+        let secs =
+            js::to_number(&Eval::with_max_steps(&self.lib, &host, self.max_steps).eval(q.refresh.as_ref()?, false));
         (secs > 0.0).then(|| ((secs * 1000.0) as u64).max(self.min_refresh_ms))
     }
 
@@ -500,7 +511,7 @@ impl Runtime {
                     };
                     let (tool, args) = {
                         let host = Page(self);
-                        let ev = Eval::new(&self.lib, &host);
+                        let ev = Eval::with_max_steps(&self.lib, &host, self.max_steps);
                         let tool = m.tool.as_ref().map_or(Value::Null, |t| ev.eval(t, false));
                         let args = m.args.as_ref().map_or(Value::Map(Map::new()), |a| ev.eval(a, false));
                         (js::to_string(&tool), args)
@@ -553,7 +564,7 @@ impl Runtime {
                 Step::Set { target, value } => {
                     let v = {
                         let host = Page(self);
-                        Eval::new(&self.lib, &host).eval(&value, false)
+                        Eval::with_max_steps(&self.lib, &host, self.max_steps).eval(&value, false)
                     };
                     out.extend(self.write(&target, v));
                 }
@@ -574,7 +585,7 @@ impl Runtime {
     /// The tree to draw, worked out with the current state and results.
     pub fn tree(&self) -> (Option<Element>, Vec<Problem>) {
         let host = Page(self);
-        let ev = Eval::new(&self.lib, &host);
+        let ev = Eval::with_max_steps(&self.lib, &host, self.max_steps);
         let tree = ev.root(&self.parsed);
         let problems = ev.problems.into_inner();
         (tree, problems)
@@ -604,7 +615,11 @@ impl Runtime {
         }
         let q = self.parsed.queries.iter().find(|q| q.id == name)?;
         let host = Page(self);
-        Some(q.defaults.as_ref().map_or(Value::Null, |d| Eval::new(&self.lib, &host).eval(d, false)))
+        Some(
+            q.defaults
+                .as_ref()
+                .map_or(Value::Null, |d| Eval::with_max_steps(&self.lib, &host, self.max_steps).eval(d, false)),
+        )
     }
 }
 

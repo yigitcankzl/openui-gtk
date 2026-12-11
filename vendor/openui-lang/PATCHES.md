@@ -25,6 +25,18 @@ Evidence: this repository's conformance runner, run against unpatched crates.io 
 
 Upstreamable: yes; a PR to wenod/openui-lang can be drafted later (not sent).
 
+## 0002-runtime-step-budget.patch (M5, `feat/hardening`)
+
+The evaluator stops after `eval::MAX_STEPS` (1,000,000) steps per evaluation and reports a
+`too-large` problem; the budget was a constant. The patch adds `Eval::with_max_steps` and
+`Runtime::set_max_steps`, and every evaluation the `Runtime` starts (page tree, query
+arguments and defaults, refresh intervals, action plans) uses the runtime's budget. The default
+is unchanged (`MAX_STEPS`), so behaviour without `set_max_steps` is identical. Evaluations
+outside `Runtime` (`parse.rs` constant folding, `check.rs`) keep `MAX_STEPS`.
+
+Used by `openui-gtk`'s `Limits::max_eval_steps` (configurable per view). The patch file applies on top
+of 0001 (`patch -p1` in `vendor/openui-lang`). Upstreamable: yes.
+
 ## Considered in M4, not applied: incremental streaming parse
 
 Measured with `benches/src/bin/bench-parser.rs` (numbers in `docs/BENCH.md`,
@@ -32,4 +44,4 @@ Measured with `benches/src/bin/bench-parser.rs` (numbers in `docs/BENCH.md`,
 `prepare` and `build` over the whole program on every call, and `build` is most of the cost
 (65-100%). A patch that only re-scans the new statements would leave `build` in place, so it
 was not made. The SDK instead parses once per render (D-014 in `docs/DECISIONS.md`) and skips
-the redundant final parse on `finish`. The vendored sources are unchanged; L1 stays 59/59.
+the redundant final parse on `finish`. M4 left the vendored sources unchanged; L1 stays 59/59.

@@ -33,8 +33,8 @@ const DATA_CSS: &str = "
 .openui-view .openui-table columnview > header > button { padding: 8px 12px; font-weight: 600; font-size: 0.92em; color: alpha(currentColor, 0.7); background: alpha(currentColor, 0.03); border-bottom: 1px solid alpha(currentColor, 0.1); box-shadow: none; }
 .openui-view .openui-table columnview > listview > row { padding: 0; }
 .openui-view .openui-table columnview > listview > row > cell { padding: 8px 12px; }
-.openui-view .openui-table .openui-table-empty { color: alpha(currentColor, 0.4); }
-.openui-view .openui-table-no-rows { padding: 16px; color: alpha(currentColor, 0.55); }
+.openui-view .openui-table .openui-table-empty { color: alpha(currentColor, 0.7); }
+.openui-view .openui-table-no-rows { padding: 16px; color: alpha(currentColor, 0.7); }
 .openui-view .openui-chart-legend-label { font-size: 0.9em; color: alpha(currentColor, 0.78); }
 .openui-view .openui-chart-data-toggle { font-size: 0.88em; padding: 2px 8px; min-height: 0; color: alpha(currentColor, 0.7); }
 .openui-view .openui-chart-table { padding: 8px 2px; }
@@ -43,7 +43,7 @@ const DATA_CSS: &str = "
 .openui-view .openui-md-h1 { font-size: 1.45em; }
 .openui-view .openui-md-h2 { font-size: 1.25em; }
 .openui-view .openui-md-h3 { font-size: 1.08em; }
-.openui-view .openui-md-marker { color: alpha(currentColor, 0.55); font-feature-settings: 'tnum'; }
+.openui-view .openui-md-marker { color: alpha(currentColor, 0.7); font-feature-settings: 'tnum'; }
 .openui-view .openui-md-quote { border-left: 3px solid alpha(currentColor, 0.18); padding-left: 12px; color: alpha(currentColor, 0.78); }
 .openui-view .openui-md-codeblock { background: alpha(currentColor, 0.05); border-radius: 8px; }
 .openui-view .openui-md-code { font-family: monospace; font-size: 0.92em; padding: 10px 12px; }
@@ -57,10 +57,10 @@ const DATA_CSS: &str = "
 .openui-view .openui-flashcard-face { padding: 20px 18px 8px 18px; }
 .openui-view .openui-flashcard-front .openui-flashcard-word { font-size: 21px; font-weight: 640; letter-spacing: -0.4px; }
 .openui-view .openui-flashcard-back .openui-flashcard-word { font-size: 16px; font-weight: 560; }
-.openui-view .openui-flashcard-hint { font-size: 11px; color: alpha(currentColor, 0.45); margin-bottom: 10px; }
+.openui-view .openui-flashcard-hint { font-size: 0.85em; color: alpha(currentColor, 0.7); margin-bottom: 10px; }
 .openui-view .openui-embed { border: 1px solid alpha(currentColor, 0.12); border-radius: 12px; padding: 14px 16px; background: alpha(currentColor, 0.03); }
 .openui-view .openui-embed-title { font-weight: 600; }
-.openui-view .openui-embed-note { font-size: 0.92em; color: alpha(currentColor, 0.62); }
+.openui-view .openui-embed-note { font-size: 0.92em; color: alpha(currentColor, 0.7); }
 ";
 
 thread_local! {

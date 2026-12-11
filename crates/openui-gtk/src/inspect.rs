@@ -498,13 +498,14 @@ pub fn is_secret_key(key: &str) -> bool {
 pub fn redact(value: &serde_json::Value) -> String {
     let v = redact_value(value, 0);
     let text = v.to_string();
-    cut(&text, 600)
+    // M5: also credential shapes inside values and host-registered secrets (`register_secret`).
+    cut(&crate::redact::redact_secrets(&text), 600)
 }
 
 /// [`redact`] for free text (error messages): token-like words are masked.
 pub fn redact_text(text: &str) -> String {
     let words: Vec<String> = text.split(' ').map(mask_token).collect();
-    cut(&words.join(" "), 600)
+    cut(&crate::redact::redact_secrets(&words.join(" ")), 600)
 }
 
 fn mask_token(w: &str) -> String {

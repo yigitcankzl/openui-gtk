@@ -65,6 +65,23 @@ fn card_apply(card: &Card, node: &RenderNode) {
     set_word(&card.back_word, node.prop("back"));
     let hint = node.str_prop("hint").filter(|h| !h.trim().is_empty()).unwrap_or("Tap to flip");
     card.hint.set_text(hint);
+    if let Some(button) = card.stack.ancestor(gtk::ToggleButton::static_type()) {
+        name_card(card, &button);
+    }
+}
+
+/// The toggle's accessible name is the side it shows (text faces; "front"/"back" for faces
+/// made of components), its description the hint (M5 AT-SPI check).
+fn name_card(card: &Card, button: &gtk::Widget) {
+    let back = button.downcast_ref::<gtk::ToggleButton>().is_some_and(|b| b.is_active());
+    let (word, side) = if back { (&card.back_word, "Back") } else { (&card.front_word, "Front") };
+    let text = word.text();
+    let name =
+        if word.is_visible() && !text.trim().is_empty() { text.to_string() } else { format!("Flashcard, {side}") };
+    button.update_property(&[
+        gtk::accessible::Property::Label(&name),
+        gtk::accessible::Property::Description(&card.hint.text()),
+    ]);
 }
 
 /// `Flashcard` factory: a toggle button (pressed = showing the back) around a stack that
@@ -94,10 +111,15 @@ impl ComponentFactory for FlashcardFactory {
         button.set_child(Some(&holder));
         let card = Rc::new(Card { stack: stack.clone(), front_word, front_nodes, back_word, back_nodes, hint });
         holder.set_state(card.clone());
+        let named = Rc::downgrade(&card);
         button.connect_toggled(move |b| {
             stack.set_visible_child_name(if b.is_active() { "back" } else { "front" });
+            if let Some(card) = named.upgrade() {
+                name_card(&card, b.upcast_ref());
+            }
         });
         card_apply(&card, node);
+        name_card(&card, button.upcast_ref());
         button.upcast()
     }
 

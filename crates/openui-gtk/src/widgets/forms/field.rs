@@ -21,7 +21,9 @@ pub(super) fn new(control: &impl IsA<gtk::Widget>) -> gtk::Box {
     label.set_wrap(true);
     label.set_use_markup(false);
     label.add_css_class("openui-field-label");
-    let required = gtk::Label::new(Some("*"));
+    // The control itself reports `required`; the star is visual only (M5 AT-SPI check).
+    let required: gtk::Label = crate::widgets::decorative();
+    required.set_text("*");
     required.add_css_class("openui-required");
     required.set_visible(false);
     header.append(&label);

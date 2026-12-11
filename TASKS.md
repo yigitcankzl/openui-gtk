@@ -88,17 +88,17 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T4.9 | Memory lifecycle: 100+ view create/destroy cycles | passed | `gtk_stream` lifecycle: 120 view cycles + 120 stream/reset cycles; sessions, scheduled renders, wake timers, Timer sources back to 0; all 2,160 tracked widgets finalized (weak refs) |
 | T4.10 | Gate: zero mismatches, preservation, zero duplicate mutations, measured report | passed | fuzz 0 failures, differential 0 new semantic mismatches, preservation checks pass, duplicate-mutation checks from M2 still pass, `docs/BENCH.md` |
 
-## M5 — accessibility, security, CI (Phase 5)
+## M5 — accessibility, security, CI (Phase 5, branch `feat/hardening`)
 
-| # | Task | Status |
-| --- | --- | --- |
-| T5.1 | Security tests: allowlist, unknown tool, unauthorized mutation, duplicate click, timeout, stale callback, cross-view isolation | partial (unknown tool, stale reply, isolation in GO gate) |
-| T5.2 | Limits: source bytes, statements, nodes, depth, list size, steps, image bytes, network | partial (max_source_bytes) |
-| T5.3 | URI/path policy, SVG/markup sanitization, secret redaction, no model-generated code/CSS | pending |
-| T5.4 | Accessibility: names/roles/relations, tab order, high contrast, scaling, RTL; Orca manual test (blocked without desktop) | pending |
-| T5.5 | Visual capture matrix (light/dark, widths, scales, empty/error/loading) | pending |
-| T5.6 | CI workflows (fmt, clippy, tests, Xvfb GTK, fuzz, release, docs, license/audit); MSRV 1.92 build | pending |
-| T5.7 | Package dry-run and clean host example build | pending |
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| T5.1 | Security tests: allowlist, unknown tool, unauthorized mutation, destructive confirmation, duplicate click, timeout, stale callback, cancelled session, failed validation, malicious input, cross-view isolation | passed | `gtk_security` (confirmation 7 checks, sessions, isolation, seeded fuzz 240 cases); M2 suites keep allowlist/kind/schema/timeout checks |
+| T5.2 | Limits: source bytes, statements, nesting, nodes, depth, list size, evaluation steps, image bytes/pixels, fetch concurrency, tool calls in flight | passed | `Limits`, vendor patch 0002, `gtk_security` limits + images sections, `limits.rs` unit tests; PNG/GIF pixel bombs refused (OOM found and fixed) |
+| T5.3 | URI/path policy, markup injection, secret redaction, no filesystem/network by default, CSS from tokens only | passed | `gtk_security` uri_markup_css + redaction + images (cache bypass found and fixed; `@OpenUrl` unsafe schemes now dropped); `scripts/secret-scan.sh` |
+| T5.4 | Accessibility: names/roles/relations, form errors, tab order, activation, high contrast, text scaling, RTL; Orca manual test | passed (Orca **blocked**: headless, no sound; checklist in docs/ACCESSIBILITY.md) | `gtk_a11y` (AT-SPI via libatspi, keyboard, RTL); 9 widget fixes incl. a GTK 4.14 Tab trap |
+| T5.5 | Visual capture matrix (light/dark × 800/1280/1920 × 100/150/200%, HC, empty/error/loading, RTL) | passed | 27 PNGs in `artifacts/screenshots/a11y/`, checked for clipping, overlap and AA contrast on pixels; reviewed by eye |
+| T5.6 | CI workflow (fmt, clippy, tests, Xvfb GTK, fuzz, rustdoc, license audit, cargo-deny, release, MSRV) | partial: written, **not run remotely** (no remote); local equivalents pass except release build, MSRV 1.92 toolchain and cargo-deny (not run) | `.github/workflows/ci.yml`, `scripts/test-all.sh` |
+| T5.7 | Package dry-run, clean host, notices, license audit, secret scan | passed; crates.io publish **blocked** (vendored patched `openui-lang`, spec outside the crate) | `cargo package --list` (64 files), verify fails as documented in docs/LIMITATIONS.md; `scripts/clean-host-smoke.sh`; `scripts/license-audit.py` (139 crates, 0 problems); `THIRD_PARTY_NOTICES` |
 
 ## M6 — demos (Phase 6)
 

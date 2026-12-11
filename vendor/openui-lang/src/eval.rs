@@ -38,6 +38,8 @@ pub struct Eval<'a> {
     pub lib: &'a Library,
     pub host: &'a dyn Host,
     steps: std::cell::Cell<usize>,
+    /// openui-gtk patch: this evaluation's step budget (default [`MAX_STEPS`]).
+    max_steps: usize,
     locals: RefCell<Vec<(String, Value)>>,
     at: RefCell<At>,
     pub problems: RefCell<Vec<Problem>>,
@@ -49,10 +51,16 @@ impl<'a> Eval<'a> {
             lib,
             host,
             steps: std::cell::Cell::new(0),
+            max_steps: MAX_STEPS,
             locals: RefCell::new(Vec::new()),
             at: RefCell::new(At::default()),
             problems: RefCell::new(Vec::new()),
         }
+    }
+
+    /// openui-gtk patch: an evaluation with its own step budget instead of [`MAX_STEPS`].
+    pub fn with_max_steps(lib: &'a Library, host: &'a dyn Host, max_steps: usize) -> Eval<'a> {
+        Eval { max_steps, ..Eval::new(lib, host) }
     }
 
     fn report(&self, message: String) {
@@ -81,13 +89,13 @@ impl<'a> Eval<'a> {
     fn step(&self) -> bool {
         let n = self.steps.get() + 1;
         self.steps.set(n);
-        if n == MAX_STEPS + 1 {
+        if n == self.max_steps + 1 {
             let mut p =
                 Problem::new(Source::Runtime, "too-large", "The page took too long to work out; the rest is left out");
             p.hint = Some("Use smaller lists, and fewer nested @Each".into());
             self.problems.borrow_mut().push(p);
         }
-        n <= MAX_STEPS
+        n <= self.max_steps
     }
 
     pub fn eval(&self, node: &Node, schema: bool) -> Value {

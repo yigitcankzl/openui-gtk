@@ -631,9 +631,15 @@ impl OpenUiLayout {
         let avail_w = (width as f64 - 2.0 * pad).max(0.0);
         let avail_h = (height as f64 - 2.0 * pad).max(0.0);
         let children = self.visible_children();
+        // Right-to-left locales mirror rows, alignment and grids (M5). The carousel track keeps
+        // its order: its scrolling and snapping work in track coordinates.
+        let rtl = self.direction() == gtk::TextDirection::Rtl && !matches!(self.mode(), Mode::Track { .. });
         let place = |c: &gtk::Widget, x: f64, y: f64, w: f64, h: f64| {
-            let (x0, y0) = (round(ox + x), round(oy + y));
-            let (x1, y1) = (round(ox + x + w), round(oy + y + h));
+            let (mut x0, y0) = (round(ox + x), round(oy + y));
+            let (mut x1, y1) = (round(ox + x + w), round(oy + y + h));
+            if rtl {
+                (x0, x1) = (width - x1, width - x0);
+            }
             c.size_allocate(&gtk::Allocation::new(x0, y0, (x1 - x0).max(0), (y1 - y0).max(0)), -1);
         };
         match self.mode() {

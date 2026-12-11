@@ -23,6 +23,10 @@
 //! - **Cancellation**: `reset`, `cancel`, view drop, a timeout, or a newer fetch of the same
 //!   query (its arguments changed) cancel a call: [`ToolResponder::is_cancelled`] turns true
 //!   and its reply is ignored. A query fetch superseded before it was dispatched is never sent.
+//! - **Confirmation** (M5): a [`ToolOptions::destructive`] tool runs only after the host's
+//!   confirm handler approves the call ([`crate::OpenUiView::set_confirm_handler`]); with no
+//!   handler, or when the user declines, it never runs (`tool-confirmation-required`,
+//!   `tool-confirmation-denied`) and the plan waiting on it stops.
 //! - **Structured errors**: [`ToolResponder::reject`] with a [`ToolError`] (code, message,
 //!   retryable); the runtime sees the message, the diagnostic keeps the code.
 //!
@@ -150,11 +154,22 @@ pub struct ToolOptions {
     pub allow_query: bool,
     /// `Mutation` statements may call it. Default: true.
     pub allow_mutation: bool,
+    /// Each call needs the user's approval through the view's confirm handler first
+    /// ([`crate::OpenUiView::set_confirm_handler`]); without a handler it is refused
+    /// (`tool-confirmation-required`). Default: false. Set by [`ToolOptions::destructive`].
+    pub destructive: bool,
 }
 
 impl Default for ToolOptions {
     fn default() -> Self {
-        Self { timeout: None, max_concurrent: 0, input_schema: None, allow_query: true, allow_mutation: true }
+        Self {
+            timeout: None,
+            max_concurrent: 0,
+            input_schema: None,
+            allow_query: true,
+            allow_mutation: true,
+            destructive: false,
+        }
     }
 }
 
@@ -186,6 +201,14 @@ impl ToolOptions {
         self.allow_query = false;
         self.allow_mutation = true;
         self
+    }
+
+    /// The tool deletes or changes something the user cares about: only `Mutation`
+    /// statements may call it, and every call waits for the user's approval through the
+    /// view's confirm handler. With no handler set, calls are refused (deny by default).
+    pub fn destructive(mut self) -> Self {
+        self.destructive = true;
+        self.mutations_only()
     }
 }
 

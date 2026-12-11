@@ -76,7 +76,8 @@ fn button_content(b: &gtk::Button, icon: &str, text: &str) {
         Some(c) => c,
         None => {
             let c = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-            c.append(&gtk::Image::new());
+            let img: gtk::Image = crate::widgets::decorative();
+            c.append(&img);
             c.append(&gtk::Label::new(None));
             b.set_child(Some(&c));
             c

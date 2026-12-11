@@ -257,6 +257,12 @@ impl Adapter {
     }
 
     /// The evaluated, keyed tree and every current problem.
+    /// M5: the evaluation step budget ([`crate::Limits::max_eval_steps`]); `reset` makes a new
+    /// runtime, so the view sets it again.
+    pub(crate) fn set_max_eval_steps(&mut self, steps: usize) {
+        self.runtime.set_max_steps(steps);
+    }
+
     pub(crate) fn tree(&self) -> (Option<RenderNode>, Vec<Diagnostic>) {
         let (root, _) = self.runtime.tree();
         let problems = self.runtime.problems();

@@ -7,9 +7,11 @@ use crate::diagnostics::Diagnostic;
 use crate::effects::{QueryStatus, ToolHandler, ToolOptions, ViewEvent};
 use crate::error::{Error, ErrorKind, Result};
 use crate::library::Library;
+use crate::limits::{Limits, SourceScan, limit_diagnostic};
 use crate::node::RenderNode;
 use crate::registry::ComponentFactory;
 use crate::runtime_adapter::{Adapter, Phase};
+use crate::session::policy::ConfirmHandler;
 use crate::session::{RegisteredTool, Session};
 use crate::theme::{self, Theme};
 
@@ -20,6 +22,9 @@ pub struct ViewOptions {
     /// The most program text (bytes) a view accepts; `push` beyond it fails with
     /// [`ErrorKind::LimitExceeded`]. Default 1 MiB.
     pub max_source_bytes: usize,
+    /// The other resource limits (statements, nesting, nodes, list size, evaluation steps,
+    /// tool calls in flight); see [`Limits`]. Added in M5.
+    pub limits: Limits,
     /// The shortest time between two renders while text streams in (default 16.667 ms, one
     /// 60 Hz frame). Chunks arriving in between are coalesced into one parse and one apply;
     /// the first chunk after a quiet period renders at once. When a render took longer than
@@ -43,6 +48,7 @@ impl Default for ViewOptions {
             frame_interval: std::time::Duration::from_micros(16_667),
             max_unparsed_bytes: 64 << 10,
             rebuild_all: false,
+            limits: Limits::default(),
         }
     }
 }
@@ -50,6 +56,12 @@ impl Default for ViewOptions {
 impl ViewOptions {
     pub fn with_max_source_bytes(mut self, bytes: usize) -> Self {
         self.max_source_bytes = bytes;
+        self
+    }
+
+    /// See [`Limits`].
+    pub fn with_limits(mut self, limits: Limits) -> Self {
+        self.limits = limits;
         self
     }
 
@@ -105,7 +117,9 @@ impl std::fmt::Debug for OpenUiView {
 impl OpenUiView {
     /// Creates an empty view rendering against `library`. Requires GTK to be initialized.
     pub fn new(library: Library, options: ViewOptions) -> Self {
-        Self { session: Session::new(Adapter::new(library), options) }
+        let mut adapter = Adapter::new(library);
+        adapter.set_max_eval_steps(options.limits.max_eval_steps);
+        Self { session: Session::new(adapter, options) }
     }
 
     /// The view's root widget (a vertical `gtk::Box` with CSS class `openui-view`). The
@@ -133,14 +147,22 @@ impl OpenUiView {
         }
         let len = self.session.adapter.borrow().source().len() + chunk.len();
         if len > self.session.options.max_source_bytes {
-            return Err(Error::new(
-                ErrorKind::LimitExceeded,
-                format!("program text would be {len} bytes; the limit is {}", self.session.options.max_source_bytes),
-            ));
+            let message =
+                format!("program text would be {len} bytes; the limit is {}", self.session.options.max_source_bytes);
+            return Err(self.refuse_chunk(Error::new(ErrorKind::LimitExceeded, message.clone()), message));
         }
         if chunk.is_empty() {
             return Ok(());
         }
+        // M5 hook: statement and nesting limits, before the parser sees the text.
+        let mut scan = self.session.guard.scan.get();
+        scan.feed(chunk);
+        if let Some((error, diagnostic)) = scan.check(&self.session.options.limits) {
+            self.session.add_diagnostic(diagnostic);
+            self.cancel();
+            return Err(error);
+        }
+        self.session.guard.scan.set(scan);
         self.session.adapter.borrow_mut().push(chunk);
         self.session.stream_pushed();
         Ok(())
@@ -174,10 +196,9 @@ impl OpenUiView {
     /// Replaces the program with a complete text (no streaming). Values the user changed are
     /// kept; widgets whose keys survive are reused.
     pub fn set_program(&self, source: &str) -> Result<()> {
-        if source.len() > self.session.options.max_source_bytes {
-            return Err(Error::new(ErrorKind::LimitExceeded, "program text exceeds max_source_bytes"));
-        }
+        self.check_whole(source)?;
         self.session.cancelled.set(false);
+        self.session.guard.scan.set(SourceScan::of(source));
         *self.session.decoder.borrow_mut() = crate::decoder::Utf8Decoder::new();
         let fx = self.session.timed_runtime(|a| a.set_program(source));
         self.session.enqueue(fx);
@@ -189,6 +210,9 @@ impl OpenUiView {
         if self.session.adapter.borrow().phase() == Phase::Streaming {
             return Err(Error::new(ErrorKind::InvalidState, "finish() the stream before applying a patch"));
         }
+        let merged = openui_lang::merge::merge(self.session.adapter.borrow().source(), patch);
+        self.check_whole(&merged)?;
+        self.session.guard.scan.set(SourceScan::of(&merged));
         let fx = self.session.timed_runtime(|a| a.apply_patch(patch));
         self.session.enqueue(fx);
         Ok(())
@@ -200,6 +224,8 @@ impl OpenUiView {
         self.session.generation.set(self.session.generation.get() + 1);
         self.session.cancelled.set(false);
         self.session.adapter.borrow_mut().reset();
+        self.session.adapter.borrow_mut().set_max_eval_steps(self.session.options.limits.max_eval_steps);
+        self.session.guard.scan.set(SourceScan::default());
         self.session.clear();
     }
 
@@ -316,6 +342,52 @@ impl OpenUiView {
     /// How many nodes have a mounted widget.
     pub fn mounted_count(&self) -> usize {
         self.session.mounted_count()
+    }
+
+    /// Sets how the view asks the user before a [`crate::ToolOptions::destructive`] tool
+    /// runs (usually a dialog in the host's UI). Without a handler such calls are refused.
+    /// The handler runs with no SDK borrow held and may answer now or later.
+    ///
+    /// ```no_run
+    /// # use openui_gtk::{ConfirmRequest, ConfirmResponder, Library, OpenUiView, ViewOptions, ToolOptions, sync_tool};
+    /// # gtk::init().unwrap();
+    /// let view = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default());
+    /// view.register_tool_with("delete_item", sync_tool(|_| Ok(serde_json::json!({}))),
+    ///     ToolOptions::default().destructive()).unwrap();
+    /// view.set_confirm_handler(|request: ConfirmRequest, responder: ConfirmResponder| {
+    ///     // show a dialog naming request.tool and request.args, then:
+    ///     responder.deny();
+    /// });
+    /// ```
+    pub fn set_confirm_handler(&self, handler: impl ConfirmHandler) {
+        *self.session.guard.confirm.borrow_mut() = Some(Rc::new(handler));
+    }
+
+    /// Removes the confirm handler: destructive tools are refused again.
+    pub fn clear_confirm_handler(&self) {
+        *self.session.guard.confirm.borrow_mut() = None;
+    }
+
+    /// M5: checks a whole program text against the byte, statement and nesting limits.
+    fn check_whole(&self, source: &str) -> Result<()> {
+        let limits = &self.session.options;
+        if source.len() > limits.max_source_bytes {
+            let message = format!("program text is {} bytes; the limit is {}", source.len(), limits.max_source_bytes);
+            self.session.add_diagnostic(limit_diagnostic("limit-source-bytes", message.clone()));
+            return Err(Error::new(ErrorKind::LimitExceeded, message));
+        }
+        if let Some((error, diagnostic)) = SourceScan::of(source).check(&limits.limits) {
+            self.session.add_diagnostic(diagnostic);
+            return Err(error);
+        }
+        Ok(())
+    }
+
+    /// M5: a streamed chunk broke the byte limit: the stream stops as by `cancel`.
+    fn refuse_chunk(&self, error: Error, message: String) -> Error {
+        self.session.add_diagnostic(limit_diagnostic("limit-source-bytes", message));
+        self.cancel();
+        error
     }
 
     pub(crate) fn session(&self) -> &Rc<Session> {

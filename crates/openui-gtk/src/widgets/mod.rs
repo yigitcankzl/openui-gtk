@@ -113,3 +113,24 @@ pub(crate) fn detach(widget: &gtk::Widget) {
         widget.unparent();
     }
 }
+
+/// A widget kept out of the accessibility tree (an icon next to a label, a list marker, a
+/// required star). GTK 4.14 ignores the `hidden` accessible state over AT-SPI, so the role
+/// must be `none`, which is construct-only (M5: checked with libatspi in `gtk_a11y`).
+pub(crate) fn decorative<T: IsA<gtk::Widget> + IsA<gtk::glib::Object> + gtk::glib::object::IsClass>() -> T {
+    gtk::glib::Object::builder::<T>().property("accessible-role", gtk::AccessibleRole::None).build()
+}
+
+/// Selectable text that does not join the Tab order unless it holds links (keyboard users then
+/// reach the links); avoids every paragraph becoming a focus stop. `can-focus` is cleared too:
+/// in GTK 4.14 a selectable label that is merely not `focusable` still claims Tab (its `focus`
+/// handler reports success without taking focus), which traps keyboard users (M5, `gtk_a11y`).
+/// Mouse selection and the context menu's Copy keep working.
+pub(crate) fn set_selectable(l: &gtk::Label, has_links: bool) {
+    if !l.is_selectable() {
+        l.set_selectable(true);
+    }
+    l.set_focusable(has_links);
+    l.set_can_focus(has_links);
+    l.set_focus_on_click(false);
+}

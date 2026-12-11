@@ -8,7 +8,8 @@
 # fuzz is scripts/fuzz.sh), library function goldens, pinned conformance (L1 + runtime-only
 # L2), the differential test against the pinned upstream reference, fixture hash check,
 # coverage ledger check, bench workload checks, and the GTK suites under xvfb-run (real
-# widgets, Cairo renderer). Logs go to artifacts/test-results/.
+# widgets, Cairo renderer), the clean-host smoke test, rustdoc, the secret scan and the license
+# audit. Logs go to artifacts/test-results/.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -17,6 +18,8 @@ cd "$root"
 source "$here/env.sh"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-6}"
 export GSK_RENDERER="${GSK_RENDERER:-cairo}"
+# Results and screenshots go to this checkout even when the target dir is shared.
+export OPENUI_REPO_ROOT="$root"
 out="$root/artifacts/test-results"
 mkdir -p "$out"
 run() { # name, command...
@@ -46,21 +49,30 @@ run fixture-hashes cargo test -p openui-gtk-tests --test fixture_hashes --locked
 run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check
 # GTK suites: the GO gate, the M1 layout suite, native L2 (real widgets), forms (signal level),
 # the xdotool walkthrough (real X11 input), the forms gallery screenshots, the M3 data,
-# media and drawing widgets (with screenshots) and the M4 streaming suite (scheduler,
-# reconcile, preservation, 2,000-statement stress, GTK fuzz subset, lifecycle).
-gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets gtk_stream)
+# media and drawing widgets (with screenshots), the M4 streaming suite (scheduler,
+# reconcile, preservation, 2,000-statement stress, GTK fuzz subset, lifecycle), M5 security
+# (limits, policies, seeded fuzz; under an 8 GB address-space cap so a decoder regression
+# fails instead of exhausting RAM) and M5 accessibility (AT-SPI tree over the private D-Bus
+# session, keyboard, contrast, capture matrix into artifacts/screenshots/a11y/).
+gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets gtk_stream gtk_security gtk_a11y)
 if command -v xvfb-run >/dev/null; then
   session=()
   command -v dbus-run-session >/dev/null && session=(dbus-run-session --)
   for t in "${gtk_suites[@]}"; do
-    run "${t//_/-}" "${session[@]}" xvfb-run -a -s "-screen 0 1400x1100x24" cargo test -p openui-gtk-tests --test "$t" --locked
+    cap=()
+    [ "$t" = gtk_security ] && cap=(prlimit --as=8000000000 --)
+    run "${t//_/-}" "${session[@]}" xvfb-run -a -s "-screen 0 1400x1100x24" "${cap[@]}" cargo test -p openui-gtk-tests --test "$t" --locked
   done
   # Example hosts and the Workbench (replay, inspector, live stream from a mock server).
   for pt in inventory:inventory_gtk system:system_gtk custom-component:custom_gtk openui-gtk-demo:workbench_gtk; do
     run "${pt#*:}" "${session[@]}" xvfb-run -a -s "-screen 0 1600x1000x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
   done
+  # A throwaway host crate outside the workspace (path dependency only), built, run, deleted.
+  run clean-host xvfb-run -a ./scripts/clean-host-smoke.sh
 else
-  echo "==> ${gtk_suites[*]} and the example/Workbench GTK suites: SKIPPED (xvfb-run not installed)"
+  echo "==> ${gtk_suites[*]}, the example/Workbench GTK suites and clean-host: SKIPPED (xvfb-run not installed)"
 fi
 run doc cargo doc -p openui-gtk --no-deps --locked
+run secret-scan ./scripts/secret-scan.sh --history
+run license-audit python3 -I scripts/license-audit.py
 echo "all suites passed"

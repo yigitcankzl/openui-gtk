@@ -317,7 +317,10 @@ impl RadioGroupFactory {
         if variant == "list" {
             let mut first: Option<gtk::CheckButton> = None;
             for o in opts {
-                let c = gtk::CheckButton::new();
+                // GTK 4.14 keeps the check box role on a grouped check button; screen
+                // readers need the radio role (construct-only, M5 AT-SPI check).
+                let c: gtk::CheckButton =
+                    gtk::glib::Object::builder().property("accessible-role", gtk::AccessibleRole::Radio).build();
                 c.set_child(Some(&Self::option_child(o, false)));
                 c.set_group(first.as_ref());
                 if first.is_none() {

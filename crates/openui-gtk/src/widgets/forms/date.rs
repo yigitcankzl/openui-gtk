@@ -86,7 +86,8 @@ impl ComponentFactory for DatePickerFactory {
         popover.set_child(Some(&calendar));
         let button = gtk::MenuButton::new();
         let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        let icon = gtk::Image::from_icon_name("x-office-calendar-symbolic");
+        let icon: gtk::Image = crate::widgets::decorative();
+        icon.set_icon_name(Some("x-office-calendar-symbolic"));
         let text = gtk::Label::new(None);
         text.set_use_markup(false);
         text.set_xalign(0.0);

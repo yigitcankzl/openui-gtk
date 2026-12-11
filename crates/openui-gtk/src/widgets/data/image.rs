@@ -44,10 +44,44 @@ pub struct ImagePolicy {
     max_bytes: usize,
     max_pixels: u64,
     timeout: Duration,
+    /// Host fetches in flight at once (shared by every image of this policy).
+    gate: Rc<FetchGate>,
+}
+
+/// At most `max` host fetches at once; the rest wait in order (M5 network concurrency).
+struct FetchGate {
+    max: Cell<usize>,
+    running: Cell<usize>,
+    queue: RefCell<std::collections::VecDeque<Box<dyn FnOnce()>>>,
+}
+
+impl FetchGate {
+    fn new(max: usize) -> Rc<Self> {
+        Rc::new(Self { max: Cell::new(max), running: Cell::new(0), queue: RefCell::default() })
+    }
+
+    /// Runs `start` now when a slot is free, else when one frees up.
+    fn run(&self, start: Box<dyn FnOnce()>) {
+        if self.running.get() < self.max.get().max(1) {
+            self.running.set(self.running.get() + 1);
+            start();
+        } else {
+            self.queue.borrow_mut().push_back(start);
+        }
+    }
+
+    /// A fetch ended (answer or timeout): the next one starts.
+    fn release(&self) {
+        let next = self.queue.borrow_mut().pop_front();
+        match next {
+            Some(start) => start(),
+            None => self.running.set(self.running.get().saturating_sub(1)),
+        }
+    }
 }
 
 impl Default for ImagePolicy {
-    /// `data:` URIs only; 8 MiB, 24 megapixels, 10 s.
+    /// `data:` URIs only; 8 MiB, 24 megapixels, 10 s, 4 host fetches at once.
     fn default() -> Self {
         Self {
             asset_dir: None,
@@ -55,6 +89,7 @@ impl Default for ImagePolicy {
             max_bytes: 8 << 20,
             max_pixels: 24_000_000,
             timeout: Duration::from_secs(10),
+            gate: FetchGate::new(4),
         }
     }
 }
@@ -90,6 +125,18 @@ impl ImagePolicy {
     pub fn with_timeout(mut self, timeout: Duration) -> Self {
         self.timeout = timeout;
         self
+    }
+
+    /// At most `n` host fetches in flight at once for images under this policy (default 4);
+    /// the others wait in order. Their time limit starts when they start.
+    pub fn with_max_concurrent_fetches(mut self, n: usize) -> Self {
+        self.gate = FetchGate::new(n);
+        self
+    }
+
+    /// Host fetches running now (tests and inspectors).
+    pub fn fetches_in_flight(&self) -> usize {
+        self.gate.running.get()
     }
 }
 
@@ -172,11 +219,20 @@ pub fn decode(bytes: &[u8], max_pixels: u64) -> Result<Pixbuf, String> {
     loader.connect_size_prepared(move |l, w, h| {
         if w <= 0 || h <= 0 || (w as u64) * (h as u64) > max_pixels {
             flag.set(true);
-            // Decode a 1×1 stand-in instead of the huge image.
-            l.set_size(1, 1);
+            // A 0×0 size makes the format loaders stop before they allocate the image. (A 1×1
+            // size is not enough: the PNG loader allocates the full image and scales after,
+            // which a 60000×60000 header turned into an out-of-memory kill; M5.)
+            l.set_size(0, 0);
         }
     });
-    let wrote = loader.write(bytes);
+    // Small writes, so nothing after an oversized header is even looked at.
+    let mut wrote = Ok(());
+    for piece in bytes.chunks(16 << 10) {
+        wrote = loader.write(piece);
+        if wrote.is_err() || too_big.get() {
+            break;
+        }
+    }
     let closed = loader.close();
     if too_big.get() {
         return Err("image has too many pixels".into());
@@ -188,22 +244,36 @@ pub fn decode(bytes: &[u8], max_pixels: u64) -> Result<Pixbuf, String> {
 const CACHE_MAX: usize = 48;
 
 thread_local! {
-    /// Decoded images by source, so re-renders and repeated photos decode once.
-    static CACHE: RefCell<HashMap<String, Pixbuf>> = RefCell::new(HashMap::new());
+    /// Decoded images with their encoded size, by resolved source (`data:` text, canonical
+    /// file path, or URL), so re-renders and repeated photos decode once. Shared by all views:
+    /// an entry is only used after the asking view's own policy accepted the source and only
+    /// within its byte and pixel limits (M5: no cross-view policy bypass).
+    static CACHE: RefCell<HashMap<String, (Pixbuf, usize)>> = RefCell::new(HashMap::new());
 }
 
-fn cache_get(src: &str) -> Option<Pixbuf> {
-    CACHE.with(|c| c.borrow().get(src).cloned())
+fn cache_key(source: &Source, src: &str) -> Option<String> {
+    match source {
+        Source::Data(_) => Some(format!("data|{src}")),
+        Source::File(p) => Some(format!("file|{}", p.display())),
+        Source::Web(u) => Some(format!("web|{u}")),
+        Source::Rejected(_) => None,
+    }
 }
 
-fn cache_put(src: &str, pb: &Pixbuf) {
+fn cache_get(key: &str, policy: &ImagePolicy) -> Option<Pixbuf> {
+    let (pb, bytes) = CACHE.with(|c| c.borrow().get(key).cloned())?;
+    let pixels = pb.width() as u64 * pb.height() as u64;
+    (bytes <= policy.max_bytes && pixels <= policy.max_pixels).then_some(pb)
+}
+
+fn cache_put(key: &str, pb: &Pixbuf, bytes: usize) {
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
         if c.len() >= CACHE_MAX {
             // ponytail: drops everything at the cap; an LRU if hosts show many images.
             c.clear();
         }
-        c.insert(src.to_string(), pb.clone());
+        c.insert(key.to_string(), (pb.clone(), bytes));
     });
 }
 
@@ -250,13 +320,22 @@ pub fn radius_px(node: &RenderNode) -> f64 {
     }
 }
 
-fn finish(area: &glib::WeakRef<DataArea>, st: &ImageState, src: &str, generation: u64, result: Result<Pixbuf, String>) {
+/// A decoded image with the size of its encoded bytes (for the cache's limit check).
+type Loaded = Result<(Pixbuf, usize), String>;
+
+fn decode_sized(bytes: &[u8], max_pixels: u64) -> Loaded {
+    decode(bytes, max_pixels).map(|pb| (pb, bytes.len()))
+}
+
+fn finish(area: &glib::WeakRef<DataArea>, st: &ImageState, key: Option<&str>, generation: u64, result: Loaded) {
     if st.generation.get() != generation {
         return;
     }
     match result {
-        Ok(pb) => {
-            cache_put(src, &pb);
+        Ok((pb, bytes)) => {
+            if let Some(key) = key {
+                cache_put(key, &pb, bytes);
+            }
             *st.pixbuf.borrow_mut() = Some(pb);
             *st.phase.borrow_mut() = Phase::Loaded;
         }
@@ -284,47 +363,67 @@ fn load(area: &DataArea, st: &Rc<ImageState>, policy: &ImagePolicy) {
     let generation = st.generation.get() + 1;
     st.generation.set(generation);
     let weak = area.downgrade();
-    if let Some(pb) = cache_get(&src) {
-        finish(&weak, st, &src, generation, Ok(pb));
+    // The policy decides first; the shared cache only saves decoding work afterwards.
+    let source = classify(&src, policy);
+    let key = cache_key(&source, &src);
+    if let Some(pb) = key.as_deref().and_then(|k| cache_get(k, policy)) {
+        finish(&weak, st, None, generation, Ok((pb, 0)));
         return;
     }
-    match classify(&src, policy) {
-        Source::Rejected(why) => finish(&weak, st, &src, generation, Err(why.into())),
-        Source::Data(bytes) => finish(&weak, st, &src, generation, decode(&bytes, policy.max_pixels)),
+    let key = key.as_deref();
+    match source {
+        Source::Rejected(why) => finish(&weak, st, None, generation, Err(why.into())),
+        Source::Data(bytes) => finish(&weak, st, key, generation, decode_sized(&bytes, policy.max_pixels)),
         Source::File(path) => {
             let result = match std::fs::metadata(&path) {
                 Ok(m) if m.len() as usize > policy.max_bytes => Err("image is too large".into()),
-                Ok(_) => std::fs::read(&path).map_err(|e| e.to_string()).and_then(|b| decode(&b, policy.max_pixels)),
+                Ok(_) => {
+                    std::fs::read(&path).map_err(|e| e.to_string()).and_then(|b| decode_sized(&b, policy.max_pixels))
+                }
                 Err(e) => Err(e.to_string()),
             };
-            finish(&weak, st, &src, generation, result);
+            finish(&weak, st, key, generation, result);
         }
         Source::Web(url) => {
             *st.phase.borrow_mut() = Phase::Loading;
             *st.pixbuf.borrow_mut() = None;
             let Some(fetch) = policy.fetcher.clone() else { return };
-            let done_once = Rc::new(Cell::new(false));
-            // Time limit: after it, the answer is ignored and the placeholder stays.
-            {
-                let (weak, st, src, done_once) = (weak.clone(), st.clone(), src.clone(), done_once.clone());
-                glib::timeout_add_local_once(policy.timeout, move || {
-                    if !done_once.replace(true) {
-                        finish(&weak, &st, &src, generation, Err("timed out".into()));
-                    }
-                });
-            }
-            let (max_bytes, max_pixels) = (policy.max_bytes, policy.max_pixels);
-            let st2 = st.clone();
-            let done: ImageFetchDone = Box::new(move |result| {
-                if done_once.replace(true) {
+            let (timeout, max_bytes, max_pixels) = (policy.timeout, policy.max_bytes, policy.max_pixels);
+            let gate = policy.gate.clone();
+            let (st, key) = (st.clone(), key.map(str::to_string));
+            policy.gate.run(Box::new(move || {
+                // The image may have changed source while this fetch waited for a slot.
+                if st.generation.get() != generation || weak.upgrade().is_none() {
+                    gate.release();
                     return;
                 }
-                let result = result.and_then(|b| {
-                    if b.len() > max_bytes { Err("image is too large".into()) } else { decode(&b, max_pixels) }
+                let done_once = Rc::new(Cell::new(false));
+                // Time limit: after it, the answer is ignored and the placeholder stays.
+                {
+                    let (weak, st, done_once, gate) = (weak.clone(), st.clone(), done_once.clone(), gate.clone());
+                    glib::timeout_add_local_once(timeout, move || {
+                        if !done_once.replace(true) {
+                            gate.release();
+                            finish(&weak, &st, None, generation, Err("timed out".into()));
+                        }
+                    });
+                }
+                let done: ImageFetchDone = Box::new(move |result| {
+                    if done_once.replace(true) {
+                        return;
+                    }
+                    gate.release();
+                    let result = result.and_then(|b| {
+                        if b.len() > max_bytes {
+                            Err("image is too large".into())
+                        } else {
+                            decode_sized(&b, max_pixels)
+                        }
+                    });
+                    finish(&weak, &st, key.as_deref(), generation, result);
                 });
-                finish(&weak, &st2, &src, generation, result);
-            });
-            fetch(&url, done);
+                fetch(&url, done);
+            }));
         }
     }
 }

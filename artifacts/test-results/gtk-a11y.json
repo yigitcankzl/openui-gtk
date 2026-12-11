@@ -1,0 +1,161 @@
+{
+  "suite": "gtk-a11y",
+  "display": ":101",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 29,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "atspi": "scripts/atspi-dump.py over the session a11y bus (libatspi 2.52)",
+    "text_scale": "gtk-xft-dpi 96/144/192 (100/150/200%)",
+    "orca": "blocked: no audio/desktop session headless; manual checklist in docs/ACCESSIBILITY.md"
+  },
+  "checks": [
+    {
+      "check": "Page: the representative page renders with no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "AT-SPI: the window's accessibility tree can be read over the a11y bus",
+      "status": "PASS",
+      "detail": "183 nodes"
+    },
+    {
+      "check": "AT-SPI text: Title is a heading with its text as name and a level",
+      "status": "PASS",
+      "detail": "heading:\"Account settings\" [\"sensitive\", \"showing\", \"visible\", \"has-popup\"] {}"
+    },
+    {
+      "check": "AT-SPI text: Text, Quote, Code and list items are exposed as labels with their text",
+      "status": "PASS",
+      "detail": "45 labels"
+    },
+    {
+      "check": "AT-SPI text: Markdown headings are headings",
+      "status": "PASS",
+      "detail": "heading:\"Notes\" [\"sensitive\", \"showing\", \"visible\", \"has-popup\"] {}"
+    },
+    {
+      "check": "AT-SPI forms: Form is a form landmark",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "AT-SPI forms: inputs are named by their visible label (labelled-by) and required inputs say so",
+      "status": "PASS",
+      "detail": "full=text:\"Full name\" [\"editable\", \"focusable\", \"sensitive\", \"showing\", \"visible\", \"required\", \"has-popup\"] {\"labelled-by\": [(\"label\", \"Full name\")]} email=text:\"Email\" [\"editable\", \"focusable\", \"sensitive\", \"showing\", \"visible\", \"required\", \"has-popup\"] {\"labelled-by\": [(\"label\", \"Email\")]}"
+    },
+    {
+      "check": "AT-SPI forms: TextArea is a named multi-line text",
+      "status": "PASS",
+      "detail": "text:\"About you\" [\"editable\", \"focusable\", \"multi-line\", \"sensitive\", \"showing\", \"visible\", \"has-popup\"] {\"labelled-by\": [(\"label\", \"About you\")]}"
+    },
+    {
+      "check": "AT-SPI forms: Select is a named combo box",
+      "status": "PASS",
+      "detail": "combos=[\"Plan\"]"
+    },
+    {
+      "check": "AT-SPI forms: Checkbox is a named check box, not checked, required",
+      "status": "PASS",
+      "detail": "check box:\"I accept the terms\" [\"focusable\", \"sensitive\", \"showing\", \"visible\", \"required\", \"checkable\"] {\"labelled-by\": [(\"label\", \"I accept the terms\")]}"
+    },
+    {
+      "check": "AT-SPI forms: Slider is a slider named Volume with its value 40",
+      "status": "PASS",
+      "detail": "slider:\"Volume\" [\"focusable\", \"horizontal\", \"sensitive\", \"showing\", \"visible\"] {\"labelled-by\": [(\"label\", \"Volume\")]}"
+    },
+    {
+      "check": "AT-SPI forms: RadioGroup options are named radio buttons; SegmentedControl options are named toggle buttons",
+      "status": "PASS",
+      "detail": "radios=[\"solo\", \"team\", \"enterprise\"] toggles=[\"Plan\", \"Start date\", \"day\", \"week\", \"month\", \"More info\", \"Show data\", \"Capital of France\"]"
+    },
+    {
+      "check": "AT-SPI forms: DatePicker is a named button",
+      "status": "PASS",
+      "detail": "buttons=[\"Start date\", \"Save changes\", \"Delete item\", \"More info\", \"Copy\"]"
+    },
+    {
+      "check": "AT-SPI actions: Button, IconButton (label prop) and Popover trigger are named push buttons",
+      "status": "PASS",
+      "detail": "[\"Start date\", \"Save changes\", \"Delete item\", \"More info\", \"Copy\"]"
+    },
+    {
+      "check": "AT-SPI actions: Link is a named link",
+      "status": "PASS",
+      "detail": "links=[\"Help center\"]"
+    },
+    {
+      "check": "AT-SPI data: Table is a named table; header cells carry the column titles and data cells their values",
+      "status": "PASS",
+      "detail": "tables=[\"Table, 2 columns, 3 rows\"] headers=[\"Region\", \"Revenue\"] cells=[\"North\", \"1,200\", \"South\", \"950\", \"West\", \"1,430\"]"
+    },
+    {
+      "check": "AT-SPI data: Chart is an image with a spoken summary and description, plus a data-table toggle",
+      "status": "PASS",
+      "detail": "chart=image:\"Bar chart: 1 series (v) over 3 points; values from 3 to 5\" [\"focusable\", \"sensitive\", \"showing\", \"visible\"] {} toggle=true"
+    },
+    {
+      "check": "AT-SPI media: Image (alt), Svg (label), Math (spoken TeX) and Icon (its name) are named images; icons inside buttons are hidden (no unnamed image)",
+      "status": "PASS",
+      "detail": "[\"Bar chart: 1 series (v) over 3 points; values from 3 to 5\", \"Company logo\", \"star\", \"Status: online\", \"Formula: E = mc^2\"]"
+    },
+    {
+      "check": "AT-SPI media: Flashcard is a toggle named by the side it shows, with the hint as description",
+      "status": "PASS",
+      "detail": "toggle button:\"Capital of France\" [\"focusable\", \"sensitive\", \"showing\", \"visible\"] {}"
+    },
+    {
+      "check": "AT-SPI forms: the visual required star is hidden (the control reports required)",
+      "status": "PASS",
+      "detail": "0 star labels"
+    },
+    {
+      "check": "AT-SPI: every focusable control has an accessible name",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "AT-SPI forms: a failed submit marks the field invalid and links its error text (described-by); nothing is sent",
+      "status": "PASS",
+      "detail": "sent=0 full=text:\"Full name\" [\"editable\", \"focusable\", \"sensitive\", \"showing\", \"visible\", \"required\", \"invalid-entry\", \"has-popup\"] {\"labelled-by\": [(\"label\", \"Full name\")], \"described-by\": [(\"label\", \"This field is required\")]} described=Some([\"This field is required\"])"
+    },
+    {
+      "check": "Keyboard: Tab reaches every form control once, in reading order (top to bottom, left to right)",
+      "status": "PASS",
+      "detail": "stops=23 reached=[\"name\", \"email\", \"save\", \"agree\", \"vol\", \"when\"] order problems=[] kinds=[\"GtkText\", \"GtkText\", \"GtkTextView\", \"GtkToggleButton\", \"GtkCheckButton\", \"GtkScale\", \"GtkToggleButton\", \"GtkButton\", \"GtkToggleButton\", \"GtkToggleButton\", \"GtkToggleButton\", \"GtkCheckButton\", \"GtkButton\", \"GtkLinkButton\", \"GtkToggleButton\", \"GtkColumnViewRowWidget\", \"GtkColumnViewRowWidget\", \"GtkColumnViewRowWidget\", \"OpenUiDataArea\", \"GtkToggleButton\", \"GtkToggleButton\", \"GtkButton\", \"GtkScrolledWindow\"]"
+    },
+    {
+      "check": "Keyboard: activation from the keyboard toggles Checkbox, flips Flashcard and runs IconButton's action once",
+      "status": "PASS",
+      "detail": "$agree=Some(Bool(true)) flash Some(false)->Some(true) sent=[\"delete\"]"
+    },
+    {
+      "check": "RTL/Unicode: rows mirror (first button rightmost), Tab follows right-to-left order, Arabic/Hebrew/mixed text renders",
+      "status": "PASS",
+      "detail": "xs=[863.0, 814.0, 766.0] tab stops=4 problems=[]"
+    },
+    {
+      "check": "Visual: page in light/dark × 800/1280/1920 px × 100/150/200% text: no clipped labels, no overlapping siblings, all text ≥ WCAG AA contrast on the rendered pixels",
+      "status": "PASS",
+      "detail": "measured=18 written=18 problems=[]"
+    },
+    {
+      "check": "Visual: high contrast (light and dark) has no clipped labels and every text passes AA on the rendered pixels",
+      "status": "PASS",
+      "detail": "[(false, 0, []), (true, 0, [])]"
+    },
+    {
+      "check": "Visual: high contrast body text reaches WCAG AAA (7:1) on the rendered pixels",
+      "status": "PASS",
+      "detail": "below 7:1: []"
+    },
+    {
+      "check": "Visual: empty, error and loading states (light and dark) have no clipped labels, overlaps or low-contrast text; errors are shown",
+      "status": "PASS",
+      "detail": "ok=[\"empty-light\", \"empty-dark\", \"error-light\", \"error-dark\", \"loading-light\", \"loading-dark\"] problems=[]"
+    }
+  ]
+}

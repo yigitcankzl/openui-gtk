@@ -288,3 +288,23 @@ children are still attached is skipped as a whole (no factory or GTK call). Keys
 `renderer-key-collision` warning. A disposed widget is never reused.
 
 Diagnostic codes added: `renderer-key-collision`.
+
+## M5 additions (hardening; additive)
+
+| Item | Contract |
+| --- | --- |
+| `Limits` (`#[non_exhaustive]`, `Default`, `with_max_statements`, `with_max_source_depth`, `with_max_eval_steps`, `with_max_depth`, `with_max_nodes`, `with_max_list_items`, `with_max_tool_calls_in_flight`) | per-view resource limits; defaults 10,000 statements, nesting 48, 1,000,000 evaluation steps, render depth 48, 20,000 nodes, 10,000 list items, 16 tool calls in flight (table in docs/SECURITY.md) |
+| `ViewOptions::limits` / `with_limits(Limits)` | the view's limits; `max_source_bytes` stays where it was |
+| `push`, `set_program`, `apply_patch` | also refuse text over the statement or nesting limit (`LimitExceeded` + Error diagnostic `limit-statements` / `limit-source-depth`); a refused streamed chunk (also over `max_source_bytes`, now with a `limit-source-bytes` diagnostic) cancels the stream as by `cancel()`; a refused `set_program`/`apply_patch` keeps the previous program |
+| rendering | nodes past `max_depth`/`max_nodes` and list items past `max_list_items` are dropped before widgets are built (`limit-depth`, `limit-nodes`, `limit-list-size`); evaluation past `max_eval_steps` stops with the runtime's `too-large` |
+| `ToolOptions::destructive()` | marks a mutation-only tool as destructive: every call waits for the view's confirm handler; without one it fails with `tool-confirmation-required` (deny by default); a denial fails with `tool-confirmation-denied`. Calls waiting for an answer count in `pending_tool_calls()` but not against concurrency limits or timeouts |
+| `set_confirm_handler(Fn(ConfirmRequest, ConfirmResponder))` / `clear_confirm_handler()` | `ConfirmRequest { tool, args, statement, request_id }` (`#[non_exhaustive]`); `ConfirmResponder::approve()` / `deny()` (now or later, main thread), `is_cancelled()`; dropping it denies; answers after `reset`/`cancel` are ignored. `ConfirmHandler` is the trait behind it (blanket impl for closures) |
+| `redact_secrets(&str) -> Cow<str>`, `register_secret(&str)`, `REDACTED` | masks credential shapes and registered values (process-wide); `diagnostics()` returns redacted diagnostics; `inspect::redact`/`redact_text` apply it too |
+| `ImagePolicy::with_max_concurrent_fetches(n)` (default 4), `fetches_in_flight()` | host fetches per policy at once; the rest wait |
+| `@OpenUrl` | only absolute http(s) URLs reach the host as `open_url`; others are dropped with an `unsafe-url` warning |
+| `ToolPhase::Refused` | also for `tool-confirmation-required` / `tool-confirmation-denied`; `ToolPhase::Queued` also when the view-wide limit queues a call |
+
+`with_confirmation` (M6) and `ToolOptions::destructive` (M5) both confirm before a handler runs.
+`with_confirmation` wraps one handler (opt-in per tool; the tool's timeout runs during the
+question). `destructive` is a policy flag the view enforces with one handler for all tools and
+denies when the host set no handler. See D-019.
