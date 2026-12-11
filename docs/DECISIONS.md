@@ -126,3 +126,20 @@ than faked. The conformance suite uses its own 12-component `library.json`.
   older replies stale.
 - Parsing currently runs on the main thread inside `push`; moving it off-thread is an M4
   decision to be taken from measurements.
+
+## D-010 Library functions: pure-Rust port checked against generated goldens
+
+- The 59 functions are a Rust port of the pinned upstream TypeScript (`UPSTREAM.md`), in
+  `crates/openui-gtk/src/functions/`, installed through `Runtime::set_functions` (D-003) by
+  `Library::intelligent_ui()`. They take and return `serde_json::Value` (the existing
+  `FunctionImpl` boundary), so JS `undefined` and Infinity have no representation; the
+  consequences are listed in `docs/COVERAGE.md` and pinned as known deviations in the golden test.
+  Negative zero is kept through `functions::value_to_json`.
+- Reference behaviour is generated, not hand-written: `scripts/gen-function-goldens.cjs` runs the
+  upstream code through the upstream evaluator (so argument validation and null handling are the
+  real ones) and the Rust test replays the same programs. The test fails on any new difference
+  and on a known deviation that starts to pass.
+- No new heavy dependency: calendar maths, JS number formatting, ICU-style number rounding
+  (shortest decimal, half away from zero) and the en-US currency prefix table (generated from
+  Node's ICU) are in-crate; `regex` (already in the tree) does `@Capitalize`; GLib (already a
+  dependency) gives the system time zone. Time, zone and randomness are injectable.

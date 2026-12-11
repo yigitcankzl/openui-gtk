@@ -8,11 +8,23 @@ detailed reference (`cargo doc -p openui-gtk --open`).
 Crate: `openui-gtk` (`crates/openui-gtk`). Feature `adwaita` (optional) enables libadwaita
 integration. All calls happen on the GTK main thread.
 
+## Library functions
+
+`Library::intelligent_ui()` carries implementations of all 59 functions of the pinned spec
+(`openui_gtk::functions`, no GTK types). `Library::intelligent_ui_spec_only()` is the spec alone.
+`Library::with_intelligent_ui_functions(FunctionEnv)` installs them on any library with a chosen
+`FunctionEnv`: clock (`with_clock`, `with_fixed_clock`), time zone (`with_utc_offset`, seconds
+east of UTC at an instant) and random source (`with_random`); the default is the system clock,
+the system zone (GLib) and a process-seeded generator. `functions::call(env, name, args)` calls one
+function without a runtime (arguments are not schema-checked then). Behaviour and limits:
+`docs/COVERAGE.md`.
+
 ## Entry points
 
 ```rust
-let library = Library::intelligent_ui()                      // pinned upstream LibrarySpec
-    .with_function("Upper", |args| Ok(json!(/* ... */)));    // library function impls
+let library = Library::intelligent_ui()                      // pinned upstream LibrarySpec + the
+                                                             // 59 library functions (pure Rust)
+    .with_function("Upper", |args| Ok(json!(/* ... */)));    // host impls replace by name
 let library = Library::from_json_str(spec_json)?;            // or the host's own LibrarySpec
 
 let view = OpenUiView::new(library, ViewOptions::default());

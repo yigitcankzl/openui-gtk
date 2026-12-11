@@ -68,7 +68,7 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T3.5 | Markdown (pulldown-cmark + GTK text tags; no raw HTML) | pending |
 | T3.6 | Math (native typesetting; partial reported honestly) | pending |
 | T3.7 | Flashcard, Celebration (keyboard, reduced motion, cleanup) | pending |
-| T3.8 | All 59 library functions + 14 built-ins with input/output fixtures incl. dates, Unicode, nonfinite | pending |
+| T3.8 | All 59 library functions + 14 built-ins with input/output fixtures incl. dates, Unicode, nonfinite | partial | Library functions done on branch `feat/functions`: 59/59 implemented in pure Rust, 4903 generated goldens from the pinned upstream code (4896 pass, 4 known deviations, 3 skipped lone surrogates), 45 `full` / 14 `partial` in the ledger (`docs/COVERAGE.md`). The 14 language built-ins are not part of this task and still pending. |
 | T3.9 | Coverage generator: full/partial/missing per component/prop/function/action with test references → `docs/COVERAGE.md` + `artifacts/coverage.json` | partial (inventory + skeleton) |
 | T3.10 | `YouTube`, `HtmlView` (web-only): report as missing with reason, no WebView | pending |
 | T3.11 | Gate: priority components usable, every spec entry reported, no fake 100% | pending |

@@ -55,9 +55,22 @@ Counts at the pin (from `cargo run -p openui-gtk-tests --bin spec-inventory`, wr
 - Patches: see `vendor/openui-lang/PATCHES.md`. Version string `0.1.1+openui-gtk.1`.
 - Why vendored instead of a crates.io dependency: `docs/DECISIONS.md` (D-003).
 
+## Library function goldens (generated, local)
+
+`tests/fixtures/local/functions/` holds input -> output goldens for the 59 Intelligent UI library
+functions, generated from the **same pinned commit** (`1d57534909714a1006ad5614444a6bfb3532dc1d`)
+by running the upstream TypeScript functions (`packages/libraries/intelligent-ui/src/lib/functions`)
+through the upstream parser and evaluator (`@openuidev/lang-core` 1.3.0) with Node v24.22.2 (ICU
+78.3), `TZ=America/New_York`, a fixed clock and a fixed `Math.random` sequence:
+`node scripts/gen-function-goldens.cjs /tmp/fn-upstream tests/fixtures/local/functions
+crates/openui-gtk/src/functions/currency_prefixes.rs` (the header of the script lists the build
+steps). The script refuses to run if the built library's `functions` differ from
+`specs/intelligent-ui/library.json`. Re-running it gives byte-identical files. These are generated
+local fixtures, not vendored upstream files; they are not part of `SHA256SUMS`.
+
 ## Rust crates (crates.io)
 
 Exact versions are pinned by the committed `Cargo.lock`. Direct dependencies: `gtk4` 0.11.5
 (feature `v4_14` only), `libadwaita` 0.9.2 (optional, feature `v1_5` only), `serde_json` 1,
-`indexmap` 2, `sha2` 0.10 (tests only). The vendored runtime brings `regex`, `url`,
+`indexmap` 2, `regex` 1 (`@Capitalize`), `sha2` 0.10 (tests only). The vendored runtime brings `regex`, `url`,
 `icu_collator` 2, `serde`.
