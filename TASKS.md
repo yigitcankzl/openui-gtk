@@ -23,11 +23,11 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T0.13 | List LibrarySpec root, $defs, functions, actions, properties, required, default, binding, enum, slot programmatically | passed | `spec-inventory` bin; `--check` in test-all |
 | T0.14 | Runtime adapter proofs: batch/streaming parse, incomplete node, patch merge, state defaults, Set, Reset, Run, tool delivery, unknown component, error diagnostic | passed | `runtime_adapter` unit tests (10), conformance, GO gate |
 | T0.15 | Check port gaps in source; identity from statement/occurrence path, never text hash | passed | DECISIONS D-003/D-004; unit tests `statement_identity_*`, `shared_reference_*`, `same_text_*` |
-| T0.16 | Deterministic prompt/signature generator from the pinned spec (or licensed upstream generator); CI diff on change | pending | candidates: upstream lang-core prompt, `genui-lang` generator |
+| T0.16 | Deterministic prompt/signature generator from the pinned spec (or licensed upstream generator); CI diff on change | passed | `openui_gtk::prompt` (Rust port of lang-core 1.3.0 `generateSystemPrompt`); 30 byte-exact goldens in `tests/fixtures/local/prompts/`, test `prompt_golden` in test-all |
 | T0.17 | OpenUiView lifecycle smoke: create, mount, stream, interact, finish, patch, reset, destroy; two views isolated | passed | GO gate checks 1-8 + destroy |
 | T0.18 | Vertical slice: stream Card/Text/Input/Button; real input → state; host Query + Mutation; later sibling chunk keeps text, caret, focus | passed | GO gate (22/22 under Xvfb), `artifacts/screenshots/m0-go-gate.png` |
 | T0.19 | Freeze public SDK API and registry contract | passed | `docs/API.md`, `crates/openui-gtk/src/{view,registry,effects,node}.rs` |
-| T0.20 | Workspace per plan section 2 (crates, examples/hello, specs, tests/fixtures, docs) | partial | M0 crates in place; `examples/inventory`, `examples/system`, `benches/`, `recordings/`, `.github/`, `packaging/` belong to later milestones |
+| T0.20 | Workspace per plan section 2 (crates, examples/hello, specs, tests/fixtures, docs) | partial | M0 crates, `examples/{hello,inventory,system,custom-component}` and `recordings/` in place; `benches/`, `.github/`, `packaging/` belong to later milestones |
 | T0.21 | GO gate: build, native window, streaming, state, callback, identity smoke | passed | `scripts/test-all.sh` all steps ok |
 
 ## M1 — SDK, layout, registry, text, theme (Phase 1)
@@ -77,16 +77,16 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 
 | # | Task | Status |
 | --- | --- | --- |
-| T4.1 | Chunk/UTF-8 decoder fixtures: multibyte split, CRLF, escaped quote, fences, duplicates, forward refs, multiline, truncated EOF | pending |
-| T4.2 | Dirty-set updates, skip unchanged subtrees, minimal child moves, key collision diagnostics, cleanup tests | partial (own-prop skip + minimal box moves in M0) |
-| T4.3 | Preservation regressions: focus/caret/selection, IME, scroll, popups, slider drag, row selection, timers across partial/finish/patch/theme | partial (entry text/caret/focus across sibling chunk, finish, patch) |
-| T4.4 | Frame scheduler: coalescing, ordered generations, bounded queue, cancellation, finish flush | partial (idle coalescing only) |
-| T4.5 | Profile finish vs apply; 2,000-statement stress; incremental finalize or documented baseline | pending |
-| T4.6 | 10,000+ randomized stream splits with seeds; GTK subset separately | pending |
-| T4.7 | Differential test vs pinned reference renderer (canonical tree, effects, state) | pending |
-| T4.8 | Benchmarks: rebuild-all vs keyed; 20/200/2000 flat/nested; p50/p95/p99/max; JSON/CSV | pending |
-| T4.9 | Memory lifecycle: 100+ view create/destroy cycles | pending |
-| T4.10 | Gate: zero mismatches, preservation, zero duplicate mutations, measured report | pending |
+| T4.1 | Chunk/UTF-8 decoder fixtures: multibyte split, CRLF, escaped quote, fences, duplicates, forward refs, multiline, truncated EOF | passed | `Utf8Decoder` + `push_bytes` (unit tests: every 1- and 2-cut split, invalid/truncated bytes = lossy decoding); `tests/fixtures/local/streaming/*.oui` (12 fixtures) with `stream_fixture_expectations`; `gtk_stream` byte-at-a-time check |
+| T4.2 | Dirty-set updates, skip unchanged subtrees, minimal child moves, key collision diagnostics, cleanup tests | passed | change analysis against the last tree (D-016), LIS child moves, `renderer-key-collision`; `gtk_stream` reconcile group (skip counts, 1 move for a rotation, Timer→Text replacement stops the source and finalizes the widget) |
+| T4.3 | Preservation regressions: focus/caret/selection, IME, scroll, popups, slider drag, row selection, timers across partial/finish/patch/theme | passed (IME partial) | `gtk_stream`: entry instance/text/selection/focus, radio + dropdown selection, scroll position across 4 stages; Table row selection (same row object while rows stream in, after finish, a patch to another row and a theme change); open popover (5 stages) and open dropdown popup; slider drag with xdotool mid-stream; Timer; unrelated patch vs explicit `@Set`. IME preedit not asserted directly |
+| T4.4 | Frame scheduler: coalescing, ordered generations, bounded queue, cancellation, finish flush | passed | D-015; `gtk_stream` scheduler group (one scheduled apply for 50 chunks, ≤1 render per 16.7 ms, monotonic sequences, finish at next idle, backpressure without loss, cancel, no stale redraw after reset) |
+| T4.5 | Profile finish vs apply; 2,000-statement stress; incremental finalize or documented baseline | passed | `RenderStats` parse/build/apply µs; finish skips the redundant final parse (incremental finalize, `8fac055`); stress in `gtk_stream` (finish == batch, tree and widget type per key) and `bench-gtk` (release numbers in `docs/BENCH.md`) |
+| T4.6 | 10,000+ randomized stream splits with seeds; GTK subset separately | passed | `scripts/fuzz.sh`: 10,153 runs, 93,212 intermediate renders, 0 failures (headless SDK pipeline); one oracle error found and saved in `regressions.json`; GTK-integrated subset in `gtk_stream` (249 runs, real widgets) |
+| T4.7 | Differential test vs pinned reference renderer (canonical tree, effects, state) | passed | `differential` test vs upstream lang-core 1.3.0 at the pin: 7,474 states (129 programs × batch + 5 split patterns), 7,445 exact, 19 normalization-only (key order), 10 known semantic (allowlisted, persistent store vs per-parse summary), 0 new |
+| T4.8 | Benchmarks: rebuild-all vs keyed; 20/200/2000 flat/nested; p50/p95/p99/max; JSON/CSV | passed | `scripts/bench.sh` → `artifacts/benchmarks/{parser,gtk-replay}.{json,csv}`, `docs/BENCH.md` (Xvfb, labelled) |
+| T4.9 | Memory lifecycle: 100+ view create/destroy cycles | passed | `gtk_stream` lifecycle: 120 view cycles + 120 stream/reset cycles; sessions, scheduled renders, wake timers, Timer sources back to 0; all 2,160 tracked widgets finalized (weak refs) |
+| T4.10 | Gate: zero mismatches, preservation, zero duplicate mutations, measured report | passed | fuzz 0 failures, differential 0 new semantic mismatches, preservation checks pass, duplicate-mutation checks from M2 still pass, `docs/BENCH.md` |
 
 ## M5 — accessibility, security, CI (Phase 5)
 
@@ -104,14 +104,14 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 
 | # | Task | Status |
 | --- | --- | --- |
-| T6.1 | Workbench (libadwaita): source/stream, generated surface, inspector, controls | pending (placeholder demo window only) |
-| T6.2 | Inspector: widget type, key, statement, changed props, state, effects, metrics | pending |
-| T6.3 | Inventory example (SQLite, real read/write tools, reset) | pending |
-| T6.4 | System inspector example (read-only) | pending |
+| T6.1 | Workbench (libadwaita): source/stream, generated surface, inspector, controls | passed: `crates/openui-gtk-demo` (Gallery/Live/Recordings), test `workbench_gtk`, `artifacts/screenshots/workbench/` |
+| T6.2 | Inspector: widget type, key, statement, changed props, state, effects, metrics | passed: `openui_gtk::inspect` + Workbench pages; totals checked against `RenderStats` |
+| T6.3 | Inventory example (SQLite, real read/write tools, reset) | passed: `examples/inventory`, tests `inventory_db`, `inventory_gtk` |
+| T6.4 | System inspector example (read-only) | passed: `examples/system` (/proc only, no command lines, env or host name), tests `system` lib, `system_gtk` |
 | T6.5 | Third host (notes/task board) | pending |
-| T6.6 | Minimum host 20-40 lines; two programs, same registry | partial (`examples/hello`) |
-| T6.7 | Replay format with provenance labels | pending |
-| T6.8 | Live SSE transport (mock server tests; real calls only if authorized) | pending |
+| T6.6 | Minimum host 20-40 lines; two programs, same registry | passed (build only): `examples/hello` (34 lines, streamed + `set_program`, one `Library`); custom components in `examples/custom-component` (test `custom_gtk`) |
+| T6.7 | Replay format with provenance labels | passed: `openui-gtk-recording/1`, `recordings/*.json` (authored fixtures, labelled), `ReplayPlayer` |
+| T6.8 | Live SSE transport (mock server tests; real calls only if authorized) | passed against local mock servers (`transport_live`, Workbench live check); no real model call made |
 | T6.9 | Multi-model evaluation (only with authorization) | pending |
 
 ## M7 — release candidate (Phase 7)

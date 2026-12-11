@@ -1,17 +1,25 @@
 [workspace]
 resolver = "3"
 members = [
+    "benches",
     "crates/openui-gtk",
     "crates/openui-gtk-demo",
     "crates/openui-gtk-tests",
     "examples/hello",
+    "examples/custom-component",
+    "examples/inventory",
+    "examples/system",
     "vendor/openui-lang",
 ]
 default-members = [
+    "benches",
     "crates/openui-gtk",
     "crates/openui-gtk-demo",
     "crates/openui-gtk-tests",
     "examples/hello",
+    "examples/custom-component",
+    "examples/inventory",
+    "examples/system",
 ]
 
 [workspace.package]

@@ -1,0 +1,18 @@
+[package]
+name = "custom-component"
+description = "Host components (StatusPill, ResourceMeter) with native GTK factories and a host callback."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openui-gtk = { path = "../../crates/openui-gtk" }
+gtk.workspace = true
+serde_json.workspace = true
+
+# GTK must run on the main thread, so the GTK suite has its own `main`.
+[[test]]
+name = "custom_gtk"
+harness = false

@@ -1,0 +1,15 @@
+[package]
+name = "openui-gtk-bench"
+description = "Benchmarks for openui-gtk: vendored parser cost per chunk, keyed reconcile vs rebuild-all in a real GTK window."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openui-gtk = { path = "../crates/openui-gtk" }
+openui-lang.workspace = true
+gtk.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true

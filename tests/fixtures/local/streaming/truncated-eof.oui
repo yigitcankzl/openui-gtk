@@ -1,0 +1,3 @@
+root = Card([t, b])
+t = Title("Truncated at the end", "md")
+b = Text("this string never clo

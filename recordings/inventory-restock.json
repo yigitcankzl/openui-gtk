@@ -1,0 +1,1032 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "inventory-restock",
+  "title": "Inventory: Restock board",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "Show warehouse stock I can search and filter, flag low items, and let me restock one with a quantity and a note.",
+  "library": "intelligent-ui",
+  "tools": [
+    "list_items",
+    "get_item",
+    "stock_summary",
+    "recent_movements",
+    "restock_item",
+    "update_item",
+    "discontinue_item"
+  ],
+  "created": "2026-12-11",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root = Col"
+    },
+    {
+      "t_ms": 68,
+      "text": "([header,"
+    },
+    {
+      "t_ms": 112,
+      "text": " filters, bod"
+    },
+    {
+      "t_ms": 153,
+      "text": "y], 4)\nheader = R"
+    },
+    {
+      "t_ms": 170,
+      "text": "ow([Col([Title(\""
+    },
+    {
+      "t_ms": 206,
+      "text": "War"
+    },
+    {
+      "t_ms": 259,
+      "text": "ehouse stock\", \"x"
+    },
+    {
+      "t_ms": 309,
+      "text": "l\"),"
+    },
+    {
+      "t_ms": 357,
+      "text": " Caption(\"Live from th"
+    },
+    {
+      "t_ms": 372,
+      "text": "e local SQLite dem"
+    },
+    {
+      "t_ms": 436,
+      "text": "o database\")]"
+    },
+    {
+      "t_ms": 464,
+      "text": ", 1), Spacer(), Badge"
+    },
+    {
+      "t_ms": 518,
+      "text": "(summary.to"
+    },
+    {
+      "t_ms": 584,
+      "text": "tals.low + \" of \" + sum"
+    },
+    {
+      "t_ms": 632,
+      "text": "mary.tot"
+    },
+    {
+      "t_ms": 699,
+      "text": "als.items + \""
+    },
+    {
+      "t_ms": 714,
+      "text": " items need restock\", s"
+    },
+    {
+      "t_ms": 778,
+      "text": "ummary."
+    },
+    {
+      "t_ms": 816,
+      "text": "tot"
+    },
+    {
+      "t_ms": 865,
+      "text": "als.low >"
+    },
+    {
+      "t_ms": 923,
+      "text": " 0 ? \"warn"
+    },
+    {
+      "t_ms": 946,
+      "text": "ing\""
+    },
+    {
+      "t_ms": 975,
+      "text": " : "
+    },
+    {
+      "t_ms": 1043,
+      "text": "\"succ"
+    },
+    {
+      "t_ms": 1088,
+      "text": "ess\", \"package\")], "
+    },
+    {
+      "t_ms": 1129,
+      "text": "3, \"center\")"
+    },
+    {
+      "t_ms": 1191,
+      "text": "\n$s"
+    },
+    {
+      "t_ms": 1260,
+      "text": "earch = \"\"\n$"
+    },
+    {
+      "t_ms": 1328,
+      "text": "category = \"all\"\n$sta"
+    },
+    {
+      "t_ms": 1359,
+      "text": "tu"
+    },
+    {
+      "t_ms": 1402,
+      "text": "s = \"all\"\nfilters ="
+    },
+    {
+      "t_ms": 1440,
+      "text": " Card([Row([searchBox, c"
+    },
+    {
+      "t_ms": 1474,
+      "text": "ategoryBox, statusBox]"
+    },
+    {
+      "t_ms": 1502,
+      "text": ", 3,"
+    },
+    {
+      "t_ms": 1567,
+      "text": " \"end\", \""
+    },
+    {
+      "t_ms": 1590,
+      "text": "start\", true)], \"soft"
+    },
+    {
+      "t_ms": 1660,
+      "text": "\", 3, 4)\nsearchBox = B"
+    },
+    {
+      "t_ms": 1716,
+      "text": "ox([Input($sear"
+    },
+    {
+      "t_ms": 1738,
+      "text": "ch"
+    },
+    {
+      "t_ms": 1760,
+      "text": ", \"Search\", \"text"
+    },
+    {
+      "t_ms": 1785,
+      "text": "\", \"Name or SKU\")],"
+    },
+    {
+      "t_ms": 1834,
+      "text": " \"col\", 0, nu"
+    },
+    {
+      "t_ms": 1858,
+      "text": "ll, null, null, f"
+    },
+    {
+      "t_ms": 1916,
+      "text": "alse"
+    },
+    {
+      "t_ms": 1984,
+      "text": ", null, nu"
+    },
+    {
+      "t_ms": 2048,
+      "text": "ll, 2)\ncategoryBox ="
+    },
+    {
+      "t_ms": 2092,
+      "text": " Box([Select($cate"
+    },
+    {
+      "t_ms": 2141,
+      "text": "go"
+    },
+    {
+      "t_ms": 2211,
+      "text": "ry, [{value: \"all\", "
+    },
+    {
+      "t_ms": 2228,
+      "text": "label: \"All cate"
+    },
+    {
+      "t_ms": 2245,
+      "text": "gories\"}, \"Fastene"
+    },
+    {
+      "t_ms": 2278,
+      "text": "rs\", \"Electrical\", \"Pl"
+    },
+    {
+      "t_ms": 2308,
+      "text": "umbing\", \"Safety\", "
+    },
+    {
+      "t_ms": 2336,
+      "text": "\"Tools\"], \"Categ"
+    },
+    {
+      "t_ms": 2383,
+      "text": "ory\")], \"col\", 0, "
+    },
+    {
+      "t_ms": 2435,
+      "text": "null, null, null, f"
+    },
+    {
+      "t_ms": 2494,
+      "text": "alse, null"
+    },
+    {
+      "t_ms": 2546,
+      "text": ", null, 1)\nstatu"
+    },
+    {
+      "t_ms": 2576,
+      "text": "sBox ="
+    },
+    {
+      "t_ms": 2597,
+      "text": " SegmentedContro"
+    },
+    {
+      "t_ms": 2635,
+      "text": "l($status,"
+    },
+    {
+      "t_ms": 2672,
+      "text": " [{va"
+    },
+    {
+      "t_ms": 2687,
+      "text": "lue: \"all\", label: \"A"
+    },
+    {
+      "t_ms": 2707,
+      "text": "ll\"}, {value:"
+    },
+    {
+      "t_ms": 2735,
+      "text": " \"low\", l"
+    },
+    {
+      "t_ms": 2791,
+      "text": "abel: \"Low\"}, {value:"
+    },
+    {
+      "t_ms": 2831,
+      "text": " \"ok\", labe"
+    },
+    {
+      "t_ms": 2899,
+      "text": "l: \"I"
+    },
+    {
+      "t_ms": 2944,
+      "text": "n stock\"}])\nitem"
+    },
+    {
+      "t_ms": 2976,
+      "text": "s = Query(\"li"
+    },
+    {
+      "t_ms": 3005,
+      "text": "st_ite"
+    },
+    {
+      "t_ms": 3040,
+      "text": "ms\", {search: $sea"
+    },
+    {
+      "t_ms": 3091,
+      "text": "rch, category: $cate"
+    },
+    {
+      "t_ms": 3145,
+      "text": "gor"
+    },
+    {
+      "t_ms": 3165,
+      "text": "y, status: $status, lim"
+    },
+    {
+      "t_ms": 3229,
+      "text": "it: 12}, {rows: ["
+    },
+    {
+      "t_ms": 3285,
+      "text": "], count: 0, low_"
+    },
+    {
+      "t_ms": 3332,
+      "text": "count: 0, tota"
+    },
+    {
+      "t_ms": 3360,
+      "text": "l_units: 0})"
+    },
+    {
+      "t_ms": 3406,
+      "text": "\nbody = Row"
+    },
+    {
+      "t_ms": 3422,
+      "text": "([stock, side], 4, \"sta"
+    },
+    {
+      "t_ms": 3457,
+      "text": "rt\""
+    },
+    {
+      "t_ms": 3520,
+      "text": ")\nstock = Box"
+    },
+    {
+      "t_ms": 3556,
+      "text": "([Card([Row("
+    },
+    {
+      "t_ms": 3616,
+      "text": "[Title("
+    },
+    {
+      "t_ms": 3635,
+      "text": "\"Stoc"
+    },
+    {
+      "t_ms": 3701,
+      "text": "k\", \"md\"), Spacer()"
+    },
+    {
+      "t_ms": 3725,
+      "text": ", Capti"
+    },
+    {
+      "t_ms": 3765,
+      "text": "on(items.tota"
+    },
+    {
+      "t_ms": 3798,
+      "text": "l_units + \" units s"
+    },
+    {
+      "t_ms": 3825,
+      "text": "hown\")], 2, \"c"
+    },
+    {
+      "t_ms": 3842,
+      "text": "enter\"), Divider(), Co"
+    },
+    {
+      "t_ms": 3892,
+      "text": "l(rows, "
+    },
+    {
+      "t_ms": 3945,
+      "text": "2)], \"o"
+    },
+    {
+      "t_ms": 3971,
+      "text": "utline\", 2, 4)], \"c"
+    },
+    {
+      "t_ms": 3997,
+      "text": "ol\", 0, null,"
+    },
+    {
+      "t_ms": 4067,
+      "text": " null, n"
+    },
+    {
+      "t_ms": 4121,
+      "text": "ull, false, null, "
+    },
+    {
+      "t_ms": 4158,
+      "text": "null, 1)\nrows = @Each(it"
+    },
+    {
+      "t_ms": 4178,
+      "text": "ems.ro"
+    },
+    {
+      "t_ms": 4194,
+      "text": "ws, \"r\", Row([Box(["
+    },
+    {
+      "t_ms": 4226,
+      "text": "Text(r.name, \"m"
+    },
+    {
+      "t_ms": 4263,
+      "text": "d\","
+    },
+    {
+      "t_ms": 4282,
+      "text": " null, \"medium\"), Captio"
+    },
+    {
+      "t_ms": 4341,
+      "text": "n(r.sku + \" · "
+    },
+    {
+      "t_ms": 4372,
+      "text": "\" + r."
+    },
+    {
+      "t_ms": 4403,
+      "text": "category + \" "
+    },
+    {
+      "t_ms": 4465,
+      "text": "· bin \" + r.loca"
+    },
+    {
+      "t_ms": 4520,
+      "text": "tion)], \"col\","
+    },
+    {
+      "t_ms": 4564,
+      "text": " 0, null, nul"
+    },
+    {
+      "t_ms": 4634,
+      "text": "l, null, fa"
+    },
+    {
+      "t_ms": 4671,
+      "text": "lse, null, null"
+    },
+    {
+      "t_ms": 4692,
+      "text": ", 1), Box([T"
+    },
+    {
+      "t_ms": 4733,
+      "text": "ex"
+    },
+    {
+      "t_ms": 4768,
+      "text": "t(r.stock_l"
+    },
+    {
+      "t_ms": 4814,
+      "text": "abel, \"sm\", null"
+    },
+    {
+      "t_ms": 4846,
+      "text": ", "
+    },
+    {
+      "t_ms": 4894,
+      "text": "null, false, false, tru"
+    },
+    {
+      "t_ms": 4929,
+      "text": "e)], \"col\", 0, nu"
+    },
+    {
+      "t_ms": 4978,
+      "text": "ll,"
+    },
+    {
+      "t_ms": 5013,
+      "text": " null, n"
+    },
+    {
+      "t_ms": 5040,
+      "text": "ull"
+    },
+    {
+      "t_ms": 5075,
+      "text": ", false, 64), Box([Ba"
+    },
+    {
+      "t_ms": 5112,
+      "text": "dge(r.status_label,"
+    },
+    {
+      "t_ms": 5142,
+      "text": " r.status_to"
+    },
+    {
+      "t_ms": 5160,
+      "text": "ne)], \"col\", 0"
+    },
+    {
+      "t_ms": 5195,
+      "text": ", null, null, null, fals"
+    },
+    {
+      "t_ms": 5236,
+      "text": "e, 104)"
+    },
+    {
+      "t_ms": 5280,
+      "text": ", IconB"
+    },
+    {
+      "t_ms": 5347,
+      "text": "utton(\"plus\", @Set"
+    },
+    {
+      "t_ms": 5394,
+      "text": "($sk"
+    },
+    {
+      "t_ms": 5437,
+      "text": "u, "
+    },
+    {
+      "t_ms": 5502,
+      "text": "r.sku), \"Restock \" + r"
+    },
+    {
+      "t_ms": 5521,
+      "text": ".name, \"ghost\")], 2, \"ce"
+    },
+    {
+      "t_ms": 5571,
+      "text": "nter\"))\nside = Box([re"
+    },
+    {
+      "t_ms": 5609,
+      "text": "stockCard, summaryCard],"
+    },
+    {
+      "t_ms": 5633,
+      "text": " \""
+    },
+    {
+      "t_ms": 5696,
+      "text": "col\","
+    },
+    {
+      "t_ms": 5754,
+      "text": " 4, nu"
+    },
+    {
+      "t_ms": 5813,
+      "text": "ll, null, null, false"
+    },
+    {
+      "t_ms": 5831,
+      "text": ", 290)\n$sku "
+    },
+    {
+      "t_ms": 5875,
+      "text": "= \"\"\n$qty = 25\n$"
+    },
+    {
+      "t_ms": 5939,
+      "text": "note = \"\"\n"
+    },
+    {
+      "t_ms": 5991,
+      "text": "restockCard = Card([Tit"
+    },
+    {
+      "t_ms": 6031,
+      "text": "le(\"R"
+    },
+    {
+      "t_ms": 6055,
+      "text": "es"
+    },
+    {
+      "t_ms": 6090,
+      "text": "tock an "
+    },
+    {
+      "t_ms": 6141,
+      "text": "item\", \"md\"), Fo"
+    },
+    {
+      "t_ms": 6180,
+      "text": "rm(["
+    },
+    {
+      "t_ms": 6244,
+      "text": "Se"
+    },
+    {
+      "t_ms": 6298,
+      "text": "lec"
+    },
+    {
+      "t_ms": 6327,
+      "text": "t($sku, @Ea"
+    },
+    {
+      "t_ms": 6375,
+      "text": "ch(items"
+    },
+    {
+      "t_ms": 6426,
+      "text": ".rows, \"r\", {value"
+    },
+    {
+      "t_ms": 6458,
+      "text": ": r.s"
+    },
+    {
+      "t_ms": 6488,
+      "text": "ku, labe"
+    },
+    {
+      "t_ms": 6532,
+      "text": "l: r.name + \" "
+    },
+    {
+      "t_ms": 6559,
+      "text": "(\" + r.sku + \")\"}), \""
+    },
+    {
+      "t_ms": 6603,
+      "text": "Item\", \"Choose an ite"
+    },
+    {
+      "t_ms": 6662,
+      "text": "m\", {required: true})"
+    },
+    {
+      "t_ms": 6730,
+      "text": ", Slider($qty, 5, "
+    },
+    {
+      "t_ms": 6758,
+      "text": "200, 5,"
+    },
+    {
+      "t_ms": 6791,
+      "text": " \"Quantity\", \" units"
+    },
+    {
+      "t_ms": 6855,
+      "text": "\"), TextArea("
+    },
+    {
+      "t_ms": 6908,
+      "text": "$note, \"Note\", \"Suppli"
+    },
+    {
+      "t_ms": 6972,
+      "text": "er or PO numbe"
+    },
+    {
+      "t_ms": 7002,
+      "text": "r\", 2, {maxLength: 200})"
+    },
+    {
+      "t_ms": 7034,
+      "text": ", Row([Butt"
+    },
+    {
+      "t_ms": 7089,
+      "text": "on(\"R"
+    },
+    {
+      "t_ms": 7140,
+      "text": "esto"
+    },
+    {
+      "t_ms": 7202,
+      "text": "ck\", Action([@Run(re"
+    },
+    {
+      "t_ms": 7245,
+      "text": "stock), @R"
+    },
+    {
+      "t_ms": 7270,
+      "text": "un(items)"
+    },
+    {
+      "t_ms": 7328,
+      "text": ", @Run(summary)]), \"sol"
+    },
+    {
+      "t_ms": 7390,
+      "text": "id\", \"primary\", "
+    },
+    {
+      "t_ms": 7454,
+      "text": "\"md\", \"package-p"
+    },
+    {
+      "t_ms": 7520,
+      "text": "lus\"), But"
+    },
+    {
+      "t_ms": 7580,
+      "text": "ton("
+    },
+    {
+      "t_ms": 7602,
+      "text": "\"Clear\", @Reset($"
+    },
+    {
+      "t_ms": 7621,
+      "text": "sku, $qty, $note), \"ghos"
+    },
+    {
+      "t_ms": 7688,
+      "text": "t\")], 2)]),"
+    },
+    {
+      "t_ms": 7727,
+      "text": " re"
+    },
+    {
+      "t_ms": 7751,
+      "text": "sult], "
+    },
+    {
+      "t_ms": 7785,
+      "text": "\"outline\", 3, 4)"
+    },
+    {
+      "t_ms": 7808,
+      "text": "\nrestock = M"
+    },
+    {
+      "t_ms": 7867,
+      "text": "utation(\"restock_item"
+    },
+    {
+      "t_ms": 7920,
+      "text": "\", {sku: $sk"
+    },
+    {
+      "t_ms": 7939,
+      "text": "u, quantity: $qty"
+    },
+    {
+      "t_ms": 7966,
+      "text": ", note: $note})"
+    },
+    {
+      "t_ms": 7993,
+      "text": "\nresult = r"
+    },
+    {
+      "t_ms": 8018,
+      "text": "estock.status == \"su"
+    },
+    {
+      "t_ms": 8055,
+      "text": "ccess"
+    },
+    {
+      "t_ms": 8080,
+      "text": "\" ? Text(\"Restocked \" + "
+    },
+    {
+      "t_ms": 8103,
+      "text": "restock.data.name + \": \""
+    },
+    {
+      "t_ms": 8168,
+      "text": " + res"
+    },
+    {
+      "t_ms": 8221,
+      "text": "tock.data"
+    },
+    {
+      "t_ms": 8236,
+      "text": ".before + \" → \" "
+    },
+    {
+      "t_ms": 8293,
+      "text": "+ rest"
+    },
+    {
+      "t_ms": 8343,
+      "text": "ock.data.after"
+    },
+    {
+      "t_ms": 8410,
+      "text": " + \" units"
+    },
+    {
+      "t_ms": 8427,
+      "text": "\", \"sm\","
+    },
+    {
+      "t_ms": 8475,
+      "text": " \"success\") : restock.s"
+    },
+    {
+      "t_ms": 8543,
+      "text": "ta"
+    },
+    {
+      "t_ms": 8585,
+      "text": "tus == \"error\" ? Te"
+    },
+    {
+      "t_ms": 8601,
+      "text": "xt(restock.error, \""
+    },
+    {
+      "t_ms": 8630,
+      "text": "sm\", \"dange"
+    },
+    {
+      "t_ms": 8686,
+      "text": "r\""
+    },
+    {
+      "t_ms": 8724,
+      "text": ") : Capti"
+    },
+    {
+      "t_ms": 8747,
+      "text": "on(\"Each r"
+    },
+    {
+      "t_ms": 8800,
+      "text": "estock is one "
+    },
+    {
+      "t_ms": 8825,
+      "text": "database "
+    },
+    {
+      "t_ms": 8870,
+      "text": "transaction.\")\nsum"
+    },
+    {
+      "t_ms": 8913,
+      "text": "mary = Query(\"stock_su"
+    },
+    {
+      "t_ms": 8938,
+      "text": "mmary\", "
+    },
+    {
+      "t_ms": 8974,
+      "text": "{}, {categor"
+    },
+    {
+      "t_ms": 9033,
+      "text": "ies: [], totals"
+    },
+    {
+      "t_ms": 9082,
+      "text": ": {units: 0,"
+    },
+    {
+      "t_ms": 9150,
+      "text": " it"
+    },
+    {
+      "t_ms": 9203,
+      "text": "ems: 0, low"
+    },
+    {
+      "t_ms": 9267,
+      "text": ": 0, v"
+    },
+    {
+      "t_ms": 9301,
+      "text": "al"
+    },
+    {
+      "t_ms": 9349,
+      "text": "ue_label: \"\"}})\nsummaryC"
+    },
+    {
+      "t_ms": 9389,
+      "text": "ard = Card([Row([Title("
+    },
+    {
+      "t_ms": 9444,
+      "text": "\"By category\", \"md"
+    },
+    {
+      "t_ms": 9489,
+      "text": "\")"
+    },
+    {
+      "t_ms": 9542,
+      "text": ", Spacer(), "
+    },
+    {
+      "t_ms": 9595,
+      "text": "Caption(summary.tota"
+    },
+    {
+      "t_ms": 9662,
+      "text": "ls.valu"
+    },
+    {
+      "t_ms": 9684,
+      "text": "e_label)], "
+    },
+    {
+      "t_ms": 9722,
+      "text": "2, \"cent"
+    },
+    {
+      "t_ms": 9792,
+      "text": "er\"), Col("
+    },
+    {
+      "t_ms": 9826,
+      "text": "@Each(summary.ca"
+    },
+    {
+      "t_ms": 9886,
+      "text": "teg"
+    },
+    {
+      "t_ms": 9944,
+      "text": "ories"
+    },
+    {
+      "t_ms": 10010,
+      "text": ", \"c\", Row(["
+    },
+    {
+      "t_ms": 10026,
+      "text": "Text(c.categ"
+    },
+    {
+      "t_ms": 10078,
+      "text": "ory,"
+    },
+    {
+      "t_ms": 10107,
+      "text": " \"sm\"), "
+    },
+    {
+      "t_ms": 10138,
+      "text": "Spac"
+    },
+    {
+      "t_ms": 10199,
+      "text": "er()"
+    },
+    {
+      "t_ms": 10237,
+      "text": ", Text(c.units +"
+    },
+    {
+      "t_ms": 10290,
+      "text": " \" units\", \"sm"
+    },
+    {
+      "t_ms": 10317,
+      "text": "\", \"mut"
+    },
+    {
+      "t_ms": 10352,
+      "text": "ed\", null, false"
+    },
+    {
+      "t_ms": 10392,
+      "text": ", false, true), "
+    },
+    {
+      "t_ms": 10417,
+      "text": "Badge(c.low + \" low\", "
+    },
+    {
+      "t_ms": 10485,
+      "text": "c.low > 0 ? \"warnin"
+    },
+    {
+      "t_ms": 10554,
+      "text": "g\" : \"neutral\")], 2"
+    },
+    {
+      "t_ms": 10624,
+      "text": ", \"cente"
+    },
+    {
+      "t_ms": 10691,
+      "text": "r\")), 2)], \"out"
+    },
+    {
+      "t_ms": 10761,
+      "text": "line\", 3,"
+    },
+    {
+      "t_ms": 10776,
+      "text": " 4)\n"
+    }
+  ],
+  "final_sha256": "534e2b13b24706e3faae2b67e5262e220a014c6e08e7a710cfb70f2e0b49eef3"
+}

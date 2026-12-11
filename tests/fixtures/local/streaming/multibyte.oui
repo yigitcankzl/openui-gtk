@@ -1,0 +1,4 @@
+root = Card([title, body, tags])
+title = Title("Çay ☕ ve 😀 emoji", "lg")
+body = Text("Größe: 3 µm — naïve café, 日本語テキスト")
+tags = Row([Badge("✓ ok", "success"), Badge("€ 12,50", "info")])

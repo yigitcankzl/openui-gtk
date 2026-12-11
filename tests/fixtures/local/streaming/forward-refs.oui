@@ -1,0 +1,6 @@
+root = Card([header, list, footer])
+footer = Caption("defined before list")
+list = Col([i1, i2])
+header = Title("Forward references", "md")
+i1 = Text("one")
+i2 = Text("two")

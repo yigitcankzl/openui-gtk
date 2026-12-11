@@ -37,7 +37,15 @@ impl TimerState {
     fn stop_source(&self) {
         if let Some(src) = self.source.borrow_mut().take() {
             src.remove();
+            crate::instrumentation::timer_source(-1);
         }
+    }
+}
+
+impl Drop for TimerState {
+    /// A state dropped without `dispose` (its view went away) still stops its source.
+    fn drop(&mut self) {
+        self.stop_source();
     }
 }
 
@@ -126,7 +134,9 @@ fn start_ticking(root: &gtk::Widget, st: &Rc<TimerState>, handle: &NodeHandle) {
         };
         if !handle.is_alive() || !st.running.get() {
             st.running.set(false);
-            st.source.borrow_mut().take();
+            if st.source.borrow_mut().take().is_some() {
+                crate::instrumentation::timer_source(-1);
+            }
             return glib::ControlFlow::Break;
         }
         let left = model_seconds(&handle).unwrap_or(st.left.get());
@@ -136,12 +146,15 @@ fn start_ticking(root: &gtk::Widget, st: &Rc<TimerState>, handle: &NodeHandle) {
         let done = next == 0;
         if done {
             st.running.set(false);
-            st.source.borrow_mut().take();
+            if st.source.borrow_mut().take().is_some() {
+                crate::instrumentation::timer_source(-1);
+            }
         }
         refresh(&root, &st);
         if done { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
     });
     *st.source.borrow_mut() = Some(src);
+    crate::instrumentation::timer_source(1);
 }
 
 impl TimerFactory {

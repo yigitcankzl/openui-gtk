@@ -1,0 +1,315 @@
+{
+  "suite": "gtk-stream",
+  "display": ":101",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 51,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "display": "Xvfb (headless X11), GSK Cairo renderer",
+    "stress_2000": {
+      "statements": 2000,
+      "bytes": 109573,
+      "chunks": 27,
+      "renders_while_streaming": 8,
+      "max_main_thread_flush_ms": 233.279,
+      "flush_ms_all": [
+        1.369,
+        31.117,
+        21.116,
+        37.072,
+        91.736,
+        79.805,
+        233.279,
+        218.453,
+        22.042
+      ],
+      "finish": {
+        "runtime_finalize_ms": 0.016,
+        "tree_build_ms": 15.012,
+        "gtk_apply_ms": 7.014,
+        "created": 0,
+        "updated": 0,
+        "reused": 3998,
+        "skipped": 3998
+      },
+      "total_settle_ms": 1432.256269,
+      "batch_set_program_and_flush_ms": 276.020932,
+      "label": "debug build (test profile), Xvfb + Cairo renderer; release numbers are in docs/BENCH.md"
+    },
+    "gtk_fuzz_subset": {
+      "label": "GTK-integrated subset (real OpenUiView + widgets under Xvfb)",
+      "programs": 83,
+      "runs": 249,
+      "failures": []
+    },
+    "memory_lifecycle": {
+      "cycles": 120,
+      "widgets_tracked": 2160,
+      "widgets_alive_after": 0,
+      "counters_after": "Counters { live_sessions: 0, scheduled_renders: 0, wake_timers: 0, timer_sources: 0, child_moves: 12376 }",
+      "rss_kib_first10_avg": 247083.2,
+      "rss_kib_last10_avg": 247084.0,
+      "rss_growth_kib_per_cycle": 0.007272727272621441,
+      "note": "RSS is reported only as context; the leak checks are the instance counts and weak references"
+    }
+  },
+  "checks": [
+    {
+      "check": "scheduler: at most one scheduled apply while 50 chunks arrive",
+      "status": "PASS",
+      "detail": "max scheduled 1"
+    },
+    {
+      "check": "scheduler: one main-loop turn of chunks gives exactly one render",
+      "status": "PASS",
+      "detail": "renders 1"
+    },
+    {
+      "check": "scheduler: fast chunks render at most once per 16.7 ms frame",
+      "status": "PASS",
+      "detail": "99 chunks over 568 ms → 20 renders (bound 36), min gap 17.1 ms"
+    },
+    {
+      "check": "scheduler: ordered stream generations (sequence never decreases, last = all chunks)",
+      "status": "PASS",
+      "detail": "sequences [1, 5, 9, 16, 23, 30, 36, 43, 50, 56, 63, 69, 75, 81, 84, 88, 91, 94, 98, 99], stream 99"
+    },
+    {
+      "check": "scheduler: the first useful widget does not wait for the stream to end",
+      "status": "PASS",
+      "detail": "first render creating content: Some(5) of 20"
+    },
+    {
+      "check": "scheduler: finish flushes at the next idle (no frame wait) with every chunk",
+      "status": "PASS",
+      "detail": "complete true, scheduled false, renders 2"
+    },
+    {
+      "check": "scheduler: backpressure bounds the unparsed backlog and drops no delta",
+      "status": "PASS",
+      "detail": "max backlog 32 bytes (budget 32 + one chunk)"
+    },
+    {
+      "check": "scheduler: cancel keeps accepted text, rejects later chunks, leaves nothing scheduled",
+      "status": "PASS",
+      "detail": "kept true, rejected true"
+    },
+    {
+      "check": "scheduler: reset cancels the scheduled render (no stale redraw)",
+      "status": "PASS",
+      "detail": "renders after reset 0"
+    },
+    {
+      "check": "push_bytes: a byte-at-a-time stream shows the exact multibyte text",
+      "status": "PASS",
+      "detail": "Some(\"Çay ☕ 😀\")"
+    },
+    {
+      "check": "change analysis: an unchanged sibling subtree is skipped as a whole",
+      "status": "PASS",
+      "detail": "RenderStats { created: 0, updated: 1, reused: 8, replaced: 0, disposed: 0, skipped: 6, parse_us: 280, build_us: 72, apply_us: 119, sequence: 0 }"
+    },
+    {
+      "check": "change analysis: an identical program touches no widget",
+      "status": "PASS",
+      "detail": "RenderStats { created: 0, updated: 0, reused: 9, replaced: 0, disposed: 0, skipped: 9, parse_us: 142, build_us: 40, apply_us: 22, sequence: 0 }, mounted 9"
+    },
+    {
+      "check": "reorder: rotating five children moves exactly one widget and keeps all instances",
+      "status": "PASS",
+      "detail": "moves 1, order [\"b\", \"c\", \"d\", \"e\", \"a\"]"
+    },
+    {
+      "check": "reorder: [b c d e a] → [e d c b a] moves three (n minus the longest ordered run)",
+      "status": "PASS",
+      "detail": "moves 3"
+    },
+    {
+      "check": "type replacement: Timer → Text disposes the Timer, stops its source, never reuses it",
+      "status": "PASS",
+      "detail": "timer sources 1 → 0, old widget finalized true, new Some(\"GtkLabel\")"
+    },
+    {
+      "check": "key collision: duplicate keys are renamed with a renderer-key-collision diagnostic",
+      "status": "PASS",
+      "detail": "keys [\"@root\", \"@root/children.0.0.1\", \"@root/children.0.0.1~1\"], codes [\"renderer-key-collision\"]"
+    },
+    {
+      "check": "preserve [partial updates]: GtkEntry instance, text, selection and focus",
+      "status": "PASS",
+      "detail": "same true, text \"hello world\", selection Some((2, 7)), focus true"
+    },
+    {
+      "check": "preserve [partial updates]: radio and dropdown selections",
+      "status": "PASS",
+      "detail": "radio true, dropdown true (2)"
+    },
+    {
+      "check": "preserve [partial updates]: scroll position",
+      "status": "PASS",
+      "detail": "vadjustment 100.0"
+    },
+    {
+      "check": "preserve [finish]: GtkEntry instance, text, selection and focus",
+      "status": "PASS",
+      "detail": "same true, text \"hello world\", selection Some((2, 7)), focus true"
+    },
+    {
+      "check": "preserve [finish]: radio and dropdown selections",
+      "status": "PASS",
+      "detail": "radio true, dropdown true (2)"
+    },
+    {
+      "check": "preserve [finish]: scroll position",
+      "status": "PASS",
+      "detail": "vadjustment 100.0"
+    },
+    {
+      "check": "preserve [patch]: GtkEntry instance, text, selection and focus",
+      "status": "PASS",
+      "detail": "same true, text \"hello world\", selection Some((2, 7)), focus true"
+    },
+    {
+      "check": "preserve [patch]: radio and dropdown selections",
+      "status": "PASS",
+      "detail": "radio true, dropdown true (2)"
+    },
+    {
+      "check": "preserve [patch]: scroll position",
+      "status": "PASS",
+      "detail": "vadjustment 100.0"
+    },
+    {
+      "check": "preserve [theme change]: GtkEntry instance, text, selection and focus",
+      "status": "PASS",
+      "detail": "same true, text \"hello world\", selection Some((2, 7)), focus true"
+    },
+    {
+      "check": "preserve [theme change]: radio and dropdown selections",
+      "status": "PASS",
+      "detail": "radio true, dropdown true (2)"
+    },
+    {
+      "check": "preserve [theme change]: scroll position",
+      "status": "PASS",
+      "detail": "vadjustment 100.0"
+    },
+    {
+      "check": "preserve: user state survives all four stages unchanged",
+      "status": "PASS",
+      "detail": "{\"$q\": String(\"hello world\"), \"$choice\": String(\"c\"), \"$pick\": String(\"z\")}"
+    },
+    {
+      "check": "unrelated patch (new default for $q) keeps the user's value; explicit @Set changes it",
+      "status": "PASS",
+      "detail": "kept true, after @Set \"explicit\""
+    },
+    {
+      "check": "preserve [partial updates]: Table row selection (same widget, same row object, same row)",
+      "status": "PASS",
+      "detail": "same widget true, position 2, row Some(\"item 2\"), 12 rows"
+    },
+    {
+      "check": "preserve [finish]: Table row selection (same widget, same row object, same row)",
+      "status": "PASS",
+      "detail": "same widget true, position 2, row Some(\"item 2\"), 12 rows"
+    },
+    {
+      "check": "preserve [patch]: Table row selection (same widget, same row object, same row)",
+      "status": "PASS",
+      "detail": "same widget true, position 2, row Some(\"item 2\"), 12 rows"
+    },
+    {
+      "check": "preserve [theme change]: Table row selection (same widget, same row object, same row)",
+      "status": "PASS",
+      "detail": "same widget true, position 2, row Some(\"item 2\"), 12 rows"
+    },
+    {
+      "check": "open popover stays open [opened while streaming]",
+      "status": "PASS",
+      "detail": "same button true, visible true"
+    },
+    {
+      "check": "open popover stays open [partial updates]",
+      "status": "PASS",
+      "detail": "same button true, visible true"
+    },
+    {
+      "check": "open popover stays open [finish]",
+      "status": "PASS",
+      "detail": "same button true, visible true"
+    },
+    {
+      "check": "open popover stays open [patch]",
+      "status": "PASS",
+      "detail": "same button true, visible true"
+    },
+    {
+      "check": "open popover stays open [theme change]",
+      "status": "PASS",
+      "detail": "same button true, visible true"
+    },
+    {
+      "check": "open dropdown popup stays open across a patch and a theme change",
+      "status": "PASS",
+      "detail": "open before true, after true, same dropdown true"
+    },
+    {
+      "check": "slider drag (real X11 pointer via xdotool) survives chunks streamed mid-drag",
+      "status": "PASS",
+      "detail": "drag ended at 82 (scale 82), same widget mid-drag true, after true"
+    },
+    {
+      "check": "Timer: same widget across partial updates; insensitive while streaming",
+      "status": "PASS",
+      "detail": "same true, insensitive true"
+    },
+    {
+      "check": "Timer: keeps running across finish, patch and theme change (one source, counting down)",
+      "status": "PASS",
+      "detail": "started true, same true, sources 1, $s 88"
+    },
+    {
+      "check": "Timer: reset stops its source",
+      "status": "PASS",
+      "detail": "0"
+    },
+    {
+      "check": "stress 2000 statements: finish result equals batch render (tree and widget type per key)",
+      "status": "PASS",
+      "detail": "mounted 3998 vs 3998"
+    },
+    {
+      "check": "stress 2000 statements: finish reuses the streamed widgets (no full rebuild)",
+      "status": "PASS",
+      "detail": "finish pass RenderStats { created: 0, updated: 0, reused: 3998, replaced: 0, disposed: 0, skipped: 3998, parse_us: 16, build_us: 15012, apply_us: 7014, sequence: 27 }"
+    },
+    {
+      "check": "stress 2000 statements: main-thread flush times measured (target 16.7 ms is reported, not asserted)",
+      "status": "PASS",
+      "detail": "max flush 233.3 ms over 9 renders; finish: finalize 0.0 ms, build 15.0 ms, apply 7.0 ms"
+    },
+    {
+      "check": "GTK-integrated stream fuzz subset: 249 seeded runs through real widgets equal batch",
+      "status": "PASS",
+      "detail": "0 failures: []"
+    },
+    {
+      "check": "lifecycle: 120 view create/stream/destroy cycles leave no session, timer, wake-up or render",
+      "status": "PASS",
+      "detail": "after Counters { live_sessions: 0, scheduled_renders: 0, wake_timers: 0, timer_sources: 0, child_moves: 11416 }; peak per view (timer sources, wake timers, pending calls) (1, 1, 1)"
+    },
+    {
+      "check": "lifecycle: every widget mounted in 120 views is finalized",
+      "status": "PASS",
+      "detail": "0 of 1080 widgets still alive"
+    },
+    {
+      "check": "lifecycle: 120 stream/reset cycles on one view leave nothing mounted, ticking or pending",
+      "status": "PASS",
+      "detail": "0 cycles with leftovers, 0 of 1080 widgets alive"
+    }
+  ]
+}

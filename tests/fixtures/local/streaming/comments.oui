@@ -1,0 +1,4 @@
+# a comment line before the program
+root = Col([a]) // trailing comment
+// a full-line comment between statements
+a = Text("after comments")

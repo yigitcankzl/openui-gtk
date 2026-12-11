@@ -70,7 +70,7 @@ view.register_tool("save_item", |call: ToolCall, responder: ToolResponder| {
 - Unregistered tools never run: the runtime gets `tool-not-found`, a `tool-not-registered`
   diagnostic is recorded, and a plan waiting on that mutation stops.
 - M2 adds tool options, structured errors and cancellation (additive, see "M2 additions").
-  Still planned: confirmation for destructive mutations.
+  M6 adds confirmation for destructive mutations (`with_confirmation`, see "M6 additions").
 
 ## Component registry (`registry.rs`)
 
@@ -195,3 +195,96 @@ New diagnostic codes: `tool-timeout`, `tool-not-allowed`, `tool-invalid-argument
 Built-in form factories (M2): `Button`, `IconButton`, `Pressable`, `Input`, `TextArea`,
 `Select`, `SegmentedControl`, `Slider`, `Checkbox`, `RadioGroup`, `DatePicker`, `Timer`, `Form`.
 Statuses and the remaining gaps are in `artifacts/coverage.json`.
+
+## Prompt generation (T0.16)
+
+`openui_gtk::prompt::generate_system_prompt(&spec_json, &PromptOptions)` (or
+`Library::system_prompt(&PromptOptions)`) is a pure-Rust port of upstream
+`generateSystemPrompt({ library, promptOptions })` (`@openuidev/lang-core` 1.3.0) and returns the
+same bytes (`tests/fixtures/local/prompts/`, test `prompt_golden`). `PromptOptions` mirrors the
+upstream options (spec `prompt.md` 4.2): `tool_calls` / `bindings` (`None` = upstream default),
+`builtin_functions` (true = `builtinFunctions: true`), `disable_builtin_functions`
+(`builtinFunctions: false`), `edit_mode`, `inline_mode`, `tools: Vec<ToolDescriptor>`, `preamble`,
+`examples`, `tool_examples`, `additional_rules`, with `with_*` builders and
+`from_json` / `to_json` for upstream's JSON form. A `ToolDescriptor` with no description, schemas
+or annotations is a bare tool name. Options are merged over the spec's top-level keys, as upstream
+does.
+
+## M6 additions (additive; nothing above changed meaning)
+
+**Tool activity.** `ViewEvent::Tool(ToolActivity)` reports every tool request the session sees:
+`ToolActivity { request_id, tool, kind: Option<ToolKind>, statement, phase }` with
+`ToolPhase::{Started { args }, Queued { args }, Refused { code, message },
+Succeeded { result }, Failed { code, message }, Ignored { code }}`. Refusals cover
+not-registered, not-allowed and invalid-args; `Ignored` covers stale, late and superseded replies.
+Payloads are the raw values; redact before logging (see `inspect::redact`).
+
+**Confirmation.** `with_confirmation(handler, |call: &ToolCall, c: Confirmation| ...)` wraps a tool
+handler: the host asks the user and calls `c.approve()` or `c.deny(reason)` (now or later, on the
+main thread). Dropping a `Confirmation` denies. A denial rejects the call with code `tool-denied`
+and the handler never runs. `c.is_cancelled()` turns true after `reset`/`cancel`.
+
+**Inspector (`openui_gtk::inspect`).** `Inspector::attach(&view)` listens to a view and keeps:
+`nodes() -> Vec<NodeRecord { key, depth, component, statement, native_type, outcome,
+changed_props, reuse_streak, partial }>` (`NodeOutcome::{Created, Updated, Reused, Replaced}`,
+decided per pass from the mounted widget and the node's own props), `node(key)`,
+`totals() -> Totals { renders, created, updated, reused, replaced, disposed, tool_calls,
+tool_failures }` (per-node outcomes add up to `RenderStats`, test `workbench_gtk`),
+`last_render_stats()`, `activity() -> Vec<ActivityRecord>` (tool history with redacted payloads and
+durations), `latency() -> Latency { samples, last, p50, p95, max }` (input chunk to widgets,
+started by `mark_input()`), `connect_changed`, `clear`, `detach`. `redact(&Value)`,
+`redact_text` and `is_secret_key` mask values under secret-looking keys (`pass`, `secret`,
+`token`, `api_key`, `authorization`, `cookie`, `credential`, `session`, ...) and strings that look
+like bearer tokens or API keys.
+
+**Transport (feature `transport`).** `openui_gtk::transport`:
+- `Recording` (format `openui-gtk-recording/1`): `id`, `title`, `provenance`
+  (`Provenance::Live` or `Provenance::AuthoredFixture`), optional `model`, `prompt`, `library`,
+  `tools`, `created`, `end` (`StreamEnd`), `notes`, `chunks: Vec<RecordedChunk { t_ms, text }>`,
+  `final_sha256`. `from_json_str` verifies the hash and monotonic timestamps; `verify`,
+  `to_json_string`, `full_text`, `duration_ms`. `author_fixture(...)` splits a hand-written
+  program into deterministic chunks labelled `authored-fixture` (never presented as model
+  output); `Recorder` captures a live stream.
+- `ReplayPlayer::new(recording, sink)` feeds chunks to `sink(StreamEvent)` with the recorded timing
+  on the thread-default main context: `play`, `pause`, `cancel`, `set_speed` (0 = instant),
+  `state() -> PlayerState`, `position`, `connect_changed`. Hosts push chunks into the view exactly
+  as for a live stream.
+- `StreamEvent::{Chunk(String), Done, Error(TransportError)}`,
+  `TransportErrorKind::{Config, Connect, Http(u16), Timeout, Disconnected, Protocol, Provider,
+  Cancelled}`; `SseDecoder` and `parse_chat_delta` for OpenAI-style event streams.
+
+**Live (feature `live` = `transport` + TLS).** `LiveConfig::from_env()` reads `OPENUI_MODEL`
+(required), `OPENAI_BASE_URL` (default `https://api.openai.com/v1`), `OPENAI_API_KEY`, and
+`OPENUI_TIMEOUT_SECS`; there is no other configuration source. The key is a `Secret` whose
+`Debug`/`Display` never print the value; error messages are passed through `redact_error`, and
+recordings never contain it. `LiveStream::start(config, messages)` runs the HTTP/1.1 + SSE client
+on a worker thread with a bounded channel; the host drains it with `try_next()` on the main thread.
+`cancel()` never blocks (it shuts the socket down); `[DONE]`, connect/idle/total timeouts, HTTP
+errors, provider errors, non-SSE responses and disconnects end the stream with a typed event.
+Tested against local mock servers only (`tests/transport_live.rs`).
+## M4 additions (streaming, scheduling, instrumentation; additive)
+
+| Item | Meaning |
+| --- | --- |
+| `push(chunk)` | unchanged signature; now only appends. The text received since the last render is parsed in one call at the next render, or at once by anything that reads the program (`state_snapshot`, `query_status`, `flush`, `finish`, `cancel`, user input), so the laziness is not observable |
+| `push_bytes(bytes) -> Result<()>` | raw UTF-8 bytes; a character split across calls is held until complete, invalid bytes become U+FFFD; `finish` turns an incomplete tail into U+FFFD |
+| `Utf8Decoder` (`decode`, `finish`, `pending_bytes`, `replacements`) | the same streaming decoder for hosts that decode themselves |
+| `ViewOptions::frame_interval` / `with_frame_interval(d)` | the shortest time between two renders while text streams (default 16.667 ms; when a flush took longer, the next waits that long, so streaming uses at most about half the main thread). `Duration::ZERO`: render on every idle. Input, tool replies, `finish`, `set_program`, `apply_patch` are never paced |
+| `ViewOptions::max_unparsed_bytes` / `with_max_unparsed_bytes(n)` | backpressure: when more streamed text than this waits, `push` parses it before returning (default 64 KiB); text is never dropped |
+| `render_scheduled() -> bool` | a render is scheduled and has not run (tests wait for it) |
+| `unparsed_bytes() -> usize`, `stream_sequence() -> u64` | the backlog a transport can throttle on; chunks received in this stream |
+| `RenderStats` (now `#[non_exhaustive]`) | adds `skipped` (nodes in unchanged subtrees, not visited), `parse_us`, `build_us`, `apply_us` (main-thread time of the runtime work, the render tree build and the GTK apply of this pass) and `sequence` (stream sequence shown; never decreases within a stream) |
+| `instrumentation::counters() -> Counters` | per-thread live objects: `live_sessions`, `scheduled_renders`, `wake_timers` (query refreshes), `timer_sources` (running `Timer` widgets), and the cumulative `child_moves` |
+| `sync_box_children` | same signature; a reorder now moves the fewest children (those outside the longest run already in order) |
+
+Scheduling: at most one flush is scheduled per view. A paced flush runs on the widget's frame
+clock when the view is mapped (with a 250 ms backstop timeout for a hidden window), else on a
+GLib timeout; an unpaced one at the next idle. `reset` and dropping the view cancel the
+scheduled flush and all query wake-ups; `cancel` renders the text accepted before it.
+
+Reconciler: compares the new tree with the one rendered last. An identical subtree whose
+children are still attached is skipped as a whole (no factory or GTK call). Keys that collide
+(only possible through model-written map keys) get `~n` appended and a
+`renderer-key-collision` warning. A disposed widget is never reused.
+
+Diagnostic codes added: `renderer-key-collision`.

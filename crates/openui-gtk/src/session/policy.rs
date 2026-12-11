@@ -8,7 +8,7 @@ use std::rc::{Rc, Weak};
 
 use super::{RegisteredTool, Session, tool_diag};
 use crate::diagnostics::Severity;
-use crate::effects::ToolCall;
+use crate::effects::{ToolCall, ToolPhase};
 use crate::limits::SourceScan;
 use crate::runtime_adapter::ToolFailure;
 
@@ -126,7 +126,8 @@ impl Session {
                 message.clone(),
                 Some(call.statement.clone()),
             ));
-            self.replies.borrow_mut().push_back((call.request_id, Err(ToolFailure::Failed(message))));
+            self.replies.borrow_mut().push_back((call.request_id, Err(ToolFailure::Failed(message.clone()))));
+            self.emit_tool(&call, ToolPhase::Refused { code: "tool-confirmation-required".into(), message });
             return;
         };
         let cancelled = Rc::new(Cell::new(false));
@@ -160,7 +161,8 @@ impl Session {
                 message.clone(),
                 Some(call.statement.clone()),
             ));
-            self.replies.borrow_mut().push_back((id, Err(ToolFailure::Failed(message))));
+            self.replies.borrow_mut().push_back((id, Err(ToolFailure::Failed(message.clone()))));
+            self.emit_tool(&call, ToolPhase::Refused { code: "tool-confirmation-denied".into(), message });
             self.schedule_flush();
             return;
         }
@@ -204,6 +206,7 @@ impl Session {
     /// ([`crate::Limits::max_tool_calls_in_flight`]) is reached.
     pub(super) fn admit(&self, call: ToolCall, tool: &RegisteredTool) {
         if !self.has_slot(&call.tool, tool) {
+            self.emit_tool(&call, ToolPhase::Queued { args: call.args.clone() });
             self.waiting.borrow_mut().entry(call.tool.clone()).or_default().push_back(call);
             return;
         }

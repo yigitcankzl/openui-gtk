@@ -100,6 +100,12 @@ impl Library {
         &self.spec
     }
 
+    /// The system prompt for this library (upstream `generateSystemPrompt({ library, promptOptions })`,
+    /// see [`crate::prompt::generate_system_prompt`]).
+    pub fn system_prompt(&self, options: &crate::prompt::PromptOptions) -> String {
+        crate::prompt::generate_system_prompt(&self.spec, options)
+    }
+
     pub(crate) fn function_table(&self) -> openui_lang::runtime::Functions {
         runtime_adapter::function_table(self.functions.clone())
     }

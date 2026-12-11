@@ -1,0 +1,3 @@
+root = Col([known, Hologram("x"), other])
+known = Text("known")
+other = Spaceship(1, 2)

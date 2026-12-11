@@ -34,4 +34,14 @@ arguments and defaults, refresh intervals, action plans) uses the runtime's budg
 is unchanged (`MAX_STEPS`), so behaviour without `set_max_steps` is identical. Evaluations
 outside `Runtime` (`parse.rs` constant folding, `check.rs`) keep `MAX_STEPS`.
 
-Used by `openui-gtk`'s `Limits::max_eval_steps` (configurable per view). Upstreamable: yes.
+Used by `openui-gtk`'s `Limits::max_eval_steps` (configurable per view). The patch file applies on top
+of 0001 (`patch -p1` in `vendor/openui-lang`). Upstreamable: yes.
+
+## Considered in M4, not applied: incremental streaming parse
+
+Measured with `benches/src/bin/bench-parser.rs` (numbers in `docs/BENCH.md`,
+`artifacts/benchmarks/parser.json`): `Stream::push` keeps completed statements but re-runs
+`prepare` and `build` over the whole program on every call, and `build` is most of the cost
+(65-100%). A patch that only re-scans the new statements would leave `build` in place, so it
+was not made. The SDK instead parses once per render (D-014 in `docs/DECISIONS.md`) and skips
+the redundant final parse on `finish`. M4 left the vendored sources unchanged; L1 stays 59/59.

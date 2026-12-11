@@ -341,14 +341,33 @@ pub struct HostEvent {
     pub form_name: Option<String>,
 }
 
-/// What the reconciler did in one render pass.
+/// What one render pass did and what it cost.
+///
+/// Counts: `created` (factory `create`), `updated` (factory `update`), `reused` (kept without
+/// an `update`), `replaced` (disposed and created again under the same key), `disposed`
+/// (left the tree), `skipped` (nodes inside unchanged subtrees that were not visited at all;
+/// also counted in `reused`). Child moves inside containers are counted in
+/// [`crate::instrumentation::counters`].
+///
+/// Timings (microseconds, main thread, added in M4): `parse_us` is the runtime work done for
+/// this pass (the vendored parser on the text received since the last pass, the runtime's
+/// program update and, on `finish`, the final parse), `build_us` the evaluated tree turned
+/// into the keyed render tree, `apply_us` the reconcile with all GTK calls. `sequence` is the
+/// stream sequence number (chunks received) the pass shows; it never decreases within one
+/// stream.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct RenderStats {
     pub created: usize,
     pub updated: usize,
     pub reused: usize,
     pub replaced: usize,
     pub disposed: usize,
+    pub skipped: usize,
+    pub parse_us: u64,
+    pub build_us: u64,
+    pub apply_us: u64,
+    pub sequence: u64,
 }
 
 /// Everything a host can observe through [`crate::OpenUiView::on_event`].
@@ -359,6 +378,102 @@ pub enum ViewEvent {
     Host(HostEvent),
     /// A render pass finished.
     Rendered(RenderStats),
+    /// A tool call changed state (started, refused, answered, failed or ignored). For
+    /// inspectors and logs; arguments and results are raw, so redact before showing them
+    /// (see [`crate::inspect::redact`]).
+    Tool(ToolActivity),
+}
+
+/// One step in the life of a tool call, reported as [`ViewEvent::Tool`].
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct ToolActivity {
+    pub request_id: u64,
+    pub tool: String,
+    /// `None` when the view no longer knows the call (a stale or late reply).
+    pub kind: Option<ToolKind>,
+    /// The `Query`/`Mutation` statement, when known.
+    pub statement: Option<String>,
+    pub phase: ToolPhase,
+}
+
+/// See [`ToolActivity`].
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum ToolPhase {
+    /// The policy accepted the call and the handler was called with these arguments.
+    Started { args: serde_json::Value },
+    /// The concurrency limit was reached; the call waits for a slot.
+    Queued { args: serde_json::Value },
+    /// The policy refused the call before any handler ran (`tool-not-registered`,
+    /// `tool-not-allowed`, `tool-invalid-arguments`).
+    Refused { code: String, message: String },
+    /// The handler answered with a result the runtime now receives.
+    Succeeded { result: serde_json::Value },
+    /// The call failed (handler error, `tool-timeout`, a host [`ToolError`] code).
+    Failed { code: String, message: String },
+    /// A reply that arrived but was dropped: `tool-stale-reply`, `tool-late-reply`, or
+    /// `superseded` (a newer fetch of the same query replaced it).
+    Ignored { code: String },
+}
+
+/// Wraps `handler` so every call first asks the host for confirmation: `confirm` gets the
+/// call and a [`Confirmation`]; [`Confirmation::approve`] runs the handler,
+/// [`Confirmation::deny`] (or dropping it) fails the call with code `tool-denied`, which the
+/// view records as a diagnostic and a failed mutation (the rest of its action plan stops).
+///
+/// Use it for destructive mutations. Give such a tool no timeout, or one longer than a
+/// person needs to answer, since the timeout runs while the question is open.
+pub fn with_confirmation<H, C>(handler: H, confirm: C) -> impl ToolHandler
+where
+    H: ToolHandler,
+    C: Fn(&ToolCall, Confirmation) + 'static,
+{
+    let handler = Rc::new(handler);
+    move |call: ToolCall, responder: ToolResponder| {
+        let pending = Confirmation { inner: Some((call.clone(), responder, handler.clone() as Rc<dyn ToolHandler>)) };
+        confirm(&call, pending);
+    }
+}
+
+/// A question to the host about one tool call; see [`with_confirmation`]. Answer once.
+pub struct Confirmation {
+    inner: Option<(ToolCall, ToolResponder, Rc<dyn ToolHandler>)>,
+}
+
+impl std::fmt::Debug for Confirmation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Confirmation").field("call", &self.inner.as_ref().map(|i| &i.0)).finish()
+    }
+}
+
+impl Confirmation {
+    /// Whether the view no longer wants an answer (reset, cancel, timeout, view dropped).
+    pub fn is_cancelled(&self) -> bool {
+        self.inner.as_ref().is_none_or(|(_, r, _)| r.is_cancelled())
+    }
+
+    /// Runs the wrapped handler for this call.
+    pub fn approve(mut self) {
+        if let Some((call, responder, handler)) = self.inner.take() {
+            handler.call(call, responder);
+        }
+    }
+
+    /// Fails the call with code `tool-denied` and `reason`.
+    pub fn deny(mut self, reason: &str) {
+        if let Some((call, responder, _)) = self.inner.take() {
+            responder.reject(ToolError::new("tool-denied", format!("`{}` was not confirmed: {reason}", call.tool)));
+        }
+    }
+}
+
+impl Drop for Confirmation {
+    fn drop(&mut self) {
+        if let Some((call, responder, _)) = self.inner.take() {
+            responder.reject(ToolError::new("tool-denied", format!("`{}` was not confirmed", call.tool)));
+        }
+    }
 }
 
 #[cfg(test)]

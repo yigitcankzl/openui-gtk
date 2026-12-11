@@ -1,0 +1,718 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "system-overview",
+  "title": "System: Overview",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "Give me a live overview of this machine: CPU, memory, load and swap, refreshing on its own.",
+  "library": "intelligent-ui",
+  "tools": [
+    "system_overview",
+    "cpu_usage",
+    "memory",
+    "disks",
+    "processes"
+  ],
+  "created": "2026-12-11",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "sys = "
+    },
+    {
+      "t_ms": 29,
+      "text": "Query(\"system_ov"
+    },
+    {
+      "t_ms": 67,
+      "text": "erview\", {}, {avail"
+    },
+    {
+      "t_ms": 128,
+      "text": "abl"
+    },
+    {
+      "t_ms": 179,
+      "text": "e: false, note: \"\", os"
+    },
+    {
+      "t_ms": 233,
+      "text": ": \"Linux\", kernel: "
+    },
+    {
+      "t_ms": 285,
+      "text": "\"."
+    },
+    {
+      "t_ms": 313,
+      "text": "..\", uptime: \"...\", "
+    },
+    {
+      "t_ms": 340,
+      "text": "cpuModel: \"...\","
+    },
+    {
+      "t_ms": 391,
+      "text": " co"
+    },
+    {
+      "t_ms": 448,
+      "text": "res: 0, loadLabel: \".."
+    },
+    {
+      "t_ms": 466,
+      "text": ".\", loadPerC"
+    },
+    {
+      "t_ms": 529,
+      "text": "ore: 0}"
+    },
+    {
+      "t_ms": 583,
+      "text": ", 30)\ncpu = Qu"
+    },
+    {
+      "t_ms": 613,
+      "text": "ery(\"cpu_usage"
+    },
+    {
+      "t_ms": 664,
+      "text": "\", {}, {available: "
+    },
+    {
+      "t_ms": 682,
+      "text": "false, sinceBoot: true, "
+    },
+    {
+      "t_ms": 748,
+      "text": "note: \""
+    },
+    {
+      "t_ms": 768,
+      "text": "\", overall: 0, overallL"
+    },
+    {
+      "t_ms": 794,
+      "text": "abel: \"...\","
+    },
+    {
+      "t_ms": 814,
+      "text": " coreCount: 0, cores: []"
+    },
+    {
+      "t_ms": 834,
+      "text": "}, 2)\nmem"
+    },
+    {
+      "t_ms": 881,
+      "text": " = "
+    },
+    {
+      "t_ms": 906,
+      "text": "Query(\"memory"
+    },
+    {
+      "t_ms": 932,
+      "text": "\", {}, {avai"
+    },
+    {
+      "t_ms": 986,
+      "text": "lable: fa"
+    },
+    {
+      "t_ms": 1006,
+      "text": "lse, note: "
+    },
+    {
+      "t_ms": 1047,
+      "text": "\"\", total: \"."
+    },
+    {
+      "t_ms": 1116,
+      "text": "..\","
+    },
+    {
+      "t_ms": 1167,
+      "text": " used: \"...\", "
+    },
+    {
+      "t_ms": 1216,
+      "text": "ava"
+    },
+    {
+      "t_ms": 1259,
+      "text": "il: \"...\", pe"
+    },
+    {
+      "t_ms": 1274,
+      "text": "rcent:"
+    },
+    {
+      "t_ms": 1321,
+      "text": " 0, percent"
+    },
+    {
+      "t_ms": 1352,
+      "text": "Label: \"...\","
+    },
+    {
+      "t_ms": 1395,
+      "text": " swap: {enable"
+    },
+    {
+      "t_ms": 1419,
+      "text": "d: false, total: \""
+    },
+    {
+      "t_ms": 1458,
+      "text": "...\", used: \"."
+    },
+    {
+      "t_ms": 1481,
+      "text": "..\", "
+    },
+    {
+      "t_ms": 1525,
+      "text": "free"
+    },
+    {
+      "t_ms": 1592,
+      "text": ": \"...\","
+    },
+    {
+      "t_ms": 1645,
+      "text": " percen"
+    },
+    {
+      "t_ms": 1701,
+      "text": "t: 0, perce"
+    },
+    {
+      "t_ms": 1732,
+      "text": "ntLabel: \""
+    },
+    {
+      "t_ms": 1777,
+      "text": "...\"}}, 5)\nr"
+    },
+    {
+      "t_ms": 1812,
+      "text": "oot = Col([header,"
+    },
+    {
+      "t_ms": 1848,
+      "text": " sta"
+    },
+    {
+      "t_ms": 1917,
+      "text": "ts, core"
+    },
+    {
+      "t_ms": 1964,
+      "text": "sCard, Caption(cpu.not"
+    },
+    {
+      "t_ms": 2005,
+      "text": "e)],"
+    },
+    {
+      "t_ms": 2058,
+      "text": " 4)\nheader = Card([Row(["
+    },
+    {
+      "t_ms": 2128,
+      "text": "Col([Title(\"This comp"
+    },
+    {
+      "t_ms": 2144,
+      "text": "uter\", \"2xl\"), Caption"
+    },
+    {
+      "t_ms": 2209,
+      "text": "(s"
+    },
+    {
+      "t_ms": 2225,
+      "text": "ys.os + \" ·"
+    },
+    {
+      "t_ms": 2249,
+      "text": " Linux \" + sys.kernel)],"
+    },
+    {
+      "t_ms": 2267,
+      "text": " 1), Spacer("
+    },
+    {
+      "t_ms": 2307,
+      "text": "), Badge(\""
+    },
+    {
+      "t_ms": 2332,
+      "text": "up \" + sys.uptime"
+    },
+    {
+      "t_ms": 2356,
+      "text": ", \"success\", \"clock\")], "
+    },
+    {
+      "t_ms": 2407,
+      "text": "3, \""
+    },
+    {
+      "t_ms": 2464,
+      "text": "ce"
+    },
+    {
+      "t_ms": 2480,
+      "text": "nter\")], \"soft\", 2, "
+    },
+    {
+      "t_ms": 2512,
+      "text": "4)\nstats = Grid([cpuCa"
+    },
+    {
+      "t_ms": 2558,
+      "text": "rd, memC"
+    },
+    {
+      "t_ms": 2608,
+      "text": "ard, loadCard,"
+    },
+    {
+      "t_ms": 2658,
+      "text": " swapCard], 4, 2"
+    },
+    {
+      "t_ms": 2701,
+      "text": "00, 3)"
+    },
+    {
+      "t_ms": 2736,
+      "text": "\ncpuCard = Card("
+    },
+    {
+      "t_ms": 2792,
+      "text": "[Caption(\"CPU\"), Tit"
+    },
+    {
+      "t_ms": 2849,
+      "text": "le(cpu.overallLabel, "
+    },
+    {
+      "t_ms": 2878,
+      "text": "\"2xl\""
+    },
+    {
+      "t_ms": 2940,
+      "text": "), Badge(cp"
+    },
+    {
+      "t_ms": 2964,
+      "text": "u.overall >= 85 ? \"Busy"
+    },
+    {
+      "t_ms": 2982,
+      "text": "\" : cpu.overall >="
+    },
+    {
+      "t_ms": 3036,
+      "text": " 50 ? \"Working\" : \"Cal"
+    },
+    {
+      "t_ms": 3074,
+      "text": "m\", cpu.overall >= 85 ? "
+    },
+    {
+      "t_ms": 3144,
+      "text": "\"dang"
+    },
+    {
+      "t_ms": 3159,
+      "text": "er\" : cpu.o"
+    },
+    {
+      "t_ms": 3216,
+      "text": "verall >= 50 ? \"warning\""
+    },
+    {
+      "t_ms": 3239,
+      "text": " : \"success\"), Text(sy"
+    },
+    {
+      "t_ms": 3256,
+      "text": "s.cores + \" "
+    },
+    {
+      "t_ms": 3319,
+      "text": "logical core"
+    },
+    {
+      "t_ms": 3379,
+      "text": "s\", \"sm"
+    },
+    {
+      "t_ms": 3420,
+      "text": "\")], \"outline\", 2)\nmemCa"
+    },
+    {
+      "t_ms": 3454,
+      "text": "rd = Card([Ca"
+    },
+    {
+      "t_ms": 3491,
+      "text": "ption(\"Memo"
+    },
+    {
+      "t_ms": 3506,
+      "text": "ry\"), Title(mem.used,"
+    },
+    {
+      "t_ms": 3575,
+      "text": " \"2xl\"), Badge(m"
+    },
+    {
+      "t_ms": 3606,
+      "text": "em.percentLabe"
+    },
+    {
+      "t_ms": 3643,
+      "text": "l + \" used\", mem"
+    },
+    {
+      "t_ms": 3674,
+      "text": ".percent >= 90"
+    },
+    {
+      "t_ms": 3729,
+      "text": " ? \"dan"
+    },
+    {
+      "t_ms": 3767,
+      "text": "ger\" : mem.percent >= 75"
+    },
+    {
+      "t_ms": 3832,
+      "text": " ? \"warn"
+    },
+    {
+      "t_ms": 3858,
+      "text": "ing\" "
+    },
+    {
+      "t_ms": 3902,
+      "text": ": \"info"
+    },
+    {
+      "t_ms": 3966,
+      "text": "\"), Te"
+    },
+    {
+      "t_ms": 3997,
+      "text": "xt(\"of \" + mem.total +"
+    },
+    {
+      "t_ms": 4013,
+      "text": " \" ·"
+    },
+    {
+      "t_ms": 4048,
+      "text": " \" + mem"
+    },
+    {
+      "t_ms": 4070,
+      "text": ".avail + \" available\","
+    },
+    {
+      "t_ms": 4098,
+      "text": " \"sm\")], \"outl"
+    },
+    {
+      "t_ms": 4156,
+      "text": "ine\", 2)\nl"
+    },
+    {
+      "t_ms": 4197,
+      "text": "oadCard = "
+    },
+    {
+      "t_ms": 4224,
+      "text": "Card([Caption(\"L"
+    },
+    {
+      "t_ms": 4281,
+      "text": "oad "
+    },
+    {
+      "t_ms": 4330,
+      "text": "average\"), Title(sys"
+    },
+    {
+      "t_ms": 4357,
+      "text": ".loadLabel"
+    },
+    {
+      "t_ms": 4377,
+      "text": ", \"xl\"), Badge(sys"
+    },
+    {
+      "t_ms": 4393,
+      "text": ".loadPer"
+    },
+    {
+      "t_ms": 4453,
+      "text": "Co"
+    },
+    {
+      "t_ms": 4481,
+      "text": "re + \" per core\","
+    },
+    {
+      "t_ms": 4524,
+      "text": " sys.loadPerCor"
+    },
+    {
+      "t_ms": 4544,
+      "text": "e >= 1 ? \""
+    },
+    {
+      "t_ms": 4586,
+      "text": "warning\" :"
+    },
+    {
+      "t_ms": 4654,
+      "text": " \"neutral\"), T"
+    },
+    {
+      "t_ms": 4669,
+      "text": "ext(\"1, 5 and 15 m"
+    },
+    {
+      "t_ms": 4718,
+      "text": "inu"
+    },
+    {
+      "t_ms": 4765,
+      "text": "tes\", \"sm"
+    },
+    {
+      "t_ms": 4802,
+      "text": "\")], \"outli"
+    },
+    {
+      "t_ms": 4829,
+      "text": "ne\", 2)\nsw"
+    },
+    {
+      "t_ms": 4893,
+      "text": "apCard"
+    },
+    {
+      "t_ms": 4951,
+      "text": " = Card([Capti"
+    },
+    {
+      "t_ms": 5018,
+      "text": "on"
+    },
+    {
+      "t_ms": 5036,
+      "text": "(\"Swap\"), Title("
+    },
+    {
+      "t_ms": 5099,
+      "text": "mem.s"
+    },
+    {
+      "t_ms": 5139,
+      "text": "wap.ena"
+    },
+    {
+      "t_ms": 5159,
+      "text": "bled ? mem.swap.used :"
+    },
+    {
+      "t_ms": 5214,
+      "text": " \"Off\", "
+    },
+    {
+      "t_ms": 5260,
+      "text": "\"2xl\"), Badge(mem.swa"
+    },
+    {
+      "t_ms": 5303,
+      "text": "p.enabled ? mem.swap.pe"
+    },
+    {
+      "t_ms": 5326,
+      "text": "rce"
+    },
+    {
+      "t_ms": 5345,
+      "text": "ntLabel + \" used\" :"
+    },
+    {
+      "t_ms": 5379,
+      "text": " \"N"
+    },
+    {
+      "t_ms": 5411,
+      "text": "o swap\", mem"
+    },
+    {
+      "t_ms": 5459,
+      "text": ".swap.perc"
+    },
+    {
+      "t_ms": 5502,
+      "text": "en"
+    },
+    {
+      "t_ms": 5544,
+      "text": "t >= 50 ? \"warning"
+    },
+    {
+      "t_ms": 5589,
+      "text": "\" : \"neutral\"), Tex"
+    },
+    {
+      "t_ms": 5654,
+      "text": "t("
+    },
+    {
+      "t_ms": 5694,
+      "text": "mem.swa"
+    },
+    {
+      "t_ms": 5759,
+      "text": "p."
+    },
+    {
+      "t_ms": 5808,
+      "text": "enabled"
+    },
+    {
+      "t_ms": 5872,
+      "text": " ? \"of \" + mem.swap.tot"
+    },
+    {
+      "t_ms": 5887,
+      "text": "al : \"No swap dev"
+    },
+    {
+      "t_ms": 5905,
+      "text": "ice configured\", \"sm"
+    },
+    {
+      "t_ms": 5934,
+      "text": "\")], \""
+    },
+    {
+      "t_ms": 5970,
+      "text": "outline\", 2)\nco"
+    },
+    {
+      "t_ms": 5995,
+      "text": "resCard = Card([R"
+    },
+    {
+      "t_ms": 6015,
+      "text": "ow([Title(\"P"
+    },
+    {
+      "t_ms": 6053,
+      "text": "er-core usage"
+    },
+    {
+      "t_ms": 6113,
+      "text": "\", "
+    },
+    {
+      "t_ms": 6159,
+      "text": "\"md\"), Spacer()"
+    },
+    {
+      "t_ms": 6207,
+      "text": ", Caption(sys.cpu"
+    },
+    {
+      "t_ms": 6224,
+      "text": "Model)], 2, \"center\"),"
+    },
+    {
+      "t_ms": 6268,
+      "text": " Grid(@Each(cpu.c"
+    },
+    {
+      "t_ms": 6295,
+      "text": "ores, \"c\", Box([T"
+    },
+    {
+      "t_ms": 6341,
+      "text": "ext(c.label, \"sm\", nu"
+    },
+    {
+      "t_ms": 6358,
+      "text": "ll, \"medium\")"
+    },
+    {
+      "t_ms": 6398,
+      "text": ", Spacer(), Badge"
+    },
+    {
+      "t_ms": 6439,
+      "text": "(c."
+    },
+    {
+      "t_ms": 6460,
+      "text": "busyLabel, c.busy >= "
+    },
+    {
+      "t_ms": 6525,
+      "text": "85 ? \"danger\" : c"
+    },
+    {
+      "t_ms": 6576,
+      "text": ".busy >= 50 "
+    },
+    {
+      "t_ms": 6619,
+      "text": "? \"warnin"
+    },
+    {
+      "t_ms": 6642,
+      "text": "g\" : \"success\")], "
+    },
+    {
+      "t_ms": 6684,
+      "text": "\"row\", 2, 2, \"su"
+    },
+    {
+      "t_ms": 6748,
+      "text": "rface\", \"md\""
+    },
+    {
+      "t_ms": 6772,
+      "text": ", false, null, null, "
+    },
+    {
+      "t_ms": 6836,
+      "text": "null, \"cen"
+    },
+    {
+      "t_ms": 6899,
+      "text": "ter\")), "
+    },
+    {
+      "t_ms": 6914,
+      "text": "4, 150, 2)], \"outline\""
+    },
+    {
+      "t_ms": 6941,
+      "text": ", 3)\n"
+    }
+  ],
+  "final_sha256": "1dd64712ddb03c82e28a757486f8a8b21d292b41be028f205d14acc636761bc9"
+}

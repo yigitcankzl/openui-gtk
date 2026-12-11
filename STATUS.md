@@ -1,7 +1,9 @@
 # Status
 
-- **Phase:** M0, M1 (layout, text, theme, gallery), library functions and M2 (forms,
-  actions, queries, mutations, native L2) are merged into `main`. Next: M3 (media/data).
+- **Phase:** M0, M1 (layout, text, theme, gallery), library functions, M2 (forms, actions,
+  queries, mutations, native L2), M3 (data/media/drawing), M4 (streaming, identity,
+  performance) and M6 part one (Workbench, recordings, live transport, examples, prompt
+  generator) are on `main`.
 - **Date:** 2026-12-11
 - **Branch:** `main` (local only, no remote); `feat/layout`, `feat/functions` and `feat/forms` merged.
 - **Machine:** Ubuntu 24.04.4, 16 CPUs, 14.8 GiB RAM, rustc 1.100.1, GTK 4.14.5,
@@ -93,21 +95,51 @@ runtime-only L2 12/12; fixture hashes 2; coverage ledger up to date (81 full, 19
 mouse via xdotool); `gtk_forms_gallery` 3/0/0. Result files:
 `artifacts/test-results/{conformance-l2-native,gtk-forms,gtk-walkthrough-xdotool,gtk-forms-gallery}.json`.
 
+## M4: streaming, identity, performance (merged from `feat/stream`)
+
+- Streaming input: `push` only appends; one parse per render covers all text received since
+  the last (anything that reads the program parses first). `push_bytes` + `Utf8Decoder` for
+  byte streams. Frame scheduler: one scheduled flush per view, paced to the frame clock while
+  streaming, unpaced for input/replies/finish/patch, backpressure at 64 KiB unparsed, cancel
+  and reset clear everything scheduled (D-015). `finish` skips the final parse when it would
+  equal the last one.
+- Reconciler: compares with the last rendered tree, skips identical subtrees, moves the
+  fewest children (LIS), renames colliding keys with a `renderer-key-collision` warning,
+  never reuses a disposed widget; Timer sources stop on replacement and drop (D-016).
+- No vendor patch: measured, the parser's cost is the whole-program `build` (D-014,
+  `vendor/openui-lang/PATCHES.md`).
+- Instrumentation: `instrumentation::counters()` (live sessions, scheduled renders, wake
+  timers, Timer sources, child moves); `RenderStats` gains `skipped`, parse/build/apply µs and
+  the stream sequence.
+- Tests: `stream_fuzz` (12 fixtures, fast fuzz in the unit tests, full 10,153-run fuzz in
+  `scripts/fuzz.sh`: 0 failures, 93,212 intermediate renders checked, one oracle error found
+  and kept as a regression), `differential` against the pinned upstream lang-core (7,474
+  states: 7,445 exact, 19 key-order only, 10 allowlisted known mismatches, 0 new),
+  `gtk_stream` (scheduler, reconcile, preservation incl. Table row selection, popups, slider drag, Timer,
+  2,000-statement stress, GTK fuzz subset of 249 runs, 120-cycle lifecycle).
+- Benchmarks: `scripts/bench.sh`, `docs/BENCH.md`, `artifacts/benchmarks/`.
+
 ## Actual test results (2026-12-11, all run by `./scripts/test-all.sh`, exit 0)
 
 | Step | Command | Result |
 | --- | --- | --- |
 | fmt | `cargo fmt --all --check` | ok |
-| clippy | `cargo clippy --workspace --all-targets --locked -- -D warnings` | ok, 0 warnings |
+| clippy | `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings` | ok, 0 warnings |
 | builds | `cargo build -p openui-gtk --locked`, `... --features adwaita`, `cargo build --workspace --all-targets --locked` | ok |
-| unit | `cargo test -p openui-gtk --lib --locked` | 20 passed |
+| unit | `cargo test -p openui-gtk --features live --lib --locked` | 115 passed after the M4 merge (includes the fast stream fuzz, ~1,700 runs) |
 | doctest | `cargo test -p openui-gtk --doc --locked` | 2 passed (compile-only `no_run`) |
 | conformance | `cargo test -p openui-gtk-tests --test conformance --locked` | L1 59/59, L2 runtime-only 12/12, runner negative controls pass |
+| stream fixtures | `cargo test -p openui-gtk --lib --locked stream_fuzz::stream_fixture_expectations` | 1 passed (12 streaming fixtures) |
+| differential | `cargo test -p openui-gtk-tests --test differential --locked` | 2 passed (0 new semantic mismatches vs upstream) |
+| bench workloads | `cargo test -p openui-gtk-bench --locked` | 2 passed |
 | fixture hashes | `cargo test -p openui-gtk-tests --test fixture_hashes --locked` | 2 passed |
 | coverage ledger | `cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check` | up to date |
 | GTK GO gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" cargo test -p openui-gtk-tests --test gtk_go_gate --locked` | **22 passed, 0 failed, 0 skipped** |
 | GTK M1 layout gate | `dbus-run-session -- xvfb-run -a -s "-screen 0 1280x1024x24" cargo test -p openui-gtk-tests --test gtk_layout --locked` | **47 passed, 0 failed, 0 skipped** |
 | M2 suites | `gtk_l2_native`, `gtk_forms`, `gtk_walkthrough`, `gtk_forms_gallery` under `dbus-run-session -- xvfb-run` | see "M2" section |
+| M6 suites | `prompt_golden`, `transport_live`, `inventory_db`, `system` lib; GTK `inventory_gtk`, `system_gtk`, `custom_gtk`, `workbench_gtk` | see "M6" section |
+| M4 GTK streaming | `gtk_stream` under `dbus-run-session -- xvfb-run` | **51 passed, 0 failed, 0 skipped** (after the M4 merge, incl. Table row selection) |
+| full stream fuzz (separate) | `./scripts/fuzz.sh` | 10,153 runs, 0 failures (`artifacts/test-results/stream-fuzz.json`) |
 | rustdoc | `cargo doc -p openui-gtk --no-deps --locked` | ok |
 
 GTK suites run under Xvfb with `GSK_RENDERER=cairo`. The M1 gate groups: keys (insertion,
@@ -154,9 +186,58 @@ layout 47/0, native L2 14/0, forms 94/0, xdotool walkthrough 12/0 (one earlier r
 typed character under load and passed on rerun), forms gallery 3/0, **data widgets 42/0**
 (17 screenshots in `artifacts/screenshots/data/`).
 
+## M6 part one: Workbench, recordings, live transport, examples (`feat/workbench`, 2026-12-11)
+
+What works end to end (all through the public SDK API):
+- **Workbench** (`cargo run -p openui-gtk-demo`): libadwaita window with Gallery / Live /
+  Recordings tabs; left pane with prompt or recording list, source stream (last chunk
+  highlighted) and progress; center surface rendered only by `OpenUiView`; collapsible inspector
+  (Tree with native GType, key, statement, outcome and changed props; State; Effects with
+  redacted payloads and durations; Metrics with create/update/reuse counts and chunk→widgets
+  latency p50/p95; Problems). Selecting a node outlines its widget and its source statement.
+  Controls: copy source, reset, play/pause, restart, speed (0.25×–4×, instant), cancel, theme
+  (system/light/dark/high contrast), inspector toggle, reset demo database, save live recording.
+- **Recordings** (`recordings/*.json`, format `openui-gtk-recording/1`, D-013): 6 authored
+  fixtures (inventory restock/editor/dashboard, system overview/processes/storage), labelled
+  "Authored fixture · not model output". Replay uses the recorded timing and the same push path
+  as live.
+- **Live** (feature `live`): OpenAI-compatible SSE over a worker thread with a bounded channel,
+  cancel, timeouts, `[DONE]`; env-only config; key redacted. System prompt from the pinned spec
+  (T0.16) plus the host's tool descriptors. **No real model call was made**; tested only against
+  local mock servers.
+- **examples/inventory**: seeded synthetic SQLite DB, read tools (queries only) and write tools
+  (mutations only, JSON schema, transactions, CHECK constraint), `discontinue_item` behind a
+  confirmation dialog, reset-demo-DB button; dashboard uses native Table and Chart (M3).
+- **examples/system**: read-only `/proc` inspector (no command lines, environment or host name).
+- **examples/custom-component**: `StatusPill` / `ResourceMeter` plus a host callback.
+- **examples/hello**: 34 lines, two programs (streamed and `set_program`) on one `Library`.
+
+Results (run by `./scripts/test-all.sh`, exit 0):
+
+| Suite | Result |
+| --- | --- |
+| `openui-gtk --features live --lib` | 109 passed |
+| `prompt_golden` | 3 passed (30 byte-exact goldens vs lang-core 1.3.0) |
+| `transport_live` (mock SSE servers) | 10 passed |
+| `inventory_db` (before/after, restart persistence, policy) | 6 passed |
+| `system` lib | 12 passed |
+| `inventory_gtk` | 12 passed, 0 failed |
+| `system_gtk` | 19 passed, 0 failed |
+| `custom_gtk` | 6 passed, 0 failed |
+| `workbench_gtk` (replay, pause/speed/cancel, inspector vs `RenderStats`, highlight, theme identity, clipboard, DB reset, live via mock) | 18 passed, 0 failed |
+
+`examples/hello` is built by test-all and was run once headless for 20 s without errors; it has
+no assertions. Screenshots: `artifacts/screenshots/workbench/` (9 PNGs: replay mid-stream light,
+complete light, effects, metrics dark, tree dark, dashboard with Table + Chart, system dark,
+live tab, gallery). `artifacts/screenshots/system/` is not committed (it shows local process
+names).
+
 ## Measured performance
 
-None yet (M4). Known: `Stream::push` re-prepares the whole buffer each chunk (O(n) per push).
+See `docs/BENCH.md` (M4, release, Xvfb). Keyed p95 apply at 200 statements: 0.95-6.2 ms for
+flat/nested/table-like and form at 60 tokens/s; 14.9 ms (form, 64-byte bursts) and 14.6 ms
+(chart-like) miss the 8 ms target. The vendored parser's whole-program `build` per push is the
+main cost at 2,000 statements.
 
 ## Specification coverage
 
@@ -171,8 +252,12 @@ factories for `Stack`, `Form`, `Input`, `Button` stay `missing` until M2 attache
 - A child chosen by a ternary has no statement in the evaluated tree, so it gets a positional
   key (D-004); a sibling inserted before it can shift that key.
 - A user scroll during a Carousel scroll animation is overridden by the animation's end value.
-- Parsing runs on the main thread; no frame scheduler beyond idle coalescing.
-- No prompt generator yet (T0.16).
+- Parsing runs on the main thread. It is coalesced to one parse per render (at most one per
+  frame, stretched when a flush is slower), but each parse rebuilds the whole program, so
+  2,000-statement programs flush in 26-97 ms (p95) while streaming fast.
+- Workbench: high contrast switches the generated surface only; libadwaita 1.5 cannot force
+  high contrast on the window chrome.
+- Live mode is untested against a real provider (no authorization for model calls).
 
 ## Blocked external tasks
 
@@ -185,7 +270,11 @@ source scripts/env.sh
 ./scripts/check-env.sh
 ./scripts/test-all.sh
 xvfb-run -a cargo run -p hello          # or on a desktop: cargo run -p hello
-cargo run -p openui-gtk-demo            # component gallery (libadwaita)
+cargo run -p openui-gtk-demo            # Workbench (Gallery / Live / Recordings)
+OPENUI_MODEL=... OPENAI_BASE_URL=... OPENAI_API_KEY=... cargo run -p openui-gtk-demo   # enables Live
+cargo run -p inventory                  # standalone inventory host
+xvfb-run -a -s "-screen 0 1920x1200x24" cargo run -p openui-gtk-demo -- --workbench-screenshots artifacts/screenshots/workbench
+cargo run -p openui-gtk-demo -- --author-recordings recordings   # regenerate authored fixtures
 xvfb-run -a -s "-screen 0 1280x4000x24" cargo run -p openui-gtk-demo -- --screenshots artifacts/screenshots/gallery
 cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/coverage.json
 ```
@@ -199,8 +288,8 @@ cargo run -p openui-gtk-tests --bin spec-inventory   # regenerate artifacts/cove
 
 1. M3 is merged (data, media and drawing widgets; one Lucide 0.575 icon source for Icon,
    Badge, Button, IconButton and Timer). Next: Math beyond the TeX subset, Image loading shimmer.
-2. T0.16 prompt generator from the pinned spec.
-3. M2 follow-ups: confirmation for destructive mutations; a direct IME preedit test.
+2. M6 rest: T6.5 third host, T6.9 multi-model evaluation (needs authorization for model calls).
+3. M2 follow-up: a direct IME preedit test.
 
 ## Library functions (task 03, branch `feat/functions`)
 

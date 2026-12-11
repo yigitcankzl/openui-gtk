@@ -1,0 +1,4 @@
+root = Col([x, y])
+x = Text("first definition")
+y = Badge("y")
+x = Text("second definition wins")
