@@ -6,13 +6,15 @@
 #
 # Patterns: provider API keys (OpenAI/Anthropic `sk-`, AWS, GitHub, Slack, Google, Hugging
 # Face), private key blocks, JWTs, bearer tokens and `api_key=`-style assignments, plus
-# tracked `.env` files. The redaction tests contain deliberately fake keys; those two files
-# are listed in ALLOW and skipped. Exit 1 on any finding.
+# tracked `.env` files. The redaction, Workbench and live-transport tests contain deliberately
+# fake keys; those files are listed in ALLOW and skipped. Exit 1 on any finding.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ALLOW=(
   crates/openui-gtk/src/redact.rs
   crates/openui-gtk-tests/tests/gtk_security.rs
+  crates/openui-gtk-demo/tests/workbench_gtk.rs
+  crates/openui-gtk/tests/transport_live.rs
   scripts/secret-scan.sh
 )
 PATTERN='(sk-[A-Za-z0-9_-]{20,}|(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|hf_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|[Bb]earer [A-Za-z0-9._~+/=-]{24,}|(api[_-]?key|secret|password|token)["'\'']?[[:space:]]*[:=][[:space:]]*["'\''][A-Za-z0-9_./+=-]{16,})'

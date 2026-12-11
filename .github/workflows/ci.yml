@@ -27,7 +27,7 @@ jobs:
         with:
           components: rustfmt, clippy
       - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: RUSTDOCFLAGS="-D warnings" cargo doc -p openui-gtk --no-deps --locked
       - run: ./scripts/secret-scan.sh --history
       - run: python3 -I scripts/license-audit.py
@@ -40,10 +40,19 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build -p openui-gtk --locked
       - run: cargo build -p openui-gtk --features adwaita --locked
-      - run: cargo test -p openui-gtk --lib --locked
+      - run: cargo build -p openui-gtk --features live --locked
+      - run: cargo build --workspace --all-targets --locked
+      # Unit tests include the fast stream fuzz (M4); the long fuzz is scripts/fuzz.sh.
+      - run: cargo test -p openui-gtk --features live --lib --locked
       - run: cargo test -p openui-gtk --doc --locked
       - run: cargo test -p openui-gtk --test functions_golden --locked
+      - run: cargo test -p openui-gtk --test prompt_golden --locked
+      - run: cargo test -p openui-gtk --features live --test transport_live --locked
+      - run: cargo test -p inventory --test inventory_db --locked
+      - run: cargo test -p system --lib --locked
       - run: cargo test -p openui-gtk-tests --test conformance --locked
+      - run: cargo test -p openui-gtk-tests --test differential --locked
+      - run: cargo test -p openui-gtk-bench --locked
       - run: cargo test -p openui-gtk-tests --test fixture_hashes --locked
       - run: cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check
 
@@ -62,6 +71,7 @@ jobs:
           - gtk_walkthrough
           - gtk_forms_gallery
           - gtk_data_widgets
+          - gtk_stream
           - gtk_security
           - gtk_a11y
     steps:
@@ -78,6 +88,25 @@ jobs:
           path: |
             artifacts/test-results/*.json
             artifacts/screenshots/a11y/
+
+  examples:
+    # Example hosts and the Workbench (replay, inspector, live stream from a mock server).
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        pt:
+          - inventory:inventory_gtk
+          - system:system_gtk
+          - custom-component:custom_gtk
+          - openui-gtk-demo:workbench_gtk
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y $APT_PACKAGES
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          pt='${{ matrix.pt }}'
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
 
   msrv:
     runs-on: ubuntu-24.04
@@ -96,9 +125,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build -p openui-gtk --release --locked
       - run: cargo package -p openui-gtk --list --allow-dirty
-      # Publishing is blocked by the vendored path dependency (docs/LIMITATIONS.md); the dry
-      # run documents that instead of failing the job.
-      - run: cargo package -p openui-gtk --no-verify --allow-dirty || echo "package blocked: vendored openui-lang is not on crates.io"
+      # Publishing is blocked (patched vendored openui-lang, spec outside the crate; see
+      # docs/LIMITATIONS.md), so the tarball is built without the verify build.
+      - run: cargo package -p openui-gtk --no-verify --allow-dirty
       - run: dbus-run-session -- xvfb-run -a ./scripts/clean-host-smoke.sh
 
   deny:
