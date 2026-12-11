@@ -28,31 +28,36 @@ pub(crate) fn list<'a>(a: &'a Args, key: &str) -> Result<&'a Vec<Json>, String> 
 }
 
 pub(crate) fn num(a: &Args, key: &str) -> Result<f64, String> {
-    arg(a, key).and_then(Json::as_f64).ok_or_else(|| bad(key, "a number"))
+    arg(a, key).and_then(super::number_of).ok_or_else(|| bad(key, "a number"))
 }
 
 pub(crate) fn opt_num(a: &Args, key: &str) -> Result<Option<f64>, String> {
     match arg(a, key) {
         None => Ok(None),
-        Some(v) => v.as_f64().map(Some).ok_or_else(|| bad(key, "a number")),
+        Some(v) => super::number_of(v).map(Some).ok_or_else(|| bad(key, "a number")),
     }
 }
 
 pub(crate) fn text<'a>(a: &'a Args, key: &str) -> Result<&'a str, String> {
-    arg(a, key).and_then(Json::as_str).ok_or_else(|| bad(key, "text"))
+    arg(a, key).and_then(as_text).ok_or_else(|| bad(key, "text"))
+}
+
+/// A JSON string that is text (not a non-finite number, see [`super::non_finite`]).
+pub(crate) fn as_text(v: &Json) -> Option<&str> {
+    v.as_str().filter(|_| !super::is_non_finite(v))
 }
 
 pub(crate) fn opt_text<'a>(a: &'a Args, key: &str) -> Result<Option<&'a str>, String> {
     match arg(a, key) {
         None => Ok(None),
-        Some(v) => v.as_str().map(Some).ok_or_else(|| bad(key, "text")),
+        Some(v) => as_text(v).map(Some).ok_or_else(|| bad(key, "text")),
     }
 }
 
 // ---- output -------------------------------------------------------------------------------
 
 pub(crate) fn n(x: f64) -> Json {
-    serde_json::Number::from_f64(x).map_or(Json::Null, Json::Number)
+    serde_json::Number::from_f64(x).map_or_else(|| super::non_finite(x), Json::Number)
 }
 
 pub(crate) fn s(x: impl Into<String>) -> Json {
@@ -137,6 +142,15 @@ pub(crate) fn read<'a>(item: &'a Json, field: &str) -> Option<Cow<'a, Json>> {
 /// Equality by value: lists and objects compare item by item, and a number matches its string
 /// form (ids from inputs are often strings).
 pub(crate) fn same(a: &Json, b: &Json) -> bool {
+    if super::is_non_finite(a) || super::is_non_finite(b) {
+        let text = |v: &Json| as_text(v).map(str::to_string);
+        return match (super::number_of(a), super::number_of(b)) {
+            (Some(x), Some(y)) => x == y,
+            (Some(x), None) => text(b).is_some_and(|t| js::number_to_string(x) == t),
+            (None, Some(y)) => text(a).is_some_and(|t| js::number_to_string(y) == t),
+            (None, None) => false,
+        };
+    }
     match (a, b) {
         (Json::Null, Json::Null) => true,
         (Json::Bool(x), Json::Bool(y)) => x == y,
@@ -155,6 +169,9 @@ pub(crate) fn same(a: &Json, b: &Json) -> bool {
 
 /// `String(value)`.
 pub(crate) fn js_string(v: &Json) -> String {
+    if let Some(x) = super::number_of(v).filter(|_| super::is_non_finite(v)) {
+        return js::number_to_string(x);
+    }
     match v {
         Json::Null => "null".into(),
         Json::Bool(b) => b.to_string(),
@@ -169,6 +186,9 @@ pub(crate) fn js_string(v: &Json) -> String {
 
 /// `JSON.stringify(value)`.
 pub(crate) fn json_stringify(v: &Json) -> String {
+    if super::is_non_finite(v) {
+        return "null".into();
+    }
     match v {
         Json::Null => "null".into(),
         Json::Bool(b) => b.to_string(),
@@ -190,6 +210,7 @@ pub(crate) fn json_stringify(v: &Json) -> String {
 pub(crate) fn to_num(v: &Json) -> Option<f64> {
     match v {
         Json::Number(x) => x.as_f64().filter(|f| f.is_finite()),
+        _ if super::is_non_finite(v) => None,
         Json::String(t) if !js::trim(t).is_empty() => Some(js::string_to_number(t)).filter(|f| f.is_finite()),
         _ => None,
     }
@@ -284,6 +305,7 @@ pub(crate) fn groups<'a>(rows: &[&'a Json], key: &str) -> Vec<(GroupKey, Vec<&'a
     for row in rows {
         let k = match read(row, key).as_deref() {
             Some(Json::Number(x)) => GroupKey::Num((x.as_f64().unwrap_or(0.0) + 0.0).to_bits()),
+            Some(v) if super::is_non_finite(v) => GroupKey::Num(super::number_of(v).unwrap_or(f64::NAN).to_bits()),
             None | Some(Json::Null) => GroupKey::Str("Unknown".into()),
             Some(Json::String(t)) if t.is_empty() => GroupKey::Str("Unknown".into()),
             Some(other) => GroupKey::Str(js_string(other)),

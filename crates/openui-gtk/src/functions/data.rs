@@ -245,6 +245,10 @@ fn finite_numbers(a: &Args, key: &str) -> Result<Vec<f64>, String> {
 pub(super) fn histogram(_: &FunctionEnv, a: &Args) -> Res {
     let values = finite_numbers(a, "values")?;
     let bins = num(a, "bins")?.trunc();
+    if bins.is_nan() {
+        // `NaN < 1 || NaN > 500` is false, then `new Array(NaN)` throws.
+        return Err("Invalid array length".into());
+    }
     if !(1.0..=500.0).contains(&bins) {
         return Err("bins must be from 1 to 500".into());
     }

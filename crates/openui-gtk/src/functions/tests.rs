@@ -3,7 +3,7 @@
 //! non-deterministic functions are checked by invariants and by injected clock and random source,
 //! and the function layer is called directly for errors that never reach a program.
 //!
-//! The 1700 generated goldens against the upstream implementation are in
+//! The ~7,000 generated goldens against the upstream implementation are in
 //! `tests/functions_golden.rs`.
 
 use serde_json::{Value as Json, json};
@@ -273,4 +273,38 @@ fn text_functions_handle_unicode() {
     assert_eq!(run("Pad", json!({"value": "é", "length": 3, "char": "-"})), json!("--é"));
     assert_eq!(run("Trim", json!({"text": "\u{a0}\u{feff} x \u{2003}"})), json!("x"));
     assert_eq!(run("Split", json!({"text": "é;😀;", "sep": ";"})), json!(["é", "😀"]));
+}
+
+#[test]
+fn non_finite_numbers_cross_the_json_boundary_and_cannot_be_forged() {
+    let env = fixed_env();
+    // @Stats of two huge numbers: the mean overflows to Infinity, as in JavaScript.
+    let stats = super::call_value(&env, "Stats", &args(json!({"values": [1e308, 1e308]}))).unwrap().unwrap();
+    let openui_lang::Value::Map(fields) = &stats else { panic!("{stats:?}") };
+    assert_eq!(fields.get("mean"), Some(&openui_lang::Value::Num(f64::INFINITY)));
+    // The plain JSON API has no Infinity: null there, as JSON.stringify writes it.
+    assert_eq!(call(&env, "Stats", &args(json!({"values": [1e308, 1e308]}))).unwrap().unwrap()["mean"], Json::Null);
+    // An Infinity argument reaches a function as a number (JS: Plural prints "∞").
+    let inf = super::value_to_json(&openui_lang::Value::Num(f64::INFINITY));
+    assert_eq!(super::number_of(&inf), Some(f64::INFINITY));
+    let plural = call(&env, "Plural", &args(json!({"n": inf, "word": "cat"}))).unwrap().unwrap();
+    assert_eq!(plural, json!("∞ cats"));
+    // Text that looks like the marker but lacks the per-process token stays text.
+    for fake in ["\u{0}openui-non-finite-0000000000000000:+Infinity", "+Infinity", "NaN"] {
+        assert_eq!(super::json_to_value(&json!(fake)), openui_lang::Value::Str(fake.into()));
+        assert_eq!(super::number_of(&json!(fake)), None);
+    }
+}
+
+#[test]
+fn date_text_is_read_by_the_v8_parser() {
+    let env = fixed_env();
+    let run = |a: Json| call(&env, "FormatDate", &args(a)).unwrap().unwrap();
+    // A lone number is January of 2001; "1,2,3" is month, day, year.
+    assert_eq!(run(json!({"date": "1", "style": "iso"})), json!("2001-01-01"));
+    assert_eq!(run(json!({"date": "1,2,3", "style": "iso"})), json!("2003-01-02"));
+    assert_eq!(
+        run(json!({"date": "Fri Oct 09 2026 21:30:00 GMT-0400 (Eastern Daylight Time)", "style": "iso"})),
+        json!("2026-10-09")
+    );
 }

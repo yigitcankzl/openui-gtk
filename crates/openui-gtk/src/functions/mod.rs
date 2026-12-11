@@ -31,6 +31,7 @@ mod numbers;
 #[cfg(test)]
 mod tests;
 mod text;
+mod v8_date;
 
 type Impl = fn(&FunctionEnv, &helpers::Args) -> helpers::Res;
 
@@ -202,13 +203,16 @@ fn table() -> [(&'static str, Impl); 59] {
 }
 
 /// A runtime value as the function layer reads it: like `Value::to_json`, except that a negative
-/// zero stays negative (`@Format(-0)` is "-0", as in JavaScript).
+/// zero stays negative (`@Format(-0)` is "-0", as in JavaScript) and Infinity and NaN stay
+/// numbers (written with [`non_finite`]'s token; hosts read them with [`number_of`]).
 pub fn value_to_json(v: &openui_lang::Value) -> Json {
     use openui_lang::Value;
     match v {
         Value::Num(x) if *x == 0.0 && x.is_sign_negative() => {
             serde_json::Number::from_f64(-0.0).map_or(Json::Null, Json::Number)
         }
+        // Infinity and NaN (results of other functions) arrive as numbers too (see `non_finite`).
+        Value::Num(x) if !x.is_finite() => non_finite(*x),
         Value::List(items) => Json::Array(items.iter().map(value_to_json).collect()),
         Value::Map(fields) => Json::Object(fields.iter().map(|(k, v)| (k.clone(), value_to_json(v))).collect()),
         other => other.to_json(),
@@ -221,9 +225,79 @@ pub fn implemented_names() -> Vec<&'static str> {
 }
 
 /// Calls one function by name with arguments by parameter name; `None` for an unknown name.
-/// This is the function layer without the runtime's argument checks, for hosts and tests.
+/// This is the function layer without the runtime's argument checks, for hosts and tests. JSON
+/// has no NaN or Infinity, so a non-finite number in the result (a sum that overflows) is null
+/// here; [`call_value`] keeps it.
 pub fn call(env: &FunctionEnv, name: &str, args: &serde_json::Map<String, Json>) -> Option<Result<Json, String>> {
-    table().iter().find(|(n, _)| *n == name).map(|(_, f)| f(env, args))
+    call_value(env, name, args).map(|r| r.map(|v| v.to_json()))
+}
+
+/// [`call`] with the result as a runtime value, non-finite numbers included (as the runtime
+/// receives it: `@Stats([1e308, 1e308])` has an infinite mean, as in JavaScript).
+pub fn call_value(
+    env: &FunctionEnv,
+    name: &str,
+    args: &serde_json::Map<String, Json>,
+) -> Option<Result<openui_lang::Value, String>> {
+    table().iter().find(|(n, _)| *n == name).map(|(_, f)| f(env, args).map(|j| json_to_value(&j)))
+}
+
+/// The token that marks a non-finite number in a function result (see [`non_finite`]): random
+/// per process, so text from a program or a host can never contain it.
+static NON_FINITE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    use std::hash::{BuildHasher, Hasher};
+    let a = std::collections::hash_map::RandomState::new().build_hasher().finish();
+    let b = std::collections::hash_map::RandomState::new().build_hasher().finish();
+    format!("\u{0}openui-non-finite-{a:016x}{b:016x}:")
+});
+
+/// A non-finite number in a function result. The functions build JSON, which cannot hold NaN or
+/// Infinity, so the number is written as a string with [`NON_FINITE`]'s token and
+/// [`json_to_value`] turns it back into the number on the way into the runtime.
+pub(crate) fn non_finite(x: f64) -> Json {
+    let tag = if x.is_nan() {
+        "NaN"
+    } else if x > 0.0 {
+        "+Infinity"
+    } else {
+        "-Infinity"
+    };
+    Json::String(format!("{}{tag}", *NON_FINITE))
+}
+
+/// The number of a JSON value the function layer received: a JSON number, or Infinity / NaN
+/// written by [`non_finite`]. `None` for anything else.
+pub fn number_of(j: &Json) -> Option<f64> {
+    match j {
+        Json::Number(x) => x.as_f64(),
+        Json::String(s) => match s.strip_prefix(NON_FINITE.as_str())? {
+            "NaN" => Some(f64::NAN),
+            "+Infinity" => Some(f64::INFINITY),
+            "-Infinity" => Some(f64::NEG_INFINITY),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// True for a number written by [`non_finite`].
+pub(crate) fn is_non_finite(j: &Json) -> bool {
+    matches!(j, Json::String(s) if s.starts_with(NON_FINITE.as_str()))
+}
+
+/// A function result as a runtime value: like `Value::from_json`, with the non-finite numbers
+/// written by the function layer restored.
+pub fn json_to_value(j: &Json) -> openui_lang::Value {
+    use openui_lang::Value;
+    match j {
+        Json::String(s) => match number_of(j) {
+            Some(x) => Value::Num(x),
+            None => Value::Str(s.clone()),
+        },
+        Json::Array(items) => Value::List(items.iter().map(json_to_value).collect()),
+        Json::Object(fields) => Value::Map(fields.iter().map(|(k, v)| (k.clone(), json_to_value(v))).collect()),
+        other => Value::from_json(other),
+    }
 }
 
 impl crate::Library {

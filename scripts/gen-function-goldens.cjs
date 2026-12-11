@@ -370,6 +370,136 @@ for (let i = 0; i < 40; i++) {
   C("Between", `${text}, "d", ${rd()}, ${rd()}`);
 }
 
+// ---- overflow to Infinity: kept in results (JSON prints null; @Format and text show it) -------
+const huge = `[{"k":"a","d":"2026-01-05","v":1e308},{"k":"a","d":"2026-01-05","v":1e308},{"k":"b","d":"2026-01-06","v":-1e308},{"k":"b","d":"2026-01-06","v":-1e308}]`;
+P("Stats", `@Format(@Stats([1e308,1e308]).mean)`);
+P("Stats", `@Join([@Stats([1e308,1e308]).mean, @Stats([-1e308,-1e308]).median, @Stats([1e308,-1e308,1e308]).stdev], "|")`);
+P("GroupBy", `@Join(@Each(@GroupBy(${huge}, "k", "v"), "r", r.value), "|")`);
+P("GroupBy", `@Format(@First(@GroupBy(${huge}, "k", "v", "avg")).value)`);
+P("Pivot", `@Join(@Each(@Pivot(${huge}, "k", "d", "v"), "r", @Join([r.k, r["2026-01-05"], r["2026-01-06"]], ",")), "|")`);
+P("Bucket", `@Join(@Each(@Bucket(${huge}, "d", "day", "v"), "r", r.value), "|")`);
+P("Cumulative", `@Join(@Cumulative([1e308, 1e308, -1e308], ""), "|")`);
+P("MovingAvg", `@Join(@MovingAvg([1e308, 1e308, 1], "", 2), "|")`);
+P("Stats", `@Stats([1e308,1e308]).mean > 1`);
+
+// Non-finite numbers as arguments (only reachable through such results): every function, each
+// argument position, with Infinity, -Infinity and NaN, and lists and rows holding them.
+{
+  const INF = `@Stats([1e308,1e308]).mean`;
+  const NINF = `@Stats([-1e308,-1e308]).mean`;
+  const NAN = `(${INF} - ${INF})`;
+  const SPECIAL = [INF, NINF, NAN];
+  const R = `[{"k":"a","d":"2026-01-05","v":3},{"k":"b","d":"2026-02-06","v":4}]`;
+  const SAMPLE = {
+    Append: [`[1,2]`, `3`], Prepend: [`[1,2]`, `3`], Concat: [`[1]`, `[2]`], Remove: [`[1,2]`, `""`, `2`], RemoveAt: [`[1,2,3]`, `1`],
+    Update: [R, `"k"`, `"a"`, `"v"`, `9`], Toggle: [`[1,2]`, `2`], Includes: [`[1,2]`, `2`], Find: [R, `"v"`, `3`], IndexOf: [`[1,2]`, `2`],
+    Take: [`[1,2,3]`, `2`], Slice: [`[1,2,3]`, `1`, `2`], Unique: [`[1,1,2]`], Reverse: [`[1,2]`], Range: [`0`, `3`, `1`], Pick: [`[1,2]`], Shuffle: [`[1,2,3]`],
+    Flatten: [`[[1],[2]]`], Chunk: [`[1,2,3]`, `2`], Pow: [`2`, `3`], Sqrt: [`9`], Random: [`0`, `10`, `true`], Clamp: [`5`, `0`, `10`], Percent: [`1`, `4`],
+    Lerp: [`0`, `10`, `0.5`], Allocate: [`100`, `[1,1]`, `2`], Payment: [`1000`, `5`, `12`], Convert: [`1`, `"km"`, `"mi"`], Format: [`1234.5`, `"number"`, `1`, `"USD"`],
+    Join: [`[1,2]`, `"-"`], Plural: [`2`, `"cat"`], Pad: [`7`, `3`, `"0"`], Upper: [`"a"`], Lower: [`"A"`], Trim: [`" a "`], Capitalize: [`"a b"`], Split: [`"a,b"`, `","`],
+    Replace: [`"a-b"`, `"-"`, `"+"`], Duration: [`125`], Default: [`5`, `0`], MixColor: [`"#000000"`, `"#ffffff"`, `0.5`], Now: [], Today: [],
+    FormatDate: [`1790000000000`, `"datetime"`], AddDays: [`1790000000000`, `1`], AddMonths: [`1790000000000`, `1`], DaysBetween: [`1790000000000`, `1800000000000`],
+    MonthsBetween: [`1790000000000`, `1800000000000`], StartOf: [`1790000000000`, `"month"`], GroupBy: [R, `"k"`, `"v"`], Pivot: [R, `"k"`, `"d"`, `"v"`], Top: [R, `"v"`, `1`],
+    Between: [R, `"v"`, `1`, `5`], Bucket: [R, `"d"`, `"month"`, `"v"`], Cumulative: [R, `"v"`], MovingAvg: [R, `"v"`, `2`], Change: [`120`, `100`], Histogram: [`[1,2,3]`, `2`],
+    Stats: [`[1,2,3]`],
+  };
+  const special = (sample) => {
+    if (sample.startsWith(`[{`)) return SPECIAL.map((x) => sample.replace(`"v":3`, `"v":${x}`).replace(`"d":"2026-01-05"`, `"d":${x === NAN ? `"2026-01-05"` : x}`));
+    if (sample.startsWith(`[`)) return SPECIAL.map((x) => `[1, ${x}, 2]`);
+    return SPECIAL;
+  };
+  // equality and ordering with NaN and Infinity (SameValueZero in sets, === elsewhere)
+  const L = `[1, ${NAN}, ${INF}, ${NINF}, ${NAN}, "Infinity", "NaN", 2]`;
+  for (const x of [NAN, INF, `"NaN"`, `"Infinity"`]) {
+    P("Includes", `@Join([@Includes(${L}, ${x})], "")`);
+    P("IndexOf", `@Join([@IndexOf(${L}, ${x})], "")`);
+    P("Toggle", `@Join(@Toggle(${L}, ${x}), "|")`);
+    P("Append", `@Join(@Append(${L}, ${x}), "|")`);
+    P("Remove", `@Join(@Remove(${L}, "", ${x}), "|")`);
+    P("Find", `@Join([@Find([{"v":${NAN}},{"v":${INF}},{"v":"NaN"}], "v", ${x})], "|")`);
+    P("Update", `@Join(@Each(@Update([{"v":${NAN}},{"v":${INF}},{"v":"NaN"}], "v", ${x}, "hit", true), "r", r.hit), "|")`);
+    P("Default", `@Join([@Default(${x}, "fb")], "")`);
+    for (const kind of [`"number"`, `"currency"`, `"percent"`, `"compact"`]) P("Format", `@Format(5, ${kind}, ${x === NAN || x === INF ? x : 1})`);
+  }
+  P("Unique", `@Join(@Unique(${L}), "|")`);
+  P("Reverse", `@Join(@Reverse(${L}), "|")`);
+  P("Flatten", `@Join(@Flatten([${L}]), "|")`);
+  P("Chunk", `@Join(@Chunk(${L}, 3), "|")`);
+  P("Join", `@Join(${L}, "|")`);
+  P("Plural", `@Plural(${INF}, "cat", "kittens")`);
+  P("GroupBy", `@Join(@Each(@GroupBy([{"k":${NAN},"v":1},{"k":${NAN},"v":2},{"k":${INF},"v":3},{"k":"NaN","v":4}], "k", "v"), "r", @Join([r.key, r.value], ":")), "|")`);
+  P("Pivot", `@Join(@Each(@Pivot([{"k":${NAN},"c":${INF},"v":1},{"k":"a","c":${NINF},"v":2}], "k", "c", "v"), "r", @Join([r.k, r.Infinity, r["-Infinity"]], ":")), "|")`);
+  P("Top", `@Join(@Each(@Top([{"v":${NAN}},{"v":${INF}},{"v":1},{"v":${NINF}},{"v":"x"}], "v", 5), "r", r.v), "|")`);
+  P("Top", `@Join(@Each(@Top([{"v":${NAN}},{"v":${INF}},{"v":1},{"v":${NINF}},{"v":"x"}], "v", 5, "asc"), "r", r.v), "|")`);
+  P("Between", `@Count(@Between([{"v":${NAN}},{"v":${INF}},{"v":1},{"v":${NINF}}], "v", ${NINF}, ${INF}))`);
+  P("Between", `@Count(@Between([{"v":${NAN}},{"v":${INF}},{"v":1},{"v":${NINF}}], "v", ${NAN}))`);
+  P("Cumulative", `@Join(@Cumulative([1, ${INF}, ${NINF}, 2], ""), "|")`);
+  P("MovingAvg", `@Join(@MovingAvg([1, ${INF}, 2, 3], "", 2), "|")`);
+  P("Histogram", `@Join(@Each(@Histogram([1, ${INF}, 2, ${NAN}, 3], 2), "r", r.value), "|")`);
+  P("Stats", `@Join([@Stats([1, ${INF}, 2, ${NAN}]).count, @Stats([1, ${INF}]).mean], "|")`);
+  P("Sqrt", `@Join([@Sqrt(${INF})], "")`);
+  P("Bucket", `@Join(@Each(@Bucket([{"d":${INF}},{"d":"2026-01-01","v":${INF}}], "d", "day", "v"), "r", r.value), "|")`);
+  for (const [fn, args] of Object.entries(SAMPLE)) {
+    if (!pinnedSpec.functions[fn]) throw new Error(`no function ${fn}`);
+    P(fn, `@${fn}(${args.join(", ")})`);
+    args.forEach((a, i) => {
+      for (const x of special(a)) {
+        const call = `@${fn}(${args.map((b, j) => (j === i ? x : b)).join(", ")})`;
+        P(fn, call);
+        // the same through text, where Infinity, -Infinity and NaN print as words
+        P(fn, `@Join([${call}], "")`);
+      }
+    });
+  }
+}
+
+// ---- date text: V8's legacy date parser (`new Date(text)` on anything but "YYYY-MM-DD") ------
+// Hand-written forms, then seeded random token strings. Each case shows the local day and time.
+const dateProbe = (t) => P("FormatDate", `{"d": @FormatDate(${t}, "iso"), "t": @FormatDate(${t}, "time")}`);
+[
+  `"1"`, `"12"`, `"13"`, `"32"`, `"1,2,3"`, `"1 2 3"`, `"1-2-3"`, `"1/2/3"`, `"12/31/99"`, `"12/31/49"`, `"12/31/50"`, `"2/30/2026"`, `"2/31/2026"`, `"2026/2/30"`, `"31/12/2026"`, `"0/1/2026"`,
+  `"Oct"`, `"Oct 9"`, `"9 Oct"`, `"October 9 2026"`, `"9 October 2026"`, `"2026 Oct 9"`, `"Oct 2026 9"`, `"Octember 9, 2026"`, `"Oc 9, 2026"`, `"oct-9-2026"`, `"9-Oct-2026"`, `"Oct 9 2026 12:00 AM"`, `"Oct 9 2026 12:00 PM"`, `"Oct 9 2026 13:00 PM"`, `"Oct 9 2026 0:00 am"`,
+  `"Fri Oct 09 2026 21:30:00 GMT-0400 (Eastern Daylight Time)"`, `"Fri, 09 Oct 2026 21:30:00 GMT"`, `"Fri, 09 Oct 2026 21:30:00 +0000"`, `"Oct 9 2026 21:30 UTC+5"`, `"Oct 9 2026 21:30 UTC+05:30"`, `"Oct 9 2026 21:30 GMT-8"`, `"Oct 9 2026 21:30 GMT-123"`, `"Oct 9 2026 21:30 GMT-12345"`,
+  `"Oct 9 2026 21:30 EST"`, `"Oct 9 2026 21:30 PDT"`, `"Oct 9 2026 21:30 CST"`, `"Oct 9 2026 21:30 MDT"`, `"Oct 9 2026 21:30 Z"`, `"Oct 9 2026 21:30z"`, `"Oct 9 2026 21:30:15.5"`, `"Oct 9 2026 21:30:15.123456"`, `"Oct 9 2026 21:30."`, `"Oct 9 2026 21::"`, `"Oct 9 2026 21:"`, `"Oct 9 2026 24:00"`, `"Oct 9 2026 24:01"`,
+  `"Oct 9 2026 9.30"`, `"Oct 9 2026 21:30 +0200"`, `"Oct 9 2026 +0200"`, `"Oct 9 2026 UTC"`, `"UTC Oct 9 2026"`, `"Oct 9 2026 (comment) 10:00"`, `"Oct 9 (a (nested) one) 2026"`, `"Oct 9 2026 (unclosed"`, `"Oct 9 2026)"`, `"Oct 9 2026 foo"`, `"foo Oct 9 2026"`, `"foo9 Oct 2026"`,
+  `"Friday"`, `"Friday 1"`, `"Tue Oct 9 2026"`, `"2026-10-09 21:30"`, `"2026-10-09 9:30 pm"`, `"2026-10-09T21:30:00.123456Z"`, `"2026-10-09T21:30:00+0530"`, `"2026-10-09T21:30:00+05"`, `"2026-10-09T21:30:00 Z"`, `"2026-10-09Z"`, `"2026-10-9"`, `"2026-1-1"`, `"2026-10-09T"`, `"2026-10-09t21:30"`,
+  `"+2026-10-09"`, `"-002026-10-09"`, `"-000000-01-01T00:00:00Z"`, `"+275760-09-13T00:00:00Z"`, `"+275760-09-13T00:00:00.001Z"`, `"-271821-04-20T00:00:00Z"`, `"-271821-04-19T00:00:00Z"`, `"275760-09-13"`, `"0000-01-01"`, `"99-01-01"`, `"1999 12 31"`, `"12 31 1999"`, `"31 12 1999"`,
+  `"1234567890"`, `"00000001/2/2026"`, `"1/2/0002026"`, `"Oct 9 1234567891234"`, `"2026.10.09"`, `"10.09.2026"`, `"9:30"`, `"9:30 2026-10-09"`, `"am"`, `"Oct 9 2026 am"`, `"Oct 9 2026 10 am"`, `"Oct 9 2026 10:00am"`, `"Oct 9, 2026, 10:00:00 AM"`, `"Oct\u00a09\u00a02026"`,
+  `"Oct\t9\n2026"`, `"  Oct 9 2026  "`, `"Oct 9 2026 日本"`, `"日本 Oct 9 2026"`, `"é Oct 9 2026"`, `"Oct_9_2026"`, `"Oct[9]2026"`, `"Oct 9 2026 T 10:00"`, `"1 Oct 9"`, `"Oct 9 10 11"`, `"Dec 25 0"`, `"Dec 25 50"`, `"Dec 25 100"`, `"Jan 1 -5"`, `"Jan 1 +5"`,
+].forEach(dateProbe);
+{
+  const dz = rngFrom(20261213);
+  const pickD = (xs) => xs[Math.floor(dz() * xs.length)];
+  const intD = (lo, hi) => lo + Math.floor(dz() * (hi - lo + 1));
+  const num = () => {
+    const r = dz();
+    if (r < 0.45) return String(intD(1, 31));
+    if (r < 0.7) return String(intD(1900, 2100));
+    if (r < 0.8) return String(intD(0, 99)).padStart(pickD([1, 2]), "0");
+    if (r < 0.9) return String(intD(0, 59)).padStart(2, "0");
+    return String(intD(0, 99999999));
+  };
+  const WORD = ["Jan", "january", "FEB", "Mar", "Apr", "May", "June", "Jul", "aug", "Sept", "Oct", "November", "Dec", "Mon", "Tuesday", "Fri", "AM", "pm", "UTC", "GMT", "UT", "Z", "EST", "EDT", "CST", "PDT", "MST", "T", "foo", "x", "é", "(note)"];
+  const SEP = [" ", " ", " ", ", ", ",", "/", "-", ":", ".", "  ", "+", " -", "(", ")"];
+  for (let i = 0; i < 700; i++) {
+    const parts = [];
+    for (let k = intD(1, 7); k > 0; k--) parts.push(dz() < 0.7 ? num() : pickD(WORD));
+    let t = parts[0];
+    for (let k = 1; k < parts.length; k++) t += pickD(SEP) + parts[k];
+    dateProbe(JSON.stringify(t));
+  }
+  // plausible shapes with random fields (some out of range)
+  for (let i = 0; i < 400; i++) {
+    const M = intD(0, 13), D = intD(0, 32), Y = pickD([intD(0, 99), intD(1890, 2110), intD(100, 999)]);
+    const h = intD(0, 25), mi = intD(0, 60), sec = intD(0, 60);
+    const mon = pickD(WORD.slice(0, 13));
+    const time = pickD(["", ` ${h}:${String(mi).padStart(2, "0")}`, ` ${h}:${String(mi).padStart(2, "0")}:${String(sec).padStart(2, "0")}`, ` ${intD(1, 12)}:${String(mi).padStart(2, "0")} ${pickD(["AM", "PM", "am", "pm"])}`]);
+    const zone = pickD(["", "", " GMT", " UTC", ` GMT${pickD(["+", "-"])}${String(intD(0, 14)).padStart(2, "0")}${pickD(["00", "30", ":00", ""])}`, " EDT", " PST", "Z"]);
+    const t = pickD([`${M}/${D}/${Y}`, `${Y}/${M}/${D}`, `${mon} ${D}, ${Y}`, `${D} ${mon} ${Y}`, `${pickD(["Mon", "Fri", "Sunday"])}, ${D} ${mon} ${Y}`, `${Y}-${M}-${D}`, `${mon}-${D}-${Y}`]) + time + zone;
+    dateProbe(JSON.stringify(t));
+  }
+}
+
 // ---- run ---------------------------------------------------------------------------------
 function run(c) {
   clock.ms = c.clockMs ?? DEFAULT_CLOCK;

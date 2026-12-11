@@ -6,27 +6,10 @@
     "node": "v24.22.2",
     "icu": "78.3"
   },
-  "total": 4903,
-  "passed": 4896,
-  "failed": 4,
-  "known_deviations": [
-    {
-      "program": "root = Probe(@GroupBy([{\"k\":\"a\",\"v\":1e308},{\"k\":\"a\",\"v\":1e308}], \"k\", \"v\"))",
-      "reason": "the sum overflows to Infinity; JS keeps it in the row and prints null, while a function result crosses the SDK boundary as JSON, where Infinity is null and the declared number field then fails validation"
-    },
-    {
-      "program": "root = Probe(@Stats([1e308,1e308]))",
-      "reason": "mean, median and stdev overflow to Infinity (same JSON boundary reason as GroupBy)"
-    },
-    {
-      "program": "root = Probe(@FormatDate([1]))",
-      "reason": "a list is not a valid date; JS coerces it to the text \"1\" and its legacy parser reads year 2001"
-    },
-    {
-      "program": "root = Probe(@FormatDate([1,2,3]))",
-      "reason": "a list is not a valid date; JS coerces it to the text \"1,2,3\" and its legacy parser reads Jan 2, 2003"
-    }
-  ],
+  "total": 6989,
+  "passed": 6986,
+  "failed": 0,
+  "known_deviations": [],
   "skipped_lone_surrogate": [
     "root = Probe(@Slice(\"😀a\", 0, 1)) (lone-surrogate)",
     "root = Probe(@Pad(\"abc\", 6, \"😀\")) (lone-surrogate)",
@@ -34,250 +17,245 @@
   ],
   "per_function": {
     "AddDays": {
-      "cases": 182,
-      "passed": 182
+      "cases": 195,
+      "passed": 195
     },
     "AddMonths": {
-      "cases": 152,
-      "passed": 152
+      "cases": 165,
+      "passed": 165
     },
     "Allocate": {
-      "cases": 179,
-      "passed": 179
+      "cases": 198,
+      "passed": 198
     },
     "Append": {
-      "cases": 18,
-      "passed": 18
+      "cases": 34,
+      "passed": 34
     },
     "Between": {
-      "cases": 71,
-      "passed": 71
+      "cases": 98,
+      "passed": 98
     },
     "Bucket": {
-      "cases": 82,
-      "passed": 82
+      "cases": 109,
+      "passed": 109
     },
     "Capitalize": {
-      "cases": 32,
-      "passed": 32
+      "cases": 39,
+      "passed": 39
     },
     "Chain": {
       "cases": 18,
       "passed": 18
     },
     "Change": {
-      "cases": 22,
-      "passed": 22
+      "cases": 34,
+      "passed": 34
     },
     "Chunk": {
-      "cases": 16,
-      "passed": 16
+      "cases": 30,
+      "passed": 30
     },
     "Clamp": {
-      "cases": 16,
-      "passed": 16
+      "cases": 34,
+      "passed": 34
     },
     "Concat": {
-      "cases": 13,
-      "passed": 13
+      "cases": 26,
+      "passed": 26
     },
     "Convert": {
-      "cases": 344,
-      "passed": 344
+      "cases": 362,
+      "passed": 362
     },
     "Cumulative": {
-      "cases": 97,
-      "passed": 97
+      "cases": 112,
+      "passed": 112
     },
     "DaysBetween": {
-      "cases": 144,
-      "passed": 144
+      "cases": 157,
+      "passed": 157
     },
     "Default": {
+      "cases": 38,
+      "passed": 38
+    },
+    "Duration": {
+      "cases": 143,
+      "passed": 143
+    },
+    "Find": {
+      "cases": 42,
+      "passed": 42
+    },
+    "Flatten": {
       "cases": 22,
       "passed": 22
     },
-    "Duration": {
-      "cases": 137,
-      "passed": 137
-    },
-    "Find": {
-      "cases": 19,
-      "passed": 19
-    },
-    "Flatten": {
-      "cases": 14,
-      "passed": 14
-    },
     "Format": {
-      "cases": 587,
-      "passed": 587
+      "cases": 624,
+      "passed": 624
     },
     "FormatDate": {
-      "cases": 505,
-      "passed": 503
+      "cases": 1717,
+      "passed": 1717
     },
     "GroupBy": {
-      "cases": 74,
-      "passed": 73
-    },
-    "Histogram": {
-      "cases": 116,
-      "passed": 116
-    },
-    "Includes": {
-      "cases": 23,
-      "passed": 23
-    },
-    "IndexOf": {
-      "cases": 16,
-      "passed": 16
-    },
-    "Join": {
-      "cases": 24,
-      "passed": 24
-    },
-    "Lerp": {
       "cases": 96,
       "passed": 96
     },
+    "Histogram": {
+      "cases": 130,
+      "passed": 130
+    },
+    "Includes": {
+      "cases": 40,
+      "passed": 40
+    },
+    "IndexOf": {
+      "cases": 33,
+      "passed": 33
+    },
+    "Join": {
+      "cases": 38,
+      "passed": 38
+    },
+    "Lerp": {
+      "cases": 114,
+      "passed": 114
+    },
     "Lower": {
-      "cases": 18,
-      "passed": 18
+      "cases": 25,
+      "passed": 25
     },
     "MixColor": {
-      "cases": 125,
-      "passed": 125
+      "cases": 143,
+      "passed": 143
     },
     "MonthsBetween": {
-      "cases": 148,
-      "passed": 148
+      "cases": 161,
+      "passed": 161
     },
     "MovingAvg": {
-      "cases": 100,
-      "passed": 100
+      "cases": 121,
+      "passed": 121
     },
     "Now": {
       "cases": 15,
       "passed": 15
     },
     "Pad": {
-      "cases": 24,
-      "passed": 24
+      "cases": 43,
+      "passed": 43
     },
     "Payment": {
-      "cases": 219,
-      "passed": 219
+      "cases": 238,
+      "passed": 238
     },
     "Percent": {
-      "cases": 97,
-      "passed": 97
+      "cases": 110,
+      "passed": 110
     },
     "Pick": {
-      "cases": 12,
-      "passed": 12
+      "cases": 19,
+      "passed": 19
     },
     "Pivot": {
-      "cases": 60,
-      "passed": 60
+      "cases": 87,
+      "passed": 87
     },
     "Plural": {
-      "cases": 84,
-      "passed": 84
+      "cases": 98,
+      "passed": 98
     },
     "Pow": {
-      "cases": 226,
-      "passed": 226
+      "cases": 239,
+      "passed": 239
     },
     "Prepend": {
-      "cases": 12,
-      "passed": 12
-    },
-    "Random": {
-      "cases": 20,
-      "passed": 20
-    },
-    "Range": {
-      "cases": 107,
-      "passed": 107
-    },
-    "Remove": {
-      "cases": 22,
-      "passed": 22
-    },
-    "RemoveAt": {
-      "cases": 18,
-      "passed": 18
-    },
-    "Replace": {
-      "cases": 17,
-      "passed": 17
-    },
-    "Reverse": {
-      "cases": 12,
-      "passed": 12
-    },
-    "Shuffle": {
-      "cases": 13,
-      "passed": 13
-    },
-    "Slice": {
       "cases": 24,
       "passed": 24
     },
-    "Split": {
+    "Random": {
+      "cases": 39,
+      "passed": 39
+    },
+    "Range": {
+      "cases": 126,
+      "passed": 126
+    },
+    "Remove": {
+      "cases": 45,
+      "passed": 45
+    },
+    "RemoveAt": {
+      "cases": 30,
+      "passed": 30
+    },
+    "Replace": {
+      "cases": 36,
+      "passed": 36
+    },
+    "Reverse": {
       "cases": 20,
       "passed": 20
     },
+    "Shuffle": {
+      "cases": 19,
+      "passed": 19
+    },
+    "Slice": {
+      "cases": 43,
+      "passed": 43
+    },
+    "Split": {
+      "cases": 33,
+      "passed": 33
+    },
     "Sqrt": {
-      "cases": 18,
-      "passed": 18
+      "cases": 25,
+      "passed": 25
     },
     "StartOf": {
-      "cases": 174,
-      "passed": 174
+      "cases": 187,
+      "passed": 187
     },
     "Stats": {
-      "cases": 99,
-      "passed": 98
+      "cases": 109,
+      "passed": 109
     },
     "Take": {
-      "cases": 18,
-      "passed": 18
+      "cases": 30,
+      "passed": 30
     },
     "Today": {
       "cases": 20,
       "passed": 20
     },
     "Toggle": {
-      "cases": 18,
-      "passed": 18
+      "cases": 34,
+      "passed": 34
     },
     "Top": {
-      "cases": 65,
-      "passed": 65
+      "cases": 86,
+      "passed": 86
     },
     "Trim": {
-      "cases": 19,
-      "passed": 19
+      "cases": 26,
+      "passed": 26
     },
     "Unique": {
-      "cases": 19,
-      "passed": 19
+      "cases": 27,
+      "passed": 27
     },
     "Update": {
-      "cases": 17,
-      "passed": 17
+      "cases": 52,
+      "passed": 52
     },
     "Upper": {
-      "cases": 21,
-      "passed": 21
+      "cases": 28,
+      "passed": 28
     }
   },
-  "failures": [
-    "FormatDate-890 root = Probe(@FormatDate([1]))\n    want \"Jan 1, 2001\" errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @FormatDate threw: invalid date \\\"1\\\"\"] parse []",
-    "GroupBy-1101 root = Probe(@GroupBy([{\"k\":\"a\",\"v\":1e308},{\"k\":\"a\",\"v\":1e308}], \"k\", \"v\"))\n    want [{\"key\":\"a\",\"value\":null}] errors [] parse []\n    got  [] errors [\"Evaluating prop \\\"value\\\" on Probe failed: @GroupBy: required field \\\"/returns/0/value\\\" cannot be null\"] parse []",
-    "Stats-1276 root = Probe(@Stats([1e308,1e308]))\n    want {\"count\":2,\"min\":1e+308,\"max\":1e+308,\"mean\":null,\"median\":null,\"stdev\":null} errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/mean\\\" cannot be null\", \"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/median\\\" cannot be null\", \"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/stdev\\\" cannot be null\"] parse []",
-    "FormatDate-1588 root = Probe(@FormatDate([1,2,3]))\n    want \"Jan 2, 2003\" errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @FormatDate threw: invalid date \\\"1,2,3\\\"\"] parse []"
-  ]
+  "failures": []
 }

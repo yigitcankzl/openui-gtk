@@ -27,7 +27,7 @@ use openui_gtk::functions::{self, FunctionEnv};
 use openui_gtk_tests::canonical::{fixture_functions, runtime_summary, summary_with};
 use openui_gtk_tests::fixtures;
 use openui_lang::runtime::{Functions, Runtime};
-use openui_lang::{Library, Stream, Value};
+use openui_lang::{Library, Stream};
 use serde_json::{Value as J, json};
 
 // ---- normalization rules -------------------------------------------------------------------
@@ -325,8 +325,8 @@ fn intelligent_ui_functions(clock_ms: i64, random: f64) -> Functions {
     Arc::new(move |name: &str, args: &openui_lang::Map| {
         let json: serde_json::Map<String, J> =
             args.iter().map(|(k, v)| (k.clone(), functions::value_to_json(v))).collect();
-        match functions::call(&env, name, &json) {
-            Some(r) => r.map(|v| Value::from_json(&v)),
+        match functions::call_value(&env, name, &json) {
+            Some(r) => r,
             None => Err(format!("no implementation of @{name}")),
         }
     })

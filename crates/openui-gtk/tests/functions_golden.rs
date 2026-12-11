@@ -20,25 +20,7 @@ use serde_json::Value as J;
 /// Goldens the Rust implementation knowingly does not reproduce, each with the reason. The test
 /// requires that exactly these cases differ: a case that starts to pass must be removed from
 /// here, and a new difference is a failure.
-const KNOWN_DEVIATIONS: &[(&str, &str)] = &[
-    (
-        "root = Probe(@GroupBy([{\"k\":\"a\",\"v\":1e308},{\"k\":\"a\",\"v\":1e308}], \"k\", \"v\"))",
-        "the sum overflows to Infinity; JS keeps it in the row and prints null, while a function result crosses \
-         the SDK boundary as JSON, where Infinity is null and the declared number field then fails validation",
-    ),
-    (
-        "root = Probe(@Stats([1e308,1e308]))",
-        "mean, median and stdev overflow to Infinity (same JSON boundary reason as GroupBy)",
-    ),
-    (
-        "root = Probe(@FormatDate([1]))",
-        "a list is not a valid date; JS coerces it to the text \"1\" and its legacy parser reads year 2001",
-    ),
-    (
-        "root = Probe(@FormatDate([1,2,3]))",
-        "a list is not a valid date; JS coerces it to the text \"1,2,3\" and its legacy parser reads Jan 2, 2003",
-    ),
-];
+const KNOWN_DEVIATIONS: &[(&str, &str)] = &[];
 
 /// Built-in goldens the runtime knowingly does not reproduce (same rule as above).
 const KNOWN_BUILTIN_DEVIATIONS: &[(&str, &str)] = &[];
@@ -61,13 +43,12 @@ fn days(y: i64, m: i64, d: i64) -> i64 {
     era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719_468
 }
 
-/// America/New_York for the dates the goldens use: US rules (second Sunday of March 02:00
-/// standard time to first Sunday of November 02:00 daylight time) from 2007, standard time
-/// before, local mean time before 1883.
+/// America/New_York as Node's ICU applies it: the IANA rules from the system time zone
+/// database (through GLib) up to 2100 (US daylight saving time since 1967, the earlier New York
+/// rules, war time, local mean time before 1883), and after that the current US rule (second
+/// Sunday of March 02:00 standard time to first Sunday of November 02:00 daylight time), which
+/// ICU applies forever while GLib's expansion of it stops around the year 3000.
 fn new_york_offset(ms: i64) -> i64 {
-    if ms < -2_717_650_800_000 {
-        return -17_762;
-    }
     let year = {
         let z = ms.div_euclid(DAY_MS) + 719_468;
         let era = z.div_euclid(146_097);
@@ -77,8 +58,12 @@ fn new_york_offset(ms: i64) -> i64 {
         let mp = (5 * doy + 2) / 153;
         yoe + era * 400 + i64::from(mp >= 10)
     };
-    if year < 2007 {
-        return -5 * 3600;
+    if year <= 2100 {
+        // `TimeZone::new` falls back to UTC for an unknown name; the test below catches that.
+        #[allow(deprecated)]
+        let zone = gtk::glib::TimeZone::new(Some("America/New_York"));
+        let interval = zone.find_interval(gtk::glib::TimeType::Universal, ms.div_euclid(1000));
+        return i64::from(zone.offset(interval));
     }
     // nth Sunday of a month: weekday of day 1 is (days + 4) mod 7 with Sunday 0.
     let nth_sunday = |month: i64, n: i64| -> i64 {
@@ -89,6 +74,16 @@ fn new_york_offset(ms: i64) -> i64 {
     let start = nth_sunday(3, 2) * DAY_MS + 7 * 3_600_000; // 02:00 EST = 07:00 UTC
     let end = nth_sunday(11, 1) * DAY_MS + 6 * 3_600_000; // 02:00 EDT = 06:00 UTC
     if (start..end).contains(&ms) { -4 * 3600 } else { -5 * 3600 }
+}
+
+#[test]
+fn new_york_zone_data_is_available() {
+    // Noon UTC on 2026-07-01 (EDT), 2026-01-01 (EST), 1974-01-15 (the 1974 winter DST) and
+    // 1880-01-01 (local mean time).
+    assert_eq!(new_york_offset(1_782_907_200_000), -4 * 3600);
+    assert_eq!(new_york_offset(1_767_268_800_000), -5 * 3600);
+    assert_eq!(new_york_offset(127_483_200_000), -4 * 3600);
+    assert_eq!(new_york_offset(-2_840_097_600_000), -17_762);
 }
 
 fn env_for(clock: i64, rng: Option<Vec<f64>>) -> FunctionEnv {
@@ -104,8 +99,8 @@ fn function_table(env: FunctionEnv) -> Functions {
     Arc::new(move |name: &str, args: &openui_lang::Map| {
         let json: serde_json::Map<String, J> =
             args.iter().map(|(k, v)| (k.clone(), functions::value_to_json(v))).collect();
-        match functions::call(&env, name, &json) {
-            Some(r) => r.map(|v| Value::from_json(&v)),
+        match functions::call_value(&env, name, &json) {
+            Some(r) => r,
             None => Err(format!("no implementation of @{name}")),
         }
     })
