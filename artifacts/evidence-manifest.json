@@ -7,10 +7,10 @@
     "slogan": "Stream AI-generated interfaces directly into native GTK4 applications. No browser, no WebView, just GTK."
   },
   "build": {
-    "commit": "c8df147fc28fa65eb6004ed9ab4b083ed72f02bd",
+    "commit": "932bff3da86e3f3bb0334908df0619ecfe78202a",
     "commit_note": "last commit that changed anything outside artifacts/",
-    "branch": "main",
-    "source_tree_dirty": false,
+    "branch": "feat/m8",
+    "source_tree_dirty": true,
     "workspace_version": "0.1.0"
   },
   "spec": {
@@ -33,7 +33,8 @@
     "parser_runtime": "vendor/openui-lang (openui-lang 0.1.1, vendored with additive patches)",
     "vendor_patches": [
       "0001-runtime-library-functions.patch",
-      "0002-runtime-step-budget.patch (M5, `feat/hardening`)"
+      "0002-runtime-step-budget.patch (M5, `feat/hardening`)",
+      "0003-builtins-match-upstream.patch (M8, `feat/m8`)"
     ],
     "crates": {
       "gtk4": "0.11.5",
@@ -81,8 +82,8 @@
     "components": {
       "value": {
         "total": 52,
-        "full": 46,
-        "partial": 4,
+        "full": 48,
+        "partial": 2,
         "missing": 2
       },
       "source": "artifacts/coverage.json"
@@ -90,8 +91,8 @@
     "component_props": {
       "value": {
         "total": 214,
-        "full": 199,
-        "partial": 10,
+        "full": 206,
+        "partial": 3,
         "missing": 5
       },
       "source": "artifacts/coverage.json"
@@ -99,15 +100,15 @@
     "library_functions": {
       "value": {
         "total": 59,
-        "full": 45,
-        "partial": 14
+        "full": 56,
+        "partial": 3
       },
       "source": "artifacts/coverage.json"
     },
     "builtin_functions": {
       "value": {
         "total": 14,
-        "missing": 14
+        "full": 14
       },
       "source": "artifacts/coverage.json"
     },
@@ -127,9 +128,9 @@
     },
     "function_goldens": {
       "value": {
-        "total": 4903,
-        "passed": 4896,
-        "known_deviations": 4,
+        "total": 6989,
+        "passed": 6986,
+        "known_deviations": 0,
         "skipped": 3
       },
       "source": "artifacts/test-results/functions-goldens.json"
@@ -169,7 +170,7 @@
           "failed": 0
         },
         "artifacts/test-results/gtk-data-widgets.json": {
-          "passed": 42,
+          "passed": 44,
           "failed": 0
         },
         "artifacts/test-results/gtk-forms-gallery.json": {
@@ -177,7 +178,7 @@
           "failed": 0
         },
         "artifacts/test-results/gtk-forms.json": {
-          "passed": 94,
+          "passed": 97,
           "failed": 0
         },
         "artifacts/test-results/gtk-go-gate.json": {
@@ -271,7 +272,7 @@
     },
     "unit": {
       "log": "artifacts/test-results/unit.log",
-      "passed": 126,
+      "passed": 132,
       "failed": 0,
       "ignored": 0
     },
@@ -283,7 +284,7 @@
     },
     "functions-goldens": {
       "log": "artifacts/test-results/functions-goldens.log",
-      "passed": 1,
+      "passed": 3,
       "failed": 0,
       "ignored": 0
     },
@@ -409,6 +410,13 @@
     }
   },
   "test_result_files": {
+    "artifacts/test-results/builtin-goldens.json": {
+      "suite": "builtin-goldens",
+      "total": 1172,
+      "passed": 1172,
+      "failed": 0,
+      "failures": []
+    },
     "artifacts/test-results/conformance-l1.json": {
       "suite": "conformance-l1",
       "total": 59,
@@ -447,15 +455,10 @@
     },
     "artifacts/test-results/functions-goldens.json": {
       "suite": "functions-goldens",
-      "total": 4903,
-      "passed": 4896,
-      "failed": 4,
-      "failures": [
-        "FormatDate-890 root = Probe(@FormatDate([1]))\n    want \"Jan 1, 2001\" errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @FormatDate threw: invalid date \\\"1\\\"\"] parse []",
-        "GroupBy-1101 root = Probe(@GroupBy([{\"k\":\"a\",\"v\":1e308},{\"k\":\"a\",\"v\":1e308}], \"k\", \"v\"))\n    want [{\"key\":\"a\",\"value\":null}] errors [] parse []\n    got  [] errors [\"Evaluating prop \\\"value\\\" on Probe failed: @GroupBy: required field \\\"/returns/0/value\\\" cannot be null\"] parse []",
-        "Stats-1276 root = Probe(@Stats([1e308,1e308]))\n    want {\"count\":2,\"min\":1e+308,\"max\":1e+308,\"mean\":null,\"median\":null,\"stdev\":null} errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/mean\\\" cannot be null\", \"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/median\\\" cannot be null\", \"Evaluating prop \\\"value\\\" on Probe failed: @Stats: required field \\\"/returns/stdev\\\" cannot be null\"] parse []",
-        "FormatDate-1588 root = Probe(@FormatDate([1,2,3]))\n    want \"Jan 2, 2003\" errors [] parse []\n    got  null errors [\"Evaluating prop \\\"value\\\" on Probe failed: @FormatDate threw: invalid date \\\"1,2,3\\\"\"] parse []"
-      ]
+      "total": 6989,
+      "passed": 6986,
+      "failed": 0,
+      "failures": []
     },
     "artifacts/test-results/gtk-a11y.json": {
       "suite": "gtk-a11y",
@@ -465,7 +468,7 @@
     },
     "artifacts/test-results/gtk-data-widgets.json": {
       "suite": "gtk-data-widgets",
-      "passed": 42,
+      "passed": 44,
       "failed": 0
     },
     "artifacts/test-results/gtk-forms-gallery.json": {
@@ -476,7 +479,7 @@
     },
     "artifacts/test-results/gtk-forms.json": {
       "suite": "gtk-forms",
-      "passed": 94,
+      "passed": 97,
       "failed": 0,
       "skipped": 0
     },
@@ -544,28 +547,28 @@
     "source": "artifacts/coverage.json",
     "regenerate": "cargo run -p openui-gtk-tests --bin spec-inventory (check: -- --check)",
     "ledger_status_counts": {
-      "full": 99,
-      "missing": 16,
-      "partial": 18
+      "full": 126,
+      "missing": 2,
+      "partial": 5
     },
     "by_kind": {
       "components": {
         "total": 52,
-        "full": 46,
-        "partial": 4,
+        "full": 48,
+        "partial": 2,
         "missing": 2
       },
       "library_functions": {
         "total": 59,
-        "full": 45,
-        "partial": 14
+        "full": 56,
+        "partial": 3
       },
       "library_actions": {
         "total": 0
       },
       "builtin_functions": {
         "total": 14,
-        "missing": 14
+        "full": 14
       },
       "builtin_actions": {
         "total": 5,
@@ -577,15 +580,13 @@
       },
       "component_props": {
         "total": 214,
-        "full": 199,
-        "partial": 10,
+        "full": 206,
+        "partial": 3,
         "missing": 5
       }
     },
     "not_full_components": {
       "Math": "partial",
-      "Pressable": "partial",
-      "Checkbox": "partial",
       "Image": "partial",
       "YouTube": "missing",
       "HtmlView": "missing"
@@ -813,93 +814,93 @@
       "files": [
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-100.png",
-          "bytes": 101106,
-          "sha256": "37ac23df7d3d01171d137ef1072e3347e0e340301c4375817eead1f7c8f4a43f"
+          "bytes": 101275,
+          "sha256": "7bfce6eb2ed0388229d5d30ea7e1d49df2591345d3fc6494f8f26bc860ef8e9c"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-150.png",
-          "bytes": 140045,
-          "sha256": "2505ac0727c0a5b82ab530b712feabf028085ff51987bf91cd0a33314d9046c7"
+          "bytes": 140331,
+          "sha256": "a09785375f229f2668c0799cdcf075f0f60a7ad0edf5a256f44ef3ab65afaf6b"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-200.png",
-          "bytes": 176382,
-          "sha256": "ba97bdfec4d86a6423e8e1e095df750eab3a6164d7addbae91127966b37c0541"
+          "bytes": 176847,
+          "sha256": "76909d0835803d69fd06e87a57c201baa7b077c023c76873581e6f8c2b9e1536"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-100.png",
-          "bytes": 103576,
-          "sha256": "8932384aa63c8792336fb2c096b2457f599300957a117573ead0421913d29f60"
+          "bytes": 103762,
+          "sha256": "cc413cd9236b198b6cc0a3e005c11207c8fdb4790e85af5e869061d7c178b2cf"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-150.png",
-          "bytes": 142551,
-          "sha256": "56431f99e6faa039b728feef5e39a0603fd51e86fba228e2608400ef7292c7b2"
+          "bytes": 142818,
+          "sha256": "b415321a50ad17925725e7d8d9dd19fce6c78e4babd24fcd19daa312ce73e6be"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-200.png",
-          "bytes": 179958,
-          "sha256": "8833ba5713b8ee92f0f432c60eb9c30990dbbc36b67107d5f4fad1f772568418"
+          "bytes": 180402,
+          "sha256": "da40ce843cd81416ef6b8802336472048e467cd7d312de399cc448c71fcac067"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-100.png",
-          "bytes": 92280,
-          "sha256": "72a21357b864f5593f126290ba0862fb3e7be066b0ea390ca44f5d7e0c5d0184"
+          "bytes": 92437,
+          "sha256": "7744d51c7c44b83e484ae106fa31dcbb5e41117254367a427aae92b0b80dd6fe"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-150.png",
-          "bytes": 128861,
-          "sha256": "7656aac35f7078dc117f0d05d906045d4e23db34c5a8d9c41a0dc4ddebcd766b"
+          "bytes": 129145,
+          "sha256": "8c5b713c7268cd003084546f5839a9562aed4c5d9277c3af3ac6d7d1563b2fcb"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-200.png",
-          "bytes": 165565,
-          "sha256": "1515cceb6ee15c5b6d96378feb33290d80bfb93b90b8a75481df8556fda09f80"
+          "bytes": 166021,
+          "sha256": "f0628b31f592f88c9210fd4c9df19e0bb04b3728369a696da17403fc6b849a51"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-100.png",
-          "bytes": 102069,
-          "sha256": "c868514d4b783aae320d486b314772b587ab62805287cab9ec326ad04b1c4006"
+          "bytes": 102293,
+          "sha256": "711aab78aa683c857f423adf44b52279aaa755d6ddd391b0d74fad2d9d4ac0ba"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-150.png",
-          "bytes": 140759,
-          "sha256": "27fba8c113c45e9f510ed85804ade50b7f09ab2c3db220850f36b86e10563150"
+          "bytes": 141016,
+          "sha256": "aed00e6b347e556e02667a46506dd4dc33ee56a51a36072ffe072788c7bb4f05"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-200.png",
-          "bytes": 177863,
-          "sha256": "d7bb5bc561e137f273c30eef9b1aa316832ebfb92007c90f806b61326857b391"
+          "bytes": 178355,
+          "sha256": "a8691f8cd99b6a01eaebe87a19ffa9dfa73f1f20789ff9ab580bcafc133f7b36"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-100.png",
-          "bytes": 104531,
-          "sha256": "e4269c6277370937eecc336c21698d7390282e2b0b74486556983bd5a9cca1fd"
+          "bytes": 104773,
+          "sha256": "0503bb57889c17396795a58cb871fe006e6b6759030f4df7377e6a68b09718af"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-150.png",
-          "bytes": 143348,
-          "sha256": "8051da200423c1da810cbf92d3d9d694cbda0aa93b3e8c9f5138e7017dbda7f2"
+          "bytes": 143670,
+          "sha256": "f5a9ec1ece664c06cfbce77ffe84ac70bc1bd022387af2b3a49dc0b2f71db1aa"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-200.png",
-          "bytes": 181365,
-          "sha256": "2cad6466f5ccd73e1128e784cd00b738cbb1d055b9996c42c66dfd6f367dfe42"
+          "bytes": 181874,
+          "sha256": "bebd6799ec4c804af6536341ca8e58de3cef8a2335d9686d8cc881184a5c9165"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-100.png",
-          "bytes": 93138,
-          "sha256": "4743a1b95a1dbf688e02dcdc65969260e8cc5fab3d00238845b5b482f69b5fa7"
+          "bytes": 93284,
+          "sha256": "33fd9ac08c9a22e519b12f5fd9349abc0fc65e64ef17200a782016dcb50ffdb4"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-150.png",
-          "bytes": 129820,
-          "sha256": "3d37a7555989089ea98626df09f668c92a30546777c18df7c541e46497aea64a"
+          "bytes": 130167,
+          "sha256": "08ec7376472c3079facb7a284823f696053e25554f2bc85e95bcb9bf5baeb85d"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-200.png",
-          "bytes": 166916,
-          "sha256": "87647e8926bf219ee83c3546bd581dc44ea292f24e713b66bb4d6e728e3c5d4e"
+          "bytes": 167296,
+          "sha256": "0318fdf61fb901a476da92e62b743b1d45ec084bfbdcfbe5194a79eeb6fce021"
         },
         {
           "path": "artifacts/screenshots/a11y/state-empty-dark.png",
@@ -923,23 +924,23 @@
         },
         {
           "path": "artifacts/screenshots/a11y/state-hc-dark.png",
-          "bytes": 100570,
-          "sha256": "95627ac3bd53ee2b478d7ab6c41f2a9ee0ec031858b44f64b963732f4e617bd3"
+          "bytes": 100755,
+          "sha256": "b9c397c9084b92c34f13dffac2b3cd0605330da8c046819fabb2802d6f2b110a"
         },
         {
           "path": "artifacts/screenshots/a11y/state-hc-light.png",
-          "bytes": 101605,
-          "sha256": "3c5a9674dd22dbe5695d562a912b2ee0153ebaa17a3ad8a520b4a7e6ab9d6350"
+          "bytes": 101795,
+          "sha256": "16ad4c91477b15f90479b8804823679f3f733ebc7340a263a65ce4ebaacfad13"
         },
         {
           "path": "artifacts/screenshots/a11y/state-loading-dark.png",
-          "bytes": 14984,
-          "sha256": "3dfe9150c6c34fb390822ae537025b01ca315efef860bd014422d7fb155a043f"
+          "bytes": 49863,
+          "sha256": "57feb734bb5393e8f3484a17b300240801af3ad4dc0ddc25bf4d359cd84bc7cf"
         },
         {
           "path": "artifacts/screenshots/a11y/state-loading-light.png",
-          "bytes": 14911,
-          "sha256": "0b1c38232bc4568e59d242ffe6bb2af096765fa75ec77f35f27a85d9fcaa06d0"
+          "bytes": 20904,
+          "sha256": "6432c0b3788538d0d53c12d88785cab3cf8490197ea52258bcc93ad88057f763"
         },
         {
           "path": "artifacts/screenshots/a11y/state-rtl-light.png",
@@ -953,8 +954,8 @@
         },
         {
           "path": "artifacts/screenshots/data/celebration-light.png",
-          "bytes": 63229,
-          "sha256": "1f118252e7838a97e2c42db29e828d5ddb4562ee3b2fdb195259d6b16a819a53"
+          "bytes": 63091,
+          "sha256": "c07b61ea9d9602a705cc01fb32bf6c5f81b6c09f58859396fae25c27d59e6582"
         },
         {
           "path": "artifacts/screenshots/data/chart-bar-dark.png",
@@ -998,13 +999,13 @@
         },
         {
           "path": "artifacts/screenshots/data/math-dark.png",
-          "bytes": 56950,
-          "sha256": "385a9492c94feab3fa38e9c5d31343c33fb18ed32ace2a5d8a4611cfbd67d43c"
+          "bytes": 72496,
+          "sha256": "890af6a46be30d37318b74857f3e36cb17bb02129cdc3460ead5bd5f20fd05b3"
         },
         {
           "path": "artifacts/screenshots/data/math-light.png",
-          "bytes": 56140,
-          "sha256": "dc0877dead69b7143e74fecd88a03586c356e5e57973c4dd8df7b904df9bbb9a"
+          "bytes": 71493,
+          "sha256": "1eb4fe9d213ba9806bca034db44aed28977ba7a580196c3c2c9ef03cb914a73e"
         },
         {
           "path": "artifacts/screenshots/data/media-dark.png",
@@ -1038,18 +1039,18 @@
         },
         {
           "path": "artifacts/screenshots/forms/gallery-dark.png",
-          "bytes": 62487,
-          "sha256": "199ab0e51a4e3349fd423a2c621e09b262d24f9d980da1b9a0d2c673fe64cf06"
+          "bytes": 63226,
+          "sha256": "69fe3ceb88c29ded985f1dbbdce21896a438459246df57bc692dc69bd4c5dcfa"
         },
         {
           "path": "artifacts/screenshots/forms/gallery-light.png",
-          "bytes": 63474,
-          "sha256": "176fd2d0727cc2f07955115bc5fbb680e19c8cdfec0709b6533e38571eaef61c"
+          "bytes": 64142,
+          "sha256": "3b9ae77fd76b4a5f7fd1c055c1ea7b683dff3eb59f2756ff6639ac0146f17f3c"
         },
         {
           "path": "artifacts/screenshots/forms/walkthrough-xdotool.png",
-          "bytes": 14360,
-          "sha256": "c79a3e9bec0693f8d6d8295cfe5b370b7d9f1b8f4e1ef5c51fa85c428b850521"
+          "bytes": 14504,
+          "sha256": "8b12140cfdb985b8a582907ba5eefa7c5e2cdbdcf25c2ae455d55c8c3df07956"
         },
         {
           "path": "artifacts/screenshots/gallery/Badge-dark.png",
@@ -1455,185 +1456,8 @@
     }
   },
   "dist": {
-    "built": true,
-    "files": [
-      {
-        "file": "dist/openui-gtk-0.1.0-src.tar.gz",
-        "sha256": "01d898505b946bc266d3399692eb73a8f14dd378bdacf0f1989d3b5537829798",
-        "verified": true,
-        "bytes": 20839180
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64.tar.gz",
-        "sha256": "7de0e68fda3c13c3d28b7c1bb923962daa5db17780a9c2f0782343c1c7d00241",
-        "verified": true,
-        "bytes": 19508463
-      },
-      {
-        "file": "dist/INSTALL.md",
-        "sha256": "325c1b615542b44d19ac65c20988ea6a64550c1d7f6cc494a3458cfba7caa7a4",
-        "verified": true,
-        "bytes": 2752
-      },
-      {
-        "file": "dist/BUILD-INFO.json",
-        "sha256": "439e6d52a1b2f0abcf6bff82aae6832e41e09d3fb581edef0254380bf65d7b8c",
-        "verified": true,
-        "bytes": 867
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/custom-component",
-        "sha256": "0a9377779bc272ec986b1bd14731b4507b6ade6944bc648af0151f445ec4e8eb",
-        "verified": true,
-        "bytes": 6876808
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/hello",
-        "sha256": "8ea898b3348ae39d7fb44e128499a3071e994994109a66b9371ad836aa306a59",
-        "verified": true,
-        "bytes": 6836056
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/inventory",
-        "sha256": "20d25ae2b8b1f6a4c95144d9107a20ed57f3014386dc7fc9b38be1787102528a",
-        "verified": true,
-        "bytes": 9080544
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-demo",
-        "sha256": "72d55e8ca8ae6a3d5a2b7aeea0ff12db242b6d3ba7be5e67ed0fbb9b7d44020e",
-        "verified": true,
-        "bytes": 10537280
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/system",
-        "sha256": "e0bbb3108d10877be06721f12803df9082de6f0f8fe6efcb6c1a53eb27936831",
-        "verified": true,
-        "bytes": 7051504
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/triage",
-        "sha256": "9498692ecb836dc5169fa5e636d9ebadfd117d3360dd89b0bfc9226a80a29b95",
-        "verified": true,
-        "bytes": 9129328
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/INSTALL.md",
-        "sha256": "325c1b615542b44d19ac65c20988ea6a64550c1d7f6cc494a3458cfba7caa7a4",
-        "verified": true,
-        "bytes": 2752
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/LICENSE",
-        "sha256": "ab629c2bd390a66d2ab3d204e7ae3d2268af4983ee5e903c4b1e340c02418ed9",
-        "verified": true,
-        "bytes": 1071
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/openui-gtk-workbench",
-        "sha256": "3ae5a985100611df04fbe00d2b4881627c46335a382ad5552b711b4225b1b5eb",
-        "verified": true,
-        "bytes": 243
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-dashboard.json",
-        "sha256": "c19591e6aa170362e57aaa3119e3558d2ef9a2982d7315ec621636bfcbb74b48",
-        "verified": true,
-        "bytes": 6513
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-editor.json",
-        "sha256": "131d11f1a4b19bd224b3eb4d0f3cbe789d10e9219363112c9e015455dad9dd7e",
-        "verified": true,
-        "bytes": 14593
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-restock.json",
-        "sha256": "3777fef8ef5051a1b1d3d8655f5686901d6e6d551d517e41c7fcaa545d578f97",
-        "verified": true,
-        "bytes": 16607
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-overview.json",
-        "sha256": "0484e797d0bf9a80120cbfaa1737d31f20fc981001aa3c374216eee44b64e83b",
-        "verified": true,
-        "bytes": 11821
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-processes.json",
-        "sha256": "b3d2c7251033d23c64614788ac80e0a821b059b311d7216212080ad50373ea84",
-        "verified": true,
-        "bytes": 9317
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-storage.json",
-        "sha256": "209ae720112b2bcea4623e13dc966d03a48d5b07d2b4c105ab318ea3e076238a",
-        "verified": true,
-        "bytes": 8203
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-board.json",
-        "sha256": "03ecbfa09e5fff25bb244c8158ed293e19657ce506c4db32db97cc5d196c0fa8",
-        "verified": true,
-        "bytes": 25235
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-issue.json",
-        "sha256": "3c77072ac1bce48bbe83820acf6ca7266dc3a6068fdb4eb19e849a33c89ede9b",
-        "verified": true,
-        "bytes": 19076
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-workload.json",
-        "sha256": "cf7632dd5a10ce72c3bb405ed3a2f604dd7d9375c4aa8edf624aab99b2ef6d65",
-        "verified": true,
-        "bytes": 11296
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/THIRD_PARTY_NOTICES",
-        "sha256": "8742ee688a4836673f470ff1c8d1044a0d4d4e0d7d13f24a195b9ebc5750573f",
-        "verified": true,
-        "bytes": 2476
-      }
-    ],
-    "build_info": {
-      "commit": "2e5081b73f91da4a98a9339af4a9802b0d3fcb6b",
-      "built_at": "2026-12-11T13:03:56+00:00",
-      "profile": "release (stripped)",
-      "target": "x86_64-unknown-linux-gnu",
-      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-      "built_against": {
-        "gtk4": "4.14.5",
-        "libadwaita-1": "1.5.0"
-      },
-      "build_seconds": 111,
-      "binaries": [
-        "openui-gtk-demo",
-        "hello",
-        "inventory",
-        "system",
-        "custom-component",
-        "triage"
-      ],
-      "dynamic_libraries_needed": [
-        "ld-linux-x86-64.so.2",
-        "libadwaita-1.so.0",
-        "libcairo.so.2",
-        "libcrypto.so.3",
-        "libc.so.6",
-        "libgcc_s.so.1",
-        "libgdk_pixbuf-2.0.so.0",
-        "libgio-2.0.so.0",
-        "libglib-2.0.so.0",
-        "libgobject-2.0.so.0",
-        "libgraphene-1.0.so.0",
-        "libgtk-4.so.1",
-        "libm.so.6",
-        "libpango-1.0.so.0",
-        "libpangocairo-1.0.so.0",
-        "libssl.so.3"
-      ]
-    }
+    "built": false,
+    "how": "./scripts/package.sh"
   },
   "blockers": [
     {

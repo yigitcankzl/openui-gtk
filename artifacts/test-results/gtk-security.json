@@ -1,6 +1,6 @@
 {
   "suite": "gtk-security",
-  "display": ":101",
+  "display": ":99",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
   "passed": 27,
@@ -99,7 +99,7 @@
     {
       "check": "Limits: nested @Each over 4,000,000 items stops at the evaluation step budget, diagnostic too-large, view responsive",
       "status": "PASS",
-      "detail": "took=1.010429789s mounted=7600 codes=[\"too-large\"]"
+      "detail": "took=1.125027052s mounted=7600 codes=[\"too-large\"]"
     },
     {
       "check": "Images: PNG (60000x60000) and GIF (65535x65535) pixel bombs are refused before any pixel buffer is allocated",
@@ -144,7 +144,7 @@
     {
       "check": "Fuzz: 240 mutated programs (seed 0x5eed0005) with nasty fragments, random chunking and clicks never panic",
       "status": "PASS",
-      "detail": "panics=0 rendered=215 refused=0 took=47.685730015s"
+      "detail": "panics=0 rendered=215 refused=0 took=50.695405265s"
     }
   ]
 }

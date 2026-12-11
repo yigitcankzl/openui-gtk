@@ -131,10 +131,10 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 
 | # | Task | Status |
 | --- | --- | --- |
-| T8.1 | Close highest-impact partial/missing coverage entries | pending |
+| T8.1 | Close highest-impact partial/missing coverage entries | done (`feat/m8`): 14 built-ins full (1,172 upstream goldens, vendor patch 0003); library functions 45 → 56 full (V8 date parser port, Infinity/NaN as in JS, 6,989 goldens, 0 differ); Checkbox and Pressable full; Image shimmer (stays partial: web URLs host-fetcher only); Math 254 → 754 of KaTeX's 925 commands (stays partial). Ledger 99/18/16 → 126/5/2 |
 | T8.2 | Profile and optimize top three paths with before/after on the same corpus | pending |
 | T8.3 | Soak, large trees, slow network, cancellation races | pending |
 | T8.4 | Wayland/X11, other GTK versions, GTK-only host tests | pending |
 | T8.5 | Flatpak, packaging, custom library example, upstream PR drafts (incl. openui-lang patch 0001) | pending |
 | T8.6 | Interface from an independent prompt with a new data source | pending |
-| T8.7 | Full regression + evidence update after each improvement | pending |
+| T8.7 | Full regression + evidence update after each improvement | done for the T8.1 loop: `test-all.sh` exit 0 (39 steps, 15 GTK suites, 434 checks, 0 failed), `fuzz.sh` 10,153 runs 0 failures, evidence manifest regenerated |

@@ -99,7 +99,7 @@
     {
       "check": "table: 10,000 rows are virtualized (cells built for at most 300 rows)",
       "status": "PASS",
-      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 297.331267ms"
+      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 297.090157ms"
     },
     {
       "check": "table: empty table shows its headers and 'No rows'",
@@ -224,7 +224,7 @@
     {
       "check": "image: with animations on the shimmer moves while loading and stops once loaded",
       "status": "PASS",
-      "detail": "Some(179062886844) Some(179062953512) after=Some(None) Some(\"Loaded\")"
+      "detail": "Some(179832252305) Some(179832335640) after=Some(None) Some(\"Loaded\")"
     }
   ],
   "screenshots": [

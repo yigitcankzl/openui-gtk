@@ -517,3 +517,60 @@ python3 -I scripts/evidence-manifest.py --check
    closing card shows the right URL.
 3. Upload the video, post, submit (`submission/SUBMISSION_CHECKLIST.md`).
 4. After the deadline: live model evaluation, ledger tests for the 14 built-ins, Orca session.
+
+## M8 — coverage loop (`feat/m8`, from `main` 505aa62)
+
+Local only: nothing pushed. T8.1 and T8.7 done; T8.2-T8.6 not started.
+
+### Completed Work
+
+- **Language built-ins (14)**: `scripts/gen-builtin-goldens.cjs` runs the pinned upstream
+  evaluator in Node and writes 1,172 goldens (`tests/fixtures/local/builtins/`): empty, null,
+  mixed types, NaN, negative zero, every `@Filter` operator, `@Sort` stability and mixed keys,
+  nested `@Each`, seeded lists up to 1,567 items. 58 differed; vendor patch 0003
+  (`vendor/openui-lang/PATCHES.md`) fixes them (JS property access in field paths, V8 TimSort
+  port, `Math.min/max/round` signed zero, sums from +0, integers above 2^53 as JSON integers,
+  `@Each` with an empty name). 1,172 of 1,172 match; all 14 ledgered full.
+- **Library functions**: a port of V8's date parser (`functions/v8_date.rs`) replaces the ISO +
+  legacy subset; Infinity and NaN cross the function layer as marker strings with a per-process
+  random token, so overflow and non-finite arguments behave as in JS; the goldens harness uses
+  GLib's IANA America/New_York data. Goldens grew from 4,903 to 6,989 (non-finite argument sweep
+  for all 59 functions, 1,199 date strings); 6,986 equal, 0 differ, 3 lone-surrogate cases
+  skipped. 45 → 56 full; `Slice`, `Pad`, `Split` stay partial (UTF-16 surrogates).
+- **Checkbox**: a decorative red `*` after the label when required in a Form; the check keeps
+  the accessible Required state. Full.
+- **Pressable**: CSS colors and pixel/length radius go through the same validated, generated
+  CSS classes as Box (with readable ink); text that is not a color or length adds no class. Full.
+- **Image**: a shimmer band while a host fetch is pending (still with animations off). Stays
+  partial: web URLs load only through a host fetcher, by design.
+- **Math**: KaTeX's symbol table generated from KaTeX 0.16.44 (`scripts/gen-katex-symbols.cjs`),
+  plus `\overset`/`\underset`/`\stackrel`, `\overbrace`/`\underbrace`, `\xrightarrow` family,
+  `\substack`, `\not`, `\cancel` family, phantoms and `\smash`, class commands, old font switches,
+  `\mathfrak`, more accents, color macros, bra-ket; untrusted `\href`-style commands show only
+  their red name, as KaTeX with `trust: false`. Typeset: 254 → 754 of the 925 commands KaTeX
+  renders on its own (`tests/fixtures/local/katex/commands.json`, pinned in a unit test). Stays
+  partial (not KaTeX).
+
+### Actual Test Results
+
+`CARGO_BUILD_JOBS=2 ./scripts/test-all.sh`: **exit 0, 39 steps, "all suites passed"**. Unit
+132/0; doctests 5/0; function goldens 6,986 of 6,989 (3 skipped, 0 differ); built-in goldens
+1,172/1,172; conformance L1 59/59, L2 runtime 12/12; differential 7,474 states, 0 new
+mismatches; GTK under Xvfb 15 suites, 434 checks, 0 failed (forms 97, data 44, the rest
+unchanged). `./scripts/fuzz.sh` exit 0: 10,153 runs, 93,212 renders, 0 failures.
+`python3 -I scripts/evidence-manifest.py` regenerated; `--check` up to date.
+
+### Specification Coverage
+
+Components 52 = 48 full / 2 partial (`Math`, `Image`) / 2 missing (`YouTube`, `HtmlView`);
+props 214 = 206 / 3 / 5; library functions 59 = 56 / 3; built-in functions 14/14; built-in
+actions 5/5; reserved forms 3/3. Totals: 126 full, 5 partial, 2 missing (were 99 / 18 / 16).
+
+### Open
+
+- The demo video's closing card still shows "46 of 52 components full · 199 of 214 props full"
+  (now 48 and 206); `submission/VIDEO_SCRIPT.md` describes the recorded video and was left as is.
+- `artifacts/evidence-manifest.json` was regenerated in this worktree, which has no `dist/` (no
+  release builds here), so the package checksums are no longer listed; re-run
+  `scripts/package.sh` and the manifest after merging to restore them.
+- Far-future local dates (after about year 3000) can differ by an hour from JS (GLib vs ICU DST).
