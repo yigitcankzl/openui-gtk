@@ -716,6 +716,7 @@ dependencies = [
  "indexmap",
  "libadwaita",
  "openui-lang",
+ "regex",
  "serde_json",
 ]
 
