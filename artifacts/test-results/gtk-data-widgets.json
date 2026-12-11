@@ -1,0 +1,234 @@
+{
+  "suite": "gtk-data-widgets",
+  "display": ":101",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 41,
+  "failed": 0,
+  "checks": [
+    {
+      "check": "svg: drawing mounts with 10 drawable items, shapes stay unparented",
+      "status": "PASS",
+      "detail": "items=Some(10)"
+    },
+    {
+      "check": "svg: scales to its width keeping the view box ratio (480 px wide → 270 px tall)",
+      "status": "PASS",
+      "detail": "area 520x270"
+    },
+    {
+      "check": "svg: a changed shape prop updates in place (no widget replacement)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "svg: a shape outside Svg draws standalone (160x160)",
+      "status": "PASS",
+      "detail": "Some((160, 160))"
+    },
+    {
+      "check": "svg: malformed path/points/transform/viewBox render without panic",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "chart: bar model takes the text column as x and every number column as series",
+      "status": "PASS",
+      "detail": "Bar chart: 2 series (revenue, cost) over 6 points; values from 8,100 to 21,000"
+    },
+    {
+      "check": "chart: drawing is an accessible image",
+      "status": "PASS",
+      "detail": "Some(Img)"
+    },
+    {
+      "check": "chart: default plot height 260 px, full width",
+      "status": "PASS",
+      "detail": "600x260"
+    },
+    {
+      "check": "chart: hover hit-tests categories (tooltip drawn), gutter misses",
+      "status": "PASS",
+      "detail": "hit=Some(\"Category(3)\") miss=None"
+    },
+    {
+      "check": "chart: new data updates the same widget (no replacement)",
+      "status": "PASS",
+      "detail": "labels=Some(7)"
+    },
+    {
+      "check": "chart: 'Show data' reveals the data as a table",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "table: GtkColumnView with 5 columns and 4 rows",
+      "status": "PASS",
+      "detail": "Some((20, 20, 4))"
+    },
+    {
+      "check": "table: number/amount columns align right, text columns left",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "table: text sort is case-insensitive",
+      "status": "PASS",
+      "detail": "[\"apple\", \"Banana\", \"Cherry\", \"date\"]"
+    },
+    {
+      "check": "table: number sort is numeric (140 > 12 > 9 > 3)",
+      "status": "PASS",
+      "detail": "[\"140\", \"12\", \"9\", \"3\"]"
+    },
+    {
+      "check": "table: amounts sort by value ($4.2k > $1,200 > $85.50); empty-like 'n/a' last both ways",
+      "status": "PASS",
+      "detail": "desc=[\"$4.2k\", \"$1,200\", \"$85.50\", \"n/a\"] asc=[\"$85.50\", \"$1,200\", \"$4.2k\", \"n/a\"]"
+    },
+    {
+      "check": "table: a component cell's action follows its row after sorting",
+      "status": "PASS",
+      "detail": "buttons=4 picked=Some(String(\"Cherry\"))"
+    },
+    {
+      "check": "table: typing in an Input cell updates another cell in place; entry instance and focus kept",
+      "status": "PASS",
+      "detail": "totals=[\"$15\", \"$1\"]"
+    },
+    {
+      "check": "table: 10,000 rows are virtualized (cells built for at most 300 rows)",
+      "status": "PASS",
+      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 311.731392ms"
+    },
+    {
+      "check": "table: empty table shows its headers and 'No rows'",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "markdown: blocks render as native labels/grids; raw HTML shows as text",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "markdown: headings have the heading role",
+      "status": "PASS",
+      "detail": "Some(Heading)"
+    },
+    {
+      "check": "markdown: links go to the host as open_url (web URLs only)",
+      "status": "PASS",
+      "detail": "[\"https://example.com\"]"
+    },
+    {
+      "check": "markdown: streamed char by char (partial fence) without panic; finished heading kept its label",
+      "status": "PASS",
+      "detail": "blocks=4 kept=true"
+    },
+    {
+      "check": "math: fractions, radicals, scripts, big operators, matrices, cases, aligned, accents, Greek typeset natively",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "math: matrices are taller than an inline formula",
+      "status": "PASS",
+      "detail": "matrix 39px, inline 14px"
+    },
+    {
+      "check": "math: unsupported commands are shown as source and named (no failure)",
+      "status": "PASS",
+      "detail": "Some(([\"\\\\unknowncmd\", \"\\\\begin{tikzpicture}\"], false, 292.132939453125, 15.0)) tip=\"Not typeset natively: \\\\unknowncmd, \\\\begin{tikzpicture}\""
+    },
+    {
+      "check": "math: a changed formula updates the same widget",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "math: the formula is an image with a text label for screen readers",
+      "status": "PASS",
+      "detail": "Some(Img)"
+    },
+    {
+      "check": "image: a data: URI decodes and keeps its aspect ratio",
+      "status": "PASS",
+      "detail": "Some((\"Loaded\", Some((360, 240)), 1.5))"
+    },
+    {
+      "check": "image: web URLs show the placeholder unless the host allows them; alt labels the image",
+      "status": "PASS",
+      "detail": "Some((\"Empty(\\\"web images are off\\\")\", None, 1.0))"
+    },
+    {
+      "check": "image: height follows width / aspectRatio",
+      "status": "PASS",
+      "detail": "Some((235, 157))"
+    },
+    {
+      "check": "icon: Lucide names resolve (kebab, PascalCase, alias, permutation); unknown → circle-dot",
+      "status": "PASS",
+      "detail": "[\"map-pin\", \"calendar\", \"heart\", \"check-circle\", \"star\", \"map-pin\", \"circle-dot(fallback)\"]"
+    },
+    {
+      "check": "icon: size xl is 32 px",
+      "status": "PASS",
+      "detail": "Some((32, 32))"
+    },
+    {
+      "check": "flashcard: tapping flips to the back (toggle button, pressed state); hint and markdown face",
+      "status": "PASS",
+      "detail": "Some((false, \"Mitochondria\", \"The powerhouse of the cell\", \"Tap to reveal\")) → Some((true, \"Mitochondria\", \"The powerhouse of the cell\", \"Tap to reveal\"))"
+    },
+    {
+      "check": "flashcard: node faces mount their components; default hint",
+      "status": "PASS",
+      "detail": "Some([\"Photosynthesis\", \"Tap to flip\", \"Light + water + CO2\", \"→ sugar + oxygen\"])"
+    },
+    {
+      "check": "youtube: placeholder card (no embed); 'Open video' asks the host to open the watch URL",
+      "status": "PASS",
+      "detail": "[\"https://www.youtube.com/watch?v=dQw4w9WgXcQ\"]"
+    },
+    {
+      "check": "htmlview: placeholder card; the HTML is never shown or run",
+      "status": "PASS",
+      "detail": "[\"Snake game\", \"Interactive HTML is not shown in this native app.\"]"
+    },
+    {
+      "check": "celebration: no burst without a user action; one bounded burst (2.2 s) after one; then cleaned up",
+      "status": "PASS",
+      "detail": "no_act=Some((0, false)) burst=Some((1, true)) ended=Some((1, false)) visible=false"
+    },
+    {
+      "check": "celebration: reduced motion (animations off) shows no confetti",
+      "status": "PASS",
+      "detail": "Some((2, false))"
+    },
+    {
+      "check": "image policy: asset dir confined, pixel limit before decode, host fetcher used, timeout leaves placeholder",
+      "status": "PASS",
+      "detail": "Some(\"Loaded\") Some(\"Empty(\\\"outside the asset directory\\\")\") Some(\"Empty(\\\"image has too many pixels\\\")\") Some(\"Loaded\") Some(\"Empty(\\\"timed out\\\")\")"
+    }
+  ],
+  "screenshots": [
+    "artifacts/screenshots/data/svg-light.png",
+    "artifacts/screenshots/data/svg-dark.png",
+    "artifacts/screenshots/data/chart-bar-hover-light.png",
+    "artifacts/screenshots/data/chart-bar-table-light.png",
+    "artifacts/screenshots/data/chart-bar-light.png",
+    "artifacts/screenshots/data/chart-bar-dark.png",
+    "artifacts/screenshots/data/chart-gallery-light.png",
+    "artifacts/screenshots/data/chart-gallery-dark.png",
+    "artifacts/screenshots/data/table-light.png",
+    "artifacts/screenshots/data/table-dark.png",
+    "artifacts/screenshots/data/markdown-light.png",
+    "artifacts/screenshots/data/markdown-dark.png",
+    "artifacts/screenshots/data/math-light.png",
+    "artifacts/screenshots/data/math-dark.png",
+    "artifacts/screenshots/data/celebration-light.png",
+    "artifacts/screenshots/data/media-light.png",
+    "artifacts/screenshots/data/media-dark.png"
+  ]
+}
