@@ -28,6 +28,9 @@ use crate::runtime_adapter::{Adapter, Phase, RuntimeEffect, RuntimeEvent, ToolFa
 use crate::theme::Theme;
 use crate::view::ViewOptions;
 
+// M5 hardening (confirmation, view-wide tool limit, source scan); hooks marked `M5 hook`.
+pub(crate) mod policy;
+
 /// How many effects one flush may process before it stops (a runaway plan guard).
 const MAX_EFFECTS_PER_FLUSH: usize = 10_000;
 /// How many tool/renderer diagnostics are kept.
@@ -84,6 +87,8 @@ pub(crate) struct Session {
     render_diagnostics: RefCell<Vec<Diagnostic>>,
     /// Tool and lifecycle diagnostics, most recent last.
     extra_diagnostics: RefCell<Vec<Diagnostic>>,
+    /// M5 hook: confirmation, source scan (`policy.rs`).
+    pub(crate) guard: policy::Guard,
     weak_self: Weak<Session>,
 }
 
@@ -270,6 +275,7 @@ impl Session {
             form_errors: RefCell::new(HashMap::new()),
             render_diagnostics: RefCell::new(Vec::new()),
             extra_diagnostics: RefCell::new(Vec::new()),
+            guard: policy::Guard::default(),
             weak_self: weak.clone(),
         })
     }
@@ -304,7 +310,8 @@ impl Session {
     pub(crate) fn diagnostics(&self) -> Vec<Diagnostic> {
         let mut out = self.render_diagnostics.borrow().clone();
         out.extend(self.extra_diagnostics.borrow().iter().cloned());
-        out
+        // M5 hook: diagnostics may reach logs and recordings; never with a secret in them.
+        out.into_iter().map(crate::redact::redact_diagnostic).collect()
     }
 
     pub(crate) fn tree(&self) -> Option<RenderNode> {
@@ -320,7 +327,9 @@ impl Session {
     }
 
     pub(crate) fn pending_tool_calls(&self) -> usize {
-        self.pending.borrow().len() + self.waiting.borrow().values().map(VecDeque::len).sum::<usize>()
+        self.pending.borrow().len()
+            + self.waiting.borrow().values().map(VecDeque::len).sum::<usize>()
+            + self.guard.awaiting()
     }
 
     pub(crate) fn query_status(&self, statement: &str) -> Option<QueryStatus> {
@@ -382,6 +391,8 @@ impl Session {
     fn handle_effect(&self, effect: RuntimeEffect) {
         match effect {
             RuntimeEffect::Redraw => self.dirty.set(true),
+            // M5 hook: `@OpenUrl` reaches the host only with an absolute http(s) URL.
+            RuntimeEffect::Event(ev) if !self.url_allowed(&ev) => {}
             RuntimeEffect::Event(ev) => self.emit(ViewEvent::Host(host_event(ev))),
             RuntimeEffect::Fetch { id, statement, tool, args, mutation } => {
                 let kind = if mutation { ToolKind::Mutation } else { ToolKind::Query };
@@ -458,13 +469,12 @@ impl Session {
             self.replies.borrow_mut().push_back((call.request_id, Err(ToolFailure::Failed(message))));
             return;
         }
-        let limit = tool.options.max_concurrent;
-        let in_flight = self.pending.borrow().values().filter(|p| p.tool == call.tool).count();
-        if limit > 0 && in_flight >= limit {
-            self.waiting.borrow_mut().entry(call.tool.clone()).or_default().push_back(call);
+        // M5 hook: destructive tools need the user's approval; tool and view-wide limits.
+        if tool.options.destructive {
+            self.request_confirmation(call);
             return;
         }
-        self.start(call, &tool);
+        self.admit(call, &tool);
     }
 
     /// Cancels in-flight and waiting fetches of query `statement` (a newer fetch replaces them).
@@ -531,16 +541,8 @@ impl Session {
     }
 
     fn start_next(&self, tool: &str) {
-        let Some(registered) = self.tools.borrow().get(tool).cloned() else { return };
-        let limit = registered.options.max_concurrent;
-        let in_flight = self.pending.borrow().values().filter(|p| p.tool == tool).count();
-        if limit > 0 && in_flight >= limit {
-            return;
-        }
-        let next = self.waiting.borrow_mut().get_mut(tool).and_then(VecDeque::pop_front);
-        if let Some(call) = next {
-            self.start(call, &registered);
-        }
+        // M5 hook: a freed slot may go to another tool under the view-wide limit.
+        self.start_waiting(tool);
     }
 
     fn on_timeout(&self, id: u64, after: std::time::Duration) {
@@ -616,10 +618,15 @@ impl Session {
         }
         self.waiting.borrow_mut().clear();
         self.abandoned.borrow_mut().clear();
+        self.guard.cancel_all();
     }
 
     fn render(&self) {
         let (mut tree, mut diags) = self.adapter.borrow().tree();
+        // M5 hook: depth, node and list limits, before anything is annotated or built.
+        if let Some(t) = tree.as_mut() {
+            diags.extend(crate::limits::prune(t, &self.options.limits));
+        }
         if let Some(t) = tree.as_mut() {
             let adapter = self.adapter.borrow();
             let errors = self.form_errors.borrow();
