@@ -7,7 +7,7 @@
     "slogan": "Stream AI-generated interfaces directly into native GTK4 applications. No browser, no WebView, just GTK."
   },
   "build": {
-    "commit": "16dd338390b9879464a8f95a9b532d93c24786a2",
+    "commit": "68ecb6a5f315c8e39a4a07dcf2e6eafe57747ee6",
     "commit_note": "last commit that changed anything outside artifacts/",
     "branch": "main",
     "source_tree_dirty": false,
@@ -884,103 +884,103 @@
       "files": [
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-100.png",
-          "bytes": 112685,
-          "sha256": "debd86260d86aa566fd0d807a22e64166fae4c3d2953df02e950c60b5fa5ab63"
+          "bytes": 112625,
+          "sha256": "c13e5d10c8bf5d4f3d7c5883d588c40234a51e28d0570f277dad411f3534f47a"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-150.png",
-          "bytes": 151684,
-          "sha256": "34f8725d55a0f3df4a2304dfac0edc5aa77383af90288c3c849a05c358a77cb6"
+          "bytes": 153676,
+          "sha256": "a5406b7d1a2098ee95b710c4ecdaf274d770f961102afe0f0105fcd79695af0c"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-200.png",
-          "bytes": 188791,
-          "sha256": "3a39ed8c5012a6b30b5258b3965798eb927d17c203d07d895a4295989afc648a"
+          "bytes": 193050,
+          "sha256": "2507f706b0e21847d101db880980470017b4328608452ee5650e9835d9adb574"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-100.png",
-          "bytes": 115126,
-          "sha256": "925e155cb0b97460e5ed51e336a38deeda11b8d6c678007ec006072a6b04fe17"
+          "bytes": 115035,
+          "sha256": "3bbb0e68a223ca0599a8394372e425fbd356b81232e3663f2d7e56e628dd1747"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-150.png",
-          "bytes": 154784,
-          "sha256": "7fbf5236eae158fef1196627c90f134ce15190c2dbd0dce1db500bcf349207a7"
+          "bytes": 156697,
+          "sha256": "c1db4387ae7de4694d38ce1e3e972b7899639d9d7833cde995808852769ba764"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-200.png",
-          "bytes": 191825,
-          "sha256": "6259c36ed4282bed591db3fbfcdacd882714e69370fe1c51f027b2e61e4250a5"
+          "bytes": 196411,
+          "sha256": "ca9fb4c0975a79dfe9ef0a4769d8b9630dac6307c4ee5dca301905a391799993"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-100.png",
-          "bytes": 103094,
-          "sha256": "2f2c680dbb0e9f2d8ed16fe45e8fb5427d824047d74d934ec9a728dc07817e54"
+          "bytes": 103020,
+          "sha256": "d91f170d4c2b02e6a1c733b79e79f2721c472c7e86635879fd4f94269f6b1c8a"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-150.png",
-          "bytes": 140608,
-          "sha256": "6fcb9ef65afb4c446140f55969933b0e57c3b741a97e4281ed1590354c9ead64"
+          "bytes": 142375,
+          "sha256": "b54043e7240ba0b4f90628ac91bd65a76bf2a46c1b72c2f203fbe7c0ae08fa1c"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-200.png",
-          "bytes": 177578,
-          "sha256": "9040b1d51aad81ffc9ee3e1f65713abfbaf6b83ec6757de8db84a4ef2794d271"
+          "bytes": 181703,
+          "sha256": "43b00ed0ef0acc0da7baeb2d1d36947f50db00942595c4c869701216a9b34309"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-100.png",
-          "bytes": 112657,
-          "sha256": "f9bc849bfeac2c6c35dc7c56518543d3aa3099640208aa002781570b334ea170"
+          "bytes": 112578,
+          "sha256": "6205ab19effaba78589a17b81a82def471a17470ce27cd965171c86aa9ec3b3e"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-150.png",
-          "bytes": 151269,
-          "sha256": "41c665b0773fa289f14d38f3b9e526803fb118638e19555a0f83b4121f9bcf8d"
+          "bytes": 153217,
+          "sha256": "abcf8c34c682c564096b073451e9e922749f86892847e3ff9b32fd9e87798add"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-200.png",
-          "bytes": 188464,
-          "sha256": "e815283cde95c5e06e13e55d617b437dfc95711f5161b76a09a7acf911c9677f"
+          "bytes": 192793,
+          "sha256": "2b1019bd7b649e3c697a470669866625c22d82c5f9d69aea7975d48f9fb583a7"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-100.png",
-          "bytes": 115060,
-          "sha256": "6a0e76f1157b1728e0dcf926b8039422bd494d3220d461780f4458127c763d0f"
+          "bytes": 114997,
+          "sha256": "7aeea918121dadfc6b1175a3b68af9afb40629949cbf280523005a199bc597e5"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-150.png",
-          "bytes": 154460,
-          "sha256": "507e01eaa8d88b0ed3734491a4f7444839643fc8264d060da0e0d65a8049b560"
+          "bytes": 156378,
+          "sha256": "a23cab562e25357417db7f2b29eb2fbedcaa01d510b0f85fb0bcb4d530320604"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-200.png",
-          "bytes": 191543,
-          "sha256": "3b6a640a8e1825cba20c3ec980fc8bc997be471d201534b2ab360e836e9279d5"
+          "bytes": 196124,
+          "sha256": "a07286f5644f50a2d4e6263af0c37a83180cb188f938cf76d6f7a0f819456148"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-100.png",
-          "bytes": 102835,
-          "sha256": "389e93609cb2b6668d61e5a84dfe111ab14ed0ea135cd15ae7bd85a00dc291d1"
+          "bytes": 102754,
+          "sha256": "bdd60aae25298c85848101be83e293c26f159d7124dc2a5289d0da8eaeb72416"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-150.png",
-          "bytes": 140102,
-          "sha256": "49aa8353e8d0a464d38b5f2acb4069d44b7ff400504aa6de49170e669284412b"
+          "bytes": 141834,
+          "sha256": "a6c335ae82211ee24839bb182d0e018e641c1b0b7854c8ce8fd25040d6efe253"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-200.png",
-          "bytes": 176788,
-          "sha256": "e39eeb83d551f484df6b69c9977c363e74f9419f3179e119287647b01d74e138"
+          "bytes": 180980,
+          "sha256": "f9d80f508c1caedc27cee3b72f82d6a2f24eb4bef16245bdaef8afa516ef55dc"
         },
         {
           "path": "artifacts/screenshots/a11y/state-empty-dark.png",
-          "bytes": 16713,
-          "sha256": "46159674f2c5e5005758995afac0465f8a5a8b971491961c22b5cf51770d3500"
+          "bytes": 16705,
+          "sha256": "eb7df3028c663dcd86ae1d6106b2254859df7a005904cecc22875fe009c594d6"
         },
         {
           "path": "artifacts/screenshots/a11y/state-empty-light.png",
           "bytes": 16472,
-          "sha256": "ca219234df0c22ff3eab015f5ace188c0a23b60877ae5c1feffcc7507a84e4f7"
+          "sha256": "1b455d5dd3feafae07dc946add2716f6c7b4013e3ea868c47a02c9af7fdd2167"
         },
         {
           "path": "artifacts/screenshots/a11y/state-error-dark.png",
@@ -994,13 +994,13 @@
         },
         {
           "path": "artifacts/screenshots/a11y/state-hc-dark.png",
-          "bytes": 109831,
-          "sha256": "05dfe244f9398b06222b934ad6574c2981fd9db7e325ad48b392a7f0c1932bb5"
+          "bytes": 109725,
+          "sha256": "40737f1557badce89028b662ae9e2d65c10d7bbd37e975943ec034dccc954d83"
         },
         {
           "path": "artifacts/screenshots/a11y/state-hc-light.png",
-          "bytes": 111025,
-          "sha256": "a63e787826c0f026b4464c5eea990ace636571c3c4799ae747276774a880cea9"
+          "bytes": 110947,
+          "sha256": "c8ec9596e6cd588106fb4f28a1d7af388fd2a9666e2343fee0358b95800b82a2"
         },
         {
           "path": "artifacts/screenshots/a11y/state-loading-dark.png",
@@ -1753,6 +1753,11 @@
         "path": "artifacts/demo/openui-gtk-demo.mp4",
         "bytes": 4850407,
         "sha256": "5e020001aae1f330754b24dd674dbfcbaaf879665f5ad926e55174d10e9871cd"
+      },
+      {
+        "path": "artifacts/demo/openui-gtk-story-master.mp4",
+        "bytes": 22369062,
+        "sha256": "1a155a1d53154a290868316fdade469aa0b89d4e47eba6c15b4277d5363dbc2a"
       },
       {
         "path": "artifacts/demo/openui-gtk-story.mp4",
