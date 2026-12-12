@@ -61,6 +61,8 @@ pub(crate) struct Session {
     pub(crate) listeners: RefCell<Vec<(u64, Listener)>>,
     pub(crate) next_listener: Cell<u64>,
     reconciler: RefCell<Reconciler>,
+    /// Native motion of this view (`motion.rs`).
+    pub(crate) animator: Rc<crate::motion::Animator>,
     /// The tree last rendered (annotated, see `bindings`).
     tree: RefCell<Option<RenderNode>>,
     pub(crate) container: gtk::Box,
@@ -262,6 +264,7 @@ impl Session {
         container.add_css_class("openui-view");
         container.set_hexpand(true);
         crate::theme::apply(container.upcast_ref(), Theme::System);
+        let animator = crate::motion::Animator::new(container.upcast_ref(), options.motion);
         crate::instrumentation::session(1);
         Rc::new_cyclic(|weak| Session {
             adapter: RefCell::new(adapter),
@@ -270,6 +273,7 @@ impl Session {
             listeners: RefCell::new(Vec::new()),
             next_listener: Cell::new(1),
             reconciler: RefCell::new(Reconciler::new(options.rebuild_all)),
+            animator,
             tree: RefCell::new(None),
             container,
             theme: Cell::new(Theme::System),
@@ -852,12 +856,19 @@ impl Session {
             let registry = self.registry.borrow();
             let weak = self.weak_self.clone();
             let handle_for = move |k: &WidgetKey| NodeHandle { session: weak.clone(), key: k.clone() };
-            let env = Env { registry: &registry, theme: self.theme.get(), handle_for: &handle_for };
+            let env = Env {
+                registry: &registry,
+                theme: self.theme.get(),
+                handle_for: &handle_for,
+                animator: Some(&self.animator),
+            };
             let mut rec = self.reconciler.borrow_mut();
             let prev = self.tree.borrow();
             let out = rec.render(tree.as_ref(), prev.as_ref(), &env);
             drop(prev);
             self.place_root(rec.root_widget());
+            // Motion: only sets opacity/transforms; never parses or renders again.
+            self.animator.enter(&rec.take_entered());
             out
         };
         self.applying.set(false);
@@ -902,7 +913,13 @@ impl Session {
             let registry = self.registry.borrow();
             let weak = self.weak_self.clone();
             let handle_for = move |k: &WidgetKey| NodeHandle { session: weak.clone(), key: k.clone() };
-            let env = Env { registry: &registry, theme: self.theme.get(), handle_for: &handle_for };
+            self.animator.finish_all();
+            let env = Env {
+                registry: &registry,
+                theme: self.theme.get(),
+                handle_for: &handle_for,
+                animator: Some(&self.animator),
+            };
             self.reconciler.borrow_mut().clear(&env);
         }
         self.place_root(None);
@@ -1058,6 +1075,7 @@ impl Drop for Session {
     fn drop(&mut self) {
         self.cancel_scheduled();
         self.cancel_wakes();
+        self.animator.finish_all();
         crate::instrumentation::session(-1);
         for (_, p) in self.pending.get_mut().drain() {
             p.cancelled.set(true);

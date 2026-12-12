@@ -150,6 +150,8 @@ fn main() {
         unsafe { std::env::set_var("GSK_RENDERER", "cairo") };
     }
     gtk::init().expect("GTK init (run under xvfb-run)");
+    // Motion off: widgets settle at once (gtk_motion covers motion).
+    openui_gtk::set_default_motion(false);
     // Charts settle at once (no grow-in) so every check sees final values.
     gtk::Settings::default().unwrap().set_gtk_enable_animations(false);
     let mut r = Report(Vec::new());

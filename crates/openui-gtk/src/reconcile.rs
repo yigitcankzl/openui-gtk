@@ -38,6 +38,8 @@ pub(crate) struct Env<'a> {
     pub registry: &'a Registry,
     pub theme: Theme,
     pub handle_for: &'a dyn Fn(&WidgetKey) -> NodeHandle,
+    /// The view's motion driver: disposed widgets end their animations here.
+    pub animator: Option<&'a crate::motion::Animator>,
 }
 
 #[derive(Default)]
@@ -47,6 +49,9 @@ pub(crate) struct Reconciler {
     pass: u64,
     /// Benchmark baseline: dispose everything and create every widget again on each render.
     rebuild_all: bool,
+    /// Widgets the last render created under a parent that already existed, with that
+    /// parent's key, in tree order (enter motion; see `motion.rs`).
+    entered: Vec<(Option<WidgetKey>, gtk::Widget)>,
 }
 
 /// One render pass: the previous tree indexed by key, and what happened.
@@ -74,6 +79,11 @@ impl Reconciler {
         self.mounted.len()
     }
 
+    /// The entry roots of the last render (see `entered`), taken.
+    pub(crate) fn take_entered(&mut self) -> Vec<(Option<WidgetKey>, gtk::Widget)> {
+        std::mem::take(&mut self.entered)
+    }
+
     /// Renders `tree`; `prev` is the tree the mounted widgets show now (the last one rendered).
     /// Returns stats and renderer diagnostics.
     pub(crate) fn render(
@@ -90,8 +100,9 @@ impl Reconciler {
             index(p, &mut pass.prev);
         }
         self.pass += 1;
+        self.entered.clear();
         self.root = tree.map(|root| {
-            self.sync(root, env, &mut pass);
+            self.sync(root, env, &mut pass, None, false);
             root.key.clone()
         });
         let current = self.pass;
@@ -116,6 +127,9 @@ impl Reconciler {
 
     fn dispose(key: &WidgetKey, m: Mounted, env: &Env<'_>) {
         let ctx = NodeContext { handle: (env.handle_for)(key), theme: env.theme };
+        if let Some(a) = env.animator {
+            a.forget(&m.widget);
+        }
         m.factory.dispose(&m.widget, &ctx);
         // Detach from a parent that is itself staying (a parent being disposed drops it anyway).
         // Normally the parent's `mount_children` already removed it; this is a safety net that
@@ -160,7 +174,14 @@ impl Reconciler {
         self.mounted.get(key).is_some_and(|m| m.child_widgets.iter().all(|w| w.parent().is_some()))
     }
 
-    fn sync(&mut self, node: &RenderNode, env: &Env<'_>, pass: &mut Pass<'_>) -> gtk::Widget {
+    fn sync(
+        &mut self,
+        node: &RenderNode,
+        env: &Env<'_>,
+        pass: &mut Pass<'_>,
+        parent: Option<&WidgetKey>,
+        parent_fresh: bool,
+    ) -> gtk::Widget {
         if self.mounted.get(&node.key).is_some_and(|m| m.pass == self.pass) {
             // The session makes keys unique before rendering; never mount one widget twice.
             let mut d = Diagnostic::renderer(
@@ -221,12 +242,15 @@ impl Reconciler {
             fresh = true;
         }
         self.mounted.get_mut(&node.key).expect("mounted above").pass = self.pass;
+        if fresh && !parent_fresh && !self.rebuild_all {
+            self.entered.push((parent.cloned(), self.mounted[&node.key].widget.clone()));
+        }
 
         // Children: sync each, then mount the ordered list if it changed.
         let children = node.children();
         let mut child_widgets = Vec::with_capacity(children.len());
         for c in &children {
-            child_widgets.push(self.sync(c.node, env, pass));
+            child_widgets.push(self.sync(c.node, env, pass, Some(&node.key), fresh));
         }
         let m = self.mounted.get_mut(&node.key).expect("mounted above");
         if fresh {

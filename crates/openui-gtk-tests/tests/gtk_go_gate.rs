@@ -184,6 +184,8 @@ fn main() {
         // Xvfb has no GL; the Cairo renderer is the honest headless choice.
         unsafe { std::env::set_var("GSK_RENDERER", "cairo") };
     }
+    // Deterministic renders: no motion under test (the motion suite turns it on).
+    openui_gtk::set_default_motion(false);
     gtk::init().expect("GTK init (run under xvfb-run)");
     let mut r = Report { results: Vec::new() };
 

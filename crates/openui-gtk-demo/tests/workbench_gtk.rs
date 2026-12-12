@@ -97,6 +97,8 @@ fn main() {
         std::env::set_var("OPENAI_API_KEY", KEY);
         std::env::set_var("XDG_DATA_HOME", &user_dir);
     }
+    // Deterministic renders: no motion under test (the motion suite turns it on).
+    openui_gtk::set_default_motion(false);
     adw::init().expect("libadwaita init (run under xvfb-run)");
     let mut r = Report(Vec::new());
 

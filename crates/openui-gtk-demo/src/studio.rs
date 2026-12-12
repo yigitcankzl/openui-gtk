@@ -860,7 +860,12 @@ fn build_panels() -> (gtk::Widget, Panels) {
 
     let metrics =
         gtk::Grid::builder().column_spacing(12).row_spacing(6).margin_start(14).margin_end(14).margin_top(12).build();
-    stack.add_titled_with_icon(&scrolled(metrics.upcast_ref()), Some("metrics"), "Metrics", "speedometer-symbolic");
+    stack.add_titled_with_icon(
+        &scrolled(metrics.upcast_ref()),
+        Some("metrics"),
+        "Metrics",
+        "power-profile-performance-symbolic",
+    );
 
     let problems = list();
     stack.add_titled_with_icon(

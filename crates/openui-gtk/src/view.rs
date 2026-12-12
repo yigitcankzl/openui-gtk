@@ -35,6 +35,11 @@ pub struct ViewOptions {
     /// parses it before returning, so a fast producer pays for its own backlog. No text is
     /// ever dropped. Default 64 KiB.
     pub max_unparsed_bytes: usize,
+    /// Native motion (enter transitions, count-up numbers, sliding reorders, press feedback;
+    /// see `docs/DESIGN.md`). Default: [`crate::default_motion`] (`true` unless the process
+    /// called [`crate::set_default_motion`]`(false)`). Motion only ever plays when the desktop's
+    /// `gtk-enable-animations` setting is on as well. Added after 0.1.0.
+    pub motion: bool,
     /// Benchmark baseline only: dispose every widget and create the whole tree again on each
     /// render (no keyed reuse). Never use it in an application.
     #[doc(hidden)]
@@ -49,6 +54,7 @@ impl Default for ViewOptions {
             max_unparsed_bytes: 64 << 10,
             rebuild_all: false,
             limits: Limits::default(),
+            motion: crate::motion::default_motion(),
         }
     }
 }
@@ -74,6 +80,12 @@ impl ViewOptions {
     /// See [`ViewOptions::max_unparsed_bytes`].
     pub fn with_max_unparsed_bytes(mut self, bytes: usize) -> Self {
         self.max_unparsed_bytes = bytes;
+        self
+    }
+
+    /// See [`ViewOptions::motion`]. `with_motion(false)` renders this view without any motion.
+    pub fn with_motion(mut self, on: bool) -> Self {
+        self.motion = on;
         self
     }
 
@@ -317,6 +329,18 @@ impl OpenUiView {
         self.session.theme.set(theme);
         theme::apply(&self.widget(), theme);
         Ok(())
+    }
+
+    /// Ends every running animation of this view at once (exact final text, opacity and
+    /// position). For hosts that take a screenshot or need a settled layout right now; tests
+    /// usually build views with motion off instead.
+    pub fn finish_motion(&self) {
+        self.session.animator.finish_all();
+    }
+
+    /// Animations of this view running or waiting for their stagger delay.
+    pub fn running_animations(&self) -> usize {
+        self.session.animator.len()
     }
 
     /// Runs queued effects and renders now instead of on the next main-loop idle.

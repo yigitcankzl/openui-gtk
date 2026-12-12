@@ -60,11 +60,12 @@ run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked 
 # GTK suites: the GO gate, the M1 layout suite, native L2 (real widgets), forms (signal level),
 # the xdotool walkthrough (real X11 input), the forms gallery screenshots, the M3 data,
 # media and drawing widgets (with screenshots), the M4 streaming suite (scheduler,
-# reconcile, preservation, 2,000-statement stress, GTK fuzz subset, lifecycle), M5 security
+# reconcile, preservation, 2,000-statement stress, GTK fuzz subset, lifecycle), native motion
+# (enter, count-up, slide, reduced motion, focus/caret/scroll, leaks), M5 security
 # (limits, policies, seeded fuzz; under an 8 GB address-space cap so a decoder regression
 # fails instead of exhausting RAM) and M5 accessibility (AT-SPI tree over the private D-Bus
 # session, keyboard, contrast, capture matrix into artifacts/screenshots/a11y/).
-gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets gtk_stream gtk_security gtk_a11y)
+gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets gtk_stream gtk_motion gtk_security gtk_a11y)
 if command -v xvfb-run >/dev/null; then
   session=()
   command -v dbus-run-session >/dev/null && session=(dbus-run-session --)

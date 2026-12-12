@@ -50,7 +50,10 @@ evaluated as OpenUI Lang, never as Rust, CSS or shell.
 Host-facing side channels: `on_event` (host events such as `continue_conversation` and
 `open_url`, plus `RenderStats` per render), `diagnostics()` (language and renderer problems,
 secrets redacted by `redact.rs`), `theme.rs` (scoped CSS from tokens for System / Light /
-Dark / HighContrast, switched without recreating widgets), `inspect.rs` (the inspector model
+Dark / HighContrast, switched without recreating widgets; tokens and type scale in
+`docs/DESIGN.md`), `motion.rs` (one frame-clock driver per view: enter transitions, count-up
+numbers, sliding reorders; it only sets opacity, label text and layout transforms, never
+re-renders), `inspect.rs` (the inspector model
 the Workbench shows), `instrumentation.rs` (live counters used by tests and benchmarks),
 `prompt.rs` (system prompt generated from the pinned spec, byte-identical to upstream
 lang-core 1.3.0 for 30 goldens) and, behind the `live` feature, `transport/` (replay player,
