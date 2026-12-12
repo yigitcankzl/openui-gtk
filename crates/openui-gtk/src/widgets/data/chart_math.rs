@@ -429,7 +429,7 @@ pub fn label_stride(slot: f64, max_label: f64) -> usize {
     if slot <= 0.0 {
         return 1;
     }
-    ((max_label + 8.0) / slot).ceil().max(1.0) as usize
+    ((max_label + 6.0) / slot).ceil().max(1.0) as usize
 }
 
 /// A pie slice: angles in radians from 12 o'clock, clockwise.

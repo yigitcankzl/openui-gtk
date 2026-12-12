@@ -356,7 +356,8 @@ fn draw_cartesian(
         } else {
             set_source(cr, &pal.muted(), 1.0);
         }
-        show(cr, l, center(i) - lw / 2.0, label_y);
+        // Kept inside the drawing, so the first and last labels are never cut.
+        show(cr, l, (center(i) - lw / 2.0).clamp(0.0, (w - lw).max(0.0)), label_y);
     }
 
     if let Some(i) = hovered_cat {
@@ -428,7 +429,14 @@ fn draw_cartesian(
                         let peak = top.iter().map(|p| p.1).fold(f64::INFINITY, f64::min).min(zero);
                         let grad = cairo::LinearGradient::new(0.0, peak, 0.0, zero.max(peak + 1.0));
                         let (r, g, b) = (c.red() as f64, c.green() as f64, c.blue() as f64);
-                        let base = if m.stacked { 0.5 } else { 0.34 };
+                        // Overlapping (unstacked) areas stay light so the lower one shows through.
+                        let base = if m.stacked {
+                            0.5
+                        } else if shown.len() > 1 {
+                            0.2
+                        } else {
+                            0.34
+                        };
                         grad.add_color_stop_rgba(0.0, r, g, b, base);
                         grad.add_color_stop_rgba(1.0, r, g, b, if m.stacked { 0.22 } else { 0.02 });
                         let _ = cr.set_source(&grad);
@@ -689,9 +697,21 @@ fn bar_path(cr: &cairo::Context, x: f64, y: f64, w: f64, h: f64, r: f64, negativ
     }
 }
 
-/// The donut's center number: grouped while it fits, compact otherwise.
-fn center_total(total: f64) -> String {
-    if total.abs() >= 1_000_000.0 { format_compact(total) } else { format_grouped(total, 1) }
+/// The donut's center number: grouped below a million (`2,797`), then one decimal in
+/// millions or billions (`14.5M`).
+pub(crate) fn center_total(total: f64) -> String {
+    let a = total.abs();
+    let short = |v: f64, unit: &str| {
+        let t = format!("{v:.1}");
+        format!("{}{unit}", t.strip_suffix(".0").unwrap_or(&t))
+    };
+    if a >= 1e9 {
+        short(total / 1e9, "B")
+    } else if a >= 1e6 {
+        short(total / 1e6, "M")
+    } else {
+        format_grouped(total, if a >= 100.0 { 0 } else { 1 })
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -998,6 +1018,7 @@ fn fill_legend(legend: &gtk::FlowBox, m: &ChartModel) {
     for (index, name, value) in items.into_iter().take(200) {
         let chip = gtk::Box::new(gtk::Orientation::Horizontal, 7);
         chip.add_css_class("openui-chart-legend-chip");
+        chip.set_halign(gtk::Align::Start);
         chip.append(&swatch(index));
         let l = gtk::Label::new(Some(&name));
         l.add_css_class("openui-chart-legend-label");
@@ -1102,6 +1123,8 @@ fn apply(p: &Parts, st: &Rc<ChartState>, model: ChartModel) {
     p.area.update_property(&[gtk::accessible::Property::Description(&desc)]);
     if changed {
         fill_legend(&p.legend, &model);
+        // The data toggle takes the free width only when there is no legend to give it to.
+        p.toggle.set_hexpand(!p.legend.is_visible());
         fill_table(&p.revealer, &model);
         p.toggle.set_visible(!model.is_empty());
         if st.hover.get().is_some() {
@@ -1259,4 +1282,22 @@ pub fn finish_motion(widget: &gtk::Widget) -> Option<f64> {
     let before = st.progress.replace(1.0);
     p.area.queue_draw();
     Some(before)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn donut_center_and_value_labels() {
+        assert_eq!(center_total(2797.0), "2,797");
+        assert_eq!(center_total(14_478_735.0), "14.5M");
+        assert_eq!(center_total(3_000_000.0), "3M");
+        assert_eq!(center_total(2.4e9), "2.4B");
+        assert_eq!(center_total(42.26), "42.3");
+        assert_eq!(value_label(8100.0, 25_000.0), "8.1K");
+        assert_eq!(value_label(12_400.0, 25_000.0), "12K");
+        assert_eq!(value_label(912.0, 1000.0), "912");
+        assert_eq!(value_label(-3.12, 7.5), "-3.1");
+    }
 }
