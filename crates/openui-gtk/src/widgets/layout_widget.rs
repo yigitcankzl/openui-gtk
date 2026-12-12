@@ -196,6 +196,51 @@ mod imp {
         fn size_allocate(&self, width: i32, height: i32, _baseline: i32) {
             self.obj().allocate_content(width, height);
         }
+
+        /// Tab follows the child order (the program's order, as on the web) instead of GTK's
+        /// default sort by each child's center: in a row that centers items of different
+        /// heights, rounding put centers half a pixel apart, so a shorter item to the right
+        /// could come first, and which one did depended on the fonts' metrics. Arrow keys
+        /// keep GTK's geometric navigation.
+        fn focus(&self, direction: gtk::DirectionType) -> bool {
+            let obj = self.obj();
+            let forward = match direction {
+                gtk::DirectionType::TabForward => true,
+                gtk::DirectionType::TabBackward => false,
+                _ => return self.parent_focus(direction),
+            };
+            if obj.is_focusable() {
+                return self.parent_focus(direction);
+            }
+            // The children GTK would consider (mapped and sensitive), in order.
+            let mut kids = Vec::new();
+            let mut c = obj.first_child();
+            while let Some(k) = c {
+                c = k.next_sibling();
+                if k.is_mapped() && k.is_sensitive() {
+                    kids.push(k);
+                }
+            }
+            if !forward {
+                kids.reverse();
+            }
+            // As gtk_widget_focus_move: first let the child holding the focus move it within
+            // itself, then try the children after it; with no focus inside, try them all.
+            let mut current = obj.focus_child();
+            for k in kids {
+                if let Some(f) = &current {
+                    if f == &k {
+                        current = None;
+                        if k.child_focus(direction) {
+                            return true;
+                        }
+                    }
+                } else if k.is_drawable() && k.child_focus(direction) {
+                    return true;
+                }
+            }
+            false
+        }
     }
 }
 
