@@ -363,3 +363,31 @@ tool). With `--mcp`, `--dump-tree`/`--screenshot` print `provided_tools`, `info`
 (servers, their tools and the bindings) and `labels` (the mapped label texts) in the summary. The Workbench
 binary adds `--replay ID|FILE [--export-oui FILE] [--export-app DIR] [--dump-tree FILE]` and
 `--export-screenshots DIR` (demo binary only, not SDK API).
+
+## Motion and design system additions (additive; nothing above changed meaning)
+
+- `ViewOptions::motion: bool` and `ViewOptions::with_motion(bool)`: native motion for the
+  view (enter transitions, count-up numbers, sliding reorders, press feedback). Default:
+  `openui_gtk::default_motion()`. Motion plays only while the desktop's
+  `gtk-enable-animations` is on and the view is mapped.
+- `openui_gtk::set_default_motion(bool)` / `openui_gtk::default_motion() -> bool`: the
+  process-wide default for views created afterwards. Before any call it is `true` unless the
+  environment variable `OPENUI_GTK_MOTION` is `0`, `off`, `false` or `no`. The SDK's test
+  suites and the demo's screenshot modes call `set_default_motion(false)`.
+- `OpenUiView::finish_motion()`: ends every running animation of the view at once with the
+  exact final values (for screenshots or a settled layout).
+- `OpenUiView::running_animations() -> usize`: animations of the view running or waiting for
+  their stagger delay.
+- `instrumentation::Counters` gains `animations` (live animations on the thread; 0 once every
+  view is idle or dropped) and `animations_started` (cumulative).
+- Styling: the stylesheet is regenerated from new tokens (docs/DESIGN.md). CSS class names are
+  unchanged; card padding is now 24 px (18 px nested) instead of 20 / 16 px, which hosts that
+  measured exact offsets will see. While motion is on, the view root also carries the CSS class
+  `openui-motion`.
+
+```rust
+use openui_gtk::{Library, OpenUiView, ViewOptions};
+# gtk::init().unwrap();
+// A dashboard that should not move (e.g. a kiosk), whatever the desktop says:
+let still = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default().with_motion(false));
+```

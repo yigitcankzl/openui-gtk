@@ -7,6 +7,30 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
 
 ### Added
 
+- **Native motion** (`motion.rs`, docs/DESIGN.md): widgets created by a render fade in and rise
+  with a damped spring, staggered 35 ms between siblings; numeric `Title`/`Text`/`Badge` text
+  counts up (exact final text, never while streaming); children of the SDK layout slide to new
+  places when the child list changes (FLIP); buttons, pressables, radio cards, segments and
+  pills scale slightly while pressed. One tick callback per view, only while something moves;
+  no re-render. `ViewOptions::with_motion`, `set_default_motion`/`default_motion`,
+  `OPENUI_GTK_MOTION=0`, `OpenUiView::finish_motion`, `OpenUiView::running_animations`,
+  counters `animations` and `animations_started`. Follows `gtk-enable-animations` live.
+- New GTK suite `gtk_motion` (21 checks) in `scripts/test-all.sh`.
+
+### Changed
+
+- **Design system** (`theme.rs`): new identity (warm stone neutrals, iris violet accent),
+  tokens for fills, text on fills, tints, rings, raised surfaces, fields and layered shadows;
+  heavier, larger title scale with tabular figures; 16 px card radius with soft two-layer
+  shadows; restyled fields (focus ring + halo), buttons, segmented control, choice pills, radio
+  cards, pressables, checks, sliders, tables, quotes and code; harmonized chart series. Card
+  padding 24 px (18 px nested; was 20 / 16). High contrast keeps AAA text and drops shadows.
+  New contrast unit tests cover text, fills, badge tints, rings and chart series per scheme.
+- Workbench chrome maps libadwaita's named colors to the same tokens in light and dark.
+- Every existing GTK suite runs with motion off (`set_default_motion(false)` at start-up).
+
+### Added (earlier, unreleased)
+
 - **Export and use.** The Workbench's header bar has an **Export** menu (disabled while nothing
   is rendered or a stream runs): **Save program (.oui)…** writes the program with a `#`-comment
   provenance header, **Export as Rust app…** writes a ready Cargo project (program embedded as
