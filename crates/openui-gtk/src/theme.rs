@@ -331,7 +331,10 @@ S .openui-label { font-weight: 650; font-size: 10.5pt; }
 S .openui-card { background-color: {card}; border: 1px solid {border}; border-radius: 16px; box-shadow: {shadow_card}; font-size: 10.5pt; }
 S .openui-card.openui-variant-soft { background-color: {surface}; border-color: transparent; box-shadow: none; }
 S .openui-card .openui-card { border-radius: 12px; box-shadow: none; }
-S .openui-card > .openui-title.openui-size-lg, S .openui-card > .openui-title.openui-size-xl, S .openui-card > .openui-title.openui-size-2xl, S .openui-card > .openui-title.openui-size-3xl { font-size: 16pt; letter-spacing: -0.4px; }
+S .openui-card > .openui-title.openui-size-lg { font-size: 15.5pt; letter-spacing: -0.4px; }
+S .openui-card > .openui-title.openui-size-xl { font-size: 18pt; letter-spacing: -0.55px; }
+S .openui-card > .openui-title.openui-size-2xl { font-size: 22pt; letter-spacing: -0.8px; }
+S .openui-card > .openui-title.openui-size-3xl { font-size: 27pt; letter-spacing: -1px; }
 S .openui-card > .openui-text.openui-size-md, S .openui-card > .openui-text.openui-size-default { font-size: 11pt; }
 S .openui-card > .openui-title.openui-size-sm:first-child, S .openui-card > .openui-title.openui-size-md:first-child { font-size: 11.5pt; font-weight: 700; letter-spacing: -0.15px; }
 S .openui-card > .openui-title.openui-size-sm:first-child + .openui-text, S .openui-card > .openui-title.openui-size-md:first-child + .openui-text, S .openui-card > .openui-title.openui-size-sm:first-child + .openui-caption, S .openui-card > .openui-title.openui-size-md:first-child + .openui-caption { color: {muted}; font-size: 9.75pt; }
@@ -414,10 +417,11 @@ S .openui-field-error { color: {danger}; font-size: 0.86em; font-weight: 500; }
 S .openui-field-description { font-size: 0.86em; color: {muted}; }
 S .openui-placeholder { opacity: 0.7; }
 S dropdown.openui-select-empty > button > box > stack { opacity: 0; }
-S entry, S dropdown > button, S .openui-date-picker > button { min-height: 38px; border-radius: 10px; background-color: {field}; border: 1px solid {field_border}; box-shadow: none; outline: none; }
+S entry, S dropdown > button, S .openui-date-picker menubutton > button { min-height: 38px; border-radius: 10px; background-color: {field}; border: 1px solid {field_border}; box-shadow: none; outline: none; }
 S entry { padding-left: 12px; padding-right: 12px; }
-S dropdown > button:hover, S .openui-date-picker > button:hover { border-color: {border_strong}; }
-S entry:focus-within, S dropdown > button:focus-visible, S .openui-date-picker > button:focus-visible { border-color: {accent}; box-shadow: 0 0 0 1px {accent}, 0 0 0 4px {accent_soft}; }
+S dropdown > button, S .openui-date-picker menubutton > button { padding: 0 10px 0 12px; font-weight: normal; }
+S dropdown > button:hover, S .openui-date-picker menubutton > button:hover { border-color: {border_strong}; }
+S entry:focus-within, S dropdown > button:focus-visible, S .openui-date-picker menubutton > button:focus-visible { border-color: {accent}; box-shadow: 0 0 0 1px {accent}, 0 0 0 4px {accent_soft}; }
 S entry.error { border-color: {danger}; background-color: {danger_soft}; color: {ink}; }
 S entry.error:focus-within { box-shadow: 0 0 0 1px {danger}, 0 0 0 4px {danger_soft}; }
 S .openui-textarea { border-radius: 10px; border: 1px solid {field_border}; background: {field}; }
