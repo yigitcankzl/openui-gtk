@@ -164,10 +164,14 @@ pub(crate) fn state<T: 'static>(widget: &impl IsA<glib::Object>) -> Option<Rc<Re
 /// `set_parent` (the SDK's own layout widget), in order, moving only what is out of place.
 /// Children that stay are never unparented, so focus, caret and scroll survive.
 pub(crate) fn sync_parented_children(parent: &gtk::Widget, desired: &[gtk::Widget]) {
+    let removed = std::cell::Cell::new(false);
     let moved = crate::registry::place_children_with(
         parent,
         desired,
-        |c| c.unparent(),
+        |c| {
+            removed.set(true);
+            c.unparent()
+        },
         |w, before| {
             let in_place = match before {
                 Some(next) => w.next_sibling().as_ref() == Some(next) && w.parent().as_ref() == Some(parent),
@@ -180,6 +184,12 @@ pub(crate) fn sync_parented_children(parent: &gtk::Widget, desired: &[gtk::Widge
             true
         },
     );
+    if moved > 0 || removed.get() {
+        // Motion: staying children slide to their new places on the next allocation.
+        if let Some(l) = parent.downcast_ref::<super::layout_widget::OpenUiLayout>() {
+            l.note_children_changed();
+        }
+    }
     if moved > 0 {
         parent.queue_resize();
     }

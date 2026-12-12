@@ -12,6 +12,8 @@ thread_local! {
     static WAKE_TIMERS: Cell<usize> = const { Cell::new(0) };
     static TIMER_SOURCES: Cell<usize> = const { Cell::new(0) };
     static CHILD_MOVES: Cell<u64> = const { Cell::new(0) };
+    static ANIMATIONS: Cell<usize> = const { Cell::new(0) };
+    static ANIMATIONS_STARTED: Cell<u64> = const { Cell::new(0) };
 }
 
 /// A snapshot of the SDK's live objects on this thread.
@@ -28,6 +30,11 @@ pub struct Counters {
     pub timer_sources: usize,
     /// Child widgets moved inside their container since the thread started (cumulative).
     pub child_moves: u64,
+    /// Motion: animations running or waiting for their stagger delay (enter, count-up, slide).
+    /// Every one ends by itself; a dropped view ends its own at once.
+    pub animations: usize,
+    /// Motion: animations started since the thread started (cumulative).
+    pub animations_started: u64,
 }
 
 /// The counters of the calling (GTK) thread.
@@ -38,6 +45,8 @@ pub fn counters() -> Counters {
         wake_timers: WAKE_TIMERS.get(),
         timer_sources: TIMER_SOURCES.get(),
         child_moves: CHILD_MOVES.get(),
+        animations: ANIMATIONS.get(),
+        animations_started: ANIMATIONS_STARTED.get(),
     }
 }
 
@@ -63,4 +72,12 @@ pub(crate) fn timer_source(delta: isize) {
 
 pub(crate) fn child_moves(n: u64) {
     CHILD_MOVES.with(|v| v.set(v.get() + n));
+}
+
+pub(crate) fn animation(delta: isize) {
+    add(&ANIMATIONS, delta);
+}
+
+pub(crate) fn animation_started() {
+    ANIMATIONS_STARTED.with(|v| v.set(v.get() + 1));
 }

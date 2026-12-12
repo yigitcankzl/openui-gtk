@@ -35,6 +35,7 @@ pub mod inspect;
 pub mod instrumentation;
 mod library;
 mod limits;
+mod motion;
 mod node;
 mod program;
 pub mod prompt;
@@ -61,6 +62,7 @@ pub use effects::{
 pub use error::{Error, ErrorKind, Result};
 pub use library::{FunctionImpl, Library};
 pub use limits::Limits;
+pub use motion::{default_motion, set_default_motion};
 pub use node::{ActionPlan, ChildRef, PropValue, RenderNode, WidgetKey};
 pub use program::{ProgramTool, ProgramToolArg, program_tools};
 pub use redact::{REDACTED, redact_secrets, register_secret};

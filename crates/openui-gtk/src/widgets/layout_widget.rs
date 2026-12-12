@@ -19,8 +19,14 @@
 //!
 //! Padding is part of the layout (not CSS) so a prop can set it exactly; CSS borders and
 //! backgrounds still come from the stylesheet.
+//!
+//! Motion (`crate::motion`): a child can carry an enter offset (rise + scale) and a slide
+//! offset; both are applied as the child's allocation transform, so they never change any
+//! size, hit target order, focus or scroll position. After the child list changes, the next
+//! allocation compares each staying child's old and new position and starts a slide (FLIP).
 
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 
 use gtk::glib;
 use gtk::prelude::*;
@@ -137,6 +143,14 @@ mod imp {
         pub mode: RefCell<Mode>,
         pub self_size: Cell<SelfSize>,
         pub padding: Cell<Padding>,
+        /// Motion offsets per child (see [`super::ChildMotion`]).
+        pub motion: RefCell<HashMap<gtk::Widget, super::ChildMotion>>,
+        /// Untransformed child positions of the last allocation, by child pointer (no
+        /// reference is held, so a removed child is freed at once).
+        pub last_pos: RefCell<HashMap<usize, (i32, i32)>>,
+        /// The child list changed: the next allocation slides staying children (FLIP).
+        pub flip: Cell<bool>,
+        pub allocating: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -153,6 +167,8 @@ mod imp {
 
     impl ObjectImpl for OpenUiLayout {
         fn dispose(&self) {
+            self.motion.borrow_mut().clear();
+            self.last_pos.borrow_mut().clear();
             while let Some(child) = self.obj().first_child() {
                 child.unparent();
             }
@@ -186,6 +202,27 @@ glib::wrapper! {
     pub struct OpenUiLayout(ObjectSubclass<imp::OpenUiLayout>)
         @extends gtk::Widget,
         @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+/// A child's motion offsets: enter (rise in px, scale) and slide (px).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ChildMotion {
+    rise: f64,
+    scale: f64,
+    dx: f64,
+    dy: f64,
+}
+
+impl Default for ChildMotion {
+    fn default() -> Self {
+        Self { rise: 0.0, scale: 1.0, dx: 0.0, dy: 0.0 }
+    }
+}
+
+impl ChildMotion {
+    fn is_identity(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 fn round(v: f64) -> i32 {
@@ -241,6 +278,99 @@ impl OpenUiLayout {
         self.imp().mode.borrow().clone()
     }
 
+    /// Whether this is a Carousel track (its children scroll; they never slide).
+    pub(crate) fn is_track(&self) -> bool {
+        matches!(*self.imp().mode.borrow(), Mode::Track { .. })
+    }
+
+    fn update_motion(&self, child: &gtk::Widget, f: impl FnOnce(&mut ChildMotion)) {
+        let changed = {
+            let mut map = self.imp().motion.borrow_mut();
+            let before = map.get(child).copied().unwrap_or_default();
+            let mut m = before;
+            f(&mut m);
+            if m.is_identity() {
+                map.remove(child);
+            } else {
+                map.insert(child.clone(), m);
+            }
+            m != before
+        };
+        if changed && !self.imp().allocating.get() {
+            self.queue_allocate();
+        }
+    }
+
+    /// Enter offset of `child`: `rise` px below its place, scaled by `scale` around its center.
+    pub(crate) fn set_child_enter(&self, child: &gtk::Widget, rise: f64, scale: f64) {
+        self.update_motion(child, |m| {
+            m.rise = rise;
+            m.scale = scale;
+        });
+    }
+
+    pub(crate) fn clear_child_enter(&self, child: &gtk::Widget) {
+        self.set_child_enter(child, 0.0, 1.0);
+    }
+
+    /// Slide offset of `child` from its place.
+    pub(crate) fn set_child_slide(&self, child: &gtk::Widget, dx: f64, dy: f64) {
+        self.update_motion(child, |m| {
+            m.dx = dx;
+            m.dy = dy;
+        });
+    }
+
+    pub(crate) fn clear_child_slide(&self, child: &gtk::Widget) {
+        self.set_child_slide(child, 0.0, 0.0);
+    }
+
+    /// The child list changed (called by the child sync): if this view has motion, the next
+    /// allocation slides children whose place changed.
+    pub(crate) fn note_children_changed(&self) {
+        if !self.is_track() && crate::motion::animator_for(self.upcast_ref()).is_some_and(|a| a.active()) {
+            self.imp().flip.set(true);
+        }
+    }
+
+    /// Allocates `child` at `(x, y, w, h)` plus its motion offsets; records the place and starts
+    /// a slide when a FLIP is pending and the child moved.
+    fn place_child(
+        &self,
+        c: &gtk::Widget,
+        alloc: (i32, i32, i32, i32),
+        before: Option<&HashMap<usize, (i32, i32)>>,
+        after: &mut HashMap<usize, (i32, i32)>,
+    ) {
+        let (x, y, w, h) = alloc;
+        let id = c.as_ptr() as usize;
+        after.insert(id, (x, y));
+        let entering = self.imp().motion.borrow().get(c).is_some_and(|m| m.rise != 0.0 || m.scale != 1.0);
+        if let Some(&(ox, oy)) = before.and_then(|b| b.get(&id))
+            && !entering
+            && ((ox - x).abs() > 1 || (oy - y).abs() > 1)
+            && let Some(a) = crate::motion::animator_for(self.upcast_ref())
+        {
+            // Start from where the child is drawn now (a running slide included).
+            let cur = self.imp().motion.borrow().get(c).copied().unwrap_or_default();
+            a.slide(self, c, (ox - x) as f64 + cur.dx, (oy - y) as f64 + cur.dy);
+        }
+        let m = self.imp().motion.borrow().get(c).copied();
+        match m {
+            None => c.size_allocate(&gtk::Allocation::new(x, y, w, h), -1),
+            Some(m) => {
+                use gtk::{graphene, gsk};
+                let (cx, cy) = (w as f32 / 2.0, h as f32 / 2.0);
+                let t = gsk::Transform::new()
+                    .translate(&graphene::Point::new((x as f64 + m.dx) as f32, (y as f64 + m.dy + m.rise) as f32))
+                    .translate(&graphene::Point::new(cx, cy))
+                    .scale(m.scale as f32, m.scale as f32)
+                    .translate(&graphene::Point::new(-cx, -cy));
+                c.allocate(w, h, -1, Some(t));
+            }
+        }
+    }
+
     pub(crate) fn set_mode(&self, mode: Mode) {
         if *self.imp().mode.borrow() != mode {
             self.imp().mode.replace(mode);
@@ -284,11 +414,8 @@ impl OpenUiLayout {
             Padding::None => 0.0,
             Padding::Px(p) => p,
             Padding::CardDefault => {
-                if self.ancestor_has_class("openui-card") {
-                    16.0
-                } else {
-                    20.0
-                }
+                // 0.2 design system: generous card padding (was 20 / 16 px).
+                if self.ancestor_has_class("openui-card") { 18.0 } else { 24.0 }
             }
         }
     }
@@ -626,6 +753,21 @@ impl OpenUiLayout {
     }
 
     pub(crate) fn allocate_content(&self, width: i32, height: i32) {
+        self.imp().allocating.set(true);
+        let before = self.imp().flip.replace(false).then(|| std::mem::take(&mut *self.imp().last_pos.borrow_mut()));
+        let mut after = HashMap::new();
+        self.allocate_children(width, height, before.as_ref(), &mut after);
+        *self.imp().last_pos.borrow_mut() = after;
+        self.imp().allocating.set(false);
+    }
+
+    fn allocate_children(
+        &self,
+        width: i32,
+        height: i32,
+        before: Option<&HashMap<usize, (i32, i32)>>,
+        after: &mut HashMap<usize, (i32, i32)>,
+    ) {
         let pad = self.padding_px();
         let (ox, oy) = (pad, pad);
         let avail_w = (width as f64 - 2.0 * pad).max(0.0);
@@ -634,13 +776,13 @@ impl OpenUiLayout {
         // Right-to-left locales mirror rows, alignment and grids (M5). The carousel track keeps
         // its order: its scrolling and snapping work in track coordinates.
         let rtl = self.direction() == gtk::TextDirection::Rtl && !matches!(self.mode(), Mode::Track { .. });
-        let place = |c: &gtk::Widget, x: f64, y: f64, w: f64, h: f64| {
+        let mut place = |c: &gtk::Widget, x: f64, y: f64, w: f64, h: f64| {
             let (mut x0, y0) = (round(ox + x), round(oy + y));
             let (mut x1, y1) = (round(ox + x + w), round(oy + y + h));
             if rtl {
                 (x0, x1) = (width - x1, width - x0);
             }
-            c.size_allocate(&gtk::Allocation::new(x0, y0, (x1 - x0).max(0), (y1 - y0).max(0)), -1);
+            self.place_child(c, (x0, y0, (x1 - x0).max(0), (y1 - y0).max(0)), before, after);
         };
         match self.mode() {
             Mode::Flex(f) if f.row => {

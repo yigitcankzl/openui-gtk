@@ -102,9 +102,15 @@ fn heading_level(size: &str) -> i32 {
 /// `Title`: a heading label; its accessible level follows its size.
 struct TitleFactory;
 
+/// Whether numbers may count up in this update (motion decides the rest): never while the
+/// program streams, where a literal arrives digit by digit.
+fn may_count(ctx: &NodeContext) -> bool {
+    !ctx.handle().is_streaming()
+}
+
 impl TitleFactory {
-    fn apply(l: &gtk::Label, node: &RenderNode) {
-        set_text_if_changed(l, &text_prop(node, "text"));
+    fn apply(l: &gtk::Label, node: &RenderNode, count: bool) {
+        crate::motion::set_label_text(l, &text_prop(node, "text"), false, count);
         let size = enum_prop(node, "size", &["sm", "md", "lg", "xl", "2xl", "3xl"]).unwrap_or("md");
         set_class_group(l, "openui-size-", Some(&format!("openui-size-{size}")));
         l.update_property(&[gtk::accessible::Property::Level(heading_level(size))]);
@@ -126,14 +132,14 @@ impl ComponentFactory for TitleFactory {
         l.add_css_class("openui-title");
         l.add_css_class("openui-tnum");
         set_selectable(&l, false);
-        Self::apply(&l, node);
+        Self::apply(&l, node, false);
         l.upcast()
     }
 
-    fn update(&self, widget: &gtk::Widget, _old: &RenderNode, new: &RenderNode, _ctx: &NodeContext) -> UpdateOutcome {
+    fn update(&self, widget: &gtk::Widget, _old: &RenderNode, new: &RenderNode, ctx: &NodeContext) -> UpdateOutcome {
         match widget.downcast_ref::<gtk::Label>() {
             Some(l) => {
-                Self::apply(l, new);
+                Self::apply(l, new, may_count(ctx));
                 UpdateOutcome::Updated
             }
             None => UpdateOutcome::Replace,
@@ -229,9 +235,9 @@ pub(crate) struct InlineTextState {
 struct TextFactory;
 
 impl TextFactory {
-    fn apply_label(l: &gtk::Label, node: &RenderNode) {
+    fn apply_label(l: &gtk::Label, node: &RenderNode, count: bool) {
         let markup = to_markup(&scalar_text(node.prop("text")));
-        set_markup_if_changed(l, &markup.text);
+        crate::motion::set_label_text(l, &markup.text, true, count);
         set_selectable(l, markup.has_links);
         apply_lines(l, max_lines(node));
         apply_text_style(l.upcast_ref(), node);
@@ -297,17 +303,17 @@ impl ComponentFactory for TextFactory {
         let l = text_label();
         l.add_css_class("openui-text");
         route_links(&l, ctx.handle());
-        Self::apply_label(&l, node);
+        Self::apply_label(&l, node, false);
         l.upcast()
     }
 
-    fn update(&self, widget: &gtk::Widget, _old: &RenderNode, new: &RenderNode, _ctx: &NodeContext) -> UpdateOutcome {
+    fn update(&self, widget: &gtk::Widget, _old: &RenderNode, new: &RenderNode, ctx: &NodeContext) -> UpdateOutcome {
         let inline = has_inline_nodes(new);
         if let Some(l) = widget.downcast_ref::<gtk::Label>() {
             if inline {
                 return UpdateOutcome::Replace;
             }
-            Self::apply_label(l, new);
+            Self::apply_label(l, new, may_count(ctx));
             return UpdateOutcome::Updated;
         }
         match (inline, state::<InlineTextState>(widget)) {
@@ -384,13 +390,13 @@ const BADGE_TONES: &[&str] = &["neutral", "info", "success", "warning", "danger"
 struct BadgeFactory;
 
 impl BadgeFactory {
-    fn apply(b: &gtk::Box, node: &RenderNode) {
+    fn apply(b: &gtk::Box, node: &RenderNode, count: bool) {
         let (Some(icon), Some(label)) =
             (b.first_child().and_downcast::<gtk::Image>(), b.last_child().and_downcast::<gtk::Label>())
         else {
             return;
         };
-        set_text_if_changed(&label, &text_prop(node, "text"));
+        crate::motion::set_label_text(&label, &text_prop(node, "text"), false, count);
         let tone = enum_prop(node, "color", BADGE_TONES).unwrap_or("neutral");
         set_class_group(b, "openui-tone-", Some(&format!("openui-tone-{tone}")));
         match node.str_prop("icon").filter(|i| !i.trim().is_empty()) {
@@ -417,14 +423,14 @@ impl ComponentFactory for BadgeFactory {
         label.set_ellipsize(gtk::pango::EllipsizeMode::End);
         label.set_max_width_chars(40);
         b.append(&label);
-        Self::apply(&b, node);
+        Self::apply(&b, node, false);
         b.upcast()
     }
 
-    fn update(&self, widget: &gtk::Widget, _old: &RenderNode, new: &RenderNode, _ctx: &NodeContext) -> UpdateOutcome {
+    fn update(&self, widget: &gtk::Widget, _old: &RenderNode, new: &RenderNode, ctx: &NodeContext) -> UpdateOutcome {
         match widget.downcast_ref::<gtk::Box>() {
             Some(b) => {
-                Self::apply(b, new);
+                Self::apply(b, new, may_count(ctx));
                 UpdateOutcome::Updated
             }
             None => UpdateOutcome::Replace,
