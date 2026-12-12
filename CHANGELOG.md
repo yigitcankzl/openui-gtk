@@ -91,6 +91,20 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
   six 40 px rows (was 52 px rows), so short tables in stretched grid rows leave no blank band.
 - Chart x-axis labels are kept inside the drawing (the first and last are no longer cut).
 
+### Fixed
+
+- KPI rows squeezed at 1920x1080 (Workbench maximized, inspector open) under a larger font:
+  `+19.…` delta badges, `$14.48M` broken over two lines and captions wrapping in some cards
+  only. `Badge` no longer ellipsizes text of up to 24 characters (longer text ellipsizes at no
+  fewer than 24); `Title` wraps at word boundaries only, so its minimum width is its longest
+  word; `Grid` with `minChildWidth` also keeps every column at least as wide as the widest
+  cell's minimum width and balances wrapped rows (four cells: 4, 2 or 1 per row, never 3 + 1).
+- Hero programs: compact money (`$14.5M`, `$136K`), the KPI comparison inside the delta badge
+  (`+19.5% vs last year`), the sales products/region row at `minChildWidth` 480 (the product
+  table no longer clips names beside the inspector), and a shorter ops uptime caption.
+- `--hero-screenshots` also captures the Workbench at 1920x1080 with the inspector shown and at
+  1480x920, and takes `--hero-font-scale S` (1.25 is the desktop's large-text setting).
+
 ## [0.1.0] - 2026-12-11
 
 First release candidate. Local only: not published to crates.io, no remote release.

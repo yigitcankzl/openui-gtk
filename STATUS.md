@@ -900,3 +900,54 @@ scripts/evidence-manifest.py` regenerated, `--check` up to date.
 - `bench.sh` was not re-run with motion on; `gtk_motion` checks motion causes no render pass.
 - Chart paint keeps its own gradient/area recipe; in light the area fill under the iris line
   fades to a cool grey-blue (reads fine, not tuned here: chart paint code is out of scope).
+
+## KPI rows that fit (`fix/kpi-fit`, 2026-12-12, from `main` 862cfc8)
+
+- **Symptom** (tester, Workbench maximized at 1920x1080, Recordings tab, "Sales: Sales
+  dashboard"): delta badges cut to `+19.…`, `$14.48M` on two lines, "vs last year" under the
+  badge in three of four cards. Reproduced in-process at the Workbench's 1920x1080 center width
+  (952 px view with the inspector open) with fonts at x1.25 (`gtk-xft-dpi`, the desktop's
+  large-text setting); at x1.0 the row only just fit (cards ~226 px for ~180 px of content).
+- **Root cause** (SDK): `Grid` with `minChildWidth` chose its column count from
+  `minChildWidth` alone, and the cells reported minimum widths far below their content: the
+  `Badge` label always ellipsized (minimum = "…"), and `Title` wrapped with `WORD_CHAR`
+  (minimum = one character). Squeezed cards therefore ellipsized badges and broke numbers
+  instead of reflowing. At some widths four cards also went 3 + 1.
+- **SDK fix**: `Badge` text up to 24 characters never ellipsizes (longer text ellipsizes at no
+  fewer than 24 characters); `Title` wraps at word boundaries only (minimum = longest word);
+  `Grid` keeps each column at least as wide as the widest cell's minimum width and balances
+  wrapped rows (`count.div_ceil(rows)`: four cells go 4, 2 or 1 per row). Fixed-column grids
+  are unchanged.
+- **Programs and hosts**: `dollars_short` `$14.5M` (was `$14.48M`), inventory `value_short`
+  `$136K` (was `$135,997`); the sales KPI comparison moved into the delta badge
+  (`+19.5% vs last year`, one element, so every card behaves the same); sales products/region
+  grid at `minChildWidth` 480 (the product table clipped names beside the inspector); ops
+  uptime caption "Across all services". `sales-dashboard.json` and `ops-board.json` re-authored
+  with `--author-recordings` (a second run is byte-identical).
+- **Screenshots**: `--hero-screenshots` now also writes `workbench-inspector-*` (1920x1080,
+  inspector shown, the tester's layout) and `workbench-1480-*` (1480x920), and takes
+  `--hero-font-scale S`. Looked at all 24 PNGs at x1.0 and the Workbench sets at x1.25, light
+  and dark, plus `contact-sheet.png`.
+
+### Actual Test Results
+
+- `CARGO_BUILD_JOBS=2 ./scripts/test-all.sh`: **exit 0**, "all suites passed" (48 steps).
+- New checks: `gtk_layout` "KPI cards under a x1.25 font" (fails on `main`: `$14.48M` broken,
+  four badges ellipsized at 960 px, 3 + 1 at 760 px; passes with the fix), `sales_gtk` sales
+  and ops KPI sweeps and `inventory_gtk` dashboard sweep (every label under `kpis` neither
+  ellipsized nor wrapped at 640-1280 px, font x1 and x1.25; the sales sweep failed with 59
+  broken labels before the fix), `layout_widget` unit test for the column rule.
+- GTK suites: `gtk_layout` 48/0, `sales_gtk` 18/0, `inventory_gtk` 13/0, `workbench_gtk`
+  20/0, `export_gtk` 23/0, `gtk_data_widgets` 48/0, `gtk_a11y` 29/0, `gtk_motion` 22/0,
+  `gtk_forms` 97/0, `gtk_stream` 51/0, `triage_gtk` 31/0, `mcp_gtk` 18/0 and the rest 0 failed;
+  `cargo test -p openui-gtk --lib` 146/0; clippy `-D warnings` and `fmt --check` clean.
+
+### Open
+
+- The stock dashboard now stacks its chart and table cards at 1014 px and below: the table
+  card's segmented filter needs ~500 px and the column is 499 px (before, it overflowed the
+  card padding by a few px). Its KPI row goes 2 x 2 beside the inspector ("Fasteners" at 30 pt
+  needs more than a quarter).
+- At x1.25 the sales product table still clips product names beside the inspector (a
+  `GtkColumnView` cell sizing limit, outside the KPI row).
+

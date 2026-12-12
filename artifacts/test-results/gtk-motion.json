@@ -27,7 +27,7 @@
     {
       "check": "enter: siblings of one render are staggered (earlier sibling always at least as visible)",
       "status": "PASS",
-      "detail": "samples=47"
+      "detail": "samples=45"
     },
     {
       "check": "enter: after settling, opacity is 1 and every widget sits exactly where the motion-off layout puts it",
@@ -77,7 +77,7 @@
     {
       "check": "preservation: enter and slide never steal focus or move the caret (sampled every frame while moving)",
       "status": "PASS",
-      "detail": "frames=9 before=(true, \"Ada Lovelace\", 3, Some(40.0)) after=(true, \"Ada Lovelace\", 3, Some(40.0))"
+      "detail": "frames=10 before=(true, \"Ada Lovelace\", 3, Some(40.0)) after=(true, \"Ada Lovelace\", 3, Some(40.0))"
     },
     {
       "check": "preservation: the scroll position is not changed by motion",

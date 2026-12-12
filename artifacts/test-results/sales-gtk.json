@@ -1,6 +1,6 @@
 {
   "suite": "sales-gtk",
-  "passed": 16,
+  "passed": 18,
   "failed": 0,
   "skipped": 0,
   "gsk_renderer": "cairo",
@@ -9,7 +9,7 @@
     {
       "check": "sales: the four KPI cards show the DB's 52-week totals",
       "status": "PASS",
-      "detail": "$14.48M, 65,377, $221.47, 84,529"
+      "detail": "$14.5M, 65,377, $221.47, 84,529"
     },
     {
       "check": "sales: Chart and Table render natively with no diagnostics",
@@ -22,6 +22,11 @@
       "detail": "Aero Standing Desk, Contour Task Chair, Focus Headphones, Dock Pro Hub, Quiet Keyboard, Lumen Desk Lamp, Monitor Arm Duo"
     },
     {
+      "check": "sales: no KPI value, delta badge or caption is ellipsized or wrapped at 640-1280 px, font x1 and x1.25",
+      "status": "PASS",
+      "detail": "0 broken: "
+    },
+    {
       "check": "sales: the region card names the DB's leading region",
       "status": "PASS",
       "detail": "North America"
@@ -29,12 +34,17 @@
     {
       "check": "sales: the 13 weeks segment sets $range and the KPIs re-query",
       "status": "PASS",
-      "detail": "$14.48M -> $4.32M"
+      "detail": "$14.5M -> $4.3M"
     },
     {
       "check": "ops: every service card and the healthy count come from the DB, no diagnostics",
       "status": "PASS",
       "detail": "8 services, []"
+    },
+    {
+      "check": "ops: no KPI value, badge or caption is ellipsized or wrapped at 640-1280 px, font x1 and x1.25",
+      "status": "PASS",
+      "detail": "0 broken: "
     },
     {
       "check": "ops: one Acknowledge button per open alert",
