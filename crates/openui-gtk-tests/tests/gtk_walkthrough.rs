@@ -70,6 +70,57 @@ fn type_text(text: &str) -> bool {
     xdo(&["type", "--delay", "40", text])
 }
 
+/// Binds every non-ASCII character of `text` to a spare keycode of the X server's keymap
+/// (`xmodmap`), then waits until GDK translates each of those keycodes to its character.
+///
+/// Why: for a character missing from the keymap, `xdotool type` binds it to a scratch keycode,
+/// sends the key press and unbinds the keycode right away (xdo.c, 3.20160805). GDK reads the
+/// changed keymap only when it handles the press, so on a busy machine it can read it after
+/// the unbinding: the press translates to no character and the character is lost (CI typed
+/// "日 €" for "日本 €"). With the characters already in the keymap, xdotool sends plain key
+/// presses and the keymap does not change while typing. Returns the keycodes it bound.
+fn bind_chars(display: &gtk::gdk::Display, text: &str) -> Result<Vec<u32>, String> {
+    let mut chars: Vec<char> = text.chars().filter(|c| !c.is_ascii()).collect();
+    chars.sort_unstable();
+    chars.dedup();
+    let out = Command::new("xmodmap").arg("-pke").output().map_err(|e| format!("xmodmap: {e}"))?;
+    // Spare keycodes are listed with nothing after the "=": "keycode 93 =".
+    let free: Vec<u32> = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|l| {
+            let (code, syms) = l.strip_prefix("keycode")?.split_once('=')?;
+            syms.trim().is_empty().then(|| code.trim().parse().ok()).flatten()
+        })
+        .collect();
+    if free.len() < chars.len() + 1 {
+        // xdotool still needs one spare keycode of its own.
+        return Err(format!("only {} spare keycodes for {} characters", free.len(), chars.len()));
+    }
+    let codes = free[..chars.len()].to_vec();
+    let mut args = Vec::new();
+    for (c, code) in chars.iter().zip(&codes) {
+        args.extend(["-e".to_string(), format!("keycode {code} = U{:04X}", *c as u32)]);
+    }
+    let ok = Command::new("xmodmap").args(&args).status().is_ok_and(|s| s.success());
+    let translates = |code: u32, c: char| {
+        display.translate_key(code, gtk::gdk::ModifierType::empty(), 0).and_then(|(k, ..)| k.to_unicode()) == Some(c)
+    };
+    let seen =
+        ok && pump_until(Duration::from_secs(10), || chars.iter().zip(&codes).all(|(c, code)| translates(*code, *c)));
+    if seen {
+        Ok(codes)
+    } else {
+        Err(format!("xmodmap ok={ok}, but GDK does not see the new keymap for {chars:?} on {codes:?}"))
+    }
+}
+
+/// Clears the keycodes bound by [`bind_chars`].
+fn unbind_keycodes(codes: &[u32]) {
+    let args: Vec<String> = codes.iter().flat_map(|code| ["-e".to_string(), format!("keycode {code} =")]).collect();
+    let _ = Command::new("xmodmap").args(&args).status();
+    pump_for(Duration::from_millis(150));
+}
+
 fn field(view: &OpenUiView, form: &str, name: &str) -> J {
     view.state_snapshot().get(form).and_then(|f| f.get(name)).map(|f| f["value"].clone()).unwrap_or(J::Null)
 }
@@ -167,18 +218,25 @@ fn main() {
         format!("{} {:?}", field(&view, "f", "email"), error_line(&w("email"))),
     );
 
-    // 5: Unicode through the IM (xdotool maps the characters to spare keysyms). xdotool
-    // cannot type upper-case non-ASCII letters (it sends "Ñ" without Shift, giving "ñ"), so
-    // the text has none.
+    // 5: Unicode through the IM. The non-ASCII characters are bound to spare keycodes first
+    // (see `bind_chars`: xdotool's own per-character rebinding races GDK's keymap reads).
+    // xdotool cannot type upper-case non-ASCII letters (it sends "Ñ" without Shift, giving
+    // "ñ"), so the text has none.
     let name = entry("name");
     click(&wid, &window, &name);
     let text = "Zoë ñandú ✓ 日本 €";
-    type_text(text);
+    let bound = bind_chars(&WidgetExt::display(&window), text);
+    if bound.is_ok() {
+        type_text(text);
+    }
     r.check(
         names[4],
-        field(&view, "f", "name") == json!(text),
-        format!("{} entry={:?}", field(&view, "f", "name"), name.text()),
+        bound.is_ok() && field(&view, "f", "name") == json!(text),
+        format!("{} entry={:?} keymap={bound:?}", field(&view, "f", "name"), name.text()),
     );
+    if let Ok(codes) = &bound {
+        unbind_keycodes(codes);
+    }
 
     // 6: Select by keyboard.
     let dd = find::<gtk::DropDown>(&w("plan")).unwrap();

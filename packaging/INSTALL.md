@@ -82,8 +82,8 @@ tar xzf openui-gtk-0.1.0-src.tar.gz && cd openui-gtk-0.1.0
 cargo run --locked -p openui-gtk-demo
 ```
 
-Optional, for the test suites and captures: `xvfb xauth dbus xdotool ffmpeg python3 at-spi2-core
-gir1.2-atspi-2.0 python3-gi`
+Optional, for the test suites and captures: `xvfb xauth dbus xdotool x11-xserver-utils ffmpeg python3
+at-spi2-core gir1.2-atspi-2.0 python3-gi`
 (`./scripts/test-all.sh`). No root? `scripts/check-env.sh` describes a user-level extraction of
 the -dev packages that `scripts/env.sh` picks up.
 
