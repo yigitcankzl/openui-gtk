@@ -6,8 +6,8 @@
 
 *Offline replay of an authored fixture (not model output) streaming into real GTK4 widgets.
 The search field is typed into with real X11 key events while new controls stream in; it keeps
-its text, caret and focus. Full demo (78 s, captions, no audio):
-[`artifacts/demo/openui-gtk-demo.mp4`](artifacts/demo/openui-gtk-demo.mp4) · YouTube: TODO.*
+its text, caret and focus. Full demo (87 s, captions, no audio; it ends with Export and the
+runner on a local MCP server): [`artifacts/demo/openui-gtk-demo.mp4`](artifacts/demo/openui-gtk-demo.mp4) · YouTube: TODO.*
 
 openui-gtk is a Rust SDK that renders [OpenUI Lang](https://github.com/thesysdev/openui) in
 any GTK4 application. The host passes a component library, the model's text (whole or as it

@@ -11,10 +11,14 @@
 #      submission/VIDEO_SCRIPT.md: authored recordings replayed through the live push path,
 #      typing with real X11 key events (xdotool) while controls stream in, a restock Mutation
 #      on a scratch copy of the demo SQLite database, the dashboard Table + Chart, theme
-#      switches, a resize, Tab navigation and the inspector. It writes one marker per scene;
-#   4. the markers become burned-in English captions in a band under the window; a title card
-#      and a closing card with measured numbers (read by scripts/evidence-manifest.py from
-#      artifacts/) are added; the README GIF is cut from the streaming scene;
+#      switches, a resize, Tab navigation, the inspector, and Export and use: the Export menu
+#      and file dialog save a .oui file, the openui-gtk-run binary opens it in its own window
+#      with the inventory-mcp server on the same database file, and one restock is clicked
+#      there (its widgets are found over AT-SPI by scripts/tour-atspi.py). One marker per scene;
+#   4. the markers become burned-in English captions in a band under the window (a marker's
+#      optional 4th column becomes a centred command card); a title card and a closing card
+#      with measured numbers (read by scripts/evidence-manifest.py from artifacts/) are added;
+#      the README GIF is cut from the streaming scene;
 #   5. review frames are extracted to artifacts/demo/frames/.
 #
 # Every replayed program is an authored fixture (not model output); the video says so on
@@ -32,10 +36,13 @@ mkdir -p "$out/frames"
 W=1920; H=1080; APP_H=980; FPS=30
 font="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 bold="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+mono="/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 for tool in Xvfb xdotool ffmpeg dbus-run-session python3; do
   command -v "$tool" >/dev/null || { echo "missing: $tool" >&2; exit 1; }
 done
-[ -f "$font" ] && [ -f "$bold" ] || { echo "missing DejaVu fonts" >&2; exit 1; }
+[ -f "$font" ] && [ -f "$bold" ] && [ -f "$mono" ] || { echo "missing DejaVu fonts" >&2; exit 1; }
+python3 -I -c 'import gi; gi.require_version("Atspi", "2.0")' 2>/dev/null \
+  || { echo "missing Atspi-2.0 introspection data (gir1.2-atspi-2.0)" >&2; exit 1; }
 
 # The Workbench: BIN, else the packaged release build (scripts/package.sh), else a debug build.
 if [ -z "${BIN:-}" ]; then
@@ -46,6 +53,7 @@ if [ -z "${BIN:-}" ]; then
     BIN="$root/target/debug/openui-gtk-demo"
   fi
 fi
+BIN="$(cd "$(dirname "$BIN")" && pwd)/$(basename "$BIN")"   # the tour runs in the scratch folder
 echo "==> workbench binary: $BIN"
 
 scratch="$(mktemp -d /tmp/openui-capture.XXXXXX)"
@@ -77,9 +85,15 @@ fi
 ff_pid=$!
 for _ in $(seq 100); do grep -q "start:" "$scratch/ffmpeg.log" 2>/dev/null && break; sleep 0.1; done
 
-# 3. The tour, on a scratch copy of the demo database.
+# 3. The tour, on a scratch copy of the demo database (its folder is where Export saves the
+#    .oui file). GTK's own file dialog instead of the desktop portal's, opened on the scratch
+#    folder; the runner's widgets are found over AT-SPI.
+mkdir -p "$scratch/demo"
 set +e
-dbus-run-session -- "$BIN" --tour "$scratch/markers.tsv" --db "$scratch/demo.db" --size "${W}x${APP_H}" \
+#    A scratch XDG_CONFIG_HOME keeps the user's own file-dialog bookmarks out of the video.
+mkdir -p "$scratch/config"
+( cd "$scratch/demo" && XDG_CONFIG_HOME="$scratch/config" GDK_DEBUG=no-portals OPENUI_TOUR_ATSPI="$here/tour-atspi.py" \
+  dbus-run-session -- "$BIN" --tour "$scratch/markers.tsv" --db "$scratch/demo/demo.db" --size "${W}x${APP_H}" ) \
   2>&1 | tee "$scratch/tour.log"
 tour_status=${PIPESTATUS[0]}
 set -e
@@ -95,15 +109,18 @@ cp "$scratch/tour.log" "$out/tour.log"
 
 # 4. Captions, cards, final encode, GIF.
 python3 -I "$here/evidence-manifest.py" --card >"$scratch/card.txt"
-python3 -I - "$scratch" "$out" "$font" "$bold" "$W" "$H" "$APP_H" "$FPS" <<'PY'
+python3 -I - "$scratch" "$out" "$font" "$bold" "$mono" "$W" "$H" "$APP_H" "$FPS" <<'PY'
 import os, re, subprocess, sys
-scratch, out, font, bold, W, H, APP_H, FPS = sys.argv[1:]
+scratch, out, font, bold, mono, W, H, APP_H, FPS = sys.argv[1:]
 W, H, APP_H, FPS = int(W), int(H), int(APP_H), int(FPS)
 log = open(os.path.join(scratch, "ffmpeg.log")).read()
 start = float(re.search(r"start: ([0-9.]+)", log).group(1))
 marks = []
+cards = {}
 for line in open(os.path.join(scratch, "markers.tsv")):
-    ms, mid, cap = (line.rstrip("\n").split("\t") + ["", ""])[:3]
+    ms, mid, cap, card = (line.rstrip("\n").split("\t") + ["", "", ""])[:4]
+    if card:
+        cards[len(marks)] = card
     marks.append((int(ms) / 1000.0 - start, mid, cap))
 t0 = marks[0][0] - 0.6
 t1 = marks[-1][0] + 0.4
@@ -129,7 +146,19 @@ for i, (t, mid, cap) in enumerate(marks):
         f"drawtext=fontfile={bold}:textfile={p}:expansion=none:fontsize=31:fontcolor=white"
         f":x=(w-tw)/2:y={APP_H}+18:enable='between(t,{a:.2f},{b:.2f})'"
     )
+# Command cards: the app area dimmed, the command in a monospace line in the middle.
+for i, card in cards.items():
+    a = max(marks[i][0] - t0, 0.0)
+    b = (marks[i + 1][0] - t0) if i + 1 < len(marks) else (t1 - t0)
+    on = f"enable='between(t,{a:.2f},{b:.2f})'"
+    p = tf(f"cmd{i}.txt", clean(card))
+    filters.append(f"drawbox=x=0:y=0:w={W}:h={APP_H}:color=0x101418@0.86:t=fill:{on}")
+    filters.append(f"drawbox=x=140:y={APP_H//2-90}:w={W-280}:h=180:color=0x1d232b:t=fill:{on}")
+    filters.append(f"drawbox=x=140:y={APP_H//2-90}:w=8:h=180:color=0xF5C26B:t=fill:{on}")
+    filters.append(f"drawtext=fontfile={mono}:textfile={p}:expansion=none:fontsize=36:fontcolor=white"
+                   f":x=(w-tw)/2:y={APP_H//2}-th/2:{on}")
 main_vf = ",".join(filters)
+TITLE_S = 4.0
 # Title and closing cards (no ':' anywhere in their text either).
 title = [
     (bold, 84, "openui-gtk", 330),
@@ -151,7 +180,7 @@ def card_vf(lines):
         parts.append(f"drawtext=fontfile={f}:textfile={p}:expansion=none:fontsize={size}:fontcolor=white:x=(w-tw)/2:y={yy}")
     return ",".join(parts)
 fc = (
-    f"color=c=0x101418:s={W}x{H}:r={FPS}:d=4.5,{card_vf(title)},format=yuv420p[a];"
+    f"color=c=0x101418:s={W}x{H}:r={FPS}:d={TITLE_S},{card_vf(title)},format=yuv420p[a];"
     f"[0:v]trim=start={t0:.3f}:end={t1:.3f},setpts=PTS-STARTPTS,fps={FPS},{main_vf},format=yuv420p[b];"
     f"color=c=0x101418:s={W}x{H}:r={FPS}:d=9,{card_vf(closing)},format=yuv420p[c];"
     f"[a][b][c]concat=n=3:v=1:a=0[v]"
@@ -162,8 +191,8 @@ cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", o
        "-pix_fmt", "yuv420p", "-movflags", "+faststart", mp4]
 subprocess.run(["nice", "-n", "10"] + cmd, check=True)
 # README GIF: the streaming + typing scene, left pane and generated surface (no captions band).
-g0 = next(t for t, m, _ in marks if m == "start") - t0 + 4.5
-g1 = next(t for t, m, _ in marks if m == "done") - t0 + 4.5 + 1.5
+g0 = next(t for t, m, _ in marks if m == "start") - t0 + TITLE_S
+g1 = next(t for t, m, _ in marks if m == "done") - t0 + TITLE_S + 1.5
 gif = os.path.join(out, "openui-gtk-streaming.gif")
 vf = (f"trim=start={g0:.2f}:end={g1:.2f},setpts=PTS-STARTPTS,crop=1500:{APP_H}:0:0,fps=8,"
       "scale=900:-1:flags=lanczos,split[x][y];[x]palettegen=max_colors=96:stats_mode=diff[p];"
@@ -174,7 +203,7 @@ subprocess.run(["nice", "-n", "10", "ffmpeg", "-nostdin", "-hide_banner", "-logl
 frames = os.path.join(out, "frames")
 for f in os.listdir(frames):
     os.remove(os.path.join(frames, f))
-shots = [("00-title", 2.0)] + [(f"{i+1:02d}-{m}", t - t0 + 4.5 + 1.2) for i, (t, m, _) in enumerate(marks) if m != "end"]
+shots = [("00-title", 2.0)] + [(f"{i+1:02d}-{m}", t - t0 + TITLE_S + 1.2) for i, (t, m, _) in enumerate(marks) if m != "end"]
 dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4],
                            capture_output=True, text=True, check=True).stdout)
 shots.append(("99-closing", dur - 2.0))

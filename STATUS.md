@@ -726,3 +726,50 @@ scripts/evidence-manifest.py` regenerated, `--check` up to date.
 - Connection happens before the window opens (blocking, 10 s per server); a slow server
   delays the window. No reconnect after a server exits (calls fail with `mcp-server-exited`).
 - No `--mcp` in `--desktop` launchers or generated Rust apps.
+
+## Demo video: Export and use scene (`feat/video2`, 2026-12-12, from `main` 0aa20ac)
+
+- **Video:** `artifacts/demo/openui-gtk-demo.mp4` is now **87.1 s** (was 78.1 s), 1920x1080,
+  no audio, recorded from the packaged release build (`dist/`, built from c7f3511). New last scene before the closing card (1:01.5-1:18, 16.6 s):
+  the restock board replays at 4× in dark theme; the pointer opens the real **Export** menu,
+  clicks **Save program (.oui)…** and **Save** in GTK's file dialog (toast "Saved …"); a command
+  card `openui-gtk-run inventory-restock.oui --mcp "inventory-mcp --db demo.db"`; the shipped
+  `openui-gtk-run` binary opens in its own process and window with rows from the shipped
+  `inventory-mcp` server on the same scratch database; one restock clicked there with real
+  X11 events ("Restocked Utility knife: 0 → 25 units", `tour.log`: DB `TOO-101` 0 -> 25);
+  caption "Exported screen + any MCP server = a native app with real data".
+- **How:** `crates/openui-gtk-demo/src/tour.rs` (`export_and_run`; `OPENUI_TOUR_FROM=export`
+  runs only that scene for iteration), `scripts/tour-atspi.py` (finds the runner's widgets over
+  AT-SPI, since they live in another process), `scripts/capture-demo.sh` (optional 4th marker
+  column → command card; tour runs in the scratch folder with `GDK_DEBUG=no-portals` and a
+  scratch `XDG_CONFIG_HOME`, so GTK's own dialog shows no personal bookmarks; title card 4.0 s).
+  No window manager/compositor on the capture display: the tour places the runner window
+  itself and drops the Export popover's shadow (it rendered as a black frame).
+- **Trimmed** (no message dropped): done 3.2→2.5 s, effects page 4.2→3.4, same-db 3.6→3.1,
+  theme 5.1→4.2, resize 3.8→3.3, Tab 7×0.45→7×0.4, inspector 3×1.7→3×1.2, metrics 4.0→2.7,
+  title 4.5→4.0. Streaming scene unchanged, so the README GIF was kept.
+- **Closing card** (`evidence-manifest.py --card`) gains a line: "GTK suites 18 suites, real
+  widgets under Xvfb · 484 checks · 0 failed"; it shows 48 of 52 components and 206 of 214
+  props full. 9 lines, readable at 1080p (checked).
+- **Review frames** (20, all looked at): `artifacts/demo/frames/00-title` … `18-mcp-claim`,
+  `99-closing`, plus extra frames of the open Export menu, the file dialog and the toast.
+
+### Actual Test Results
+
+- `cargo fmt --all --check` and `cargo clippy -p openui-gtk-demo --all-targets --all-features
+  --locked -D warnings`: clean.
+- `CARGO_BUILD_JOBS=2 ./scripts/package.sh`: exit 0, SHA256SUMS verified; target/release
+  removed afterwards.
+- `./scripts/capture-demo.sh`: exit 0, 87.1 s (one earlier run under load average ~15 came out
+  at 95.7 s and was discarded).
+- `CARGO_BUILD_JOBS=2 ./scripts/test-all.sh`: **not completed.** Run 1 passed 26 steps, then
+  `gtk-walkthrough` failed 11/1 on "Unicode text typed through the input method" under load
+  average ~15 (the known xdotool Unicode flake under load; no SDK code changed on this branch).
+  Run 2 was stopped at `gtk-go-gate` when the session was asked to wrap up. Partial result
+  files were reverted; `artifacts/evidence-manifest.json` was **not** regenerated here (to be
+  refreshed on `main`; its media hashes still describe the old video).
+
+### Open
+
+- Evidence manifest refresh and a full test-all on `main` after the merge.
+- The runner window has no title bar on the capture display (no window manager).

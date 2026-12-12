@@ -361,11 +361,15 @@ def card(m):
     fz = h["stream_fuzz"]["value"]
     b = h["bench_flat200_burst_p95_apply_ms"]["value"]
     s60 = h["bench_flat200_60tps"]["value"]
+    gtk = h["gtk_suites"]["value"]
+    gtk_checks = sum(v["passed"] or 0 for v in gtk.values())
+    gtk_failed = sum(v["failed"] or 0 for v in gtk.values())
     repo = os.environ.get("REPO_URL", "github.com/yigitcankzl/openui-gtk")
     lines = [
         "Measured, not claimed",
         f"Conformance  {h['conformance_l1']['value']} L1 fixtures  ·  {h['conformance_l2_native']['value']} L2 through real GTK widgets",
         f"Spec coverage  {comp.get('full', 0)} of {comp['total']} components full  ·  {props.get('full', 0)} of {props['total']} props full",
+        f"GTK suites  {len(gtk)} suites, real widgets under Xvfb  ·  {gtk_checks:,} checks  ·  {gtk_failed} failed",
         f"Streaming fuzz  {fz['runs']:,} seeded runs  ·  {fz['failures']} failures  ·  {fz['renders_checked']:,} renders checked",
         f"Keyed reconcile  p95 apply {b['keyed']:.2f} ms vs {b['rebuild_all']:.2f} ms rebuild-all (200 statements, M4 bench, Xvfb)",
         f"At 60 tokens/s  {s60['keyed_missed_frames']} missed frames keyed vs {s60['rebuild_all_missed_frames']:,} rebuild-all",
