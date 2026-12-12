@@ -826,3 +826,77 @@ scripts/evidence-manifest.py` regenerated, `--check` up to date.
   suites, 484 checks); the video was not re-recorded.
 - `scripts/package.sh` was updated (sales, sales-mcp, three more `.oui` samples) but not run
   (no release builds on this branch).
+
+## Design system and native motion (`feat/motion`, 2026-12-12, from `main` 92ec2bd, merged `main` f8906ed)
+
+- **Identity** (`theme.rs`, `docs/DESIGN.md`): warm stone neutrals (canvas `#f6f5f2` / dark
+  `#151412`, cards `#ffffff` / `#1f1d1a`, ink `#1b1a17` / `#f2f0ec`) with one **iris** accent
+  (`#5b3fd6` light, `#8d78f7` ring + `#6d52e6` fill dark, `#3a1fa6` / `#cbbfff` high contrast).
+  New tokens: accent fill/hover/text-on-fill/soft tint, raised surface, field and field border,
+  success/danger fills, layered card and raised shadows; tinted badge fills with a hairline
+  ring. Chart series harmonized (`#6e56e8 #0c8f7c #c06a12 #d9467a #2a7fcf #8a9a1e`, each ≥ 3:1
+  on light and dark cards), exported through `theme::CHART` / `palette_of` for drawings.
+- **Type and rhythm**: Title scale 12 → 36 pt with weights 700–800 and tight tracking; big
+  titles directly in cards graduated (15.5–22 pt) and 3xl anywhere in a card 30 pt (KPI
+  numbers fit a quarter-width card); tabular figures on titles, text, captions,
+  badges, table cells and readouts; card radius 16 px with two-layer soft shadows; card padding
+  24 px (18 nested; was 20 / 16); fields with a 2 px accent ring + halo; segmented control as a
+  recessed track with a raised selected segment; accent-filled pills, tinted radio cards and
+  pressables, accent checks and sliders, restyled tables, quotes, code and list markers.
+- **Motion** (`motion.rs`): one tick callback per view while something moves. Enter (fade +
+  10 px rise + 0.97 scale, damped spring, 320 ms; siblings of one render staggered 35 ms),
+  count-up of numeric Title/Text/Badge text (650 ms, exact final text, never while streaming,
+  not for ids/dates/times/versions), FLIP slide when a layout's child list changes (380 ms
+  spring), press feedback (CSS scale 0.96–0.98 scoped to `.openui-motion`). No exit animation
+  (disposed widgets are never kept). Off with `with_motion(false)`, `set_default_motion(false)`,
+  `OPENUI_GTK_MOTION=0`, or `gtk-enable-animations=false` (followed live); hidden views render
+  without motion. `finish_motion()` fast-forwards; counters `animations` / `animations_started`.
+  The driver is a GTK tick callback rather than `Adw.*Animation` so GTK-only and libadwaita
+  hosts behave the same and every animation is counted (DESIGN.md).
+- **Workbench chrome**: libadwaita named colors mapped to the same tokens in light and dark;
+  surface frame 20 px radius with a soft shadow. The Metrics tab icon is now
+  `power-profile-performance-symbolic` (`speedometer-symbolic` is not in Adwaita).
+- **Merge of `main` f8906ed** (chart upgrade + hero screens): the charts read the iris tokens
+  through `theme::palette_of`/`theme::CHART` with no chart code changes; `sales_gtk` and
+  `--hero-screenshots` run with motion off. Hero shots re-taken and looked at
+  (`hero/`, 12 PNGs + `contact-sheet.png`): fixed "Fastene-rs" wrapping in the stock KPI card
+  (3xl in a card 30 pt) and a selected segment that was nearly invisible in dark (raised
+  `#4a463f`, was `#36332e`).
+- **Screenshots** re-taken and looked at: `gallery/` (40), `workbench/` (14), `export/` (4),
+  `hero/` (13), `forms/` (gallery light/dark), `data/`; `design/before-after.png` (10 screens, `main` f8906ed vs this
+  branch) and `design/motion-filmstrip.png` (8 real frames from `gtk_motion`). Fixed while
+  looking: a per-view glow that smudged galleries with many small views, the date picker and
+  dropdown not sharing the field look, clipped forms gallery, big KPI titles capped at 16 pt
+  inside cards, `none` inside composed HC shadows (a GTK parse error).
+- **Tests**: new `gtk_motion` suite (22 checks); `theme.rs` contrast unit tests (text, fills,
+  badge tints, rings, chart series per scheme; token parse; motion rules scoped); `motion.rs`
+  unit tests (number tweening, formats, non-numbers, curves). Every other GTK suite calls
+  `set_default_motion(false)` at start-up. `gtk_layout` now expects 24/18 px card padding (the
+  only changed expectation); `gtk_a11y` unchanged and passing (AA everywhere, AAA for high
+  contrast body text on rendered pixels).
+
+### Actual Test Results
+
+- `CARGO_BUILD_JOBS=2 nice -n 10 ./scripts/test-all.sh` after merging `main` f8906ed:
+  **exit 0**, "all suites passed" (48 steps; gtk_walkthrough 12/0, no flake). The run before the
+  merge was also exit 0 (46 steps).
+- GTK suites from `artifacts/test-results/`: `gtk_motion` 22/0, `gtk_a11y` 29/0, `gtk_layout`
+  47/0, `gtk_data_widgets` 48/0, `gtk_forms` 97/0, `gtk_forms_gallery` 3/0, `gtk_stream` 51/0,
+  `gtk_security` 27/0, `gtk_go_gate` 22/0, `workbench_gtk` 20/0, `sales_gtk` 16/0,
+  `triage_gtk` 31/0, `system_gtk` 19/0, `export_gtk` 23/0, `mcp_gtk` 18/0, `inventory_gtk`
+  12/0, `runner_gtk` 9/0, custom component 6/0 (512 checks, 0 failed).
+- `cargo test -p openui-gtk --lib` 135/0 (theme contrast and motion unit tests included);
+  `cargo clippy --workspace --all-targets -D warnings` clean; `cargo fmt --check` clean.
+- Flake seen once while iterating (not in the full runs): `gtk_data_widgets` SVG height check
+  43/1 under load average ~12 from parallel renders; 44/0 on each rerun.
+
+### Open
+
+- Exit animations are not implemented (by design: a disposed widget is never kept or reused).
+- Enter rise/scale and slides only apply inside the SDK's own layout (`OpenUiLayout`); widgets
+  in host `GtkBox`es, table cells and the view root only fade.
+- Count-up announces intermediate values to AT-SPI as label text changes (up to ~40 updates
+  per count); not measured with Orca.
+- `bench.sh` was not re-run with motion on; `gtk_motion` checks motion causes no render pass.
+- Chart paint keeps its own gradient/area recipe; in light the area fill under the iris line
+  fades to a cool grey-blue (reads fine, not tuned here: chart paint code is out of scope).

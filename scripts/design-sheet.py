@@ -18,6 +18,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 PAIRS = [
+    ("hero/sales-dashboard-light.png", "Hero, sales dashboard (light)"),
+    ("hero/ops-board-dark.png", "Hero, incident board (dark)"),
     ("workbench/06-inventory-dashboard-light.png", "Workbench, stock dashboard (light)"),
     ("workbench/04-inventory-metrics-dark.png", "Workbench, restock board (dark)"),
     ("workbench/10-triage-board-light.png", "Workbench, triage queue (light)"),
