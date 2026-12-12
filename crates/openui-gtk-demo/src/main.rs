@@ -49,6 +49,10 @@ fn main() -> gtk::glib::ExitCode {
             }
         };
     }
+    // Still screenshots show the settled design: no motion in the capture modes.
+    if args.iter().any(|a| matches!(a.as_str(), "--screenshots" | "--export-screenshots" | "--workbench-screenshots")) {
+        openui_gtk::set_default_motion(false);
+    }
     if args.iter().any(|a| a == "--screenshots") {
         let dir =
             PathBuf::from(arg_value(&args, "--screenshots").unwrap_or_else(|| "artifacts/screenshots/gallery".into()));
