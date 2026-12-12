@@ -7,6 +7,24 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
 
 ### Added
 
+- **Hero screens.** New example host `examples/sales` (synthetic two-year weekly sales and a
+  service-health store in SQLite) with two authored programs: a **Sales dashboard** (KPI row,
+  weekly revenue vs last year, top products, revenue by region; range SegmentedControl) and an
+  **Incident board** (service grid, 24-hour p95 latency chart, alert list whose **Acknowledge**
+  Mutation writes the alert and an event row in one transaction). `sales-mcp` serves the same
+  seven tools over MCP stdio. The inventory **Stock dashboard** is rewritten as a hero screen
+  (KPI row with units, stock value, restock count and largest category; chart and table side by
+  side). All three replay in the Workbench Recordings tab (11 authored recordings).
+  `openui-gtk-demo --hero-screenshots DIR` writes light/dark PNGs of each screen and the
+  Workbench replaying it; `scripts/hero-contact-sheet.py` builds the contact sheet.
+- **Chart polish** (Cairo, no new props): rounded-top gradient bars with value labels placed
+  outside, inside or hidden so they never collide; monotone cubic curves (no overshoot) with
+  gradient area fills; donut with gaps and a big center total; dashed grid, right-aligned tick
+  labels, hover guide and band highlight; legend chips with values; a shadowed hover card;
+  grow-in on first data and eased updates when the shape is unchanged, off when
+  `gtk-enable-animations` is false (tests turn it off or fast-forward with
+  `testing::chart_finish_motion`). The accessible data table alternative is unchanged.
+
 - **Export and use.** The Workbench's header bar has an **Export** menu (disabled while nothing
   is rendered or a stream runs): **Save program (.oui)…** writes the program with a `#`-comment
   provenance header, **Export as Rust app…** writes a ready Cargo project (program embedded as
@@ -40,6 +58,12 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
   checked by compiling a probe with `rustc`), `runner_gtk`, `export_gtk` (all 9 recordings
   round-trip into the runner with equal render trees; generated inventory, triage and
   adversarial projects build offline and open a window).
+
+### Changed
+
+- `Table`: the minimum visible height when a container offers only the minimum is now about
+  six 40 px rows (was 52 px rows), so short tables in stretched grid rows leave no blank band.
+- Chart x-axis labels are kept inside the drawing (the first and last are no longer cut).
 
 ## [0.1.0] - 2026-12-11
 

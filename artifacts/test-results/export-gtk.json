@@ -24,27 +24,27 @@
     {
       "check": "Export actions are enabled once a replay has rendered (every recording)",
       "status": "PASS",
-      "detail": "9/9"
+      "detail": "11/11"
     },
     {
       "check": "Save program (.oui): the file's program is the recording's text byte for byte (every recording)",
       "status": "PASS",
-      "detail": "9/9"
+      "detail": "11/11"
     },
     {
       "check": "the .oui header carries title, generator, provenance (authored fixture) and the tools list",
       "status": "PASS",
-      "detail": "9/9"
+      "detail": "11/11"
     },
     {
       "check": "openui-gtk-run opens every exported .oui: settled, mapped, header title, every query tool reported missing",
       "status": "PASS",
-      "detail": "9/9"
+      "detail": "11/11"
     },
     {
       "check": "round trip: the runner's render tree equals the Workbench library's tree of the exported program (every recording)",
       "status": "PASS",
-      "detail": "9/9 equal: [\"inventory-dashboard\", \"inventory-editor\", \"inventory-restock\", \"system-overview\", \"system-processes\", \"system-storage\", \"triage-board\", \"triage-issue\", \"triage-workload\"]"
+      "detail": "11/11 equal: [\"inventory-dashboard\", \"inventory-editor\", \"inventory-restock\", \"ops-board\", \"sales-dashboard\", \"system-overview\", \"system-processes\", \"system-storage\", \"triage-board\", \"triage-issue\", \"triage-workload\"]"
     },
     {
       "check": "Export is disabled while a stream runs and enabled after a cancel that left a render",
@@ -59,7 +59,7 @@
     {
       "check": "Export as Rust app writes Cargo.toml, src/main.rs, src/tools.rs, README.md and refuses a non-empty folder",
       "status": "PASS",
-      "detail": "Err(\"/tmp/openui-export-gtk-2728868/inventory-restock-app exists and is not empty; choose a new folder\")"
+      "detail": "Err(\"/tmp/openui-export-gtk-3310551/inventory-restock-app exists and is not empty; choose a new folder\")"
     },
     {
       "check": "CLI --replay triage-board --export-oui --export-app --dump-tree: exit 0, same program, same tree",
@@ -79,7 +79,7 @@
     {
       "check": "inventory restock app: cargo build --offline of the generated project succeeds with no warnings",
       "status": "PASS",
-      "detail": "34.1 s"
+      "detail": "26.7 s"
     },
     {
       "check": "inventory restock app --check: window mapped with its title, root widget is the OpenUiView, root component Col, every tool registered (no error diagnostics)",
@@ -94,7 +94,7 @@
     {
       "check": "triage board app: cargo build --offline of the generated project succeeds with no warnings",
       "status": "PASS",
-      "detail": "1.7 s"
+      "detail": "0.7 s"
     },
     {
       "check": "triage board app --check: window mapped with its title, root widget is the OpenUiView, root component Col, every tool registered (no error diagnostics)",
@@ -109,7 +109,7 @@
     {
       "check": "adversarial app: cargo build --offline of the generated project succeeds with no warnings",
       "status": "PASS",
-      "detail": "2.3 s"
+      "detail": "0.9 s"
     },
     {
       "check": "adversarial app --check: window mapped with its title, root widget is the OpenUiView, root component Col, every tool registered (no error diagnostics)",
