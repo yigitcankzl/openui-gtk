@@ -29,7 +29,7 @@
     {
       "check": "inspector: per-node outcomes add up to the SDK's RenderStats",
       "status": "PASS",
-      "detail": "inspector Totals { renders: 56, created: 23, updated: 123, reused: 586, replaced: 0, disposed: 0, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 23, updated: 123, reused: 586, replaced: 0, disposed: 0, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
+      "detail": "inspector Totals { renders: 60, created: 23, updated: 145, reused: 600, replaced: 0, disposed: 0, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 23, updated: 145, reused: 600, replaced: 0, disposed: 0, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
     },
     {
       "check": "inspector: selecting a node highlights its native widget (and only it)",

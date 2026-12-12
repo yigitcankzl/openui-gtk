@@ -951,3 +951,35 @@ scripts/evidence-manifest.py` regenerated, `--check` up to date.
 - At x1.25 the sales product table still clips product names beside the inspector (a
   `GtkColumnView` cell sizing limit, outside the KPI row).
 
+
+## Story video (`feat/story-video`, 2026-12-12, from `main` 6eb97d7)
+
+- **Output:** `artifacts/demo/openui-gtk-story.mp4` (14 MB, CRF 21; the CRF 16 upload master
+  `openui-gtk-story-master.mp4`, 22 MB, is gitignored), 52.5 s, 1920x1080, 30 fps, H.264
+  + AAC 192k, voice-over and music, -16.1 LUFS integrated, peak -1.2 dBFS. Review
+  frames every 2 s in `artifacts/demo/story-frames/`. Shot list and what is sped up or cut:
+  `submission/VIDEO_SCRIPT.md` ("Story video").
+- **Capture** (`scripts/capture-story.sh`, `openui-gtk-demo --story EVENTS`, `story.rs`): the
+  Workbench at 1900x1000 logical px with `GDK_SCALE=2` on a private 3800x2048 Xvfb, motion on,
+  recorded with x11grab at 30 fps CRF 14 (60 fps at this size is not feasible inside the
+  200% CPU quota: a 3200x1920 test encoded at 39 fps; the takes dropped 37 of about 2400 frames).
+  Beats: the Sales dashboard replay at 1x with the inspector; the incident board at 4x, a real
+  eased scroll, the pointer gliding on an eased path (one `xdotool mousemove` per frame) and a
+  real press on Acknowledge (5 → 4 open alerts); light → dark; the window narrowed 1900 → 1400
+  (grids 4 → 2 columns; the header rows set the minimum width, so 1 column is not reachable);
+  then the real `openui-gtk-run sales-dashboard.oui --mcp "sales-mcp --db demo.db"` window.
+  Each scene writes a JSON event with crop rectangles (`Studio::regions()`).
+- **Composition** (`video/`, Remotion 4.0.549, Inter + JetBrains Mono): iris palette (canvas
+  #f6f5f2, ink #1b1a17, accent #5b3fd6; dark #151412 / ring #8d78f7), cropped floating cards
+  with layered shadows and a slow push-in over a drifting grid, words resolving from blur,
+  cross-blurs, a command pill, a logo card. Corner label "Replay of an authored OpenUI Lang
+  program". No captions, no mascot. `video/prep.py` cuts the per-beat clips, `video/mix.py` mixes.
+- **Voice:** openai.fm refused with "Download limit reached" (10 downloads per week), so the
+  lines are spoken by Kokoro-82M locally (voice af_heart, Apache-2.0), committed as
+  `video/vo/*.flac`; checked by transcribing with faster-whisper small.en (all lines read back
+  as written). Each line -22 LUFS; music bed -28 LUFS, ducked about 8-13 dB under the voice.
+- **Music:** "Optomistic Day" by Pro Sensory, CC0 (OpenGameArt), `video/MUSIC.md`.
+- **Live beat:** the browser clip of openui-gtk.yigitcankzl.dev recorded by another session
+  (`artifacts/demo/live-clip.mp4`, 0.4 MB).
+- **Checks:** `cargo fmt --check` and `cargo clippy -p openui-gtk-demo --all-targets -D warnings`
+  clean; `workbench_gtk` 20/20 and `export_gtk` 23/23 pass (re-run on this branch). No SDK code changed. The full `test-all.sh` was not re-run.

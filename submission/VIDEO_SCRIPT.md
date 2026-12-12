@@ -1,5 +1,44 @@
 # Demo video script
 
+## Story video (submission cut)
+
+File: `artifacts/demo/openui-gtk-story.mp4`, 52.5 s, 1920x1080, 30 fps, H.264 + AAC, with
+voice-over and music. Made by `./scripts/render-story.sh` (capture, cut, Remotion composition in
+`video/`, mix). Every app shot is the real GTK app captured under a private Xvfb at 2x
+(`openui-gtk-demo --story`, `scripts/capture-story.sh`) or the live site recorded in a browser;
+the composition only crops, moves and blurs the footage, it never draws onto it. A small corner
+label reads "Replay of an authored OpenUI Lang program" over the Workbench and live-site shots.
+No captions. Times from `video/src/timeline.json`.
+
+| Time | Picture | Voice-over |
+| --- | --- | --- |
+| 0:00-0:04.7 | Sentence card: "Agents answer in text." / "OpenUI lets them answer with an interface." | Agents answer in text. OpenUI lets them answer with an interface. |
+| 0:04.5-0:15.0 | The *Sales dashboard* recording replays (shown at 1.25x): the Source stream panel (left card) fills while the surface (right card) builds with native motion, count-up and the chart drawing (complete at 0:11.2); from 0:08.4 the inspector card, whose rows go from created/reused to updated (streaming → complete); from 0:12.9 a zoom on the status bar, "Complete · 67 widgets · … created 70 · updated … · reused …", panning to "No problems" | This is openui-gtk: the same OpenUI Lang stream, built into native GTK4 widgets as it arrives. |
+| 0:14.9-0:22.5 | *Incident board* (streamed at 4x before the shot, then scrolled to the alert list by a real eased scroll): the real pointer glides on an eased curve to **Acknowledge** and presses it at 0:19.1 (native press-scale); the alert flips to Acknowledged, "5 open" becomes "4 open", the result line appears | State, actions, real data. Acknowledge an alert, and the database changes. |
+| 0:22.3-0:30.3 | Same card: the Workbench switches light → dark at 0:23.7 (a short blur pulse over the switch), the board scrolls to the top, the window narrows from 1900 to 1400 logical px at 0:26.3 and the KPI and service grids reflow from 4 columns to 2 | Any theme. Any size. |
+| 0:30.1-0:33.0 | Command pill: `openui-gtk-run sales-dashboard.oui --mcp "sales-mcp --db demo.db"` | Any MCP server, from one command. |
+| 0:32.7-0:37.8 | The `openui-gtk-run` window (its own process; the Workbench is hidden) with "Live data from MCP server sales-mcp: sales_overview, top_products, revenue_by_region" and the Sales overview from the server | |
+| 0:37.6-0:45.8 | The live site openui-gtk.yigitcankzl.dev in a browser (address bar visible): wide, then, after a cross-blur over the moment the remote side catches up, the narrow window with the KPI grid in 2 x 2 | Try it live, in your browser, right now. |
+| 0:45.6-0:52.5 | Logo card: openui-gtk, "Native GTK4 renderer for OpenUI Lang", github.com/yigitcankzl/openui-gtk, openui-gtk.yigitcankzl.dev | |
+
+**What is sped up, cut or authored.** The Sales overview replay was captured at 1x and is shown
+at 1.25x (its recorded chunk timing runs 8.4 s; at 1x the cards sat empty for too long); the
+incident board streams at 4x before its shot starts. The Workbench beats are one continuous capture cut
+into clips (between the Acknowledge and the theme switch about 0.7 s of the pointer leaving is
+cut, joined by a cross-blur). The live-site clip (recorded by a separate session, 60 fps,
+`artifacts/demo/live-clip.mp4`) plays its first 2.7 s at 1x and its last 2.8 s, after the
+reflow, at 0.55x; the 1.9 s in between (the window narrowing and the remote page catching up) is skipped under a cross-blur. The
+programs are authored fixtures, not model output, so nothing is typed as a prompt; the command
+pill is drawn by the composition, the runner it names really ran with those arguments (in the
+capture's scratch folder, `demo.db` linking to the Workbench's sales store). The narrowest layout
+is 2 columns: the boards' header rows set the minimum window width, so one column is not reached.
+
+**Voice and music.** Voice: Kokoro-82M (Apache-2.0, local), voice `af_heart`, phonetic lines in
+`video/vo/lines.json`; openai.fm hit its weekly download limit. Music: "Optomistic Day" by Pro
+Sensory, CC0 (OpenGameArt). Details and levels in `video/MUSIC.md`.
+
+## Earlier tour video
+
 File: `artifacts/demo/openui-gtk-demo.mp4`, 87 s, 1920x1080, 30 fps, H.264, **no audio track**
 (captions carry the story). Recorded by `./scripts/capture-demo.sh` from the packaged release
 build of the Workbench on a private Xvfb display; the tour (`openui-gtk-demo --tour`) drives
