@@ -53,6 +53,8 @@ buttons = Col([Row([Button("Save", null, "solid", "success", "sm", "check"), But
 
 fn main() {
     init_gtk();
+    // Deterministic renders: no motion under test (the motion suite turns it on).
+    openui_gtk::set_default_motion(false);
     adw::init().expect("libadwaita init");
     let mut r = Report::new("gtk-forms-gallery");
     let window = gtk::Window::builder().title("OpenUI forms").default_width(780).default_height(880).build();

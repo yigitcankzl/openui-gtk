@@ -89,6 +89,8 @@ fn main() {
     let target_dir = bin_dir.parent().unwrap().to_path_buf();
     let runner_exe = bin_dir.join("openui-gtk-run");
     let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+    // Deterministic renders: no motion under test (the motion suite turns it on).
+    openui_gtk::set_default_motion(false);
     adw::init().expect("libadwaita init (run under xvfb-run)");
     let mut r = Report(Vec::new());
     r.check(

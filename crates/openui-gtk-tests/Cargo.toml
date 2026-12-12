@@ -61,3 +61,7 @@ harness = false
 [[test]]
 name = "gtk_stream"
 harness = false
+
+[[test]]
+name = "gtk_motion"
+harness = false

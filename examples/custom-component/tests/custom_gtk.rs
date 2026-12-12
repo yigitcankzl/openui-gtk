@@ -132,6 +132,8 @@ fn main() {
     if std::env::var_os("GSK_RENDERER").is_none() {
         unsafe { std::env::set_var("GSK_RENDERER", "cairo") };
     }
+    // Deterministic renders: no motion under test (the motion suite turns it on).
+    openui_gtk::set_default_motion(false);
     gtk::init().expect("GTK init (run under xvfb-run)");
     let mut r = Report(Vec::new());
 

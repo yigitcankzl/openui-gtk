@@ -511,7 +511,7 @@ g3 = Text("three")"#,
         format!("width={vw} a={a:?} c={c:?} end={e:?} middle={m:?}"),
     );
 
-    // Percent width and Card padding (20px, nested 16px, explicit).
+    // Percent width and Card padding (24px, nested 18px since the 0.2 design system; explicit).
     h.set("root = Col([row, outer, padded])\nrow = Row([half, Box([Text(\"rest\")], null, null, null, null, null, null, null, null, 1)], 0)\nhalf = Box([Text(\"50%\")], null, null, null, null, null, null, \"50%\")\nouter = Card([inner])\ninner = Card([t])\nt = Text(\"in\")\npadded = Card([p], null, null, 2)\np = Text(\"p\")");
     let half = h.rect("@root/children/@row/children/@half");
     let outer = h.rect("@root/children/@outer");
@@ -520,11 +520,11 @@ g3 = Text("three")"#,
     let padded = h.rect("@root/children/@padded");
     let p = h.rect("@root/children/@padded/children/@p");
     let ok = half.is_some_and(|x| near(x.2, vw / 2.0, 1.5))
-        && matches!((outer, inner), (Some(o), Some(i)) if near(i.0 - o.0, 21.0, 1.0))
-        && matches!((inner, t), (Some(i), Some(t)) if near(t.0 - i.0, 17.0, 1.0))
+        && matches!((outer, inner), (Some(o), Some(i)) if near(i.0 - o.0, 25.0, 1.0))
+        && matches!((inner, t), (Some(i), Some(t)) if near(t.0 - i.0, 19.0, 1.0))
         && matches!((padded, p), (Some(o), Some(i)) if near(i.0 - o.0, 9.0, 1.0));
     r.check(
-        "layout: percent width; Card padding 20px, 16px nested, explicit 8px (+1px border)",
+        "layout: percent width; Card padding 24px, 18px nested, explicit 8px (+1px border)",
         ok,
         format!("half={half:?} outer={outer:?} inner={inner:?} text={t:?} padded={padded:?} p={p:?}"),
     );
@@ -1305,6 +1305,8 @@ fn finish(r: Report) {
 }
 
 fn main() {
+    // Deterministic renders: no motion under test (the motion suite turns it on).
+    openui_gtk::set_default_motion(false);
     if gtk::init().is_err() {
         let mut r = Report { results: Vec::new() };
         r.skip("all", "no display (run under xvfb-run)");
