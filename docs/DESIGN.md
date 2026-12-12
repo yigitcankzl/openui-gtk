@@ -59,7 +59,8 @@ text) at 800/1280/1920 px and 100/150/200% text.
 | Title 3xl / 2xl / xl | 36 / 28 / 22 pt | 800 | −1.4 / −1 / −0.7 px |
 | Title lg / md / sm | 17.5 / 14 / 12 pt | 780 / 750 / 700 | −0.45 / −0.25 / −0.1 px |
 | Card section title (first sm/md title in a card) | 11.5 pt | 700 | −0.15 px |
-| Big titles directly in a card (lg / xl / 2xl / 3xl, e.g. KPI numbers) | 15.5 / 18 / 22 / 27 pt | as above | |
+| Big titles directly in a card (lg / xl / 2xl) | 15.5 / 18 / 22 pt | as above | |
+| 3xl anywhere inside a card (KPI numbers; fits a quarter-width card) | 30 pt | 800 | −1 px |
 | Text default / lg / sm / xs | 11.5 / 13.5 / 10.5 / 9 pt | 400 | |
 | Caption, card subtitle | 9.75 pt, muted | | |
 | Badge | 9.5 pt | 650 | |

@@ -168,7 +168,7 @@ const DARK: Palette = Palette {
     faint: "rgba(242,240,236,0.52)",
     surface: "rgba(255,250,240,0.05)",
     surface_strong: "rgba(255,250,240,0.09)",
-    raised: "#36332e",
+    raised: "#4a463f",
     border: "rgba(255,250,240,0.09)",
     border_strong: "rgba(255,250,240,0.2)",
     field: "#191815",
@@ -334,7 +334,7 @@ S .openui-card .openui-card { border-radius: 12px; box-shadow: none; }
 S .openui-card > .openui-title.openui-size-lg { font-size: 15.5pt; letter-spacing: -0.4px; }
 S .openui-card > .openui-title.openui-size-xl { font-size: 18pt; letter-spacing: -0.55px; }
 S .openui-card > .openui-title.openui-size-2xl { font-size: 22pt; letter-spacing: -0.8px; }
-S .openui-card > .openui-title.openui-size-3xl { font-size: 27pt; letter-spacing: -1px; }
+S .openui-card .openui-title.openui-size-3xl { font-size: 30pt; letter-spacing: -1px; }
 S .openui-card > .openui-text.openui-size-md, S .openui-card > .openui-text.openui-size-default { font-size: 11pt; }
 S .openui-card > .openui-title.openui-size-sm:first-child, S .openui-card > .openui-title.openui-size-md:first-child { font-size: 11.5pt; font-weight: 700; letter-spacing: -0.15px; }
 S .openui-card > .openui-title.openui-size-sm:first-child + .openui-text, S .openui-card > .openui-title.openui-size-md:first-child + .openui-text, S .openui-card > .openui-title.openui-size-sm:first-child + .openui-caption, S .openui-card > .openui-title.openui-size-md:first-child + .openui-caption { color: {muted}; font-size: 9.75pt; }
