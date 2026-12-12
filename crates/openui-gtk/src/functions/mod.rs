@@ -204,7 +204,8 @@ fn table() -> [(&'static str, Impl); 59] {
 
 /// A runtime value as the function layer reads it: like `Value::to_json`, except that a negative
 /// zero stays negative (`@Format(-0)` is "-0", as in JavaScript) and Infinity and NaN stay
-/// numbers (written with [`non_finite`]'s token; hosts read them with [`number_of`]).
+/// numbers (written as a string carrying a private per-process token; hosts read them with
+/// [`number_of`]).
 pub fn value_to_json(v: &openui_lang::Value) -> Json {
     use openui_lang::Value;
     match v {
@@ -266,7 +267,8 @@ pub(crate) fn non_finite(x: f64) -> Json {
 }
 
 /// The number of a JSON value the function layer received: a JSON number, or Infinity / NaN
-/// written by [`non_finite`]. `None` for anything else.
+/// written by the function layer (a string carrying its private per-process token, which
+/// program or host text can never contain). `None` for anything else.
 pub fn number_of(j: &Json) -> Option<f64> {
     match j {
         Json::Number(x) => x.as_f64(),
