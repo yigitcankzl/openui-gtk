@@ -59,6 +59,63 @@ fn number_in(s: &str) -> Option<f64> {
     tail.replace(',', "").trim_end_matches('.').parse().ok()
 }
 
+/// Renders `widget` to a PNG (the same path GTK paints; no X grab needed).
+fn snapshot_png(widget: &gtk::Widget, path: &std::path::Path) -> bool {
+    let (w, h) = (widget.width(), widget.height());
+    if w <= 0 || h <= 0 {
+        return false;
+    }
+    let snapshot = gtk::Snapshot::new();
+    gtk::WidgetPaintable::new(Some(widget)).snapshot(&snapshot, w as f64, h as f64);
+    let (Some(node), Some(renderer)) = (snapshot.to_node(), widget.native().and_then(|n| n.renderer())) else {
+        return false;
+    };
+    let texture = renderer.render_texture(node, Some(&gtk::graphene::Rect::new(0.0, 0.0, w as f32, h as f32)));
+    texture.save_to_png(path).is_ok()
+}
+
+/// A filmstrip of one real motion sequence (KPI count-up, new rows entering, a reorder) for
+/// `artifacts/screenshots/design/`: frames are written to `motion-frames/` and joined into a
+/// strip by `scripts/design-sheet.py`.
+fn filmstrip(r: &mut Report) {
+    let view = OpenUiView::new(lib(), ViewOptions::default().with_motion(true));
+    view.set_theme(openui_gtk::Theme::Light).unwrap();
+    let window = gtk::Window::builder().default_width(520).default_height(196).decorated(false).build();
+    window.set_child(Some(&view.widget()));
+    window.present();
+    pump_until(Duration::from_secs(3), || view.widget().is_mapped());
+    let base = "root = Card([head, kpi, list])\nhead = Title(\"Revenue this week\", \"sm\")\nlist = Col([r1], 2)\nr1 = Row([Text(\"Orders\"), Spacer(), Badge(\"12\", \"info\")])\n";
+    view.set_program(&format!("{base}kpi = Title(\"$0\", \"2xl\")")).unwrap();
+    view.flush();
+    pump_for(Duration::from_millis(200));
+    settle(&view, 3);
+    let dir = openui_gtk_tests::fixtures::repo_root().join("artifacts/screenshots/design/motion-frames");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    view.set_program(&format!(
+        "{}kpi = Title(\"$48,213.40\", \"2xl\")\nr0 = Row([Text(\"Refunds\"), Spacer(), Badge(\"3\", \"warning\")])\nr2 = Row([Text(\"New customers\"), Spacer(), Badge(\"41\", \"success\")])\nr3 = Row([Text(\"Churned\"), Spacer(), Badge(\"2\", \"danger\")])",
+        base.replace("list = Col([r1], 2)", "list = Col([r0, r1, r2, r3], 2)")
+    ))
+    .unwrap();
+    view.flush();
+    let start = std::time::Instant::now();
+    let marks = [16u64, 50, 100, 160, 240, 340, 480, 900];
+    let mut saved = 0;
+    for (i, ms) in marks.iter().enumerate() {
+        pump_until(Duration::from_millis(1500), || start.elapsed() >= Duration::from_millis(*ms));
+        if snapshot_png(window.upcast_ref(), &dir.join(format!("{i:02}-{ms:04}ms.png"))) {
+            saved += 1;
+        }
+    }
+    settle(&view, 3);
+    r.check(
+        "filmstrip: frames of a real count-up + enter + slide sequence saved for the design sheet",
+        saved == marks.len(),
+        format!("{saved} frames in artifacts/screenshots/design/motion-frames"),
+    );
+    window.destroy();
+}
+
 fn main() {
     init_gtk();
     let mut r = Report::new("gtk-motion");
@@ -429,6 +486,8 @@ fn main() {
     );
     pwindow.destroy();
     drop(pview);
+
+    filmstrip(&mut r);
 
     // ---------------------------------------------------------------------------------------
     // No animation leaks
