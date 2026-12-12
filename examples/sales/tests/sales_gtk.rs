@@ -87,6 +87,43 @@ fn settled(view: &OpenUiView, source: &str) -> bool {
             .all(|q| view.query_status(q).is_some_and(|s| s.has_result && !s.loading))
 }
 
+/// Labels under statement `id` that are ellipsized or broken over more than one line, at
+/// every view width from 640 to 1280 px (the hero windows, the Workbench's center panel at
+/// 1480x920 and 1920x1080, and the test window) and at font scales 1.0 and 1.25 (the
+/// desktop's large-text setting). KPI values, delta badges and captions must stay whole.
+fn broken_labels(window: &gtk::Window, view: &OpenUiView, id: &str) -> Vec<String> {
+    let settings = gtk::Settings::default().unwrap();
+    let dpi = settings.gtk_xft_dpi();
+    let (width, height) = window.default_size();
+    let widget = view.widget();
+    let mut out = Vec::new();
+    for scale in [1.0, 1.25] {
+        settings.set_gtk_xft_dpi((96.0 * 1024.0 * scale) as i32);
+        for w in (640..=1280).step_by(20) {
+            window.set_default_size(w, height);
+            pump_until(Duration::from_secs(2), || widget.width() == w);
+            pump_until(Duration::from_millis(30), || false);
+            if widget.width() != w {
+                out.push(format!("the view is {} px, not {w}", widget.width()));
+            }
+            let Some(root) = widget_of(view, id) else {
+                out.push(format!("no statement {id}"));
+                continue;
+            };
+            for l in descendants::<gtk::Label>(&root).iter().filter(|l| l.is_mapped()) {
+                let layout = l.layout();
+                if layout.is_ellipsized() || layout.line_count() > 1 {
+                    out.push(format!("{w} px x{scale}: {:?}", l.text().as_str()));
+                }
+            }
+        }
+    }
+    settings.set_gtk_xft_dpi(dpi);
+    window.set_default_size(width, height);
+    pump_until(Duration::from_secs(2), || widget.width() == width);
+    out
+}
+
 fn codes(view: &OpenUiView) -> Vec<String> {
     view.diagnostics().iter().map(|d| d.code.clone()).collect()
 }
@@ -199,6 +236,12 @@ fn main() {
         names.len() == 7 && names.iter().all(|n| has_line(&view.widget(), n)),
         names.join(", "),
     );
+    let broken = broken_labels(&window, &view, "kpis");
+    r.check(
+        "sales: no KPI value, delta badge or caption is ellipsized or wrapped at 640-1280 px, font x1 and x1.25",
+        broken.is_empty(),
+        format!("{} broken: {}", broken.len(), broken.iter().take(6).cloned().collect::<Vec<_>>().join("; ")),
+    );
     let regions = store.borrow().revenue_by_region("12m").unwrap();
     let leader = regions["leader"].as_str().unwrap_or("?").to_string();
     r.check(
@@ -242,6 +285,12 @@ fn main() {
             && has_line(&view.widget(), ops["totals"]["healthy_label"].as_str().unwrap())
             && codes(&view).is_empty(),
         format!("{} services, {:?}", services.len(), codes(&view)),
+    );
+    let broken = broken_labels(&window, &view, "kpis");
+    r.check(
+        "ops: no KPI value, badge or caption is ellipsized or wrapped at 640-1280 px, font x1 and x1.25",
+        broken.is_empty(),
+        format!("{} broken: {}", broken.len(), broken.iter().take(6).cloned().collect::<Vec<_>>().join("; ")),
     );
     let open = store.borrow().list_alerts("open").unwrap();
     let acks = buttons(&view.widget(), "Acknowledge");

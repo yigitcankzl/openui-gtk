@@ -261,8 +261,8 @@ impl Inventory {
         Ok(json!({
             "categories": categories,
             "totals": {"units": units, "items": items, "low": low, "value_label": money(value),
-                       // Hero labels: grouped units and whole dollars ("2,797", "$139,029").
-                       "units_label": grouped(units), "value_short": format!("${}", grouped(value.round() as i64)),
+                       // Hero labels: grouped units and compact dollars ("2,797", "$139K").
+                       "units_label": grouped(units), "value_short": money_short(value),
                        "out": out, "top_category": top.0, "top_units": top.1},
         }))
     }
@@ -387,6 +387,20 @@ fn status_of(on_hand: i64, reorder: i64, discontinued: bool) -> &'static str {
 fn money(v: f64) -> String {
     let cents = (v * 100.0).round() as i64;
     format!("${}.{:02}", grouped(cents / 100), cents % 100)
+}
+
+/// Compact dollars for a hero number, short enough for a narrow KPI card: `$2.8M`,
+/// `$139K`, `$9.5K`, `$950`.
+pub fn money_short(v: f64) -> String {
+    if v.abs() >= 1e6 {
+        format!("${:.1}M", v / 1e6)
+    } else if v.abs() >= 1e4 {
+        format!("${:.0}K", v / 1e3)
+    } else if v.abs() >= 1e3 {
+        format!("${:.1}K", v / 1e3)
+    } else {
+        format!("${v:.0}")
+    }
 }
 
 /// en-US grouping of a whole number (`2797` → `2,797`).

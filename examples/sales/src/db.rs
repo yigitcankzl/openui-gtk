@@ -232,11 +232,11 @@ pub fn dollars(cents: i64) -> String {
     format!("${}", grouped(whole(cents)))
 }
 
-/// Compact dollars for hero numbers: `$2.84M`, `$412K`, `$950`.
+/// Compact dollars for hero numbers: `$2.8M`, `$14.5M`, `$412K`, `$950`.
 pub fn dollars_short(cents: i64) -> String {
     let d = cents as f64 / 100.0;
     if d.abs() >= 1e6 {
-        format!("${:.2}M", d / 1e6)
+        format!("${:.1}M", d / 1e6)
     } else if d.abs() >= 1e4 {
         format!("${:.0}K", d / 1e3)
     } else if d.abs() >= 1e3 {
@@ -839,7 +839,8 @@ mod tests {
         assert_eq!(grouped(2797), "2,797");
         assert_eq!(grouped(-1_234_567), "-1,234,567");
         assert_eq!(dollars(13_902_899), "$139,029");
-        assert_eq!(dollars_short(284_123_456), "$2.84M");
+        assert_eq!(dollars_short(284_123_456), "$2.8M");
+        assert_eq!(dollars_short(1_448_000_000), "$14.5M");
         assert_eq!(dollars_short(41_234_567), "$412K");
         assert_eq!(delta(100.0, 112.4), ("+12.4%".into(), "success", "trending-up"));
         assert_eq!(delta(100.0, 90.0), ("−10.0%".into(), "danger", "trending-down"));

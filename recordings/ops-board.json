@@ -513,548 +513,548 @@
     },
     {
       "t_ms": 5366,
-      "text": "t(\"Averag"
+      "text": "t(\"Across"
     },
     {
       "t_ms": 5398,
-      "text": "e of all service"
+      "text": " all services\", "
     },
     {
       "t_ms": 5451,
-      "text": "s\", \""
+      "text": "\"md\","
     },
     {
       "t_ms": 5497,
-      "text": "md\", \"muted\")], 2)], "
+      "text": " \"muted\")], 2)], 2)],"
     },
     {
       "t_ms": 5536,
-      "text": "2)],"
+      "text": " \"ou"
     },
     {
       "t_ms": 5576,
-      "text": " \"outline"
+      "text": "tline\", 0"
     },
     {
       "t_ms": 5593,
-      "text": "\", 0, 5)\np95Kpi = C"
+      "text": ", 5)\np95Kpi = Card("
     },
     {
       "t_ms": 5643,
-      "text": "ard([Co"
+      "text": "[Col([R"
     },
     {
       "t_ms": 5661,
-      "text": "l(["
+      "text": "ow("
     },
     {
       "t_ms": 5717,
-      "text": "Row([Icon(\"gau"
+      "text": "[Icon(\"gauge\","
     },
     {
       "t_ms": 5757,
-      "text": "ge\", \""
+      "text": " \"sm\","
     },
     {
       "t_ms": 5780,
-      "text": "sm\", \"muted\"), Text("
+      "text": " \"muted\"), Text(\"Slo"
     },
     {
       "t_ms": 5829,
-      "text": "\"Slowest p9"
+      "text": "west p95\", "
     },
     {
       "t_ms": 5856,
-      "text": "5\", \"md\", \"m"
+      "text": "\"md\", \"muted"
     },
     {
       "t_ms": 5906,
-      "text": "uted\", \"medium"
+      "text": "\", \"medium\")],"
     },
     {
       "t_ms": 5922,
-      "text": "\")"
+      "text": " 2"
     },
     {
       "t_ms": 5947,
-      "text": "], "
+      "text": ", \""
     },
     {
       "t_ms": 6010,
-      "text": "2, \"cent"
+      "text": "center\")"
     },
     {
       "t_ms": 6052,
-      "text": "er\"), Title(ops."
+      "text": ", Title(ops.tota"
     },
     {
       "t_ms": 6102,
-      "text": "totals."
+      "text": "ls.wors"
     },
     {
       "t_ms": 6162,
-      "text": "worst_p95_label"
+      "text": "t_p95_label, \"3"
     },
     {
       "t_ms": 6186,
-      "text": ", \"3xl\"), Row(["
+      "text": "xl\"), Row([Badg"
     },
     {
       "t_ms": 6211,
-      "text": "Badge(\"SLO 300 ms\", \""
+      "text": "e(\"SLO 300 ms\", \"neut"
     },
     {
       "t_ms": 6228,
-      "text": "neutr"
+      "text": "ral\","
     },
     {
       "t_ms": 6255,
-      "text": "al\", \"timer\")],"
+      "text": " \"timer\")], 2)]"
     },
     {
       "t_ms": 6273,
-      "text": " 2)], 2)]"
+      "text": ", 2)], \"o"
     },
     {
       "t_ms": 6309,
-      "text": ", \"outline\", 0, 5)\nser"
+      "text": "utline\", 0, 5)\nservice"
     },
     {
       "t_ms": 6363,
-      "text": "vices = G"
+      "text": "s = Grid("
     },
     {
       "t_ms": 6398,
-      "text": "rid(@Each(ops.se"
+      "text": "@Each(ops.servic"
     },
     {
       "t_ms": 6434,
-      "text": "rvices, \"s\""
+      "text": "es, \"s\", Ca"
     },
     {
       "t_ms": 6485,
-      "text": ", Card"
+      "text": "rd([Co"
     },
     {
       "t_ms": 6551,
-      "text": "([Col([Row([Icon(s.statu"
+      "text": "l([Row([Icon(s.status_ic"
     },
     {
       "t_ms": 6607,
-      "text": "s_icon, \"md\", s.status_"
+      "text": "on, \"md\", s.status_tone"
     },
     {
       "t_ms": 6642,
-      "text": "tone), Text(s."
+      "text": "), Text(s.name"
     },
     {
       "t_ms": 6691,
-      "text": "name, \"md\", nul"
+      "text": ", \"md\", null, \""
     },
     {
       "t_ms": 6745,
-      "text": "l, \"semibold\", false"
+      "text": "semibold\", false, fa"
     },
     {
       "t_ms": 6813,
-      "text": ", false, "
+      "text": "lse, fals"
     },
     {
       "t_ms": 6858,
-      "text": "false, 1"
+      "text": "e, 1)], "
     },
     {
       "t_ms": 6911,
-      "text": ")], 2, \"center\"), Row(["
+      "text": "2, \"center\"), Row([Badg"
     },
     {
       "t_ms": 6962,
-      "text": "Badge(s.stat"
+      "text": "e(s.status_l"
     },
     {
       "t_ms": 6994,
-      "text": "us_label, s.sta"
+      "text": "abel, s.status_"
     },
     {
       "t_ms": 7045,
-      "text": "tus_tone), Spacer("
+      "text": "tone), Spacer(), T"
     },
     {
       "t_ms": 7094,
-      "text": "),"
+      "text": "ex"
     },
     {
       "t_ms": 7120,
-      "text": " Te"
+      "text": "t(s"
     },
     {
       "t_ms": 7167,
-      "text": "xt(s.p95_l"
+      "text": ".p95_label"
     },
     {
       "t_ms": 7233,
-      "text": "abel, \"md\", \"muted\","
+      "text": ", \"md\", \"muted\", nul"
     },
     {
       "t_ms": 7295,
-      "text": " null, false, fals"
+      "text": "l, false, false, t"
     },
     {
       "t_ms": 7332,
-      "text": "e, true)], 2, "
+      "text": "rue)], 2, \"cen"
     },
     {
       "t_ms": 7394,
-      "text": "\"cente"
+      "text": "ter\")]"
     },
     {
       "t_ms": 7456,
-      "text": "r\")], 2)], \"out"
+      "text": ", 2)], \"outline"
     },
     {
       "t_ms": 7498,
-      "text": "line\", 0, 4)), 4, 2"
+      "text": "\", 0, 4)), 4, 200, "
     },
     {
       "t_ms": 7529,
-      "text": "00, 3)\nlatencyCa"
+      "text": "3)\nlatencyCard ="
     },
     {
       "t_ms": 7577,
-      "text": "rd = Ca"
+      "text": " Card(["
     },
     {
       "t_ms": 7597,
-      "text": "rd"
+      "text": "Ro"
     },
     {
       "t_ms": 7628,
-      "text": "([Row(["
+      "text": "w([Titl"
     },
     {
       "t_ms": 7651,
-      "text": "Title"
+      "text": "e(\"p9"
     },
     {
       "t_ms": 7675,
-      "text": "(\"p95 latency, "
+      "text": "5 latency, last"
     },
     {
       "t_ms": 7700,
-      "text": "last 2"
+      "text": " 24 ho"
     },
     {
       "t_ms": 7751,
-      "text": "4 hours"
+      "text": "urs\", \""
     },
     {
       "t_ms": 7775,
-      "text": "\", \"lg\"), Spacer("
+      "text": "lg\"), Spacer(), T"
     },
     {
       "t_ms": 7791,
-      "text": "), Text(\"ms"
+      "text": "ext(\"ms\", \""
     },
     {
       "t_ms": 7826,
-      "text": "\", \"md\""
+      "text": "md\", \"m"
     },
     {
       "t_ms": 7876,
-      "text": ", \"muted\")], 2, "
+      "text": "uted\")], 2, \"cen"
     },
     {
       "t_ms": 7929,
-      "text": "\"center\"), Chart("
+      "text": "ter\"), Chart(\"lin"
     },
     {
       "t_ms": 7966,
-      "text": "\"line"
+      "text": "e\", l"
     },
     {
       "t_ms": 8018,
-      "text": "\", latency.rows"
+      "text": "atency.rows, \"h"
     },
     {
       "t_ms": 8085,
-      "text": ", \"hour\""
+      "text": "our\", la"
     },
     {
       "t_ms": 8105,
-      "text": ", latenc"
+      "text": "tency.se"
     },
     {
       "t_ms": 8120,
-      "text": "y."
+      "text": "ri"
     },
     {
       "t_ms": 8155,
-      "text": "series, \"number\", "
+      "text": "es, \"number\", fals"
     },
     {
       "t_ms": 8191,
-      "text": "false, 330), "
+      "text": "e, 330), Col("
     },
     {
       "t_ms": 8258,
-      "text": "Col([Text(latency.sl"
+      "text": "[Text(latency.slo_la"
     },
     {
       "t_ms": 8311,
-      "text": "o_label, \"md\", \""
+      "text": "bel, \"md\", \"mute"
     },
     {
       "t_ms": 8363,
-      "text": "muted"
+      "text": "d\")])"
     },
     {
       "t_ms": 8387,
-      "text": "\")])], \"out"
+      "text": "], \"outline"
     },
     {
       "t_ms": 8446,
-      "text": "line\", 3, 5)\nalertsC"
+      "text": "\", 3, 5)\nalertsCard "
     },
     {
       "t_ms": 8504,
-      "text": "ard = Card("
+      "text": "= Card([Row"
     },
     {
       "t_ms": 8567,
-      "text": "[Row([Title(\""
+      "text": "([Title(\"Acti"
     },
     {
       "t_ms": 8614,
-      "text": "Ac"
+      "text": "ve"
     },
     {
       "t_ms": 8641,
-      "text": "tive alerts\", \"lg\""
+      "text": " alerts\", \"lg\"), S"
     },
     {
       "t_ms": 8703,
-      "text": "), Spacer(), Badge"
+      "text": "pacer(), Badge(ale"
     },
     {
       "t_ms": 8725,
-      "text": "(alerts.open "
+      "text": "rts.open + \" "
     },
     {
       "t_ms": 8781,
-      "text": "+ \""
+      "text": "ope"
     },
     {
       "t_ms": 8814,
-      "text": " open\", alerts.open > "
+      "text": "n\", alerts.open > 0 ? "
     },
     {
       "t_ms": 8851,
-      "text": "0 ? \"danger\" : \"su"
+      "text": "\"danger\" : \"succes"
     },
     {
       "t_ms": 8902,
-      "text": "ccess\", \"bell\")]"
+      "text": "s\", \"bell\")], 2,"
     },
     {
       "t_ms": 8932,
-      "text": ", 2, \"c"
+      "text": " \"cente"
     },
     {
       "t_ms": 8983,
-      "text": "enter\"), Col(@Each(a"
+      "text": "r\"), Col(@Each(alert"
     },
     {
       "t_ms": 9035,
-      "text": "lerts.rows, \"a\", Box(["
+      "text": "s.rows, \"a\", Box([Icon"
     },
     {
       "t_ms": 9062,
-      "text": "Icon(a.sev"
+      "text": "(a.severit"
     },
     {
       "t_ms": 9097,
-      "text": "eri"
+      "text": "y_i"
     },
     {
       "t_ms": 9143,
-      "text": "ty_i"
+      "text": "con,"
     },
     {
       "t_ms": 9170,
-      "text": "con, \"md\", a.sev"
+      "text": " \"md\", a.severit"
     },
     {
       "t_ms": 9231,
-      "text": "erity_tone), Box([T"
+      "text": "y_tone), Box([Text("
     },
     {
       "t_ms": 9269,
-      "text": "ext("
+      "text": "a.ti"
     },
     {
       "t_ms": 9319,
-      "text": "a.title, \"m"
+      "text": "tle, \"md\", "
     },
     {
       "t_ms": 9387,
-      "text": "d\", null, \"medium\", "
+      "text": "null, \"medium\", fals"
     },
     {
       "t_ms": 9455,
-      "text": "false, "
+      "text": "e, fals"
     },
     {
       "t_ms": 9506,
-      "text": "false, false, 2), "
+      "text": "e, false, 2), Text"
     },
     {
       "t_ms": 9530,
-      "text": "Text(a."
+      "text": "(a.serv"
     },
     {
       "t_ms": 9585,
-      "text": "service + \" ·"
+      "text": "ice + \" · \" +"
     },
     {
       "t_ms": 9617,
-      "text": " \" + a.id + \" · \""
+      "text": " a.id + \" · \" + a"
     },
     {
       "t_ms": 9658,
-      "text": " + a.opened_label, "
+      "text": ".opened_label, \"md\""
     },
     {
       "t_ms": 9680,
-      "text": "\"md\", \"mu"
+      "text": ", \"muted\""
     },
     {
       "t_ms": 9750,
-      "text": "ted"
+      "text": ")],"
     },
     {
       "t_ms": 9810,
-      "text": "\")], \"col\", 0, n"
+      "text": " \"col\", 0, null,"
     },
     {
       "t_ms": 9861,
-      "text": "ull, null, null,"
+      "text": " null, null, nul"
     },
     {
       "t_ms": 9915,
-      "text": " null, null, null, 1), "
+      "text": "l, null, null, 1), a.op"
     },
     {
       "t_ms": 9956,
-      "text": "a.open ? Button(\"Ack"
+      "text": "en ? Button(\"Acknowl"
     },
     {
       "t_ms": 10017,
-      "text": "nowledge\", Action"
+      "text": "edge\", Action([@S"
     },
     {
       "t_ms": 10067,
-      "text": "([@Set($pick, a."
+      "text": "et($pick, a.id),"
     },
     {
       "t_ms": 10128,
-      "text": "id), @Run(ack"
+      "text": " @Run(ack), @"
     },
     {
       "t_ms": 10158,
-      "text": "), @Run(alerts), @"
+      "text": "Run(alerts), @Run("
     },
     {
       "t_ms": 10185,
-      "text": "Run(ops)]), \"outline"
+      "text": "ops)]), \"outline\", n"
     },
     {
       "t_ms": 10229,
-      "text": "\", null, \"sm\", \"ch"
+      "text": "ull, \"sm\", \"check\""
     },
     {
       "t_ms": 10283,
-      "text": "eck\") : B"
+      "text": ") : Badge"
     },
     {
       "t_ms": 10334,
-      "text": "adge(a.status_label, a."
+      "text": "(a.status_label, a.stat"
     },
     {
       "t_ms": 10363,
-      "text": "status_tone, \"check\")], "
+      "text": "us_tone, \"check\")], \"row"
     },
     {
       "t_ms": 10430,
-      "text": "\"row"
+      "text": "\", 3"
     },
     {
       "t_ms": 10481,
-      "text": "\", 3, 2, \"sur"
+      "text": ", 2, \"surface"
     },
     {
       "t_ms": 10506,
-      "text": "face"
+      "text": "\", \""
     },
     {
       "t_ms": 10530,
-      "text": "\", \"lg\", fals"
+      "text": "lg\", false, n"
     },
     {
       "t_ms": 10559,
-      "text": "e, null, null"
+      "text": "ull, null, nu"
     },
     {
       "t_ms": 10591,
-      "text": ", null, \"center\")), "
+      "text": "ll, \"center\")), 2), "
     },
     {
       "t_ms": 10655,
-      "text": "2), result], \"outline\", "
+      "text": "result], \"outline\", 3, 5"
     },
     {
       "t_ms": 10675,
-      "text": "3, 5)\nresu"
+      "text": ")\nresult ="
     },
     {
       "t_ms": 10717,
-      "text": "lt = ack.statu"
+      "text": " ack.status =="
     },
     {
       "t_ms": 10773,
-      "text": "s == \"success\" ? T"
+      "text": " \"success\" ? Text("
     },
     {
       "t_ms": 10806,
-      "text": "ext(ack.data"
+      "text": "ack.data.mes"
     },
     {
       "t_ms": 10831,
-      "text": ".message, \"md\""
+      "text": "sage, \"md\", \"s"
     },
     {
       "t_ms": 10890,
-      "text": ", \"success\") : ack.st"
+      "text": "uccess\") : ack.status"
     },
     {
       "t_ms": 10925,
-      "text": "atus == \"error"
+      "text": " == \"error\" ? "
     },
     {
       "t_ms": 10947,
-      "text": "\" ? Text(ack.error,"
+      "text": "Text(ack.error, \"md"
     },
     {
       "t_ms": 11005,
-      "text": " \""
+      "text": "\","
     },
     {
       "t_ms": 11069,
-      "text": "md\", \"danger"
+      "text": " \"danger\") :"
     },
     {
       "t_ms": 11135,
-      "text": "\") : Spacer()\n"
+      "text": " Spacer()\n"
     }
   ],
-  "final_sha256": "ce6f7542e1ad59dc92d39b20631129aaa441075c99d9c2d2b63a7941389bcd41"
+  "final_sha256": "f5e41f00a8bfef8ea35fe544e9d1727bf2aa49a5c45ab293b0b8f533b6a5b6e8"
 }

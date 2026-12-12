@@ -41,7 +41,7 @@
     },
     {
       "t_ms": 173,
-      "text": "ard], 2, 42"
+      "text": "ard], 2, 48"
     },
     {
       "t_ms": 210,
@@ -333,336 +333,324 @@
     },
     {
       "t_ms": 3498,
-      "text": "lta_label, k.delta_"
+      "text": "lta_label + \" vs la"
     },
     {
       "t_ms": 3546,
-      "text": "tone, "
+      "text": "st yea"
     },
     {
       "t_ms": 3616,
-      "text": "k.delt"
+      "text": "r\", k."
     },
     {
       "t_ms": 3654,
-      "text": "a_icon), Text(\"v"
+      "text": "delta_tone, k.de"
     },
     {
       "t_ms": 3723,
-      "text": "s last year\", \"md\", \"mut"
+      "text": "lta_icon)], 2)], 2)], \"o"
     },
     {
       "t_ms": 3773,
-      "text": "ed\")], 2, \"c"
+      "text": "utline\", 0, "
     },
     {
       "t_ms": 3790,
-      "text": "enter\")], 2)],"
+      "text": "5)), 4, 220, 4"
     },
     {
       "t_ms": 3835,
-      "text": " \"outline\", 0, "
+      "text": ")\ntrendCard = C"
     },
     {
       "t_ms": 3870,
-      "text": "5)), 4, 220,"
+      "text": "ard([Row([Ti"
     },
     {
       "t_ms": 3901,
-      "text": " 4)\ntrendCard = Card("
+      "text": "tle(\"Weekly revenue\","
     },
     {
       "t_ms": 3943,
-      "text": "[Row([T"
+      "text": " \"lg\"),"
     },
     {
       "t_ms": 4006,
-      "text": "itl"
+      "text": " Ba"
     },
     {
       "t_ms": 4047,
-      "text": "e(\"Weekly revenue\", \"lg"
+      "text": "dge(overview.totals.gro"
     },
     {
       "t_ms": 4112,
-      "text": "\"), Badge(overview.t"
+      "text": "wth_label, overview."
     },
     {
       "t_ms": 4164,
-      "text": "otals.growth_la"
+      "text": "totals.growth_t"
     },
     {
       "t_ms": 4234,
-      "text": "bel, overview.totals.gr"
+      "text": "one, overview.totals.gr"
     },
     {
       "t_ms": 4260,
-      "text": "owth_to"
+      "text": "owth_ic"
     },
     {
       "t_ms": 4289,
-      "text": "ne, overv"
+      "text": "on), Spac"
     },
     {
       "t_ms": 4346,
-      "text": "iew.to"
+      "text": "er(), "
     },
     {
       "t_ms": 4386,
-      "text": "tals.growth_icon)"
+      "text": "Text(overview.ran"
     },
     {
       "t_ms": 4450,
-      "text": ", Spacer("
+      "text": "ge_label "
     },
     {
       "t_ms": 4513,
-      "text": "), Text(overview"
+      "text": "+ \" \" + overview"
     },
     {
       "t_ms": 4559,
-      "text": ".range_label + "
+      "text": ".compare_label,"
     },
     {
       "t_ms": 4628,
-      "text": "\" \" + overview"
+      "text": " \"md\", \"muted\""
     },
     {
       "t_ms": 4659,
-      "text": ".compare_lab"
-    },
-    {
-      "t_ms": 4683,
-      "text": "el, \"md\", "
-    },
-    {
-      "t_ms": 4706,
-      "text": "\"mut"
-    },
-    {
-      "t_ms": 4752,
-      "text": "ed\""
-    },
-    {
-      "t_ms": 4774,
       "text": ")], 2, \"cent"
     },
     {
+      "t_ms": 4683,
+      "text": "er\"), Char"
+    },
+    {
+      "t_ms": 4706,
+      "text": "t(\"a"
+    },
+    {
+      "t_ms": 4752,
+      "text": "rea"
+    },
+    {
+      "t_ms": 4774,
+      "text": "\", overview."
+    },
+    {
       "t_ms": 4825,
-      "text": "er\"), Chart"
+      "text": "trend, \"wee"
     },
     {
       "t_ms": 4854,
-      "text": "(\"a"
+      "text": "k\","
     },
     {
       "t_ms": 4872,
-      "text": "rea\", overview.tren"
+      "text": " [\"This year\", \"Las"
     },
     {
       "t_ms": 4890,
-      "text": "d, \"week"
+      "text": "t year\"]"
     },
     {
       "t_ms": 4920,
-      "text": "\", [\"This year\", \"Las"
+      "text": ", \"number\", false, 19"
     },
     {
       "t_ms": 4951,
-      "text": "t year\"], \"number\", f"
+      "text": "0)], \"outline\", 3, 5)"
     },
     {
       "t_ms": 4970,
-      "text": "al"
+      "text": "\np"
     },
     {
       "t_ms": 5026,
-      "text": "se, 190)"
+      "text": "roductsC"
     },
     {
       "t_ms": 5065,
-      "text": "],"
+      "text": "ar"
     },
     {
       "t_ms": 5117,
-      "text": " \"outl"
+      "text": "d = Ca"
     },
     {
       "t_ms": 5151,
-      "text": "ine\", "
+      "text": "rd([Ro"
     },
     {
       "t_ms": 5169,
-      "text": "3, 5)\nproductsCar"
+      "text": "w([Title(\"Top pro"
     },
     {
       "t_ms": 5213,
-      "text": "d = Card([R"
+      "text": "ducts\", \"lg"
     },
     {
       "t_ms": 5265,
-      "text": "ow([Title("
+      "text": "\"), Spacer"
     },
     {
       "t_ms": 5308,
-      "text": "\"Top products\","
+      "text": "(), Text(\"by re"
     },
     {
       "t_ms": 5337,
-      "text": " \"lg\")"
+      "text": "venue\""
     },
     {
       "t_ms": 5389,
-      "text": ", Spacer(),"
+      "text": ", \"md\", \"mu"
     },
     {
       "t_ms": 5438,
-      "text": " Text("
+      "text": "ted\")]"
     },
     {
       "t_ms": 5458,
-      "text": "\"by "
+      "text": ", 2,"
     },
     {
       "t_ms": 5511,
-      "text": "revenue\", \"md\", \"mu"
+      "text": " \"center\"), Table(["
     },
     {
       "t_ms": 5545,
-      "text": "te"
+      "text": "\"P"
     },
     {
       "t_ms": 5580,
-      "text": "d\")], 2, \"ce"
+      "text": "roduct\", \"Un"
     },
     {
       "t_ms": 5604,
-      "text": "nter\"), T"
+      "text": "its\", \"Re"
     },
     {
       "t_ms": 5663,
-      "text": "able([\"Product\","
+      "text": "venue\", \"vs last"
     },
     {
       "t_ms": 5719,
-      "text": " \"Units\", \"R"
+      "text": " year\"], @Ea"
     },
     {
       "t_ms": 5736,
-      "text": "evenue\", \"vs last yea"
+      "text": "ch(products.rows, \"p\""
     },
     {
       "t_ms": 5765,
-      "text": "r\"], @Each(products.r"
+      "text": ", [p.name, p.units_la"
     },
     {
       "t_ms": 5834,
-      "text": "ows, \"p"
+      "text": "bel, p."
     },
     {
       "t_ms": 5881,
-      "text": "\", [p.name,"
+      "text": "revenue_lab"
     },
     {
       "t_ms": 5934,
-      "text": " p.units_lab"
+      "text": "el, Badge(p."
     },
     {
       "t_ms": 5951,
-      "text": "el, p.revenue_lab"
+      "text": "delta_label, p.de"
     },
     {
       "t_ms": 5973,
-      "text": "el, Badge(p.delta"
+      "text": "lta_tone, p.delta"
     },
     {
       "t_ms": 6020,
-      "text": "_label, p.del"
+      "text": "_icon)]))], \""
     },
     {
       "t_ms": 6054,
-      "text": "ta_tone, p.de"
+      "text": "outline\", 3, "
     },
     {
       "t_ms": 6118,
-      "text": "lta_icon)]))],"
+      "text": "5)\nregionCard "
     },
     {
       "t_ms": 6174,
-      "text": " \"outline\", 3, 5)\nregio"
+      "text": "= Card([Row([Title(\"Rev"
     },
     {
       "t_ms": 6199,
-      "text": "nCard = Card("
+      "text": "enue by regio"
     },
     {
       "t_ms": 6267,
-      "text": "[Row([Title(\"Revenue by "
+      "text": "n\", \"lg\"), Spacer(), Tex"
     },
     {
       "t_ms": 6295,
-      "text": "region\", \"lg\"), Spacer()"
+      "text": "t(regions.leader + \" lea"
     },
     {
       "t_ms": 6312,
-      "text": ", Tex"
+      "text": "ds, \""
     },
     {
       "t_ms": 6348,
-      "text": "t("
+      "text": " +"
     },
     {
       "t_ms": 6367,
-      "text": "regions.leader +"
+      "text": " regions.leader_"
     },
     {
       "t_ms": 6405,
-      "text": " \" l"
+      "text": "shar"
     },
     {
       "t_ms": 6467,
-      "text": "eads, \" + regions.leade"
+      "text": "e_label, \"md\", \"muted\")"
     },
     {
       "t_ms": 6513,
-      "text": "r_"
+      "text": "],"
     },
     {
       "t_ms": 6561,
-      "text": "share_label, \"md\""
+      "text": " 2, \"center\"), Ch"
     },
     {
       "t_ms": 6584,
-      "text": ", \"muted\")], 2, \"center"
+      "text": "art(\"donut\", regions.ro"
     },
     {
       "t_ms": 6627,
-      "text": "\"), Chart(\"donut\", reg"
+      "text": "ws, \"region\", [\"Revenu"
     },
     {
       "t_ms": 6643,
-      "text": "ions.rows, \"region\","
+      "text": "e\"], \"percent\")], \"o"
     },
     {
       "t_ms": 6700,
-      "text": " [\"Re"
+      "text": "utlin"
     },
     {
       "t_ms": 6734,
-      "text": "venue\"], \"percent\")], "
-    },
-    {
-      "t_ms": 6760,
-      "text": "\"out"
-    },
-    {
-      "t_ms": 6786,
-      "text": "line\""
-    },
-    {
-      "t_ms": 6846,
-      "text": ", 3, 5)\n"
+      "text": "e\", 3, 5)\n"
     }
   ],
-  "final_sha256": "887235c42e4271d505f86cab9021202f84142c8851a397e5558871c4eaa0bf33"
+  "final_sha256": "dc1d876f3bbcb6acaafc5b6b51bcf09d03e9e7360f5f59443fdd58a2dcbf9ca9"
 }
