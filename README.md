@@ -4,7 +4,7 @@
 
 **Try it live (no install): [openui-gtk.yigitcankzl.dev](https://openui-gtk.yigitcankzl.dev)**, real native GTK4 on Linux, the screen streamed to your browser.
 
-**Demo video (52 s, voiceover):** [`artifacts/demo/openui-gtk-story.mp4`](artifacts/demo/openui-gtk-story.mp4) · YouTube: TODO
+**Demo video (52 s, voiceover):** [`artifacts/demo/openui-gtk-story.mp4`](artifacts/demo/openui-gtk-story.mp4) · [YouTube](https://youtu.be/yyW6t0bCe48)
 
 ![An OpenUI Lang program streaming into native GTK4 widgets in the openui-gtk Workbench while the user types into the search field](artifacts/demo/openui-gtk-streaming.gif)
 

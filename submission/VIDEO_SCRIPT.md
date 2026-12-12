@@ -104,7 +104,7 @@ the replay and the runner start in the last scene; the committed run was made at
 
   Everything in this video is the real Workbench app replaying hand written OpenUI Lang fixtures (not model output) through the same streaming path a live model uses. Typing and clicks are real X11 input. The inventory data is a local SQLite file. At the end the screen is exported as a .oui file and opened by openui-gtk-run with a local MCP server (inventory-mcp) serving live data from the same SQLite file.
 
-  Code and install steps TODO-repo-link
+  Code and install steps https://github.com/yigitcankzl/openui-gtk
   Built for the Burn The Chat buildathon by Thesys, Renderer track.
   ```
 - Visibility: public or unlisted (the form needs a link anyone can open).

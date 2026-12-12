@@ -1,16 +1,16 @@
 # Social post
 
 The rules require a public post on X or LinkedIn that tags @openuidev, one post per entry. Attach
-the demo video (or the GIF `artifacts/demo/openui-gtk-streaming.gif`) and replace the two TODO
-links before posting. Text is plain on purpose.
+the demo video (or the GIF `artifacts/demo/openui-gtk-streaming.gif`) and post. Text is plain on purpose.
 
 ## X (about 270 characters; X counts each link as 23)
 
 ```text
-openui-gtk streams OpenUI Lang into native GTK4 apps. Real GTK widgets, no browser, no WebView, and the field you are typing in keeps its focus while the rest streams in. Built for Burn The Chat, Renderer track @openuidev
+openui-gtk streams OpenUI Lang into native GTK4 apps. Real GTK widgets, no browser, no WebView. Built for Burn The Chat, Renderer track @openuidev
 
-TODO-video-link
-TODO-repo-link
+Try it live https://openui-gtk.yigitcankzl.dev
+https://youtu.be/yyW6t0bCe48
+https://github.com/yigitcankzl/openui-gtk
 ```
 
 ## LinkedIn
@@ -26,8 +26,9 @@ The demo is an offline replay of hand written fixtures, labelled as such, becaus
 
 Renderer track, built with Rust, gtk4-rs and libadwaita. Thanks @openuidev for OpenUI.
 
-Video TODO-video-link
-Code TODO-repo-link
+Try it live https://openui-gtk.yigitcankzl.dev
+Video https://youtu.be/yyW6t0bCe48
+Code https://github.com/yigitcankzl/openui-gtk
 ```
 
 After posting: put the post URL into TITLE.md and the submission form.
