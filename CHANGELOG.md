@@ -7,6 +7,8 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
 
 ### Added
 
+- Workbench: `OPENUI_GTK_WORKBENCH_START=<recording id>` (file stem, e.g. `sales-dashboard`)
+  plays that recording on launch, for kiosk and live-demo setups.
 - **Native motion** (`motion.rs`, docs/DESIGN.md): widgets created by a render fade in and rise
   with a damped spring, staggered 35 ms between siblings; numeric `Title`/`Text`/`Badge` text
   counts up (exact final text, never while streaming); children of the SDK layout slide to new

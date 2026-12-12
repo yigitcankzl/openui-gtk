@@ -741,6 +741,15 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
     });
     wb.stack.set_visible_child_name("recordings");
     wb.sync_export_actions();
+    // Kiosks: OPENUI_GTK_WORKBENCH_START=<recording id> (file stem, e.g. sales-dashboard)
+    // plays that recording on launch. Unknown ids are ignored.
+    if let Ok(id) = std::env::var("OPENUI_GTK_WORKBENCH_START") {
+        let index = wb.entries.borrow().iter().position(|e| e.path.file_stem().is_some_and(|s| s == id.as_str()));
+        match index {
+            Some(i) => wb.play_recording(i),
+            None => eprintln!("OPENUI_GTK_WORKBENCH_START: no recording named {id:?}"),
+        }
+    }
     Ok(wb)
 }
 
