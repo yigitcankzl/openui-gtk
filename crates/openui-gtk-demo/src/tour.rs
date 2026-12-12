@@ -69,12 +69,12 @@ impl Drop for Runner {
     }
 }
 
-fn wait(ms: u64) {
+pub(crate) fn wait(ms: u64) {
     pump_until(Duration::from_millis(ms), || false);
 }
 
 /// Runs xdotool while the GTK main loop keeps running (GTK must answer the X server).
-fn xdo(args: &[&str]) -> bool {
+pub(crate) fn xdo(args: &[&str]) -> bool {
     let Ok(mut child) = Command::new("xdotool").args(args).spawn() else { return false };
     let mut status = None;
     pump_until(Duration::from_secs(30), || {
@@ -85,7 +85,7 @@ fn xdo(args: &[&str]) -> bool {
 }
 
 /// Runs a command to completion while the GTK main loop keeps running; its stdout on success.
-fn output(cmd: &mut Command, timeout: Duration) -> Option<String> {
+pub(crate) fn output(cmd: &mut Command, timeout: Duration) -> Option<String> {
     let mut child = cmd.stdout(Stdio::piped()).spawn().ok()?;
     let mut status = None;
     pump_until(timeout, || {
@@ -103,7 +103,7 @@ fn output(cmd: &mut Command, timeout: Duration) -> Option<String> {
 }
 
 /// The X window id of the (last) window titled exactly `title`, waiting up to 10 s for it.
-fn window_named(title: &str) -> Option<String> {
+pub(crate) fn window_named(title: &str) -> Option<String> {
     let mut cmd = Command::new("xdotool");
     cmd.args(["search", "--sync", "--name", &format!("^{}$", regex_escape(title))]);
     output(&mut cmd, Duration::from_secs(10))?.lines().last().map(str::to_string)
@@ -123,11 +123,11 @@ fn window_id() -> Option<String> {
     window_named(TITLE)
 }
 
-fn index_of(wb: &Workbench, id: &str) -> usize {
+pub(crate) fn index_of(wb: &Workbench, id: &str) -> usize {
     wb.entries.borrow().iter().position(|e| e.recording.id == id).unwrap_or(0)
 }
 
-fn key_of(wb: &Workbench, stmt: &str) -> Option<String> {
+pub(crate) fn key_of(wb: &Workbench, stmt: &str) -> Option<String> {
     wb.replay.inspector.nodes().into_iter().find(|n| n.statement.as_deref() == Some(stmt)).map(|n| n.key)
 }
 
@@ -136,7 +136,7 @@ fn select_statement(wb: &Workbench, stmt: &str) {
     wb.replay.refresh();
 }
 
-fn descendants<T: IsA<gtk::Widget>>(root: &gtk::Widget) -> Vec<T> {
+pub(crate) fn descendants<T: IsA<gtk::Widget>>(root: &gtk::Widget) -> Vec<T> {
     let mut out = Vec::new();
     let mut stack = vec![root.clone()];
     while let Some(w) = stack.pop() {
@@ -152,7 +152,7 @@ fn descendants<T: IsA<gtk::Widget>>(root: &gtk::Widget) -> Vec<T> {
     out
 }
 
-fn label_texts(w: &gtk::Widget) -> Vec<String> {
+pub(crate) fn label_texts(w: &gtk::Widget) -> Vec<String> {
     descendants::<gtk::Label>(w).iter().map(|l| l.text().to_string()).collect()
 }
 
@@ -414,17 +414,17 @@ fn popover_point(pop: &gtk::Popover, w: &gtk::Widget) -> Option<(i32, i32)> {
 }
 
 /// A widget of another process found over AT-SPI: window-relative box and accessible name.
-struct Found {
-    x: i32,
-    y: i32,
-    w: i32,
-    h: i32,
-    name: String,
+pub(crate) struct Found {
+    pub(crate) x: i32,
+    pub(crate) y: i32,
+    pub(crate) w: i32,
+    pub(crate) h: i32,
+    pub(crate) name: String,
 }
 
 /// Looks up `queries` (`ROLE|NAME`, NAME may end in `*`) in the app `app` over AT-SPI with
 /// `scripts/tour-atspi.py`, waiting up to `secs`. `None` unless every query matched.
-fn atspi(app: &str, secs: u32, queries: &[&str]) -> Option<Vec<Found>> {
+pub(crate) fn atspi(app: &str, secs: u32, queries: &[&str]) -> Option<Vec<Found>> {
     let script =
         std::env::var_os("OPENUI_TOUR_ATSPI").map_or_else(|| PathBuf::from("scripts/tour-atspi.py"), PathBuf::from);
     let mut cmd = Command::new("python3");
