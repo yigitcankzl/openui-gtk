@@ -158,7 +158,15 @@ fn svg_checks(r: &mut Report) {
         format!("items={:?}", pic.as_ref().map(hooks::svg_items)),
     );
     let area = pic.as_ref().and_then(|p| p.first_child());
-    let (w, h) = area.as_ref().map_or((0, 0), |a| (a.width(), a.height()));
+    let size = || area.as_ref().map_or((0, 0), |a| (a.width(), a.height()));
+    // The drawing sets its height from its allocated width in an idle callback after the
+    // allocation (`follow_width`), so the height lands one or more frames after mounting; a
+    // fixed wait read the old height on a loaded machine. Wait for it (2 s cap).
+    let start = Instant::now();
+    while start.elapsed() < Duration::from_secs(2) && (size().1 - 270).abs() > 2 {
+        pump_for(Duration::from_millis(20));
+    }
+    let (w, h) = size();
     r.check(
         "svg: scales to its width keeping the view box ratio (480 px wide → 270 px tall)",
         w >= 480 && (h - 270).abs() <= 2,
