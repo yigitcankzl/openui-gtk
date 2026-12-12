@@ -2,12 +2,16 @@
 
 **Stream AI-generated interfaces directly into native GTK4 applications. No browser, no WebView, just GTK.**
 
+**Try it live (no install): [openui-gtk.yigitcankzl.dev](https://openui-gtk.yigitcankzl.dev)**, real native GTK4 on Linux, the screen streamed to your browser.
+
+**Demo video (52 s, voiceover):** [`artifacts/demo/openui-gtk-story.mp4`](artifacts/demo/openui-gtk-story.mp4) · YouTube: TODO
+
 ![An OpenUI Lang program streaming into native GTK4 widgets in the openui-gtk Workbench while the user types into the search field](artifacts/demo/openui-gtk-streaming.gif)
 
 *Offline replay of an authored fixture (not model output) streaming into real GTK4 widgets.
 The search field is typed into with real X11 key events while new controls stream in; it keeps
-its text, caret and focus. Full demo (87 s, captions, no audio; it ends with Export and the
-runner on a local MCP server): [`artifacts/demo/openui-gtk-demo.mp4`](artifacts/demo/openui-gtk-demo.mp4) · YouTube: TODO.*
+its text, caret and focus. Longer feature tour (87 s, captions, no audio; it ends with Export and the
+runner on a local MCP server): [`artifacts/demo/openui-gtk-demo.mp4`](artifacts/demo/openui-gtk-demo.mp4).*
 
 openui-gtk is a Rust SDK that renders [OpenUI Lang](https://github.com/thesysdev/openui) in
 any GTK4 application. The host passes a component library, the model's text (whole or as it
