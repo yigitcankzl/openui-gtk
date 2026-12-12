@@ -417,12 +417,19 @@ fn apply(st: &Rc<TableState>, node: &RenderNode) {
     }
     let rows = st.store.n_items();
     st.empty.set_visible(rows == 0);
-    // A floor for the visible height when a container offers only the minimum (about six
-    // rows of 40 px, the height of a one-line row with a badge); the natural height still
-    // shows every row up to the 480 px cap. A higher floor left blank space under short
-    // tables in stretched grid rows.
+    // The visible height when a container offers only the minimum (a page in a scrolled
+    // window). Up to six rows never scroll vertically: the minimum is then the header and
+    // every row as GTK measures them, so it follows the text size and the content (a fixed
+    // 40 px per row cut off the last row at 200% text). Longer tables scroll, with a floor of
+    // about six one-line rows; the natural height still shows every row up to the 480 px cap.
     if let Some(sc) = st.view.parent().and_downcast::<gtk::ScrolledWindow>() {
-        sc.set_min_content_height((rows.min(6) as i32 * 40 + 40).min(480));
+        if rows <= 6 {
+            sc.set_vscrollbar_policy(gtk::PolicyType::Never);
+            sc.set_min_content_height(-1);
+        } else {
+            sc.set_vscrollbar_policy(gtk::PolicyType::Automatic);
+            sc.set_min_content_height(6 * 40 + 40);
+        }
     }
     st.view.update_property(&[gtk::accessible::Property::Label(&format!(
         "Table, {} columns, {rows} rows",
