@@ -192,7 +192,7 @@ fn main() {
     );
     r.check(
         "Save program (.oui): the file's program is the recording's text byte for byte (every recording)",
-        exact.len() == n && n == 9,
+        exact.len() == n && n == 11,
         format!("{}/{n}", exact.len()),
     );
     r.check(

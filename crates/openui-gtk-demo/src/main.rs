@@ -6,6 +6,7 @@
 //! cargo run -p openui-gtk-demo -- --screenshots DIR              # gallery pages as PNG
 //! cargo run -p openui-gtk-demo -- --workbench-screenshots DIR    # Workbench states as PNG
 //! cargo run -p openui-gtk-demo -- --export-screenshots DIR       # Export menu + runner window (Xvfb)
+//! cargo run -p openui-gtk-demo -- --hero-screenshots DIR --db FILE # hero screens, light and dark (Xvfb)
 //! cargo run -p openui-gtk-demo -- --author-recordings recordings # rewrite the authored fixtures
 //! cargo run -p openui-gtk-demo -- --tour MARKERS [--size WxH]     # scripted demo tour (Xvfb, see scripts/capture-demo.sh)
 //! cargo run -p openui-gtk-demo -- --replay ID [--export-oui FILE] [--export-app DIR] [--dump-tree FILE]
@@ -56,6 +57,10 @@ fn main() -> gtk::glib::ExitCode {
     }
     if let Some(dir) = arg_value(&args, "--export-screenshots") {
         return shots::export_shots(Path::new(&dir), &db_path(&args));
+    }
+    if let Some(dir) = arg_value(&args, "--hero-screenshots") {
+        let width = arg_value(&args, "--hero-width").and_then(|w| w.parse().ok()).unwrap_or(1014);
+        return shots::hero_shots(Path::new(&dir), &db_path(&args), width);
     }
     if let Some(dir) = arg_value(&args, "--workbench-screenshots") {
         return shots::run(Path::new(&dir), &db_path(&args));

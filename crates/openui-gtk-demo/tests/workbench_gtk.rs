@@ -352,7 +352,7 @@ fn main() {
 
     window.destroy();
     drop(wb);
-    for file in [db.clone(), workbench::triage_path(&db)] {
+    for file in [db.clone(), workbench::triage_path(&db), workbench::sales_path(&db)] {
         for s in ["", "-wal", "-shm"] {
             let _ = std::fs::remove_file(format!("{}{s}", file.display()));
         }

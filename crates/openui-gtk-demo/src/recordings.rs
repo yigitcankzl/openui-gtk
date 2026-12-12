@@ -43,7 +43,8 @@ pub fn load(dirs: &[PathBuf]) -> Vec<Entry> {
     out
 }
 
-/// The authored fixtures: every authored program of the inventory, triage and system examples.
+/// The authored fixtures: every authored program of the inventory, triage, sales and system
+/// examples.
 pub fn authored() -> Vec<Recording> {
     let mut out = Vec::new();
     for (id, title, prompt, source) in inventory::PROGRAMS {
@@ -54,6 +55,12 @@ pub fn authored() -> Vec<Recording> {
     for (id, title, prompt, source) in triage::PROGRAMS {
         let mut r = author_fixture(id, &format!("Triage: {title}"), prompt, source, triage::tool_names());
         r.created = "2026-12-11".into();
+        out.push(r);
+    }
+    for (id, title, prompt, source) in sales::PROGRAMS {
+        let host = if id.starts_with("ops") { "Ops" } else { "Sales" };
+        let mut r = author_fixture(id, &format!("{host}: {title}"), prompt, source, sales::tool_names());
+        r.created = "2026-12-12".into();
         out.push(r);
     }
     let system_tools: Vec<String> =
