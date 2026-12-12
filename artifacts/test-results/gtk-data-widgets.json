@@ -3,7 +3,7 @@
   "display": ":101",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
-  "passed": 44,
+  "passed": 48,
   "failed": 0,
   "checks": [
     {
@@ -62,6 +62,26 @@
       "detail": ""
     },
     {
+      "check": "chart: with animations off, data is drawn settled at once",
+      "status": "PASS",
+      "detail": "Some(1.0)"
+    },
+    {
+      "check": "chart motion: data grows in on the frame clock and settles (animations on)",
+      "status": "PASS",
+      "detail": "after 60 ms 0.08, after 1 s 1.00"
+    },
+    {
+      "check": "chart motion: a value change eases from the old values; the test hook fast-forwards it",
+      "status": "PASS",
+      "detail": "easing 0.08, skipped at Some(0.07936666666666667), now 1.00"
+    },
+    {
+      "check": "chart motion: a new category (shape change) draws at once",
+      "status": "PASS",
+      "detail": "1.00"
+    },
+    {
       "check": "table: GtkColumnView with 5 columns and 4 rows",
       "status": "PASS",
       "detail": "Some((20, 20, 4))"
@@ -99,7 +119,7 @@
     {
       "check": "table: 10,000 rows are virtualized (cells built for at most 300 rows)",
       "status": "PASS",
-      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 287.931393ms"
+      "detail": "(setups, binds, rows)=Some((615, 615, 10000)) in 281.971263ms"
     },
     {
       "check": "table: empty table shows its headers and 'No rows'",
@@ -224,7 +244,7 @@
     {
       "check": "image: with animations on the shimmer moves while loading and stops once loaded",
       "status": "PASS",
-      "detail": "Some(198381437025) Some(198381520360) after=Some(None) Some(\"Loaded\")"
+      "detail": "Some(204385128712) Some(204385195380) after=Some(None) Some(\"Loaded\")"
     }
   ],
   "screenshots": [

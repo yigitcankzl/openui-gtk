@@ -484,6 +484,124 @@ pub fn nearest(points: &[(usize, f64, f64)], x: f64, y: f64, max: f64) -> Option
         .map(|(i, _)| i)
 }
 
+/// Tangents of a monotone cubic through `pts` (sorted by x), as d3's `curveMonotoneX`
+/// (Steffen's method): the curve never overshoots a data point, so a value series that only
+/// rises (or holds) is drawn rising (or flat) between its points too.
+pub fn monotone_tangents(pts: &[(f64, f64)]) -> Vec<f64> {
+    let n = pts.len();
+    if n < 2 {
+        return vec![0.0; n];
+    }
+    let sign = |v: f64| if v < 0.0 { -1.0 } else { 1.0 };
+    let secant = |i: usize| {
+        let h = pts[i + 1].0 - pts[i].0;
+        if h.abs() < 1e-12 { 0.0 } else { (pts[i + 1].1 - pts[i].1) / h }
+    };
+    let mut t = vec![0.0; n];
+    for (i, ti) in t.iter_mut().enumerate().take(n - 1).skip(1) {
+        let (h0, h1) = (pts[i].0 - pts[i - 1].0, pts[i + 1].0 - pts[i].0);
+        let (s0, s1) = (secant(i - 1), secant(i));
+        let p = if h0 + h1 > 1e-12 { (s0 * h1 + s1 * h0) / (h0 + h1) } else { 0.0 };
+        let v = (sign(s0) + sign(s1)) * s0.abs().min(s1.abs()).min(0.5 * p.abs());
+        *ti = if v.is_finite() { v } else { 0.0 };
+    }
+    // Ends: the one-sided three-point estimate, as d3 does.
+    let end = |h: f64, s: f64, inner: f64| if h.abs() < 1e-12 { inner } else { (3.0 * s - inner) / 2.0 };
+    t[0] = if n == 2 { secant(0) } else { end(pts[1].0 - pts[0].0, secant(0), t[1]) };
+    t[n - 1] = if n == 2 { secant(0) } else { end(pts[n - 1].0 - pts[n - 2].0, secant(n - 2), t[n - 2]) };
+    t
+}
+
+/// Cubic Bézier segments `(c1, c2, end)` of the monotone curve through `pts` (the curve
+/// starts at `pts[0]`). Two points give a straight segment.
+pub fn monotone_segments(pts: &[(f64, f64)]) -> Vec<[(f64, f64); 3]> {
+    let t = monotone_tangents(pts);
+    pts.windows(2)
+        .enumerate()
+        .map(|(i, w)| {
+            let ((x0, y0), (x1, y1)) = (w[0], w[1]);
+            let dx = (x1 - x0) / 3.0;
+            [(x0 + dx, y0 + dx * t[i]), (x1 - dx, y1 - dx * t[i + 1]), (x1, y1)]
+        })
+        .collect()
+}
+
+/// A point on a cubic Bézier at `u` in 0..=1.
+#[cfg(test)]
+pub fn bezier_at(p0: (f64, f64), seg: &[(f64, f64); 3], u: f64) -> (f64, f64) {
+    let v = 1.0 - u;
+    let (a, b, c, d) = (v * v * v, 3.0 * v * v * u, 3.0 * v * u * u, u * u * u);
+    (a * p0.0 + b * seg[0].0 + c * seg[1].0 + d * seg[2].0, a * p0.1 + b * seg[0].1 + c * seg[1].1 + d * seg[2].1)
+}
+
+/// Where a bar's value label goes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum LabelPlace {
+    /// Above the bar's value end (below it for a negative bar), label top at `y`.
+    Outside(f64),
+    /// Inside the bar near its value end, label top at `y` (drawn in a contrasting color).
+    Inside(f64),
+    /// No room: no label.
+    Hidden,
+}
+
+/// Places a `lw`×`lh` value label on a bar spanning `bar_top`..`bar_bottom` (pixels, top <
+/// bottom) of width `bar_w` in a slot `slot_w` wide, inside a plot from `plot_top` to
+/// `plot_bottom`. The label goes outside the bar's value end when it fits there and is no
+/// wider than the slot, else inside when the bar is big enough, else nowhere.
+#[allow(clippy::too_many_arguments)]
+pub fn bar_label_place(
+    lw: f64,
+    lh: f64,
+    bar_w: f64,
+    slot_w: f64,
+    bar_top: f64,
+    bar_bottom: f64,
+    negative: bool,
+    plot_top: f64,
+    plot_bottom: f64,
+) -> LabelPlace {
+    const GAP: f64 = 4.0;
+    if lw > slot_w - 2.0 || lh <= 0.0 {
+        return LabelPlace::Hidden;
+    }
+    if negative {
+        if bar_bottom + GAP + lh <= plot_bottom {
+            return LabelPlace::Outside(bar_bottom + GAP);
+        }
+    } else if bar_top - GAP - lh >= plot_top {
+        return LabelPlace::Outside(bar_top - GAP - lh);
+    }
+    if lw <= bar_w - 6.0 && bar_bottom - bar_top >= lh + 2.0 * GAP {
+        return LabelPlace::Inside(if negative { bar_bottom - GAP - lh } else { bar_top + GAP });
+    }
+    LabelPlace::Hidden
+}
+
+/// Ease-out cubic for chart motion (`p` clamped to 0..=1).
+pub fn ease_out(p: f64) -> f64 {
+    let p = p.clamp(0.0, 1.0);
+    1.0 - (1.0 - p).powi(3)
+}
+
+/// Values between `from` and `to` at progress `k` (0..=1). Shapes that differ, and values
+/// missing on either side, take `to` directly.
+pub fn lerp_values(from: &[Vec<Option<f64>>], to: &[Vec<Option<f64>>], k: f64) -> Vec<Vec<Option<f64>>> {
+    to.iter()
+        .enumerate()
+        .map(|(s, series)| {
+            series
+                .iter()
+                .enumerate()
+                .map(|(i, v)| match (from.get(s).and_then(|f| f.get(i)).copied().flatten(), v) {
+                    (Some(a), Some(b)) => Some(a + (b - a) * k),
+                    (_, b) => *b,
+                })
+                .collect()
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -614,5 +732,77 @@ mod tests {
         let m = ChartModel::new(ChartKind::Pie, &r, None, None, true, false, None);
         assert_eq!(m.table().1[1], vec!["B", "3", "75%"]);
         assert_eq!(ChartModel::new(ChartKind::Pie, &[], None, None, true, false, None).summary(), "Pie chart: no data");
+    }
+
+    #[test]
+    fn monotone_curves_never_overshoot() {
+        // Rising data with a plateau and a sharp jump: every segment stays inside its
+        // endpoints' y range, and a rising (or flat) run is drawn rising (or flat).
+        let pts: Vec<(f64, f64)> = [10.0, 12.0, 12.0, 40.0, 41.0, 90.0, 20.0, 20.0, 5.0]
+            .iter()
+            .enumerate()
+            .map(|(i, y)| (i as f64 * 30.0, *y))
+            .collect();
+        let segs = monotone_segments(&pts);
+        assert_eq!(segs.len(), pts.len() - 1);
+        for (i, seg) in segs.iter().enumerate() {
+            let (p0, p1) = (pts[i], pts[i + 1]);
+            let (lo, hi) = (p0.1.min(p1.1), p0.1.max(p1.1));
+            let mut prev = p0;
+            for k in 1..=64 {
+                let p = bezier_at(p0, seg, k as f64 / 64.0);
+                assert!(p.1 >= lo - 1e-9 && p.1 <= hi + 1e-9, "segment {i} leaves [{lo}, {hi}] at {p:?}");
+                assert!(p.0 >= prev.0 - 1e-9, "x goes backwards in segment {i}");
+                if p1.1 > p0.1 {
+                    assert!(p.1 >= prev.1 - 1e-9, "rising segment {i} dips at {p:?}");
+                } else if p1.1 < p0.1 {
+                    assert!(p.1 <= prev.1 + 1e-9, "falling segment {i} rises at {p:?}");
+                } else {
+                    assert!((p.1 - p0.1).abs() < 1e-9, "flat segment {i} bends at {p:?}");
+                }
+                prev = p;
+            }
+            assert_eq!(bezier_at(p0, seg, 1.0), p1);
+        }
+        // Local extremes get a flat tangent; two points are a straight line.
+        let t = monotone_tangents(&pts);
+        assert_eq!(t[5], 0.0);
+        assert_eq!(monotone_tangents(&[(0.0, 0.0), (10.0, 5.0)]), vec![0.5, 0.5]);
+        assert!(monotone_segments(&[(0.0, 1.0)]).is_empty());
+    }
+
+    #[test]
+    fn bar_value_labels_go_outside_inside_or_nowhere() {
+        // Room above a short bar: outside, 4 px above its top.
+        assert_eq!(
+            bar_label_place(30.0, 14.0, 40.0, 60.0, 100.0, 200.0, false, 10.0, 200.0),
+            LabelPlace::Outside(82.0)
+        );
+        // A bar touching the plot top: inside, 4 px below its top.
+        assert_eq!(bar_label_place(30.0, 14.0, 40.0, 60.0, 12.0, 200.0, false, 10.0, 200.0), LabelPlace::Inside(16.0));
+        // Too narrow for the label inside and no room above: hidden.
+        assert_eq!(bar_label_place(30.0, 14.0, 20.0, 60.0, 12.0, 200.0, false, 10.0, 200.0), LabelPlace::Hidden);
+        // A label wider than its slot never shows (it would overlap the neighbour).
+        assert_eq!(bar_label_place(70.0, 14.0, 40.0, 60.0, 100.0, 200.0, false, 10.0, 200.0), LabelPlace::Hidden);
+        // Negative bars label below their end.
+        assert_eq!(
+            bar_label_place(30.0, 14.0, 40.0, 60.0, 100.0, 150.0, true, 10.0, 200.0),
+            LabelPlace::Outside(154.0)
+        );
+        assert_eq!(bar_label_place(30.0, 14.0, 40.0, 60.0, 100.0, 195.0, true, 10.0, 200.0), LabelPlace::Inside(177.0));
+        // A bar too short for an inside label at the top: hidden.
+        assert_eq!(bar_label_place(30.0, 14.0, 40.0, 60.0, 12.0, 25.0, false, 10.0, 200.0), LabelPlace::Hidden);
+    }
+
+    #[test]
+    fn motion_interpolates_and_settles() {
+        assert_eq!(ease_out(0.0), 0.0);
+        assert_eq!(ease_out(1.0), 1.0);
+        assert_eq!(ease_out(7.0), 1.0);
+        assert!(ease_out(0.5) > 0.5);
+        let from = vec![vec![Some(0.0), Some(10.0), None]];
+        let to = vec![vec![Some(100.0), Some(20.0), Some(5.0)], vec![Some(1.0)]];
+        assert_eq!(lerp_values(&from, &to, 0.5), vec![vec![Some(50.0), Some(15.0), Some(5.0)], vec![Some(1.0)]]);
+        assert_eq!(lerp_values(&from, &to, 1.0), to);
     }
 }

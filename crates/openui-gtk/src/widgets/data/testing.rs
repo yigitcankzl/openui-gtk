@@ -23,6 +23,16 @@ pub fn chart_model(widget: &gtk::Widget) -> Option<(Vec<String>, Vec<String>)> {
     })
 }
 
+/// Chart motion progress (1 = settled, the final values are drawn).
+pub fn chart_motion_progress(widget: &gtk::Widget) -> Option<f64> {
+    chart::chart_state(widget).map(|s| s.motion_progress())
+}
+
+/// Jumps a chart's grow-in or update ease to its end; returns the progress it had.
+pub fn chart_finish_motion(widget: &gtk::Widget) -> Option<f64> {
+    chart::finish_motion(widget)
+}
+
 /// The drawing area of a chart widget.
 pub fn chart_area(widget: &gtk::Widget) -> Option<gtk::Widget> {
     use gtk::prelude::*;
