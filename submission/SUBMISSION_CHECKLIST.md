@@ -14,7 +14,7 @@ repository link or demo later needs a new post and a new review.
       LIMITATIONS, DECISIONS, CHANGELOG, CONTRIBUTING, RELEASING)
 - [x] `dist/` package: source tarball, Linux x86_64 binaries, INSTALL.md, SHA256SUMS
       (`./scripts/package.sh`; dist/ is not committed)
-- [x] demo video `artifacts/demo/openui-gtk-demo.mp4` (78 s, captions, no audio) and GIF
+- [x] demo video `artifacts/demo/openui-gtk-demo.mp4` (87 s, captions, no audio) and GIF
 - [x] `artifacts/evidence-manifest.json` (every published number with its source)
 - [x] submission texts in this folder
 
