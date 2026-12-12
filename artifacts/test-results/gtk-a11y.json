@@ -1,6 +1,6 @@
 {
   "suite": "gtk-a11y",
-  "display": ":102",
+  "display": ":99",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
   "passed": 29,
@@ -120,7 +120,7 @@
     {
       "check": "AT-SPI forms: a failed submit marks the field invalid and links its error text (described-by); nothing is sent",
       "status": "PASS",
-      "detail": "sent=0 full=text:\"Full name\" [\"editable\", \"focusable\", \"sensitive\", \"showing\", \"visible\", \"required\", \"invalid-entry\", \"has-popup\"] {\"described-by\": [(\"label\", \"This field is required\")], \"labelled-by\": [(\"label\", \"Full name\")]} described=Some([\"This field is required\"])"
+      "detail": "sent=0 full=text:\"Full name\" [\"editable\", \"focusable\", \"sensitive\", \"showing\", \"visible\", \"required\", \"invalid-entry\", \"has-popup\"] {\"labelled-by\": [(\"label\", \"Full name\")], \"described-by\": [(\"label\", \"This field is required\")]} described=Some([\"This field is required\"])"
     },
     {
       "check": "Keyboard: Tab reaches every form control once, in reading order (top to bottom, left to right)",
@@ -135,7 +135,7 @@
     {
       "check": "RTL/Unicode: rows mirror (first button rightmost), Tab follows right-to-left order, Arabic/Hebrew/mixed text renders",
       "status": "PASS",
-      "detail": "xs=[863.0, 814.0, 766.0] tab stops=4 problems=[]"
+      "detail": "xs=[847.0, 783.0, 719.0] tab stops=4 problems=[]"
     },
     {
       "check": "Visual: page in light/dark × 800/1280/1920 px × 100/150/200% text: no clipped labels, no overlapping siblings, all text ≥ WCAG AA contrast on the rendered pixels",

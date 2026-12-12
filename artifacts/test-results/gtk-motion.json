@@ -1,0 +1,128 @@
+{
+  "suite": "gtk-motion",
+  "display": ":99",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 22,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "enter_ms": 320,
+    "stagger_ms": 35,
+    "count_ms": 650,
+    "slide_ms": 380,
+    "animations_started": 72
+  },
+  "checks": [
+    {
+      "check": "switch: set_default_motion sets ViewOptions::default().motion; with_motion overrides per view",
+      "status": "PASS",
+      "detail": "off=true on=true"
+    },
+    {
+      "check": "enter: widgets created by a streamed chunk start transparent and animate (one per new sibling)",
+      "status": "PASS",
+      "detail": "running=3 started=4 opacity=(0.00,0.00,0.00)"
+    },
+    {
+      "check": "enter: siblings of one render are staggered (earlier sibling always at least as visible)",
+      "status": "PASS",
+      "detail": "samples=47"
+    },
+    {
+      "check": "enter: after settling, opacity is 1 and every widget sits exactly where the motion-off layout puts it",
+      "status": "PASS",
+      "detail": "opacity=[1.0, 1.0, 1.0] y(motion, still)=[(0.0, 0.0), (46.0, 46.0), (142.0, 142.0), (188.0, 188.0)] rise_seen=true"
+    },
+    {
+      "check": "budget: motion never re-renders (no render pass while animations ran) and creates no tick when idle",
+      "status": "PASS",
+      "detail": "renders during motion=0"
+    },
+    {
+      "check": "count-up: Text/Title/Badge numbers tween through intermediate values (monotonic, same words, same format)",
+      "status": "PASS",
+      "detail": "running=3 text steps=15 title steps=40 sample=[\"0 units\", \"4 units\", \"7 units\", \"10 units\", \"13 units\"]"
+    },
+    {
+      "check": "count-up: the final text is exact (25 units, $135,997.36, 12 low)",
+      "status": "PASS",
+      "detail": "t=25 units h=$135,997.36 g=12 low"
+    },
+    {
+      "check": "count-up: unchanged props during a count neither restart nor cut it",
+      "status": "PASS",
+      "detail": "resent=true"
+    },
+    {
+      "check": "count-up: a text whose words change (or has no number) is set at once",
+      "status": "PASS",
+      "detail": "t=25 issues h=Total"
+    },
+    {
+      "check": "fast-forward: finish_motion() ends every animation with the exact final value",
+      "status": "PASS",
+      "detail": "running before=1 badge=40 low"
+    },
+    {
+      "check": "count-up: never while the program streams (a literal's digits are shown as they arrive)",
+      "status": "PASS",
+      "detail": "title=125 running=0"
+    },
+    {
+      "check": "slide: reordered children keep identity and start drawn at their old place, then slide to the new one",
+      "status": "PASS",
+      "detail": "before a=0 c=190; first frame=Some((0.0, 190.0)); after a=95 c=0"
+    },
+    {
+      "check": "preservation: enter and slide never steal focus or move the caret (sampled every frame while moving)",
+      "status": "PASS",
+      "detail": "frames=9 before=(true, \"Ada Lovelace\", 3, Some(40.0)) after=(true, \"Ada Lovelace\", 3, Some(40.0))"
+    },
+    {
+      "check": "preservation: the scroll position is not changed by motion",
+      "status": "PASS",
+      "detail": "scroll before=Some(40.0) after=Some(40.0)"
+    },
+    {
+      "check": "preservation: bound state is untouched by motion",
+      "status": "PASS",
+      "detail": "Some(String(\"Ada Lovelace\"))"
+    },
+    {
+      "check": "off: with_motion(false) starts no animation; new widgets are opaque and numbers final at once",
+      "status": "PASS",
+      "detail": "started=0 class=false"
+    },
+    {
+      "check": "reduced motion: gtk-enable-animations=false ends running motion at once, starts none and drops press feedback (followed live)",
+      "status": "PASS",
+      "detail": "class on/off/back=true/false/true running before/after=2/0"
+    },
+    {
+      "check": "off: a view that is not mapped renders without motion",
+      "status": "PASS",
+      "detail": "started=0"
+    },
+    {
+      "check": "press: buttons sit under the motion class (scale-on-press rules only apply there)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "filmstrip: frames of a real count-up + enter + slide sequence saved for the design sheet",
+      "status": "PASS",
+      "detail": "8 frames in artifacts/screenshots/design/motion-frames"
+    },
+    {
+      "check": "leaks: dropping a view while things move ends its animations at once (live animation counter 0)",
+      "status": "PASS",
+      "detail": "live before=7 after drop=0 later=0"
+    },
+    {
+      "check": "leaks: no view, render or animation is left after every view and window is gone",
+      "status": "PASS",
+      "detail": "Counters { live_sessions: 0, scheduled_renders: 0, wake_timers: 0, timer_sources: 0, child_moves: 123, animations: 0, animations_started: 72 }"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "suite": "gtk-layout",
-  "display": ":102",
+  "display": ":101",
   "gsk_renderer": "cairo",
   "gtk_runtime_version": "4.14.5",
   "passed": 47,
@@ -10,12 +10,12 @@
     {
       "check": "keys: sibling insertion keeps both instances and creates only the new ones",
       "status": "PASS",
-      "detail": "stats=RenderStats { created: 2, updated: 1, reused: 2, replaced: 0, disposed: 0, skipped: 2, parse_us: 388, build_us: 123, apply_us: 496, sequence: 0 }, order=[\"GtkLabel\", \"GtkLabel\", \"GtkBox\", \"GtkBox\"]"
+      "detail": "stats=RenderStats { created: 2, updated: 1, reused: 2, replaced: 0, disposed: 0, skipped: 2, parse_us: 651, build_us: 191, apply_us: 662, sequence: 0 }, order=[\"GtkLabel\", \"GtkLabel\", \"GtkBox\", \"GtkBox\"]"
     },
     {
       "check": "keys: reorder moves the same instances (no create/dispose)",
       "status": "PASS",
-      "detail": "stats=RenderStats { created: 0, updated: 1, reused: 4, replaced: 0, disposed: 0, skipped: 4, parse_us: 404, build_us: 121, apply_us: 169, sequence: 0 }"
+      "detail": "stats=RenderStats { created: 0, updated: 1, reused: 4, replaced: 0, disposed: 0, skipped: 4, parse_us: 612, build_us: 79, apply_us: 142, sequence: 0 }"
     },
     {
       "check": "keys: conditional child appears in place and goes away; siblings keep identity",
@@ -30,17 +30,17 @@
     {
       "check": "keys: root replacement creates a new root and re-homes reused children",
       "status": "PASS",
-      "detail": "stats=RenderStats { created: 1, updated: 0, reused: 2, replaced: 1, disposed: 0, skipped: 2, parse_us: 381, build_us: 105, apply_us: 2473, sequence: 0 }, children attached to new root=true"
+      "detail": "stats=RenderStats { created: 1, updated: 0, reused: 2, replaced: 1, disposed: 0, skipped: 2, parse_us: 327, build_us: 86, apply_us: 3469, sequence: 0 }, children attached to new root=true"
     },
     {
       "check": "keys: type replacement swaps only that widget",
       "status": "PASS",
-      "detail": "stats=RenderStats { created: 1, updated: 1, reused: 1, replaced: 1, disposed: 0, skipped: 1, parse_us: 312, build_us: 71, apply_us: 363, sequence: 0 }"
+      "detail": "stats=RenderStats { created: 1, updated: 1, reused: 1, replaced: 1, disposed: 0, skipped: 1, parse_us: 339, build_us: 84, apply_us: 378, sequence: 0 }"
     },
     {
       "check": "keys: stable text update rebuilds nothing (instance reuse counts)",
       "status": "PASS",
-      "detail": "nodes=11, stats=RenderStats { created: 0, updated: 1, reused: 10, replaced: 0, disposed: 0, skipped: 9, parse_us: 439, build_us: 135, apply_us: 204, sequence: 0 }"
+      "detail": "nodes=11, stats=RenderStats { created: 0, updated: 1, reused: 10, replaced: 0, disposed: 0, skipped: 9, parse_us: 476, build_us: 162, apply_us: 227, sequence: 0 }"
     },
     {
       "check": "keys: streamed text keeps one label instance across chunks",
@@ -50,17 +50,17 @@
     {
       "check": "keys: @Each items use positional keys and update in place",
       "status": "PASS",
-      "detail": "keys=[\"@root\", \"@root/children.0\", \"@root/children.0/items.0\", \"@root/children.0/items.1\", \"@root/children.0/items.2\"], stats=RenderStats { created: 0, updated: 3, reused: 2, replaced: 0, disposed: 0, skipped: 0, parse_us: 371, build_us: 220, apply_us: 239, sequence: 0 }"
+      "detail": "keys=[\"@root\", \"@root/children.0\", \"@root/children.0/items.0\", \"@root/children.0/items.1\", \"@root/children.0/items.2\"], stats=RenderStats { created: 0, updated: 3, reused: 2, replaced: 0, disposed: 0, skipped: 0, parse_us: 307, build_us: 239, apply_us: 237, sequence: 0 }"
     },
     {
       "check": "layout: nested Row/Box/Card fixture: fixed, flex and gaps are exact, nothing overflows",
       "status": "PASS",
-      "detail": "row=Some((0.0, 42.0, 800.0, 132.0)) left=Some((0.0, 42.0, 150.0, 40.0)) mid=Some((166.0, 42.0, 398.0, 60.0)) right=Some((580.0, 42.0, 220.0, 132.0))"
+      "detail": "row=Some((0.0, 44.0, 800.0, 142.0)) left=Some((0.0, 44.0, 150.0, 40.0)) mid=Some((166.0, 44.0, 398.0, 60.0)) right=Some((580.0, 44.0, 220.0, 142.0))"
     },
     {
       "check": "layout: Grid places equal columns with the gap",
       "status": "PASS",
-      "detail": "[Some((0.0, 198.0, 261.0, 22.0)), Some((269.0, 198.0, 262.0, 22.0)), Some((539.0, 198.0, 261.0, 22.0))]"
+      "detail": "[Some((0.0, 210.0, 261.0, 22.0)), Some((269.0, 210.0, 262.0, 22.0)), Some((539.0, 210.0, 261.0, 22.0))]"
     },
     {
       "check": "layout: responsive Grid drops columns below minChildWidth (4 → 2 → 1 → 4) without re-creating widgets",
@@ -75,12 +75,12 @@
     {
       "check": "layout: justify between, Spacer and align center place items exactly",
       "status": "PASS",
-      "detail": "width=800 a=Some((0.0, 0.0, 28.0, 24.0)) c=Some((773.0, 0.0, 27.0, 24.0)) end=Some((755.0, 48.0, 45.0, 24.0)) middle=Some((368.0, 96.0, 65.0, 24.0))"
+      "detail": "width=800 a=Some((0.0, 0.0, 28.0, 24.0)) c=Some((773.0, 0.0, 27.0, 24.0)) end=Some((757.0, 48.0, 43.0, 24.0)) middle=Some((369.0, 96.0, 63.0, 24.0))"
     },
     {
-      "check": "layout: percent width; Card padding 20px, 16px nested, explicit 8px (+1px border)",
+      "check": "layout: percent width; Card padding 24px, 18px nested, explicit 8px (+1px border)",
       "status": "PASS",
-      "detail": "half=Some((0.0, 0.0, 400.0, 22.0)) outer=Some((0.0, 46.0, 800.0, 97.0)) inner=Some((21.0, 67.0, 758.0, 55.0)) text=Some((38.0, 84.0, 724.0, 21.0)) padded=Some((0.0, 167.0, 800.0, 39.0)) p=Some((9.0, 176.0, 782.0, 21.0))"
+      "detail": "half=Some((0.0, 0.0, 400.0, 22.0)) outer=Some((0.0, 46.0, 800.0, 109.0)) inner=Some((25.0, 71.0, 750.0, 59.0)) text=Some((44.0, 90.0, 712.0, 21.0)) padded=Some((0.0, 179.0, 800.0, 39.0)) p=Some((9.0, 188.0, 782.0, 21.0))"
     },
     {
       "check": "layout: long text wraps inside a narrow row; an empty Col takes no height",
@@ -205,7 +205,7 @@
     {
       "check": "theme: semantic danger color differs per scheme (light vs dark tokens)",
       "status": "PASS",
-      "detail": "light=RGBA { red: 0.7529412, green: 0.10980392, blue: 0.15686275, alpha: 1.0 } dark=RGBA { red: 1.0, green: 0.5411765, blue: 0.47843137, alpha: 1.0 }"
+      "detail": "light=RGBA { red: 0.7058824, green: 0.13725491, blue: 0.17254902, alpha: 1.0 } dark=RGBA { red: 1.0, green: 0.6039216, blue: 0.5647059, alpha: 1.0 }"
     },
     {
       "check": "theme: high contrast is implemented (scheme class set, no NotImplemented)",
