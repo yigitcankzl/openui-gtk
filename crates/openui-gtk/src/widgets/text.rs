@@ -127,7 +127,9 @@ impl ComponentFactory for TitleFactory {
     fn create(&self, node: &RenderNode, _ctx: &NodeContext) -> gtk::Widget {
         let l: gtk::Label = glib::Object::builder().property("accessible-role", gtk::AccessibleRole::Heading).build();
         l.set_wrap(true);
-        l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+        // Words stay whole, so the minimum width is the longest word: a KPI value such as
+        // `$14.5M` is never broken over two lines; its container makes room or reflows.
+        l.set_wrap_mode(gtk::pango::WrapMode::Word);
         l.set_xalign(0.0);
         l.add_css_class("openui-title");
         l.add_css_class("openui-tnum");
@@ -386,6 +388,10 @@ impl ComponentFactory for FieldLabelFactory {
 
 const BADGE_TONES: &[&str] = &["neutral", "info", "success", "warning", "danger", "purple", "pink"];
 
+/// Badges up to this many characters show their whole text; longer ones ellipsize at no
+/// fewer than this many.
+const BADGE_MIN_CHARS: i32 = 24;
+
 /// `Badge`: a pill with an optional leading icon.
 struct BadgeFactory;
 
@@ -396,7 +402,14 @@ impl BadgeFactory {
         else {
             return;
         };
-        crate::motion::set_label_text(&label, &text_prop(node, "text"), false, count);
+        let text = text_prop(node, "text");
+        // A short badge (`+19.5%`, `3 critical`) is never ellipsized: its minimum width is
+        // its whole text, so a squeezed parent reflows instead of showing `+19.…`. Only a
+        // long one may ellipsize, and never below `BADGE_MIN_CHARS`.
+        let long = text.chars().count() > BADGE_MIN_CHARS as usize;
+        label.set_ellipsize(if long { gtk::pango::EllipsizeMode::End } else { gtk::pango::EllipsizeMode::None });
+        label.set_width_chars(if long { BADGE_MIN_CHARS } else { -1 });
+        crate::motion::set_label_text(&label, &text, false, count);
         let tone = enum_prop(node, "color", BADGE_TONES).unwrap_or("neutral");
         set_class_group(b, "openui-tone-", Some(&format!("openui-tone-{tone}")));
         match node.str_prop("icon").filter(|i| !i.trim().is_empty()) {
@@ -420,7 +433,6 @@ impl ComponentFactory for BadgeFactory {
         icon.set_pixel_size(14);
         b.append(&icon);
         let label = gtk::Label::new(None);
-        label.set_ellipsize(gtk::pango::EllipsizeMode::End);
         label.set_max_width_chars(40);
         b.append(&label);
         Self::apply(&b, node, false);
