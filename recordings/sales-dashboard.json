@@ -1,0 +1,668 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "sales-dashboard",
+  "title": "Sales: Sales dashboard",
+  "provenance": "authored-fixture",
+  "model": null,
+  "prompt": "Build me a sales dashboard: revenue, orders, average order and units with their change vs last year, a weekly revenue chart against last year, the top products and the revenue split by region. Let me switch between 13, 26 and 52 weeks.",
+  "library": "intelligent-ui",
+  "tools": [
+    "sales_overview",
+    "top_products",
+    "revenue_by_region",
+    "ops_overview",
+    "service_latency",
+    "list_alerts",
+    "acknowledge_alert"
+  ],
+  "created": "2026-12-12",
+  "end": "done",
+  "notes": "Authored fixture: a hand-written OpenUI Lang program, cut into chunks with deterministic synthetic timing by openui_gtk::transport::author_fixture. It is not model output.",
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root = Col([header,"
+    },
+    {
+      "t_ms": 23,
+      "text": " kpis, tre"
+    },
+    {
+      "t_ms": 73,
+      "text": "ndCard, Grid([pr"
+    },
+    {
+      "t_ms": 134,
+      "text": "oductsCard, reg"
+    },
+    {
+      "t_ms": 150,
+      "text": "ionC"
+    },
+    {
+      "t_ms": 173,
+      "text": "ard], 2, 42"
+    },
+    {
+      "t_ms": 210,
+      "text": "0, "
+    },
+    {
+      "t_ms": 274,
+      "text": "4)], 4)\n$ran"
+    },
+    {
+      "t_ms": 303,
+      "text": "ge = \"12m"
+    },
+    {
+      "t_ms": 365,
+      "text": "\"\noverview ="
+    },
+    {
+      "t_ms": 402,
+      "text": " Quer"
+    },
+    {
+      "t_ms": 450,
+      "text": "y(\"sales_over"
+    },
+    {
+      "t_ms": 486,
+      "text": "view\", {range: $ran"
+    },
+    {
+      "t_ms": 509,
+      "text": "ge}, {kpis: [], tren"
+    },
+    {
+      "t_ms": 524,
+      "text": "d: [], ran"
+    },
+    {
+      "t_ms": 566,
+      "text": "ge_labe"
+    },
+    {
+      "t_ms": 587,
+      "text": "l:"
+    },
+    {
+      "t_ms": 614,
+      "text": " \"\", period_label: \"\", "
+    },
+    {
+      "t_ms": 677,
+      "text": "compare_"
+    },
+    {
+      "t_ms": 720,
+      "text": "label: \"\", "
+    },
+    {
+      "t_ms": 776,
+      "text": "totals: {revenue_l"
+    },
+    {
+      "t_ms": 819,
+      "text": "abel: \"\", growth_label: "
+    },
+    {
+      "t_ms": 874,
+      "text": "\"\", growth_tone: \"neu"
+    },
+    {
+      "t_ms": 936,
+      "text": "tral\", growth_icon: "
+    },
+    {
+      "t_ms": 1002,
+      "text": "\"minus\"}})\nproducts "
+    },
+    {
+      "t_ms": 1042,
+      "text": "= Query(\"to"
+    },
+    {
+      "t_ms": 1110,
+      "text": "p_products\", {"
+    },
+    {
+      "t_ms": 1159,
+      "text": "range: $range, li"
+    },
+    {
+      "t_ms": 1197,
+      "text": "mit: 7},"
+    },
+    {
+      "t_ms": 1231,
+      "text": " {rows: ["
+    },
+    {
+      "t_ms": 1294,
+      "text": "], "
+    },
+    {
+      "t_ms": 1364,
+      "text": "count: 0})\nregions "
+    },
+    {
+      "t_ms": 1404,
+      "text": "= Quer"
+    },
+    {
+      "t_ms": 1474,
+      "text": "y(\"revenue_by_region"
+    },
+    {
+      "t_ms": 1508,
+      "text": "\", {range: $range}, "
+    },
+    {
+      "t_ms": 1576,
+      "text": "{rows: []"
+    },
+    {
+      "t_ms": 1646,
+      "text": ", total_"
+    },
+    {
+      "t_ms": 1686,
+      "text": "label: \"\", l"
+    },
+    {
+      "t_ms": 1704,
+      "text": "eader: \"\", leader"
+    },
+    {
+      "t_ms": 1750,
+      "text": "_share_label:"
+    },
+    {
+      "t_ms": 1801,
+      "text": " \"\"})\nheader = Row"
+    },
+    {
+      "t_ms": 1843,
+      "text": "([Col"
+    },
+    {
+      "t_ms": 1911,
+      "text": "([Title(\"Sales overvie"
+    },
+    {
+      "t_ms": 1960,
+      "text": "w\","
+    },
+    {
+      "t_ms": 2011,
+      "text": " \"2xl\"), Text(\"Northwi"
+    },
+    {
+      "t_ms": 2057,
+      "text": "nd Desk Co. ·"
+    },
+    {
+      "t_ms": 2098,
+      "text": " \" + overview.p"
+    },
+    {
+      "t_ms": 2159,
+      "text": "eriod_label"
+    },
+    {
+      "t_ms": 2206,
+      "text": " + \" · synthetic "
+    },
+    {
+      "t_ms": 2273,
+      "text": "demo data\", \"md\", \"m"
+    },
+    {
+      "t_ms": 2311,
+      "text": "uted\")], 1), Spacer()"
+    },
+    {
+      "t_ms": 2350,
+      "text": ", SegmentedCon"
+    },
+    {
+      "t_ms": 2388,
+      "text": "trol($ra"
+    },
+    {
+      "t_ms": 2451,
+      "text": "nge, [{val"
+    },
+    {
+      "t_ms": 2491,
+      "text": "ue: \"3m\", label: \"1"
+    },
+    {
+      "t_ms": 2528,
+      "text": "3 weeks\"}, {val"
+    },
+    {
+      "t_ms": 2570,
+      "text": "ue: \"6m\", label: "
+    },
+    {
+      "t_ms": 2603,
+      "text": "\"2"
+    },
+    {
+      "t_ms": 2622,
+      "text": "6 "
+    },
+    {
+      "t_ms": 2666,
+      "text": "weeks\"}, {value: \"1"
+    },
+    {
+      "t_ms": 2726,
+      "text": "2m\", label: \"52 we"
+    },
+    {
+      "t_ms": 2755,
+      "text": "eks\"}])], 3,"
+    },
+    {
+      "t_ms": 2801,
+      "text": " \"center\")\nkpis = Gr"
+    },
+    {
+      "t_ms": 2846,
+      "text": "id"
+    },
+    {
+      "t_ms": 2864,
+      "text": "(@Each("
+    },
+    {
+      "t_ms": 2900,
+      "text": "overview.kpis, \"k\""
+    },
+    {
+      "t_ms": 2921,
+      "text": ", Card([Col([Ro"
+    },
+    {
+      "t_ms": 2959,
+      "text": "w([Icon("
+    },
+    {
+      "t_ms": 3021,
+      "text": "k.icon"
+    },
+    {
+      "t_ms": 3083,
+      "text": ", \"sm\", \"mut"
+    },
+    {
+      "t_ms": 3110,
+      "text": "ed\"), Text"
+    },
+    {
+      "t_ms": 3152,
+      "text": "(k.label, \"md\", "
+    },
+    {
+      "t_ms": 3206,
+      "text": "\"mute"
+    },
+    {
+      "t_ms": 3245,
+      "text": "d\", \"medium\")], 2,"
+    },
+    {
+      "t_ms": 3262,
+      "text": " \"cen"
+    },
+    {
+      "t_ms": 3311,
+      "text": "ter\"), Title(k."
+    },
+    {
+      "t_ms": 3378,
+      "text": "value, \"3xl\"), Row(["
+    },
+    {
+      "t_ms": 3438,
+      "text": "Badge(k.de"
+    },
+    {
+      "t_ms": 3498,
+      "text": "lta_label, k.delta_"
+    },
+    {
+      "t_ms": 3546,
+      "text": "tone, "
+    },
+    {
+      "t_ms": 3616,
+      "text": "k.delt"
+    },
+    {
+      "t_ms": 3654,
+      "text": "a_icon), Text(\"v"
+    },
+    {
+      "t_ms": 3723,
+      "text": "s last year\", \"md\", \"mut"
+    },
+    {
+      "t_ms": 3773,
+      "text": "ed\")], 2, \"c"
+    },
+    {
+      "t_ms": 3790,
+      "text": "enter\")], 2)],"
+    },
+    {
+      "t_ms": 3835,
+      "text": " \"outline\", 0, "
+    },
+    {
+      "t_ms": 3870,
+      "text": "5)), 4, 220,"
+    },
+    {
+      "t_ms": 3901,
+      "text": " 4)\ntrendCard = Card("
+    },
+    {
+      "t_ms": 3943,
+      "text": "[Row([T"
+    },
+    {
+      "t_ms": 4006,
+      "text": "itl"
+    },
+    {
+      "t_ms": 4047,
+      "text": "e(\"Weekly revenue\", \"lg"
+    },
+    {
+      "t_ms": 4112,
+      "text": "\"), Badge(overview.t"
+    },
+    {
+      "t_ms": 4164,
+      "text": "otals.growth_la"
+    },
+    {
+      "t_ms": 4234,
+      "text": "bel, overview.totals.gr"
+    },
+    {
+      "t_ms": 4260,
+      "text": "owth_to"
+    },
+    {
+      "t_ms": 4289,
+      "text": "ne, overv"
+    },
+    {
+      "t_ms": 4346,
+      "text": "iew.to"
+    },
+    {
+      "t_ms": 4386,
+      "text": "tals.growth_icon)"
+    },
+    {
+      "t_ms": 4450,
+      "text": ", Spacer("
+    },
+    {
+      "t_ms": 4513,
+      "text": "), Text(overview"
+    },
+    {
+      "t_ms": 4559,
+      "text": ".range_label + "
+    },
+    {
+      "t_ms": 4628,
+      "text": "\" \" + overview"
+    },
+    {
+      "t_ms": 4659,
+      "text": ".compare_lab"
+    },
+    {
+      "t_ms": 4683,
+      "text": "el, \"md\", "
+    },
+    {
+      "t_ms": 4706,
+      "text": "\"mut"
+    },
+    {
+      "t_ms": 4752,
+      "text": "ed\""
+    },
+    {
+      "t_ms": 4774,
+      "text": ")], 2, \"cent"
+    },
+    {
+      "t_ms": 4825,
+      "text": "er\"), Chart"
+    },
+    {
+      "t_ms": 4854,
+      "text": "(\"a"
+    },
+    {
+      "t_ms": 4872,
+      "text": "rea\", overview.tren"
+    },
+    {
+      "t_ms": 4890,
+      "text": "d, \"week"
+    },
+    {
+      "t_ms": 4920,
+      "text": "\", [\"This year\", \"Las"
+    },
+    {
+      "t_ms": 4951,
+      "text": "t year\"], \"number\", f"
+    },
+    {
+      "t_ms": 4970,
+      "text": "al"
+    },
+    {
+      "t_ms": 5026,
+      "text": "se, 190)"
+    },
+    {
+      "t_ms": 5065,
+      "text": "],"
+    },
+    {
+      "t_ms": 5117,
+      "text": " \"outl"
+    },
+    {
+      "t_ms": 5151,
+      "text": "ine\", "
+    },
+    {
+      "t_ms": 5169,
+      "text": "3, 5)\nproductsCar"
+    },
+    {
+      "t_ms": 5213,
+      "text": "d = Card([R"
+    },
+    {
+      "t_ms": 5265,
+      "text": "ow([Title("
+    },
+    {
+      "t_ms": 5308,
+      "text": "\"Top products\","
+    },
+    {
+      "t_ms": 5337,
+      "text": " \"lg\")"
+    },
+    {
+      "t_ms": 5389,
+      "text": ", Spacer(),"
+    },
+    {
+      "t_ms": 5438,
+      "text": " Text("
+    },
+    {
+      "t_ms": 5458,
+      "text": "\"by "
+    },
+    {
+      "t_ms": 5511,
+      "text": "revenue\", \"md\", \"mu"
+    },
+    {
+      "t_ms": 5545,
+      "text": "te"
+    },
+    {
+      "t_ms": 5580,
+      "text": "d\")], 2, \"ce"
+    },
+    {
+      "t_ms": 5604,
+      "text": "nter\"), T"
+    },
+    {
+      "t_ms": 5663,
+      "text": "able([\"Product\","
+    },
+    {
+      "t_ms": 5719,
+      "text": " \"Units\", \"R"
+    },
+    {
+      "t_ms": 5736,
+      "text": "evenue\", \"vs last yea"
+    },
+    {
+      "t_ms": 5765,
+      "text": "r\"], @Each(products.r"
+    },
+    {
+      "t_ms": 5834,
+      "text": "ows, \"p"
+    },
+    {
+      "t_ms": 5881,
+      "text": "\", [p.name,"
+    },
+    {
+      "t_ms": 5934,
+      "text": " p.units_lab"
+    },
+    {
+      "t_ms": 5951,
+      "text": "el, p.revenue_lab"
+    },
+    {
+      "t_ms": 5973,
+      "text": "el, Badge(p.delta"
+    },
+    {
+      "t_ms": 6020,
+      "text": "_label, p.del"
+    },
+    {
+      "t_ms": 6054,
+      "text": "ta_tone, p.de"
+    },
+    {
+      "t_ms": 6118,
+      "text": "lta_icon)]))],"
+    },
+    {
+      "t_ms": 6174,
+      "text": " \"outline\", 3, 5)\nregio"
+    },
+    {
+      "t_ms": 6199,
+      "text": "nCard = Card("
+    },
+    {
+      "t_ms": 6267,
+      "text": "[Row([Title(\"Revenue by "
+    },
+    {
+      "t_ms": 6295,
+      "text": "region\", \"lg\"), Spacer()"
+    },
+    {
+      "t_ms": 6312,
+      "text": ", Tex"
+    },
+    {
+      "t_ms": 6348,
+      "text": "t("
+    },
+    {
+      "t_ms": 6367,
+      "text": "regions.leader +"
+    },
+    {
+      "t_ms": 6405,
+      "text": " \" l"
+    },
+    {
+      "t_ms": 6467,
+      "text": "eads, \" + regions.leade"
+    },
+    {
+      "t_ms": 6513,
+      "text": "r_"
+    },
+    {
+      "t_ms": 6561,
+      "text": "share_label, \"md\""
+    },
+    {
+      "t_ms": 6584,
+      "text": ", \"muted\")], 2, \"center"
+    },
+    {
+      "t_ms": 6627,
+      "text": "\"), Chart(\"donut\", reg"
+    },
+    {
+      "t_ms": 6643,
+      "text": "ions.rows, \"region\","
+    },
+    {
+      "t_ms": 6700,
+      "text": " [\"Re"
+    },
+    {
+      "t_ms": 6734,
+      "text": "venue\"], \"percent\")], "
+    },
+    {
+      "t_ms": 6760,
+      "text": "\"out"
+    },
+    {
+      "t_ms": 6786,
+      "text": "line\""
+    },
+    {
+      "t_ms": 6846,
+      "text": ", 3, 5)\n"
+    }
+  ],
+  "final_sha256": "887235c42e4271d505f86cab9021202f84142c8851a397e5558871c4eaa0bf33"
+}

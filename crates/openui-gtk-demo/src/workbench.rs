@@ -14,6 +14,7 @@ use openui_gtk::transport::{
     ChatMessage, LiveConfig, LiveStream, PlayerState, Provenance, Recorder, ReplayPlayer, StreamEnd, StreamEvent,
 };
 use openui_gtk::{Library, OpenUiView, Theme};
+use sales::{SharedStore, Store};
 use triage::{SharedTracker, Tracker};
 
 use crate::gallery;
@@ -37,6 +38,8 @@ pub struct Workbench {
     pub db: SharedInventory,
     /// The triage example's demo tracker (next to the inventory database).
     pub triage: SharedTracker,
+    /// The sales example's demo store: sales and ops datasets (next to the inventory database).
+    pub sales: SharedStore,
     pub library: Library,
     gallery_views: Rc<RefCell<Vec<OpenUiView>>>,
     theme: Rc<Cell<Theme>>,
@@ -64,6 +67,7 @@ fn tool_descriptors() -> Vec<ToolDescriptor> {
         .iter()
         .chain(system::tool_descriptors().iter())
         .chain(triage::tool_descriptors().iter())
+        .chain(sales::tool_descriptors().iter())
         .filter_map(ToolDescriptor::from_json)
         .collect()
 }
@@ -246,10 +250,11 @@ impl Workbench {
         self.toast(&format!("Copied {} bytes of OpenUI Lang", text.len()));
     }
 
-    /// Restores both demo databases (inventory and triage) to their seed data.
+    /// Restores every demo database (inventory, triage, sales and ops) to its seed data.
     pub fn reset_database(&self) {
         let result = self.db.borrow_mut().reset().map_err(|e| e.to_string());
         let result = result.and_then(|()| self.triage.borrow_mut().reset().map_err(|e| e.to_string()));
+        let result = result.and_then(|()| self.sales.borrow_mut().reset().map_err(|e| e.to_string()));
         match result {
             Ok(()) => {
                 self.live.view.refresh();
@@ -414,14 +419,27 @@ pub fn triage_path(db_path: &Path) -> PathBuf {
     db_path.with_file_name(format!("{stem}-triage.sqlite"))
 }
 
+/// The sales demo store used with the inventory database at `db_path` (like [`triage_path`]:
+/// the example's default file next to the default inventory database, else
+/// `<stem>-sales.sqlite` beside `db_path`).
+pub fn sales_path(db_path: &Path) -> PathBuf {
+    if db_path == inventory::db::default_path() {
+        return sales::db::default_path();
+    }
+    let stem = db_path.file_stem().and_then(|s| s.to_str()).unwrap_or("inventory-demo");
+    db_path.with_file_name(format!("{stem}-sales.sqlite"))
+}
+
 /// Builds the Workbench content (header bar included). `db_path` is the inventory demo
-/// database; the triage tracker lives next to it ([`triage_path`]).
+/// database; the triage tracker and the sales store live next to it ([`triage_path`],
+/// [`sales_path`]).
 pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
     crate::chrome::install();
     let library = Library::intelligent_ui();
     let db: SharedInventory = Rc::new(RefCell::new(Inventory::open(db_path).map_err(|e| e.to_string())?));
     let tracker: SharedTracker =
         Rc::new(RefCell::new(Tracker::open(&triage_path(db_path)).map_err(|e| e.to_string())?));
+    let store: SharedStore = Rc::new(RefCell::new(Store::open(&sales_path(db_path)).map_err(|e| e.to_string())?));
 
     // Recordings driver.
     let rec_driver = gtk::Box::new(gtk::Orientation::Vertical, 8);
@@ -536,11 +554,12 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
 
     // Studios: both register the same host tools and the same confirm handler.
     let register = |db: &SharedInventory| {
-        let (db, tracker) = (db.clone(), tracker.clone());
+        let (db, tracker, store) = (db.clone(), tracker.clone(), store.clone());
         move |view: &OpenUiView| {
             inventory::register_tools(view, &db).expect("inventory tools");
             system::register_tools(view).expect("system tools");
             triage::register_tools(view, &tracker).expect("triage tools");
+            sales::register_tools(view, &store).expect("sales tools");
             view.set_confirm_handler(confirm_with_dialog(&view.widget()));
         }
     };
@@ -638,6 +657,7 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
         recording_list,
         db,
         triage: tracker,
+        sales: store,
         library,
         gallery_views,
         theme,

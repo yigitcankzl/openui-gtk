@@ -43,6 +43,7 @@ run prompt-goldens cargo test -p openui-gtk --test prompt_golden --locked
 run transport-live cargo test -p openui-gtk --features live --test transport_live --locked
 run inventory-db cargo test -p inventory --test inventory_db --locked
 run triage-db cargo test -p triage --test triage_db --locked
+run sales-db cargo test -p sales --lib --test sales_db --locked
 run system-unit cargo test -p system --lib --locked
 # Export and use without GTK: .oui round trips, tool discovery on every recording, escaping.
 run export-unit cargo test -p openui-gtk-run --lib --test export_unit --locked
@@ -83,6 +84,9 @@ if command -v xvfb-run >/dev/null; then
   done
   # The third host (issue triage); a taller screen so the full-page screenshots fit.
   run triage_gtk "${session[@]}" xvfb-run -a -s "-screen 0 1600x1600x24" cargo test -p triage --test triage_gtk --locked
+  # The hero sales dashboard and incident board: real DB before/after, Acknowledge writes,
+  # sales-mcp served over stdio.
+  run sales_gtk "${session[@]}" xvfb-run -a -s "-screen 0 1600x1600x24" cargo test -p sales --test sales_gtk --locked
   # A throwaway host crate outside the workspace (path dependency only), built, run, deleted.
   run clean-host xvfb-run -a ./scripts/clean-host-smoke.sh
 else

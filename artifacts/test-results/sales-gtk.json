@@ -1,0 +1,90 @@
+{
+  "suite": "sales-gtk",
+  "passed": 16,
+  "failed": 0,
+  "skipped": 0,
+  "gsk_renderer": "cairo",
+  "provenance": "authored fixture",
+  "checks": [
+    {
+      "check": "sales: the four KPI cards show the DB's 52-week totals",
+      "status": "PASS",
+      "detail": "$14.48M, 65,377, $221.47, 84,529"
+    },
+    {
+      "check": "sales: Chart and Table render natively with no diagnostics",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "sales: the table lists the DB's top products by revenue",
+      "status": "PASS",
+      "detail": "Aero Standing Desk, Contour Task Chair, Focus Headphones, Dock Pro Hub, Quiet Keyboard, Lumen Desk Lamp, Monitor Arm Duo"
+    },
+    {
+      "check": "sales: the region card names the DB's leading region",
+      "status": "PASS",
+      "detail": "North America"
+    },
+    {
+      "check": "sales: the 13 weeks segment sets $range and the KPIs re-query",
+      "status": "PASS",
+      "detail": "$14.48M -> $4.32M"
+    },
+    {
+      "check": "ops: every service card and the healthy count come from the DB, no diagnostics",
+      "status": "PASS",
+      "detail": "8 services, []"
+    },
+    {
+      "check": "ops: one Acknowledge button per open alert",
+      "status": "PASS",
+      "detail": "5 open, 5 buttons"
+    },
+    {
+      "check": "ops: Acknowledge writes the alert (before/after) and one event row",
+      "status": "PASS",
+      "detail": "ALR-2141: open -> acknowledged"
+    },
+    {
+      "check": "ops: the board re-queries: one button fewer, the open count drops, the result shows",
+      "status": "PASS",
+      "detail": "4 buttons left"
+    },
+    {
+      "check": "ops: acknowledging the same alert twice is a conflict and writes nothing",
+      "status": "PASS",
+      "detail": "Some(\"ALR-2141 is already acknowledged.\")"
+    },
+    {
+      "check": "restart: a reopened store still has the acknowledged alert and its event",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "mcp: initialize answers as sales-mcp",
+      "status": "PASS",
+      "detail": "\"2025-06-18\""
+    },
+    {
+      "check": "mcp: tools/list serves every sales tool",
+      "status": "PASS",
+      "detail": "acknowledge_alert, list_alerts, ops_overview, revenue_by_region, sales_overview, service_latency, top_products"
+    },
+    {
+      "check": "mcp: ops_overview over MCP matches the DB (one alert fewer open)",
+      "status": "PASS",
+      "detail": "4"
+    },
+    {
+      "check": "mcp: acknowledge_alert over MCP writes the DB",
+      "status": "PASS",
+      "detail": "ALR-2140: acknowledged"
+    },
+    {
+      "check": "mcp: the server exits cleanly when stdin closes",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

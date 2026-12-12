@@ -849,6 +849,14 @@
    "allowed": true
   },
   {
+   "name": "sales",
+   "version": "0.1.0",
+   "license": "MIT",
+   "workspace": true,
+   "repository": "",
+   "allowed": true
+  },
+  {
    "name": "semver",
    "version": "1.0.28",
    "license": "MIT OR Apache-2.0",

@@ -951,6 +951,7 @@ dependencies = [
  "libadwaita",
  "openui-gtk",
  "openui-gtk-run",
+ "sales",
  "serde_json",
  "system",
  "triage",
@@ -1184,6 +1185,16 @@ dependencies = [
  "libc",
  "linux-raw-sys",
  "windows-sys",
+]
+
+[[package]]
+name = "sales"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "openui-gtk",
+ "rusqlite",
+ "serde_json",
 ]
 
 [[package]]

@@ -45,7 +45,7 @@ m = Mutation("delete-all.items", {match: $x, fn: 2})
 #[test]
 fn tool_discovery_on_every_recording() {
     let recs = recordings();
-    assert_eq!(recs.len(), 9, "the nine recordings");
+    assert_eq!(recs.len(), 11, "the eleven recordings");
     for (id, declared, program) in &recs {
         let tools = program_tools(program);
         assert!(!tools.is_empty(), "{id}: calls tools");

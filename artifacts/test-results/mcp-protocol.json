@@ -57,7 +57,7 @@
     {
       "check": "a timed-out call fails with mcp-timeout, notifications/cancelled reaches the server, the late answer is dropped",
       "status": "PASS",
-      "detail": "Err(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-5c62081584cbeba7 did not answer tools/call within 150ms\" }) after 150.168866ms; late true; cancelled ids {\"ids\":[13]}"
+      "detail": "Err(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c did not answer tools/call within 150ms\" }) after 150.159526ms; late true; cancelled ids {\"ids\":[13]}"
     },
     {
       "check": "cancel(): the callback never runs and the server is told which request was cancelled",
@@ -77,22 +77,22 @@
     {
       "check": "shutdown closes stdin and the server process exits; later calls fail at once",
       "status": "PASS",
-      "detail": "pid 2701927"
+      "detail": "pid 3277849"
     },
     {
       "check": "a server crash mid-call fails that call and every pending one with mcp-server-exited, quickly",
       "status": "PASS",
-      "detail": "Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output (last stderr line: fake: crashing mid-call)\" }) / Ok(Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output (last stderr line: fake: crashing mid-call)\" }))"
+      "detail": "Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c exited or closed its output (last stderr line: fake: crashing mid-call)\" }) / Ok(Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c exited or closed its output (last stderr line: fake: crashing mid-call)\" }))"
     },
     {
       "check": "after a crash new calls fail immediately",
       "status": "PASS",
-      "detail": "Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output (last stderr line: fake: crashing mid-call)\" })"
+      "detail": "Err(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c exited or closed its output (last stderr line: fake: crashing mid-call)\" })"
     },
     {
       "check": "an answer over the size limit fails its call with mcp-payload-too-large; the connection keeps working",
       "status": "PASS",
-      "detail": "Err(McpError { code: \"mcp-payload-too-large\", message: \"MCP server mcp_protocol-5c62081584cbeba7 sent an answer over the 1048576-byte limit\" }) then Ok(Object {\"echo\": Object {\"x\": Number(2)}})"
+      "detail": "Err(McpError { code: \"mcp-payload-too-large\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c sent an answer over the 1048576-byte limit\" }) then Ok(Object {\"echo\": Object {\"x\": Number(2)}})"
     },
     {
       "check": "a missing server program fails with mcp-spawn-failed",
@@ -102,17 +102,17 @@
     {
       "check": "a server that exits at start fails the handshake with mcp-server-exited",
       "status": "PASS",
-      "detail": "Some(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-5c62081584cbeba7 exited or closed its output\" })"
+      "detail": "Some(McpError { code: \"mcp-server-exited\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c exited or closed its output (last stderr line: fake: cannot open my database)\" })"
     },
     {
       "check": "a server that never answers initialize times out (connect timeout) and is stopped",
       "status": "PASS",
-      "detail": "Some(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-5c62081584cbeba7 did not answer initialize within 300ms\" }) after 310.69703ms"
+      "detail": "Some(McpError { code: \"mcp-timeout\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c did not answer initialize within 300ms\" }) after 310.634431ms"
     },
     {
       "check": "an unsupported protocol version or a server without tools fails with mcp-protocol",
       "status": "PASS",
-      "detail": "Some(McpError { code: \"mcp-protocol\", message: \"MCP server mcp_protocol-5c62081584cbeba7 answered protocol version \\\"1999-01-01\\\"; supported: [\\\"2025-11-25\\\", \\\"2025-06-18\\\", \\\"2025-03-26\\\", \\\"2024-11-05\\\"]\" }) / Some(McpError { code: \"mcp-protocol\", message: \"MCP server mcp_protocol-5c62081584cbeba7 offers no tools\" })"
+      "detail": "Some(McpError { code: \"mcp-protocol\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c answered protocol version \\\"1999-01-01\\\"; supported: [\\\"2025-11-25\\\", \\\"2025-06-18\\\", \\\"2025-03-26\\\", \\\"2024-11-05\\\"]\" }) / Some(McpError { code: \"mcp-protocol\", message: \"MCP server mcp_protocol-4f78e5ce1df7de1c offers no tools\" })"
     },
     {
       "check": "plan: only referenced tools that a server offers are bound (not_offered stays not provided)",
@@ -137,7 +137,7 @@
     {
       "check": "plan: two servers offering a referenced tool is an error naming it; unreferenced overlaps are fine",
       "status": "PASS",
-      "detail": "Err(\"tool \\\"echo\\\" is offered by more than one MCP server (mcp_protocol-5c62081584cbeba7, mcp_protocol-5c62081584cbeba7#2); the runner does not pick one. Remove one --mcp, or use --mcp-allow to leave the tool out\")"
+      "detail": "Err(\"tool \\\"echo\\\" is offered by more than one MCP server (mcp_protocol-4f78e5ce1df7de1c, mcp_protocol-4f78e5ce1df7de1c#2); the runner does not pick one. Remove one --mcp, or use --mcp-allow to leave the tool out\")"
     },
     {
       "check": "connect: one failing server fails the whole --mcp setup with its error",

@@ -254,9 +254,16 @@ impl Inventory {
                        "value_label": money(*v)})
             })
             .collect();
+        let out: i64 =
+            self.conn
+                .query_row("SELECT COUNT(*) FROM items WHERE discontinued = 0 AND on_hand = 0", [], |r| r.get(0))?;
+        let top = rows.iter().max_by_key(|r| r.1).map(|r| (r.0.clone(), r.1)).unwrap_or_default();
         Ok(json!({
             "categories": categories,
-            "totals": {"units": units, "items": items, "low": low, "value_label": money(value)},
+            "totals": {"units": units, "items": items, "low": low, "value_label": money(value),
+                       // Hero labels: grouped units and whole dollars ("2,797", "$139,029").
+                       "units_label": grouped(units), "value_short": format!("${}", grouped(value.round() as i64)),
+                       "out": out, "top_category": top.0, "top_units": top.1},
         }))
     }
 
@@ -379,15 +386,20 @@ fn status_of(on_hand: i64, reorder: i64, discontinued: bool) -> &'static str {
 
 fn money(v: f64) -> String {
     let cents = (v * 100.0).round() as i64;
-    let whole = (cents / 100).to_string();
-    let mut grouped = String::new();
+    format!("${}.{:02}", grouped(cents / 100), cents % 100)
+}
+
+/// en-US grouping of a whole number (`2797` → `2,797`).
+fn grouped(n: i64) -> String {
+    let whole = n.unsigned_abs().to_string();
+    let mut out = String::new();
     for (i, ch) in whole.chars().enumerate() {
         if i > 0 && (whole.len() - i).is_multiple_of(3) {
-            grouped.push(',');
+            out.push(',');
         }
-        grouped.push(ch);
+        out.push(ch);
     }
-    format!("${grouped}.{:02}", cents % 100)
+    if n < 0 { format!("-{out}") } else { out }
 }
 
 #[allow(clippy::too_many_arguments)]

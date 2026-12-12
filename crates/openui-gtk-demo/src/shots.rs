@@ -28,6 +28,10 @@ pub fn run(dir: &Path, db: &Path) -> gtk::glib::ExitCode {
         eprintln!("libadwaita init failed: {e}");
         return gtk::glib::ExitCode::FAILURE;
     }
+    // Charts drawn final at once (no grow-in caught mid-way).
+    if let Some(s) = gtk::Settings::default() {
+        s.set_gtk_enable_animations(false);
+    }
     let _ = std::fs::create_dir_all(dir);
     let wb = match workbench::build(db) {
         Ok(wb) => wb,
@@ -235,4 +239,184 @@ pub fn export_shots(dir: &Path, db: &Path) -> gtk::glib::ExitCode {
     }
     let _ = std::fs::remove_dir_all(&scratch);
     if failed > 0 { gtk::glib::ExitCode::FAILURE } else { gtk::glib::ExitCode::SUCCESS }
+}
+
+/// The hero screens: `(recording id, file stem, a query whose result means "loaded")`.
+pub const HERO: &[(&str, &str, &str)] = &[
+    ("sales-dashboard", "sales-dashboard", "overview"),
+    ("ops-board", "ops-board", "ops"),
+    ("inventory-dashboard", "inventory-dashboard", "summary"),
+];
+
+/// `--hero-screenshots DIR [--hero-width W]`: each hero program (the authored recording's
+/// program, run against freshly reset demo databases through the real host tools) in its own
+/// window at `W` px (default 1014, the width the Workbench's center panel gives a view on a
+/// 1920x1080 screen), light and
+/// dark, at its natural height; then each one replayed in the Workbench's Recordings tab.
+/// Animations are off, so every PNG is the settled final frame. Run under Xvfb with `--db`
+/// pointing at a scratch inventory file (the triage and sales stores go next to it), on a
+/// screen wider than 3000 px: Xvfb's pointer starts at the screen's center, which then lies
+/// outside every window, so no chart shows a hover tooltip.
+pub fn hero_shots(dir: &Path, db: &Path, width: i32) -> gtk::glib::ExitCode {
+    if let Err(e) = adw::init() {
+        eprintln!("libadwaita init failed: {e}");
+        return gtk::glib::ExitCode::FAILURE;
+    }
+    if let Some(s) = gtk::Settings::default() {
+        s.set_gtk_enable_animations(false);
+    }
+    let _ = std::fs::create_dir_all(dir);
+    let wb = match workbench::build(db) {
+        Ok(wb) => wb,
+        Err(e) => {
+            eprintln!("{e}");
+            return gtk::glib::ExitCode::FAILURE;
+        }
+    };
+    for result in [
+        wb.db.borrow_mut().reset().map_err(|e| e.to_string()),
+        wb.triage.borrow_mut().reset().map_err(|e| e.to_string()),
+        wb.sales.borrow_mut().reset().map_err(|e| e.to_string()),
+    ] {
+        if let Err(e) = result {
+            eprintln!("reset: {e}");
+            return gtk::glib::ExitCode::FAILURE;
+        }
+    }
+    let mut failed = 0;
+    let mut report = |name: &str, result: Result<(), String>| match result {
+        Ok(()) => println!("wrote {}", dir.join(name).display()),
+        Err(e) => {
+            failed += 1;
+            eprintln!("{name}: {e}");
+        }
+    };
+    let program = |id: &str| wb.entries.borrow().iter().find(|e| e.recording.id == id).map(|e| e.recording.full_text());
+    let style = adw::StyleManager::default();
+    for (id, stem, ready) in HERO {
+        let Some(source) = program(id) else {
+            report(stem, Err(format!("no recording {id}")));
+            continue;
+        };
+        for (theme, scheme, suffix) in
+            [(Theme::Light, adw::ColorScheme::ForceLight, "light"), (Theme::Dark, adw::ColorScheme::ForceDark, "dark")]
+        {
+            style.set_color_scheme(scheme);
+            let view = openui_gtk::OpenUiView::new(wb.library.clone(), openui_gtk::ViewOptions::default());
+            inventory::register_tools(&view, &wb.db).expect("inventory tools");
+            sales::register_tools(&view, &wb.sales).expect("sales tools");
+            let _ = view.set_theme(theme);
+            let page = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            page.set_margin_top(28);
+            page.set_margin_bottom(28);
+            page.set_margin_start(32);
+            page.set_margin_end(32);
+            page.append(&view.widget());
+            let window = gtk::Window::builder().default_width(width + 64).default_height(1600).child(&page).build();
+            window.present();
+            let _ = view.set_program(&source);
+            pump_until(Duration::from_secs(10), || {
+                view.query_status(ready).is_some_and(|s| s.has_result && !s.loading) && view.pending_tool_calls() == 0
+            });
+            pump_until(Duration::from_millis(400), || false);
+            // Crop at where the content ends (the lowest card), so the PNG is the whole screen
+            // and nothing more.
+            let bottom = content_bottom(&view.widget(), &view.widget());
+            let name = format!("{stem}-{suffix}.png");
+            report(&name, save_framed(&view.widget(), &dir.join(&name), bottom, (32, 28)));
+            window.destroy();
+            pump_until(Duration::from_millis(100), || false);
+        }
+    }
+    style.set_color_scheme(adw::ColorScheme::Default);
+
+    // The same programs replayed in the Workbench's Recordings tab at 1920x1080, inspector
+    // hidden.
+    let window = adw::Window::builder().default_width(1920).default_height(1080).content(&wb.root).build();
+    window.present();
+    pump_until(Duration::from_secs(2), || window.width() > 0);
+    wb.stack.set_visible_child_name("recordings");
+    wb.set_speed(0.0);
+    wb.set_inspector_visible(false);
+    for (id, stem, ready) in HERO {
+        for (theme, suffix) in [(Theme::Light, "light"), (Theme::Dark, "dark")] {
+            wb.set_theme(theme);
+            wb.play_recording(index_of(&wb, id));
+            pump_until(Duration::from_secs(10), || wb.replay.stream_state() == StreamState::Done);
+            openui_gtk_run::runner::settle(&wb.replay.view, Duration::from_secs(10));
+            pump_until(Duration::from_secs(5), || wb.replay.view.query_status(ready).is_some_and(|s| s.has_result));
+            pump_until(Duration::from_millis(400), || false);
+            println!("{id}: the replayed view is {} px wide", wb.replay.view.widget().width());
+            let name = format!("workbench-{stem}-{suffix}.png");
+            report(&name, save_png(window.upcast_ref(), &dir.join(&name)));
+        }
+    }
+    window.destroy();
+    if failed > 0 { gtk::glib::ExitCode::FAILURE } else { gtk::glib::ExitCode::SUCCESS }
+}
+
+/// The lowest bottom edge of a mapped card (or chart, table) under `root`, in `window`
+/// coordinates.
+fn content_bottom(root: &gtk::Widget, window: &gtk::Widget) -> i32 {
+    let mut bottom = 0.0f32;
+    let mut stack = vec![root.clone()];
+    while let Some(w) = stack.pop() {
+        if !w.is_mapped() {
+            continue;
+        }
+        if ["openui-card", "openui-chart", "openui-table"].iter().any(|c| w.has_css_class(c))
+            && let Some(b) = w.compute_bounds(window)
+        {
+            bottom = bottom.max(b.y() + b.height());
+        }
+        let mut c = w.first_child();
+        while let Some(child) = c {
+            c = child.next_sibling();
+            stack.push(child);
+        }
+    }
+    bottom.ceil() as i32
+}
+
+/// Renders the top `height` px of `view` with a margin of `(x, y)` px around it in the view's
+/// own background color (sampled near its top-left corner), so the frame matches every theme.
+fn save_framed(view: &gtk::Widget, path: &Path, height: i32, (mx, my): (i32, i32)) -> Result<(), String> {
+    let (w, h) = (view.width(), view.height().min(height.max(1)));
+    if w <= 0 || h <= 0 {
+        return Err(format!("view has no size ({w}x{h})"));
+    }
+    let snapshot = gtk::Snapshot::new();
+    gtk::WidgetPaintable::new(Some(view)).snapshot(&snapshot, w as f64, view.height() as f64);
+    let node = snapshot.to_node().ok_or("empty snapshot")?;
+    let renderer = view.native().and_then(|n| n.renderer()).ok_or("no renderer")?;
+    let texture = renderer.render_texture(node, Some(&gtk::graphene::Rect::new(0.0, 0.0, w as f32, h as f32)));
+    let stride = texture.width() as usize * 4;
+    let mut pixels = vec![0u8; stride * texture.height() as usize];
+    // GDK's default memory format is premultiplied BGRA on little-endian: Cairo's ARGB32.
+    texture.download(&mut pixels, stride);
+    // A pixel just inside the corner (the outermost one can be an edge highlight).
+    let at = 3 * stride + 3 * 4;
+    let canvas = (pixels[at + 2] as f64 / 255.0, pixels[at + 1] as f64 / 255.0, pixels[at] as f64 / 255.0);
+    let inner = gtk::cairo::ImageSurface::create_for_data(
+        pixels,
+        gtk::cairo::Format::ARgb32,
+        texture.width(),
+        texture.height(),
+        stride as i32,
+    )
+    .map_err(|e| e.to_string())?;
+    let out = gtk::cairo::ImageSurface::create(gtk::cairo::Format::ARgb32, w + 2 * mx, h + 2 * my)
+        .map_err(|e| e.to_string())?;
+    let cr = gtk::cairo::Context::new(&out).map_err(|e| e.to_string())?;
+    cr.set_source_rgb(canvas.0, canvas.1, canvas.2);
+    cr.paint().map_err(|e| e.to_string())?;
+    cr.set_source_surface(&inner, mx as f64, my as f64).map_err(|e| e.to_string())?;
+    cr.paint().map_err(|e| e.to_string())?;
+    drop(cr);
+    out.flush();
+    let (ow, oh, ostride) = (out.width(), out.height(), out.stride() as usize);
+    let data = out.take_data().map_err(|e| e.to_string())?;
+    let bytes = gtk::glib::Bytes::from(&data[..]);
+    let texture = gtk::gdk::MemoryTexture::new(ow, oh, gtk::gdk::MemoryFormat::B8g8r8a8Premultiplied, &bytes, ostride);
+    texture.save_to_png(path).map_err(|e| e.to_string())
 }

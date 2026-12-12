@@ -36,7 +36,10 @@ const DATA_CSS: &str = "
 .openui-view .openui-table columnview > listview > row > cell { padding: 8px 12px; }
 .openui-view .openui-table .openui-table-empty { color: alpha(currentColor, 0.7); }
 .openui-view .openui-table-no-rows { padding: 16px; color: alpha(currentColor, 0.7); }
-.openui-view .openui-chart-legend-label { font-size: 0.9em; color: alpha(currentColor, 0.78); }
+.openui-view .openui-chart-legend-chip { background: alpha(currentColor, 0.05); border-radius: 999px; padding: 4px 11px 4px 9px; }
+.openui-view .openui-chart-legend flowboxchild { padding: 0; }
+.openui-view .openui-chart-legend-label { font-size: 0.95em; color: alpha(currentColor, 0.8); }
+.openui-view .openui-chart-legend-value { font-size: 0.95em; font-weight: 600; font-feature-settings: 'tnum'; }
 .openui-view .openui-chart-data-toggle { font-size: 0.88em; padding: 2px 8px; min-height: 0; color: alpha(currentColor, 0.7); }
 .openui-view .openui-chart-table { padding: 8px 2px; }
 .openui-view .openui-chart-table-head { font-weight: 600; }

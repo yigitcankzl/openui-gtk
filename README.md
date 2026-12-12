@@ -39,7 +39,32 @@ identity while the program streams in, so what the user is doing is never torn d
 | Differential vs upstream lang-core 1.3.0 | 7,474 states, **0 new mismatches** | [`differential-upstream.json`](artifacts/test-results/differential-upstream.json) |
 | Streaming fuzz | **10,153** seeded chunkings, **0 failures**, 93,212 intermediate renders checked | [`stream-fuzz.json`](artifacts/test-results/stream-fuzz.json) |
 | Keyed vs rebuild-all, 200 statements | p95 apply **1.47 ms vs 8.21 ms**; at 60 tokens/s **0 vs 1,207** missed frames | [BENCH](docs/BENCH.md) |
-| GTK suites under Xvfb | **18 suites, 484 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
+| GTK suites under Xvfb | **19 suites, 504 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
+
+## Gallery: hero screens
+
+Three one-screen programs written in OpenUI Lang with spec components only (KPI cards, Cairo
+charts, a native table, badges, buttons), drawing real data from host tools over SQLite. Each
+one is an authored fixture (not model output) that replays in the Workbench's **Recordings** tab.
+
+![Sales dashboard: four KPI cards, weekly revenue area chart against last year, top products table and revenue-by-region donut](artifacts/screenshots/hero/sales-dashboard-light.png)
+
+![Incident board: service health grid, p95 latency line chart and an alert list whose Acknowledge button writes the database](artifacts/screenshots/hero/ops-board-dark.png)
+
+![Stock dashboard: units, stock value, restock and top-category KPIs, a units-per-category bar chart and the lowest-stock table](artifacts/screenshots/hero/inventory-dashboard-light.png)
+
+- **Sales dashboard** (`examples/sales`, also served by `sales-mcp`): the 13/26/52-week
+  segmented control re-queries every card.
+- **Incident board**: **Acknowledge** runs a `Mutation` that updates the alert and appends an
+  event row in one SQLite transaction, then re-runs the alert and service queries.
+- **Stock dashboard** (`examples/inventory`): the inventory database's totals, chart and table.
+
+Light and dark side by side: [contact sheet](artifacts/screenshots/hero/contact-sheet.png).
+Charts have rounded bars with value labels, monotone curves with gradient fills, a donut with
+its total in the center, legend chips, a hover card and a grow-in that respects
+`gtk-enable-animations`. Run them yourself with `cargo run -p sales` (the program switcher has both
+screens) or `cargo run -p openui-gtk-demo` → **Recordings**. Regenerate the screenshots with
+`openui-gtk-demo --hero-screenshots artifacts/screenshots/hero` under Xvfb.
 
 ## Quickstart (offline, three commands)
 
@@ -219,7 +244,7 @@ A one-statement edit applies in 0.4-2.4 ms keyed vs 7.5-41 ms rebuilt. Target (<
 
 `./scripts/test-all.sh` (exit 0 on this release): fmt, clippy `-D warnings`, builds, unit and
 doc tests, function and prompt goldens, conformance, differential, fixture hashes, coverage
-ledger check, the MCP client against a scripted fake server, 18 GTK suites under Xvfb (484 checks: 10 SDK suites, the inventory, system, triage and custom-component hosts, the Workbench, the runner, Export and use with generated projects built and run, and `--mcp` against the real inventory-mcp server), a clean-host build of a throwaway host crate, rustdoc,
+ledger check, the MCP client against a scripted fake server, 19 GTK suites under Xvfb (504 checks: 10 SDK suites, the inventory, system, triage, sales and custom-component hosts, the Workbench, the runner, Export and use with generated projects built and run, and `--mcp` against the real inventory-mcp server), a clean-host build of a throwaway host crate, rustdoc,
 secret scan and license audit. `./scripts/fuzz.sh` runs the full stream fuzz. GTK suites run
 real widgets under Xvfb; one suite drives them with real X11 keyboard and mouse events
 (xdotool), another reads the AT-SPI accessibility tree.

@@ -18,6 +18,7 @@ serde_json.workspace = true
 inventory = { path = "../../examples/inventory" }
 system = { path = "../../examples/system" }
 triage = { path = "../../examples/triage" }
+sales = { path = "../../examples/sales" }
 
 [[test]]
 name = "workbench_gtk"
