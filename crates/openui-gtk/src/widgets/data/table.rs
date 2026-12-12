@@ -418,9 +418,11 @@ fn apply(st: &Rc<TableState>, node: &RenderNode) {
     let rows = st.store.n_items();
     st.empty.set_visible(rows == 0);
     // A floor for the visible height when a container offers only the minimum (about six
-    // rows of 52 px); the natural height still shows every row up to the 480 px cap.
+    // rows of 40 px, the height of a one-line row with a badge); the natural height still
+    // shows every row up to the 480 px cap. A higher floor left blank space under short
+    // tables in stretched grid rows.
     if let Some(sc) = st.view.parent().and_downcast::<gtk::ScrolledWindow>() {
-        sc.set_min_content_height((rows.min(6) as i32 * 52 + 44).min(480));
+        sc.set_min_content_height((rows.min(6) as i32 * 40 + 40).min(480));
     }
     st.view.update_property(&[gtk::accessible::Property::Label(&format!(
         "Table, {} columns, {rows} rows",

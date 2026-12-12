@@ -1,0 +1,10 @@
+root = Col([header, kpis, trendCard, Grid([productsCard, regionCard], 2, 420, 4)], 4)
+$range = "12m"
+overview = Query("sales_overview", {range: $range}, {kpis: [], trend: [], range_label: "", period_label: "", compare_label: "", totals: {revenue_label: "", growth_label: "", growth_tone: "neutral", growth_icon: "minus"}})
+products = Query("top_products", {range: $range, limit: 7}, {rows: [], count: 0})
+regions = Query("revenue_by_region", {range: $range}, {rows: [], total_label: "", leader: "", leader_share_label: ""})
+header = Row([Col([Title("Sales overview", "2xl"), Text("Northwind Desk Co. · " + overview.period_label + " · synthetic demo data", "md", "muted")], 1), Spacer(), SegmentedControl($range, [{value: "3m", label: "13 weeks"}, {value: "6m", label: "26 weeks"}, {value: "12m", label: "52 weeks"}])], 3, "center")
+kpis = Grid(@Each(overview.kpis, "k", Card([Col([Row([Icon(k.icon, "sm", "muted"), Text(k.label, "md", "muted", "medium")], 2, "center"), Title(k.value, "3xl"), Row([Badge(k.delta_label, k.delta_tone, k.delta_icon), Text("vs last year", "md", "muted")], 2, "center")], 2)], "outline", 0, 5)), 4, 220, 4)
+trendCard = Card([Row([Title("Weekly revenue", "lg"), Badge(overview.totals.growth_label, overview.totals.growth_tone, overview.totals.growth_icon), Spacer(), Text(overview.range_label + " " + overview.compare_label, "md", "muted")], 2, "center"), Chart("area", overview.trend, "week", ["This year", "Last year"], "number", false, 190)], "outline", 3, 5)
+productsCard = Card([Row([Title("Top products", "lg"), Spacer(), Text("by revenue", "md", "muted")], 2, "center"), Table(["Product", "Units", "Revenue", "vs last year"], @Each(products.rows, "p", [p.name, p.units_label, p.revenue_label, Badge(p.delta_label, p.delta_tone, p.delta_icon)]))], "outline", 3, 5)
+regionCard = Card([Row([Title("Revenue by region", "lg"), Spacer(), Text(regions.leader + " leads, " + regions.leader_share_label, "md", "muted")], 2, "center"), Chart("donut", regions.rows, "region", ["Revenue"], "percent")], "outline", 3, 5)

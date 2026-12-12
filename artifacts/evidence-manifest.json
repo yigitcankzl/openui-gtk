@@ -7,9 +7,9 @@
     "slogan": "Stream AI-generated interfaces directly into native GTK4 applications. No browser, no WebView, just GTK."
   },
   "build": {
-    "commit": "1589aa936967abeef33c4768decdd0a875adbb46",
+    "commit": "e6adbae6417218047e76409e3e249f12994fa16e",
     "commit_note": "last commit that changed anything outside artifacts/",
-    "branch": "main",
+    "branch": "feat/hero",
     "source_tree_dirty": false,
     "workspace_version": "0.1.0"
   },
@@ -174,7 +174,7 @@
           "failed": 0
         },
         "artifacts/test-results/gtk-data-widgets.json": {
-          "passed": 44,
+          "passed": 48,
           "failed": 0
         },
         "artifacts/test-results/gtk-forms-gallery.json": {
@@ -284,7 +284,7 @@
     },
     "unit": {
       "log": "artifacts/test-results/unit.log",
-      "passed": 134,
+      "passed": 138,
       "failed": 0,
       "ignored": 0
     },
@@ -504,7 +504,7 @@
     },
     "artifacts/test-results/gtk-data-widgets.json": {
       "suite": "gtk-data-widgets",
-      "passed": 44,
+      "passed": 48,
       "failed": 0
     },
     "artifacts/test-results/gtk-forms-gallery.json": {
@@ -570,6 +570,12 @@
     "artifacts/test-results/runner-gtk.json": {
       "suite": "runner-gtk",
       "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "artifacts/test-results/sales-gtk.json": {
+      "suite": "sales-gtk",
+      "passed": 16,
       "failed": 0,
       "skipped": 0
     },
@@ -864,107 +870,107 @@
   },
   "media": {
     "screenshots": {
-      "count": 116,
+      "count": 129,
       "files": [
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-100.png",
-          "bytes": 101275,
-          "sha256": "7bfce6eb2ed0388229d5d30ea7e1d49df2591345d3fc6494f8f26bc860ef8e9c"
+          "bytes": 103267,
+          "sha256": "a96886d4d98dc28e22c6b2b1945542b766838dcaaabbd8975ac5e3e681699dd2"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-150.png",
-          "bytes": 140331,
-          "sha256": "a09785375f229f2668c0799cdcf075f0f60a7ad0edf5a256f44ef3ab65afaf6b"
+          "bytes": 141451,
+          "sha256": "57329874c6f34a8c6e576f8a740ef3d3dee93c18dbfba21849f056ccbfa83123"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-200.png",
-          "bytes": 176847,
-          "sha256": "76909d0835803d69fd06e87a57c201baa7b077c023c76873581e6f8c2b9e1536"
+          "bytes": 177201,
+          "sha256": "3fb59a05e581aa030a2fefc8082f9e2516858c54d7a4ec4d6a5b719e63b4ba0f"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-100.png",
-          "bytes": 103762,
-          "sha256": "cc413cd9236b198b6cc0a3e005c11207c8fdb4790e85af5e869061d7c178b2cf"
+          "bytes": 105813,
+          "sha256": "1844970591a36e6da7a00f428e830909ba8fa4d97f42b740eec52e2b0762ab68"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-150.png",
-          "bytes": 142818,
-          "sha256": "b415321a50ad17925725e7d8d9dd19fce6c78e4babd24fcd19daa312ce73e6be"
+          "bytes": 144036,
+          "sha256": "00e9a02680ce5fb642fcc62e4bae0019d92e38684ee23f5c675487b6d094d54e"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-1920-200.png",
-          "bytes": 180402,
-          "sha256": "da40ce843cd81416ef6b8802336472048e467cd7d312de399cc448c71fcac067"
+          "bytes": 180798,
+          "sha256": "9beb2a80944ad99d1b9f01699426d5a99fdbdc99a7aa82b89dab34dd70564064"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-100.png",
-          "bytes": 92437,
-          "sha256": "7744d51c7c44b83e484ae106fa31dcbb5e41117254367a427aae92b0b80dd6fe"
+          "bytes": 94294,
+          "sha256": "f53ebc315073dcbe62d6239676c72094db71160b0025f440dc70971d215a3d77"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-150.png",
-          "bytes": 129145,
-          "sha256": "8c5b713c7268cd003084546f5839a9562aed4c5d9277c3af3ac6d7d1563b2fcb"
+          "bytes": 130259,
+          "sha256": "499bdf82f25a11cbb67ddb0bd7849ecc3f90afa7fbfe2a33b07362779bfa7584"
         },
         {
           "path": "artifacts/screenshots/a11y/page-dark-800-200.png",
-          "bytes": 166021,
-          "sha256": "f0628b31f592f88c9210fd4c9df19e0bb04b3728369a696da17403fc6b849a51"
+          "bytes": 166318,
+          "sha256": "b6592229331b5b758ad6faaa532ab1a37e517188d6cbdf5fd901de590784a77c"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-100.png",
-          "bytes": 102293,
-          "sha256": "711aab78aa683c857f423adf44b52279aaa755d6ddd391b0d74fad2d9d4ac0ba"
+          "bytes": 104182,
+          "sha256": "6da9ee3645ba5f7d283e5db2e3649555394ac7c8a533083a7faa059d2a8840eb"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-150.png",
-          "bytes": 141016,
-          "sha256": "aed00e6b347e556e02667a46506dd4dc33ee56a51a36072ffe072788c7bb4f05"
+          "bytes": 142029,
+          "sha256": "21c5dba5c0d465f7298a0b9b95ff034fa6a1b86f544f43221e3442d0341b64b1"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1280-200.png",
-          "bytes": 178355,
-          "sha256": "a8691f8cd99b6a01eaebe87a19ffa9dfa73f1f20789ff9ab580bcafc133f7b36"
+          "bytes": 178502,
+          "sha256": "8652be1fa95574c296e0676d0cd0bae55051a32d3fbd3f8ae3dbd2700784c649"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-100.png",
-          "bytes": 104773,
-          "sha256": "0503bb57889c17396795a58cb871fe006e6b6759030f4df7377e6a68b09718af"
+          "bytes": 106642,
+          "sha256": "5fe0ebb9673d5bbe0052c8cbcec4505060bffa5d7da497e58456500fbadd4edb"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-150.png",
-          "bytes": 143670,
-          "sha256": "f5a9ec1ece664c06cfbce77ffe84ac70bc1bd022387af2b3a49dc0b2f71db1aa"
+          "bytes": 144718,
+          "sha256": "754c17104f5481032f30ef579f7a056eab39af883e224676c433faef439a9a2d"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-1920-200.png",
-          "bytes": 181874,
-          "sha256": "bebd6799ec4c804af6536341ca8e58de3cef8a2335d9686d8cc881184a5c9165"
+          "bytes": 182093,
+          "sha256": "f91896b82cdf58f6271ae00ee0dfac2e9e3b2a54653e31d299ac7ea9baff1a43"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-100.png",
-          "bytes": 93284,
-          "sha256": "33fd9ac08c9a22e519b12f5fd9349abc0fc65e64ef17200a782016dcb50ffdb4"
+          "bytes": 94940,
+          "sha256": "f3f960044a24d2ff2b36fdbb43cd389fd839c6a80f8c1dabc1aa59259d4b192f"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-150.png",
-          "bytes": 130167,
-          "sha256": "08ec7376472c3079facb7a284823f696053e25554f2bc85e95bcb9bf5baeb85d"
+          "bytes": 131078,
+          "sha256": "0e6a1552e02350ecbddb9d7c82843568caac6bc9fa256cd694c2e51be5b0f5bf"
         },
         {
           "path": "artifacts/screenshots/a11y/page-light-800-200.png",
-          "bytes": 167296,
-          "sha256": "0318fdf61fb901a476da92e62b743b1d45ec084bfbdcfbe5194a79eeb6fce021"
+          "bytes": 167533,
+          "sha256": "60da6dcd748b42532fb74d64b961feeb51b6ae58ae3b27a1a1335392b9d8fae5"
         },
         {
           "path": "artifacts/screenshots/a11y/state-empty-dark.png",
-          "bytes": 16185,
-          "sha256": "4e7bf0cb2d5c0031721f87ffa4e689b8bd5c425e1c31781d37d61b93c06cb298"
+          "bytes": 16304,
+          "sha256": "a097a3cf0837e3ca0c9ff7d4d1702e9245dfa46fd0becc947d3f6dc4ea64bd85"
         },
         {
           "path": "artifacts/screenshots/a11y/state-empty-light.png",
-          "bytes": 16080,
-          "sha256": "04c0f0ee4253279678b97fdd92b85cc96d94b7a71cbf6afdb8fa36cc4a035b36"
+          "bytes": 16120,
+          "sha256": "d05a58faced5cad639a7d2fa23c0a73bf04fe5558b86fca5b8e2cf4b8fc62d9e"
         },
         {
           "path": "artifacts/screenshots/a11y/state-error-dark.png",
@@ -978,13 +984,13 @@
         },
         {
           "path": "artifacts/screenshots/a11y/state-hc-dark.png",
-          "bytes": 100755,
-          "sha256": "b9c397c9084b92c34f13dffac2b3cd0605330da8c046819fabb2802d6f2b110a"
+          "bytes": 102640,
+          "sha256": "df8b11bf90061685dfd285f49c6e48580a1f9c1158ca6a1a42e6a182d4dd640c"
         },
         {
           "path": "artifacts/screenshots/a11y/state-hc-light.png",
-          "bytes": 101795,
-          "sha256": "16ad4c91477b15f90479b8804823679f3f733ebc7340a263a65ce4ebaacfad13"
+          "bytes": 103671,
+          "sha256": "fe89335466ff869dd1bba6663e0dfc992c43f1644639a2efbb4310fb6fe57519"
         },
         {
           "path": "artifacts/screenshots/a11y/state-loading-dark.png",
@@ -1008,38 +1014,38 @@
         },
         {
           "path": "artifacts/screenshots/data/celebration-light.png",
-          "bytes": 63091,
-          "sha256": "c07b61ea9d9602a705cc01fb32bf6c5f81b6c09f58859396fae25c27d59e6582"
+          "bytes": 63229,
+          "sha256": "1f118252e7838a97e2c42db29e828d5ddb4562ee3b2fdb195259d6b16a819a53"
         },
         {
           "path": "artifacts/screenshots/data/chart-bar-dark.png",
-          "bytes": 14208,
-          "sha256": "5a8e559b2edab40345267201efe482e2dd3522333065b7deaa61dbe5de9c33c1"
+          "bytes": 25103,
+          "sha256": "ae6c2bdedf39ca7a6c00c1526cfcb129f2eefb2015cb5f218c11bb41b0f69017"
         },
         {
           "path": "artifacts/screenshots/data/chart-bar-hover-light.png",
-          "bytes": 18357,
-          "sha256": "f9dc1b3cdcd02213163e85975933b936edb0e809b2acf71b3dc9b61866c0c0ea"
+          "bytes": 27748,
+          "sha256": "cd5f52405558ac0dfc4803bf8238fd6b81c6bb549e73fe844381abe38e36023c"
         },
         {
           "path": "artifacts/screenshots/data/chart-bar-light.png",
-          "bytes": 14284,
-          "sha256": "c0d8487a988150236990d84bafe1ecb157243e4df544e4a0082e846a74ca57cd"
+          "bytes": 25431,
+          "sha256": "4357b173c07b9209515ee70fde50f22b2087b3542e3a4832ebd0ec9b2f83f51b"
         },
         {
           "path": "artifacts/screenshots/data/chart-bar-table-light.png",
-          "bytes": 28249,
-          "sha256": "16907ea52e247ee964adaa5d8068d7ba95c047b12f09bb746b7d294061b521e4"
+          "bytes": 41038,
+          "sha256": "ed731e39ac055444a47c3b503a43de619c0c96edbfc71de7094b7d87535261c3"
         },
         {
           "path": "artifacts/screenshots/data/chart-gallery-dark.png",
-          "bytes": 96303,
-          "sha256": "321538576799f99132e3e0aa0846b938364bf92b2a7f50c3fa025dc58c918111"
+          "bytes": 114738,
+          "sha256": "cc1771ac94fd80d77315f267874a6402535faf502e3ddb39e0076557251ce6c4"
         },
         {
           "path": "artifacts/screenshots/data/chart-gallery-light.png",
-          "bytes": 91303,
-          "sha256": "090f0ccc6496d013e31959e07e7ccef0b871064c6c404df984e586e3c201b185"
+          "bytes": 109264,
+          "sha256": "10b3120cdd10fc7117529c235a7c93331bde4fa3c0dbff359a76e1035ee67e39"
         },
         {
           "path": "artifacts/screenshots/data/markdown-dark.png",
@@ -1083,13 +1089,13 @@
         },
         {
           "path": "artifacts/screenshots/data/table-dark.png",
-          "bytes": 22281,
-          "sha256": "b3129d28de39af2e2a8f19f950b2653e4b0e68368c33a78692793a49fa426d09"
+          "bytes": 18237,
+          "sha256": "2e69f8681310964fc539fa0dd6405ecce2a15a32da24be8ecf4c9d0f4f76c6b3"
         },
         {
           "path": "artifacts/screenshots/data/table-light.png",
-          "bytes": 22215,
-          "sha256": "6ce9ef30e235d0f4bc5b84bc01638bcbb31c8f596b43312195cedd44d6fbce56"
+          "bytes": 18267,
+          "sha256": "7d9c39eb5f304a044b3a4eebdcc9b220a6644a584c441d03ec0e74936d7aac4c"
         },
         {
           "path": "artifacts/screenshots/export/01-export-menu-disabled.png",
@@ -1327,6 +1333,71 @@
           "sha256": "73a9fe9cdd47ff4afd34e6ebcdb94610a0cc2aa5916ed9fe1b628c8218556c5f"
         },
         {
+          "path": "artifacts/screenshots/hero/contact-sheet.png",
+          "bytes": 1036295,
+          "sha256": "e7e23e69d7088bbf763c105785ccc0f8a9546a65148f74ef6631ce13ea5677fa"
+        },
+        {
+          "path": "artifacts/screenshots/hero/inventory-dashboard-dark.png",
+          "bytes": 100188,
+          "sha256": "e1ca4cd59fc0b93af976fa217292eddbd64db24a9abcf9455e8b4f9d9505cc97"
+        },
+        {
+          "path": "artifacts/screenshots/hero/inventory-dashboard-light.png",
+          "bytes": 100242,
+          "sha256": "44146f7de67773687bd5ffba8246ae1ca3c53806d4b7b65a18e5afcba4d9f942"
+        },
+        {
+          "path": "artifacts/screenshots/hero/ops-board-dark.png",
+          "bytes": 168407,
+          "sha256": "8198f503963e2fdedb2bb84038fe1ce3d25730600f42de03ea417363b70a26f7"
+        },
+        {
+          "path": "artifacts/screenshots/hero/ops-board-light.png",
+          "bytes": 167783,
+          "sha256": "2c4ecffa92e16f88b87a9c756e9ccac574d59610041c3848c8f079f87b4ba93b"
+        },
+        {
+          "path": "artifacts/screenshots/hero/sales-dashboard-dark.png",
+          "bytes": 153233,
+          "sha256": "cfe9b1f43533ee75ca2e00a702577d9f372cc66cb57695030f692a4c331343ba"
+        },
+        {
+          "path": "artifacts/screenshots/hero/sales-dashboard-light.png",
+          "bytes": 152926,
+          "sha256": "7862874e320083514a3e8b9aeb1b2736e9d634a87ec45b440bc38bc07183183b"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-inventory-dashboard-dark.png",
+          "bytes": 312711,
+          "sha256": "50f8cc2c62e4d8c4240acdb503a87d7f3e3b127c06adccf263016ee867de6619"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-inventory-dashboard-light.png",
+          "bytes": 312441,
+          "sha256": "e687653286bb49614b9091fd2aaf518142efdbd6e829f29e46ad7c0f92798a8e"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-ops-board-dark.png",
+          "bytes": 385844,
+          "sha256": "a43ea4d112282c13619ac442a9026ec5d99eb75f9000874abaed2957ada72ccb"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-ops-board-light.png",
+          "bytes": 386163,
+          "sha256": "4481890219d5300376f7e4fbca1d94aca3822c9bef6acc1614dc667b4cb552cf"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-sales-dashboard-dark.png",
+          "bytes": 347386,
+          "sha256": "64b03fd4a282e4ab50c9080df4f96ea325f533416e9e4ee07713b4e0f552d752"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-sales-dashboard-light.png",
+          "bytes": 346512,
+          "sha256": "19f9a9a3fe3be44759696a78c7e0eca494c906d751f65eea762af09845039207"
+        },
+        {
           "path": "artifacts/screenshots/m0-go-gate.png",
           "bytes": 9474,
           "sha256": "03e5db95ed9e5a24fb7bac55355a29df4774b05be2cf6f9bad2b934f7fa49eac"
@@ -1348,8 +1419,8 @@
         },
         {
           "path": "artifacts/screenshots/mcp/04-editor-after-confirm-light.png",
-          "bytes": 77924,
-          "sha256": "489d30775b82deabff12b3256a4b19942f7f03219a49d6f02995b428c2dc0900"
+          "bytes": 77668,
+          "sha256": "1e38a2931d271d66c476245f6e4b5049adef664a5f884469d2cc8a65616cb381"
         },
         {
           "path": "artifacts/screenshots/triage/board-dark.png",
@@ -1383,68 +1454,68 @@
         },
         {
           "path": "artifacts/screenshots/triage/workload-dark.png",
-          "bytes": 137093,
-          "sha256": "e8d6fd3f3e8b49df1f791b6f4334d515908a7eb434b51c7dfe0eae6d92474819"
+          "bytes": 149029,
+          "sha256": "56593ee3e88ee5989896db77252923c79dbfc863f338a9e6761470767c524b5f"
         },
         {
           "path": "artifacts/screenshots/triage/workload-light.png",
-          "bytes": 137510,
-          "sha256": "f6b0b13a51625263a8a337b5c29e76f2f04683f78984b526a7c102b064c633b6"
+          "bytes": 149436,
+          "sha256": "2fb152487a7dadaae62ee80c02c21b27323d6c8599d653e2e3504644d28c0bee"
         },
         {
           "path": "artifacts/screenshots/triage/workload-narrow-light.png",
-          "bytes": 126794,
-          "sha256": "66a5d0978bc23dbdab1bc3392cdc1d37ce3ca634e4fd599fc2a6f08030a1e715"
+          "bytes": 139617,
+          "sha256": "e70f52843bc95bf9c5587d0270651f2ea084c9b36d081d85f8ccef1e1dc63084"
         },
         {
           "path": "artifacts/screenshots/workbench/01-replay-midstream-light.png",
-          "bytes": 283313,
-          "sha256": "fa52a35ccf1e1e66443863003ca7f1f5ca28f829a7d2aef6f8b97c8074de9ff6"
+          "bytes": 283174,
+          "sha256": "e66983998353b359b5adf59cbcc197a767b189dcbc17feefe195dd5a105036ac"
         },
         {
           "path": "artifacts/screenshots/workbench/02-inventory-complete-light.png",
-          "bytes": 382254,
-          "sha256": "a9467e0565805091e0e6847163a4862e737bc291f1639117039cd19c2035d731"
+          "bytes": 375028,
+          "sha256": "c3ada7f8959917c922a3192128d2478535966e4a1e777d4e3eeb2d3636ff486c"
         },
         {
           "path": "artifacts/screenshots/workbench/03-effects-light.png",
-          "bytes": 340295,
-          "sha256": "8f134dc08c1d562aa6cd43f1a01e9dee82609ec7cf40e8220fdd7b8508086db5"
+          "bytes": 331194,
+          "sha256": "f82d2cf5a888d8a94607f06aaaaacf687c4049bf9dfc582d23546dfec74f95a9"
         },
         {
           "path": "artifacts/screenshots/workbench/04-inventory-metrics-dark.png",
-          "bytes": 332852,
-          "sha256": "0b17bcce1aac4e4c19f821468dd96f183c2dae3d9a2d4ef832b7dc8bd669de60"
+          "bytes": 324375,
+          "sha256": "582a01764180c78424ffb49321b757468172e1f2dfa43660fd8b088aaf8acdb2"
         },
         {
           "path": "artifacts/screenshots/workbench/05-inventory-tree-dark.png",
-          "bytes": 372729,
-          "sha256": "5cb75e3566bb438509ea944a4fd266cff5259dcdac60d5c99bd7a8411de1c555"
+          "bytes": 362591,
+          "sha256": "171d87e94451c455c51d22ed4b960260a422141e539ae8fb4c2aef71e91d0d5e"
         },
         {
           "path": "artifacts/screenshots/workbench/06-inventory-dashboard-light.png",
-          "bytes": 323807,
-          "sha256": "5040565d053d8a2e08a87d25b1b187b5327baa5acd521fb01f96dfee55829aab"
+          "bytes": 316697,
+          "sha256": "0720679af93db5754764ca41301ef18eb254a6bab15c13485d4d0d652a3f87e6"
         },
         {
           "path": "artifacts/screenshots/workbench/07-system-overview-dark.png",
-          "bytes": 238577,
-          "sha256": "304fcdacb1039be7cb590662684ba02f2335e9c2ffb0256105c3a6030feac7fe"
+          "bytes": 239117,
+          "sha256": "aca412edafd4dc1485b591fe180a5a4b4bcd7c22b8b4349dfae70380b1b64e28"
         },
         {
           "path": "artifacts/screenshots/workbench/08-live-tab-light.png",
-          "bytes": 111593,
-          "sha256": "7302269de7730f86491f9484451cce222a2a9215f16f7b8903e8143679708652"
+          "bytes": 112126,
+          "sha256": "f130795f9db2483d3ad290754f74496ff098854f5e78e230d35a02bd3879fa81"
         },
         {
           "path": "artifacts/screenshots/workbench/09-gallery-light.png",
-          "bytes": 114734,
-          "sha256": "f695b37033818310b93287a6b79e996ddf7775f82541dffa7320c83f574c616b"
+          "bytes": 115539,
+          "sha256": "068af849509a2c0d3c98fa13a877c823dc7201793e72e816b3a635ac2d1a3aaa"
         },
         {
           "path": "artifacts/screenshots/workbench/10-triage-board-light.png",
-          "bytes": 347159,
-          "sha256": "9740c722fff9668411bcedfcc4539975b2abe1a6f9b6c544e6d74f5e0b2feb85"
+          "bytes": 347270,
+          "sha256": "0575859d2a835985c8f38190b696d60a2f1ff9eb0e263ea0c15c831c50201a64"
         }
       ]
     },
@@ -1456,305 +1527,127 @@
       },
       {
         "path": "artifacts/demo/frames/01-start.png",
-        "bytes": 154154,
-        "sha256": "73cfa5cbf8b8770eae861d6c14e1db02c14dd054880f02c4c27db155d8c71144"
+        "bytes": 153528,
+        "sha256": "0a72992e648ae6841367ec0f688118fb5a7b68b9d32c2f4b438f4244b99bff69"
       },
       {
         "path": "artifacts/demo/frames/02-stream.png",
-        "bytes": 208744,
-        "sha256": "e0e6326223e40d5aaff536db2a0d52bd23c319ce12d8bf6755b7a9002f4b3aab"
+        "bytes": 207574,
+        "sha256": "e70f64afa1c71cfda6dcbbce04412975430aee3ec256cdce51b52cddb9cd7b1d"
       },
       {
         "path": "artifacts/demo/frames/03-typing.png",
-        "bytes": 239338,
-        "sha256": "00d9ba7051174a83791d628bd82ba17de47f271b27a67ef62880455cd4c13c93"
+        "bytes": 241029,
+        "sha256": "5f69e31b20cefd80a5e29ac4694d9dc707e9ee16f8b63c6bccdaa9c0bf403814"
       },
       {
         "path": "artifacts/demo/frames/04-done.png",
-        "bytes": 298665,
-        "sha256": "4aa3f2912c692745fbda0079a171d7eeb138bc6c65be756067b26db60a70661d"
+        "bytes": 297366,
+        "sha256": "e368d96cd4fdc36f42a6840b2b7ae7efed38b53cb3fa4685b2a7e7548fab5bdd"
       },
       {
         "path": "artifacts/demo/frames/05-restock.png",
-        "bytes": 261847,
-        "sha256": "6cbe2241cd751d964d01e06b6bb42cfa7f2e73860e10f8a85ceb99a838592df5"
+        "bytes": 262406,
+        "sha256": "43ad8c994a825514f100bd0f694e09ddb9c37b7a7c5e76a756edf0e95fd09a60"
       },
       {
         "path": "artifacts/demo/frames/06-restocked.png",
-        "bytes": 303667,
-        "sha256": "a21515a9604282d5a428f7c1d65024ae093487179d49b348626a9c3f0ccbb9fe"
+        "bytes": 304768,
+        "sha256": "34c0a1d36ac799a0c33788acee6b67e05acfd7a4270c693dbeb458c5a568773f"
       },
       {
         "path": "artifacts/demo/frames/07-dashboard.png",
-        "bytes": 180052,
-        "sha256": "37e79f91fd28809c53f466e7de7b729209725a898db343a40bdcf5dbaf25e411"
+        "bytes": 167972,
+        "sha256": "40e0493effd8da96b8a50ee78ca040b70eaf0866c8b5486452e6598988579e61"
       },
       {
         "path": "artifacts/demo/frames/08-same-db.png",
-        "bytes": 278747,
-        "sha256": "2450ed06f1a5626212a068398749f8e7dd7895f74e80cd4bc8a58211fb649bec"
+        "bytes": 275408,
+        "sha256": "6a14a6b06584d4ec79214de252424fbee5123178f5a8df56bc59a9212e26a24b"
       },
       {
         "path": "artifacts/demo/frames/09-theme.png",
-        "bytes": 284230,
-        "sha256": "a21f3728cf9b7e00d96ac8eecf950ed6b8e41b563cef09e2b24564921d7c1ccb"
+        "bytes": 268474,
+        "sha256": "a4a7ec8e7750155199a9dd2ce235184994bdec697e353e7cc107aa75d4c82af4"
       },
       {
         "path": "artifacts/demo/frames/10-resize.png",
-        "bytes": 253086,
-        "sha256": "2e8b69d6796c5dd0e37c5e5fe7a5de497143331d9782c8ee87fbbc17fd7f2762"
+        "bytes": 254360,
+        "sha256": "708ea88c21e8e4c3d3671bdf60a1007d67d349fb7068e6ccefc98df464a079b8"
       },
       {
         "path": "artifacts/demo/frames/11-keyboard.png",
-        "bytes": 260679,
-        "sha256": "6e18b843642b241971ce7b1440b2df7ac7c44f5a345b143e73353dc94149b9dc"
+        "bytes": 257000,
+        "sha256": "e02af3a840dff574f7baf36811af89cf4d5e22beeaf9c391d3fbb806eda11e3a"
       },
       {
         "path": "artifacts/demo/frames/12-inspector.png",
-        "bytes": 279062,
-        "sha256": "c0e2c7522329c4a1245ab43f225ced985b3412f7fc2d5ea3c4a46d18beea6e4f"
+        "bytes": 276617,
+        "sha256": "02eb274f429873e0b6ed9d47f93320e53410095b66473ecbc0962f0d7c99a4ba"
       },
       {
         "path": "artifacts/demo/frames/13-metrics.png",
-        "bytes": 256675,
-        "sha256": "6c7b7f8a0827661db69f321bbd3993dd8ee5f9d061e349cdb66a9fa14757b797"
+        "bytes": 260971,
+        "sha256": "5d9eb61b45838854ccf9d9c35c7ebfa3ba9f453ad0054efe5cd728d99c53c4d7"
+      },
+      {
+        "path": "artifacts/demo/frames/14-export.png",
+        "bytes": 230385,
+        "sha256": "e3147e295b64de165953172f542ce0353aae11b64e0d600194900f1aceafa218"
+      },
+      {
+        "path": "artifacts/demo/frames/15-command.png",
+        "bytes": 181173,
+        "sha256": "334e2bf1e4f8ce5d35dc521b2a1c68642e8d5896c9a33ccda5cda0069a7296ee"
+      },
+      {
+        "path": "artifacts/demo/frames/16-runner.png",
+        "bytes": 305075,
+        "sha256": "af6b79f51965e78c375600347aa5ecc6ed9ddbd29419f418b561a2555b4503a7"
+      },
+      {
+        "path": "artifacts/demo/frames/17-mcp-restocked.png",
+        "bytes": 307413,
+        "sha256": "6ded51487d2b8409883b6cba24d9424364c66e2639dc3afd1dd317b2e8d9a80f"
+      },
+      {
+        "path": "artifacts/demo/frames/18-mcp-claim.png",
+        "bytes": 301560,
+        "sha256": "0429c2766e08c014f88090095c5a3f5c337bd852a6ee3cbc544f508a672908db"
       },
       {
         "path": "artifacts/demo/frames/99-closing.png",
-        "bytes": 152249,
-        "sha256": "2087590986cf4acd4f3b1af911c709eafd6661b242be475e42352d2bb687c4b1"
+        "bytes": 170252,
+        "sha256": "fcffcfc42bb5b3f40713b73ccf17abeded17d36c4fe716c5672ee6702138d69b"
       },
       {
         "path": "artifacts/demo/openui-gtk-demo.mp4",
-        "bytes": 3582859,
-        "sha256": "d0d2dcf0781eed26d659b0c2d11a547a95ccc5e80d233f5e69b38afe148b617a",
-        "duration_s": 78.1,
+        "bytes": 4850407,
+        "sha256": "5e020001aae1f330754b24dd674dbfcbaaf879665f5ad926e55174d10e9871cd",
+        "duration_s": 87.1,
         "resolution": "1920x1080",
         "audio_streams": 0,
         "committed_to_git": true
       },
       {
         "path": "artifacts/demo/openui-gtk-streaming.gif",
-        "bytes": 3755483,
-        "sha256": "c1a18137a2c7120cb581ad24f446f3f392c308f2a1c8853a44f9897b05f0ee57"
+        "bytes": 3710704,
+        "sha256": "d1c43117f64c1a355a154c1ff62e6042d1c4593e2d260bc1e1eebf45a29d1d86"
       }
     ],
     "video": {
       "path": "artifacts/demo/openui-gtk-demo.mp4",
-      "bytes": 3582859,
-      "sha256": "d0d2dcf0781eed26d659b0c2d11a547a95ccc5e80d233f5e69b38afe148b617a",
-      "duration_s": 78.1,
+      "bytes": 4850407,
+      "sha256": "5e020001aae1f330754b24dd674dbfcbaaf879665f5ad926e55174d10e9871cd",
+      "duration_s": 87.1,
       "resolution": "1920x1080",
       "audio_streams": 0,
       "committed_to_git": true
     }
   },
   "dist": {
-    "built": true,
-    "files": [
-      {
-        "file": "dist/openui-gtk-0.1.0-src.tar.gz",
-        "sha256": "419174ba23be62a48e824d086b70f5914057c17ca761cd6589e0ca17a6ff3257",
-        "verified": true,
-        "bytes": 21827541
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64.tar.gz",
-        "sha256": "ba577ee7972b18330bebd10ccd3e53e30a771c4132b6c56e8576d688977e5b36",
-        "verified": true,
-        "bytes": 24173708
-      },
-      {
-        "file": "dist/INSTALL.md",
-        "sha256": "c8c2a3b5822ae6c4006ee7e09a3ffa2a1d90c8b3837e2b0d9a0d13f162b47941",
-        "verified": true,
-        "bytes": 4101
-      },
-      {
-        "file": "dist/BUILD-INFO.json",
-        "sha256": "4f73c8f2acffb33b5943d3f04f42997d4aef03c0678daea1b2fcbd96d76de0a6",
-        "verified": true,
-        "bytes": 910
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/custom-component",
-        "sha256": "a126659fb1438e72d754c2ee51eab1134260677df37ca745f77fdc09cdc9b97a",
-        "verified": true,
-        "bytes": 6992728
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/hello",
-        "sha256": "0c7721bcd04d6557b85a377ce744ee9dc2952e9aad6e91d49c66fab70ce5dc40",
-        "verified": true,
-        "bytes": 6952288
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/inventory",
-        "sha256": "af30ac95940c81e8192a74515063a99a2a072424a5503205f05dd582c3c2ada6",
-        "verified": true,
-        "bytes": 9185632
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/inventory-mcp",
-        "sha256": "ceec5b826fe1952c729abf7c6cfc33357427272543b8637bf7037973cf5a4cd7",
-        "verified": true,
-        "bytes": 3002096
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-demo",
-        "sha256": "070dddc073679a92b636385c6f038b86f98c86d631025a0d2c7ba9ccf84a716c",
-        "verified": true,
-        "bytes": 10847968
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-run",
-        "sha256": "b4b0da776fafb9b65e25bfe53a4e4a8117055b80a560f998d1aaa64a1eb507d8",
-        "verified": true,
-        "bytes": 7536824
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/system",
-        "sha256": "a35d383556b4eeea8f696662e8abe29481792c2078664682a59ede9ac52bba9b",
-        "verified": true,
-        "bytes": 7167768
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/triage",
-        "sha256": "9f6851016da3e45964537c34c671fe6fee395706ef8db8b27c262ddfa01b0848",
-        "verified": true,
-        "bytes": 9245584
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/INSTALL.md",
-        "sha256": "c8c2a3b5822ae6c4006ee7e09a3ffa2a1d90c8b3837e2b0d9a0d13f162b47941",
-        "verified": true,
-        "bytes": 4101
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/LICENSE",
-        "sha256": "ab629c2bd390a66d2ab3d204e7ae3d2268af4983ee5e903c4b1e340c02418ed9",
-        "verified": true,
-        "bytes": 1071
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/openui-gtk-workbench",
-        "sha256": "3ae5a985100611df04fbe00d2b4881627c46335a382ad5552b711b4225b1b5eb",
-        "verified": true,
-        "bytes": 243
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/examples/inventory-editor.oui",
-        "sha256": "c99b3c2d52cafc5abedc04bcaffe3d357f9ef61a42ed796d87c9691c52b23411",
-        "verified": true,
-        "bytes": 2945
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/examples/inventory-restock.oui",
-        "sha256": "c0133bb1a9f14546f4674f1b29e2aad381a7a4b582babb8ae449c6a26767bee4",
-        "verified": true,
-        "bytes": 3346
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-dashboard.json",
-        "sha256": "c19591e6aa170362e57aaa3119e3558d2ef9a2982d7315ec621636bfcbb74b48",
-        "verified": true,
-        "bytes": 6513
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-editor.json",
-        "sha256": "131d11f1a4b19bd224b3eb4d0f3cbe789d10e9219363112c9e015455dad9dd7e",
-        "verified": true,
-        "bytes": 14593
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-restock.json",
-        "sha256": "3777fef8ef5051a1b1d3d8655f5686901d6e6d551d517e41c7fcaa545d578f97",
-        "verified": true,
-        "bytes": 16607
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-overview.json",
-        "sha256": "0484e797d0bf9a80120cbfaa1737d31f20fc981001aa3c374216eee44b64e83b",
-        "verified": true,
-        "bytes": 11821
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-processes.json",
-        "sha256": "b3d2c7251033d23c64614788ac80e0a821b059b311d7216212080ad50373ea84",
-        "verified": true,
-        "bytes": 9317
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-storage.json",
-        "sha256": "209ae720112b2bcea4623e13dc966d03a48d5b07d2b4c105ab318ea3e076238a",
-        "verified": true,
-        "bytes": 8203
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-board.json",
-        "sha256": "03ecbfa09e5fff25bb244c8158ed293e19657ce506c4db32db97cc5d196c0fa8",
-        "verified": true,
-        "bytes": 25235
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-issue.json",
-        "sha256": "3c77072ac1bce48bbe83820acf6ca7266dc3a6068fdb4eb19e849a33c89ede9b",
-        "verified": true,
-        "bytes": 19076
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/triage-workload.json",
-        "sha256": "cf7632dd5a10ce72c3bb405ed3a2f604dd7d9375c4aa8edf624aab99b2ef6d65",
-        "verified": true,
-        "bytes": 11296
-      },
-      {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/THIRD_PARTY_NOTICES",
-        "sha256": "8742ee688a4836673f470ff1c8d1044a0d4d4e0d7d13f24a195b9ebc5750573f",
-        "verified": true,
-        "bytes": 2476
-      }
-    ],
-    "build_info": {
-      "commit": "c8d0c6ad3c8f5ea9a7016ccfa969a43367739dae",
-      "built_at": "2026-12-11T22:41:47+00:00",
-      "profile": "release (stripped)",
-      "target": "x86_64-unknown-linux-gnu",
-      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-      "built_against": {
-        "gtk4": "4.14.5",
-        "libadwaita-1": "1.5.0"
-      },
-      "build_seconds": 129,
-      "binaries": [
-        "openui-gtk-demo",
-        "openui-gtk-run",
-        "hello",
-        "inventory",
-        "inventory-mcp",
-        "system",
-        "custom-component",
-        "triage"
-      ],
-      "dynamic_libraries_needed": [
-        "ld-linux-x86-64.so.2",
-        "libadwaita-1.so.0",
-        "libcairo.so.2",
-        "libcrypto.so.3",
-        "libc.so.6",
-        "libgcc_s.so.1",
-        "libgdk_pixbuf-2.0.so.0",
-        "libgio-2.0.so.0",
-        "libglib-2.0.so.0",
-        "libgobject-2.0.so.0",
-        "libgraphene-1.0.so.0",
-        "libgtk-4.so.1",
-        "libm.so.6",
-        "libpango-1.0.so.0",
-        "libpangocairo-1.0.so.0",
-        "libssl.so.3"
-      ]
-    }
+    "built": false,
+    "how": "./scripts/package.sh"
   },
   "blockers": [
     {

@@ -41,6 +41,7 @@ impl Palette {
         Self { ink, dark, tokens: crate::theme::default_palette(dark) }
     }
 
+    #[cfg(test)]
     pub fn light() -> Self {
         Self::from_ink(parse(crate::theme::default_palette(false).ink))
     }

@@ -1,0 +1,19 @@
+[package]
+name = "sales"
+description = "Sales and ops host for openui-gtk: a seeded SQLite demo store (weekly sales, service health and alerts) with real read/write tools."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+openui-gtk = { path = "../../crates/openui-gtk" }
+gtk.workspace = true
+serde_json.workspace = true
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+
+# GTK must run on the main thread, so the GTK suite has its own `main`.
+[[test]]
+name = "sales_gtk"
+harness = false

@@ -272,9 +272,60 @@ fn chart_checks(r: &mut Report) {
     );
     let _ =
         capture(&stage.window, "chart-bar-table-light.png").map(|_| r.shots.push("chart-bar-table-light.png".into()));
+    // Motion is off in this suite (gtk-enable-animations false): the final frame is drawn
+    // at once, so every screenshot is deterministic.
+    let settled = after.as_ref().and_then(hooks::chart_motion_progress);
+    r.check("chart: with animations off, data is drawn settled at once", settled == Some(1.0), format!("{settled:?}"));
     stage.close();
+    motion_checks(r);
     shoot(r, "chart-bar", 640, CHART_BAR);
     shoot(r, "chart-gallery", 640, CHART_GALLERY);
+}
+
+/// With animations on: data arriving grows in on the frame clock and settles; a value change
+/// eases from the old values; a shape change does not animate; the fast-forward hook ends a
+/// running motion.
+fn motion_checks(r: &mut Report) {
+    if let Some(s) = gtk::Settings::default() {
+        s.set_gtk_enable_animations(true);
+    }
+    let stage = Stage::new(640);
+    let src = "root = Col([chart])\n$n = 0\nchart = Chart(\"bar\", [{m: \"A\", v: 4}, {m: \"B\", v: 9}])";
+    stage.view.set_program(src).unwrap();
+    stage.view.flush();
+    let chart = || stage.key("@root/children/@chart");
+    let progress = || chart().as_ref().and_then(hooks::chart_motion_progress).unwrap_or(-1.0);
+    pump_for(Duration::from_millis(60));
+    let early = progress();
+    pump_for(Duration::from_millis(1_000));
+    let late = progress();
+    r.check(
+        "chart motion: data grows in on the frame clock and settles (animations on)",
+        (0.0..1.0).contains(&early) && late == 1.0,
+        format!("after 60 ms {early:.2}, after 1 s {late:.2}"),
+    );
+    stage.view.set_program(&src.replace("v: 9", "v: 14")).unwrap();
+    stage.view.flush();
+    pump_for(Duration::from_millis(40));
+    let easing = progress();
+    let skipped = chart().as_ref().and_then(hooks::chart_finish_motion);
+    r.check(
+        "chart motion: a value change eases from the old values; the test hook fast-forwards it",
+        (0.0..1.0).contains(&easing) && skipped.is_some_and(|p| p < 1.0) && progress() == 1.0,
+        format!("easing {easing:.2}, skipped at {skipped:?}, now {:.2}", progress()),
+    );
+    stage.view.set_program(&src.replace("{m: \"B\", v: 9}", "{m: \"B\", v: 9}, {m: \"C\", v: 2}")).unwrap();
+    stage.view.flush();
+    pump_for(Duration::from_millis(40));
+    r.check(
+        "chart motion: a new category (shape change) draws at once",
+        progress() == 1.0,
+        format!("{:.2}", progress()),
+    );
+    stage.close();
+    if let Some(s) = gtk::Settings::default() {
+        s.set_gtk_enable_animations(false);
+    }
 }
 
 // ---------------------------------------------------------------- Table
