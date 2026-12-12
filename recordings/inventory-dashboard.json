@@ -25,115 +25,115 @@
     },
     {
       "t_ms": 59,
-      "text": "er, filters, "
+      "text": "er, kpis, Gri"
     },
     {
       "t_ms": 121,
-      "text": "ch"
+      "text": "d("
     },
     {
       "t_ms": 168,
-      "text": "ar"
+      "text": "[c"
     },
     {
       "t_ms": 185,
-      "text": "tCard, tableCard], 4"
+      "text": "hartCard, tableCard]"
     },
     {
       "t_ms": 204,
-      "text": ")\nheader "
+      "text": ", 2, 420,"
     },
     {
       "t_ms": 244,
-      "text": "= Row([Title(\"Sto"
+      "text": " 4)], 4)\nheader ="
     },
     {
       "t_ms": 310,
-      "text": "ck d"
+      "text": " Row"
     },
     {
       "t_ms": 361,
-      "text": "ashboa"
+      "text": "([Col("
     },
     {
       "t_ms": 387,
-      "text": "rd\", \"xl\"), Spa"
+      "text": "[Title(\"Stock d"
     },
     {
       "t_ms": 405,
-      "text": "cer(), Badg"
+      "text": "ashboard\", "
     },
     {
       "t_ms": 475,
-      "text": "e(summary"
+      "text": "\"2xl\"), T"
     },
     {
       "t_ms": 504,
-      "text": ".totals"
+      "text": "ext(\"Ce"
     },
     {
       "t_ms": 566,
-      "text": ".units + \" units "
+      "text": "ntral warehouse ·"
     },
     {
       "t_ms": 634,
-      "text": "· \" + summary.total"
+      "text": " live from the local"
     },
     {
       "t_ms": 700,
-      "text": "s.value_label, \"info\","
+      "text": " SQLite demo database\""
     },
     {
       "t_ms": 745,
-      "text": " \"warehouse"
+      "text": ", \"md\", \"mu"
     },
     {
       "t_ms": 793,
-      "text": "\")], 3, \"center\")\n$"
+      "text": "ted\")], 1), Spacer("
     },
     {
       "t_ms": 826,
-      "text": "category"
+      "text": "), Badge"
     },
     {
       "t_ms": 886,
-      "text": " = \"all\"\nfil"
+      "text": "(summary.tot"
     },
     {
       "t_ms": 944,
-      "text": "ters ="
+      "text": "als.lo"
     },
     {
       "t_ms": 971,
-      "text": " SegmentedContro"
+      "text": "w + \" items need"
     },
     {
       "t_ms": 1025,
-      "text": "l("
+      "text": " r"
     },
     {
       "t_ms": 1076,
-      "text": "$category, [{value"
+      "text": "estock\", summary.t"
     },
     {
       "t_ms": 1138,
-      "text": ": \"all\", label: \"All\"}, "
+      "text": "otals.low > 0 ? \"warning"
     },
     {
       "t_ms": 1196,
-      "text": "\"Fasten"
+      "text": "\" : \"su"
     },
     {
       "t_ms": 1244,
-      "text": "ers\", \"Electric"
+      "text": "ccess\", \"packag"
     },
     {
       "t_ms": 1293,
-      "text": "al\", \"Plumbing\", "
+      "text": "e\")], 3, \"center\""
     },
     {
       "t_ms": 1351,
-      "text": "\"Safety\", \"Tools\"])"
+      "text": ")\n$category = \"all\""
     },
     {
       "t_ms": 1377,
@@ -153,236 +153,640 @@
     },
     {
       "t_ms": 1593,
-      "text": "tegory, limit: 15},"
+      "text": "tegory, limit: 8}, "
     },
     {
       "t_ms": 1653,
-      "text": " {rows: []})"
+      "text": "{rows: []})\n"
     },
     {
       "t_ms": 1711,
-      "text": "\ns"
+      "text": "su"
     },
     {
       "t_ms": 1738,
-      "text": "umma"
+      "text": "mmar"
     },
     {
       "t_ms": 1795,
-      "text": "ry = Query(\"st"
+      "text": "y = Query(\"sto"
     },
     {
       "t_ms": 1844,
-      "text": "ock_sum"
+      "text": "ck_summ"
     },
     {
       "t_ms": 1902,
-      "text": "mary\", {}"
+      "text": "ary\", {},"
     },
     {
       "t_ms": 1930,
-      "text": ", {categories"
+      "text": " {categories:"
     },
     {
       "t_ms": 2000,
-      "text": ": [], totals"
+      "text": " [], totals:"
     },
     {
       "t_ms": 2068,
-      "text": ": {units: 0, low: "
+      "text": " {units: 0, units_"
     },
     {
       "t_ms": 2135,
-      "text": "0, value_label: \"\"}})"
+      "text": "label: \"0\", items: 0,"
     },
     {
       "t_ms": 2188,
-      "text": "\ntableCard = Box("
+      "text": " low: 0, out: 0, "
     },
     {
       "t_ms": 2235,
-      "text": "[Ca"
+      "text": "val"
     },
     {
       "t_ms": 2264,
-      "text": "rd([Title(\"Lo"
+      "text": "ue_label: \"\","
     },
     {
       "t_ms": 2284,
-      "text": "west stock fi"
+      "text": " value_short:"
     },
     {
       "t_ms": 2318,
-      "text": "rst\", \"md\"), tab"
+      "text": " \"$0\", top_categ"
     },
     {
       "t_ms": 2354,
-      "text": "le], "
+      "text": "ory: "
     },
     {
       "t_ms": 2378,
-      "text": "\"outline\", 2"
+      "text": "\"\", top_unit"
     },
     {
       "t_ms": 2447,
-      "text": ", 4)], \"co"
+      "text": "s: 0}})\nkp"
     },
     {
       "t_ms": 2477,
-      "text": "l\", 0)\nt"
+      "text": "is = Gri"
     },
     {
       "t_ms": 2496,
-      "text": "able"
+      "text": "d([u"
     },
     {
       "t_ms": 2539,
-      "text": " = Table([\"SKU"
+      "text": "nitsKpi, value"
     },
     {
       "t_ms": 2566,
-      "text": "\", \"Item\", \"B"
+      "text": "Kpi, lowKpi, "
     },
     {
       "t_ms": 2619,
-      "text": "in\", \"On hand"
+      "text": "topKpi], 4, 2"
     },
     {
       "t_ms": 2635,
-      "text": "\", "
+      "text": "20,"
     },
     {
       "t_ms": 2661,
-      "text": "\"Reorder at\", \"Status"
+      "text": " 4)\nunitsKpi = Card(["
     },
     {
       "t_ms": 2711,
-      "text": "\"], @"
+      "text": "Col(["
     },
     {
       "t_ms": 2736,
-      "text": "Each(items.rows, \"r"
+      "text": "Row([Icon(\"boxes\", "
     },
     {
       "t_ms": 2759,
-      "text": "\", [r.sku, r"
+      "text": "\"sm\", \"muted"
     },
     {
       "t_ms": 2811,
-      "text": ".name, r.locat"
+      "text": "\"), Text(\"Unit"
     },
     {
       "t_ms": 2862,
-      "text": "ion, r.on_hand, r"
+      "text": "s on hand\", \"md\","
     },
     {
       "t_ms": 2909,
-      "text": ".r"
+      "text": " \""
     },
     {
       "t_ms": 2958,
-      "text": "eorder_level, B"
+      "text": "muted\", \"medium"
     },
     {
       "t_ms": 3018,
-      "text": "adge("
+      "text": "\")], "
     },
     {
       "t_ms": 3044,
-      "text": "r.s"
+      "text": "2, "
     },
     {
       "t_ms": 3096,
-      "text": "tatus_label, r.s"
+      "text": "\"center\"), Title"
     },
     {
       "t_ms": 3156,
-      "text": "tatus_ton"
+      "text": "(summary."
     },
     {
       "t_ms": 3184,
-      "text": "e)]))"
+      "text": "total"
     },
     {
       "t_ms": 3224,
-      "text": "\nchartCard = Box("
+      "text": "s.units_label, \"3"
     },
     {
       "t_ms": 3290,
-      "text": "[Card([Title(\"Units p"
+      "text": "xl\"), Text(\"across \" "
     },
     {
       "t_ms": 3326,
-      "text": "er c"
+      "text": "+ su"
     },
     {
       "t_ms": 3360,
-      "text": "ategory\", \"md\"), chart, "
+      "text": "mmary.totals.items + \" a"
     },
     {
       "t_ms": 3389,
-      "text": "Caption(summary.to"
+      "text": "ctive items\", \"md\""
     },
     {
       "t_ms": 3416,
-      "text": "tals.low +"
+      "text": ", \"muted\")"
     },
     {
       "t_ms": 3449,
-      "text": " \" items at or b"
+      "text": "], 2)], \"outline"
     },
     {
       "t_ms": 3478,
-      "text": "elow their reorder "
+      "text": "\", 0, 5)\nvalueKpi ="
     },
     {
       "t_ms": 3498,
-      "text": "le"
+      "text": " C"
     },
     {
       "t_ms": 3536,
-      "text": "vel\")"
+      "text": "ard(["
     },
     {
       "t_ms": 3569,
-      "text": "], \"outline\", 2, 4"
+      "text": "Col([Row([Icon(\"ba"
     },
     {
       "t_ms": 3616,
-      "text": ")], \"col"
+      "text": "dge-doll"
     },
     {
       "t_ms": 3632,
-      "text": "\", 0)\nchart = Chart"
+      "text": "ar-sign\", \"sm\", \"mu"
     },
     {
       "t_ms": 3676,
-      "text": "(\"bar\", sum"
+      "text": "ted\"), Text"
     },
     {
       "t_ms": 3741,
-      "text": "mary.categories, \"c"
+      "text": "(\"Stock value\", \"md"
     },
     {
       "t_ms": 3761,
-      "text": "at"
+      "text": "\","
     },
     {
       "t_ms": 3807,
-      "text": "egory\", ["
+      "text": " \"muted\","
     },
     {
       "t_ms": 3840,
-      "text": "\"units\"], \"num"
+      "text": " \"medium\")], 2"
     },
     {
       "t_ms": 3904,
-      "text": "ber\", false, 20"
+      "text": ", \"center\"), Ti"
     },
     {
       "t_ms": 3951,
-      "text": "0)\n"
+      "text": "tle("
+    },
+    {
+      "t_ms": 3970,
+      "text": "summary.totals.value"
+    },
+    {
+      "t_ms": 4025,
+      "text": "_shor"
+    },
+    {
+      "t_ms": 4082,
+      "text": "t, \"3xl\"), Text(\"a"
+    },
+    {
+      "t_ms": 4129,
+      "text": "t uni"
+    },
+    {
+      "t_ms": 4175,
+      "text": "t cost\", \"m"
+    },
+    {
+      "t_ms": 4199,
+      "text": "d\", \"muted\")], 2)],"
+    },
+    {
+      "t_ms": 4239,
+      "text": " \"outline\", 0, 5)\nlo"
+    },
+    {
+      "t_ms": 4288,
+      "text": "wKpi = Card([Col([Row"
+    },
+    {
+      "t_ms": 4344,
+      "text": "([Icon(\"t"
+    },
+    {
+      "t_ms": 4360,
+      "text": "riangle-al"
+    },
+    {
+      "t_ms": 4400,
+      "text": "ert\", \"sm\", \"muted\"), "
+    },
+    {
+      "t_ms": 4444,
+      "text": "Text("
+    },
+    {
+      "t_ms": 4471,
+      "text": "\"Need restock\""
+    },
+    {
+      "t_ms": 4518,
+      "text": ", \"md\", \""
+    },
+    {
+      "t_ms": 4565,
+      "text": "muted\", \"mediu"
+    },
+    {
+      "t_ms": 4586,
+      "text": "m\")], 2, \"ce"
+    },
+    {
+      "t_ms": 4655,
+      "text": "nter\"), Title(\"\" + summa"
+    },
+    {
+      "t_ms": 4701,
+      "text": "ry.total"
+    },
+    {
+      "t_ms": 4770,
+      "text": "s.low, \"3xl\"), Row([Ba"
+    },
+    {
+      "t_ms": 4813,
+      "text": "dge(summary.totals"
+    },
+    {
+      "t_ms": 4832,
+      "text": ".out + \" out of s"
+    },
+    {
+      "t_ms": 4884,
+      "text": "tock\", s"
+    },
+    {
+      "t_ms": 4954,
+      "text": "ummary.totals.out > 0 ? "
+    },
+    {
+      "t_ms": 5013,
+      "text": "\"danger\" : \"success\", \""
+    },
+    {
+      "t_ms": 5043,
+      "text": "circle-x\")"
+    },
+    {
+      "t_ms": 5066,
+      "text": "], 2)], 2)], \"outlin"
+    },
+    {
+      "t_ms": 5095,
+      "text": "e\", "
+    },
+    {
+      "t_ms": 5128,
+      "text": "0, 5)\ntopKpi = C"
+    },
+    {
+      "t_ms": 5145,
+      "text": "ard([Col([R"
+    },
+    {
+      "t_ms": 5215,
+      "text": "ow([Ico"
+    },
+    {
+      "t_ms": 5232,
+      "text": "n(\"trophy\", \"sm"
+    },
+    {
+      "t_ms": 5282,
+      "text": "\", \"muted"
+    },
+    {
+      "t_ms": 5340,
+      "text": "\"), Text(\"Larg"
+    },
+    {
+      "t_ms": 5376,
+      "text": "est category\","
+    },
+    {
+      "t_ms": 5412,
+      "text": " \"md\", \"muted\","
+    },
+    {
+      "t_ms": 5478,
+      "text": " \"medium\")], "
+    },
+    {
+      "t_ms": 5548,
+      "text": "2,"
+    },
+    {
+      "t_ms": 5598,
+      "text": " \"center\"), T"
+    },
+    {
+      "t_ms": 5645,
+      "text": "itle"
+    },
+    {
+      "t_ms": 5695,
+      "text": "(summary.totals.top_cate"
+    },
+    {
+      "t_ms": 5742,
+      "text": "gory, \"3xl\"), Text(s"
+    },
+    {
+      "t_ms": 5764,
+      "text": "ummary.totals.top_un"
+    },
+    {
+      "t_ms": 5812,
+      "text": "its + \" units\", \"md\", "
+    },
+    {
+      "t_ms": 5849,
+      "text": "\"muted\")], 2)"
+    },
+    {
+      "t_ms": 5871,
+      "text": "], \"outline\", 0, 5)\ncha"
+    },
+    {
+      "t_ms": 5919,
+      "text": "rtCard = Card([Row([Ti"
+    },
+    {
+      "t_ms": 5946,
+      "text": "tle(\"Units "
+    },
+    {
+      "t_ms": 6006,
+      "text": "per category\","
+    },
+    {
+      "t_ms": 6049,
+      "text": " \"lg\")"
+    },
+    {
+      "t_ms": 6118,
+      "text": ", Spacer()"
+    },
+    {
+      "t_ms": 6188,
+      "text": ", Text"
+    },
+    {
+      "t_ms": 6254,
+      "text": "(summary."
+    },
+    {
+      "t_ms": 6295,
+      "text": "totals.value"
+    },
+    {
+      "t_ms": 6331,
+      "text": "_label, "
+    },
+    {
+      "t_ms": 6384,
+      "text": "\"md\", \"muted\""
+    },
+    {
+      "t_ms": 6446,
+      "text": ", null, false, fa"
+    },
+    {
+      "t_ms": 6488,
+      "text": "lse, "
+    },
+    {
+      "t_ms": 6529,
+      "text": "true)], 2"
+    },
+    {
+      "t_ms": 6598,
+      "text": ", \"center\"), "
+    },
+    {
+      "t_ms": 6644,
+      "text": "chart], \"outline\", 3"
+    },
+    {
+      "t_ms": 6676,
+      "text": ", 5)\nchart"
+    },
+    {
+      "t_ms": 6705,
+      "text": " = Chart(\"bar\", summary"
+    },
+    {
+      "t_ms": 6747,
+      "text": ".categories, \"ca"
+    },
+    {
+      "t_ms": 6792,
+      "text": "tegory\", [\"uni"
+    },
+    {
+      "t_ms": 6841,
+      "text": "ts\"], \"number\", fa"
+    },
+    {
+      "t_ms": 6867,
+      "text": "lse, 380)\nta"
+    },
+    {
+      "t_ms": 6888,
+      "text": "bleCard = Card(["
+    },
+    {
+      "t_ms": 6931,
+      "text": "Row([Title(\""
+    },
+    {
+      "t_ms": 7001,
+      "text": "Lowest stock first\", \""
+    },
+    {
+      "t_ms": 7053,
+      "text": "lg\"), Spacer(), Text("
+    },
+    {
+      "t_ms": 7068,
+      "text": "summary.tot"
+    },
+    {
+      "t_ms": 7119,
+      "text": "als.low + \" at or b"
+    },
+    {
+      "t_ms": 7178,
+      "text": "elow reorder level\", \"m"
+    },
+    {
+      "t_ms": 7237,
+      "text": "d\", \"muted\")], 2, "
+    },
+    {
+      "t_ms": 7266,
+      "text": "\"center"
+    },
+    {
+      "t_ms": 7331,
+      "text": "\"), f"
+    },
+    {
+      "t_ms": 7382,
+      "text": "ilte"
+    },
+    {
+      "t_ms": 7438,
+      "text": "rs"
+    },
+    {
+      "t_ms": 7482,
+      "text": ", table], "
+    },
+    {
+      "t_ms": 7523,
+      "text": "\"outline\", 3,"
+    },
+    {
+      "t_ms": 7582,
+      "text": " 5)\nfilters = S"
+    },
+    {
+      "t_ms": 7625,
+      "text": "egmentedCont"
+    },
+    {
+      "t_ms": 7640,
+      "text": "rol($category, [{"
+    },
+    {
+      "t_ms": 7696,
+      "text": "value: \"all\", label: \"Al"
+    },
+    {
+      "t_ms": 7717,
+      "text": "l\"}, \"Fast"
+    },
+    {
+      "t_ms": 7776,
+      "text": "eners\", \"Electrical\""
+    },
+    {
+      "t_ms": 7801,
+      "text": ", \"Plumbing\", \""
+    },
+    {
+      "t_ms": 7845,
+      "text": "Safety\", \"Tools\"])\nt"
+    },
+    {
+      "t_ms": 7866,
+      "text": "ab"
+    },
+    {
+      "t_ms": 7881,
+      "text": "le = Table([\"Item\", \""
+    },
+    {
+      "t_ms": 7950,
+      "text": "On hand / reo"
+    },
+    {
+      "t_ms": 7988,
+      "text": "rde"
+    },
+    {
+      "t_ms": 8031,
+      "text": "r\", \"Status\"], @Eac"
+    },
+    {
+      "t_ms": 8089,
+      "text": "h(items"
+    },
+    {
+      "t_ms": 8111,
+      "text": ".rows, \"r\", [r.name, r"
+    },
+    {
+      "t_ms": 8180,
+      "text": ".on_hand"
+    },
+    {
+      "t_ms": 8229,
+      "text": " + \" / \" + r.reorder_le"
+    },
+    {
+      "t_ms": 8257,
+      "text": "vel, Badge(r.status_lab"
+    },
+    {
+      "t_ms": 8303,
+      "text": "el, r.status_ton"
+    },
+    {
+      "t_ms": 8345,
+      "text": "e)"
+    },
+    {
+      "t_ms": 8413,
+      "text": "]))\n"
     }
   ],
-  "final_sha256": "e2d7299b40bb23f415cb84e2e52dea71440dae479a40e3a38f76fd5337d67e94"
+  "final_sha256": "9ff4dd1acc24b1d965514609a9ec220240d3771bbc384b806b949647a02d27d0"
 }
