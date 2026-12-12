@@ -67,7 +67,7 @@ def before_after(before: Path, after: Path, out: Path):
     height = pad + 70 + sum(label_h + max(x.height, y.height) + gap for _, x, y in rows) + pad
     sheet = Image.new("RGB", (width, height), BG)
     d = ImageDraw.Draw(sheet)
-    d.text((pad, pad), "openui-gtk design system: before (main 92ec2bd) and after", font=font(30, True), fill=INK)
+    d.text((pad, pad), "openui-gtk design system: before (main f8906ed) and after", font=font(30, True), fill=INK)
     d.text((pad, pad + 40), "Before", font=font(18, True), fill=MUTED)
     d.text((pad + col + gap, pad + 40), "After: iris accent, warm stone, soft cards", font=font(18, True), fill=ACCENT)
     y = pad + 70
