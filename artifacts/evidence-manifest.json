@@ -7,7 +7,7 @@
     "slogan": "Stream AI-generated interfaces directly into native GTK4 applications. No browser, no WebView, just GTK."
   },
   "build": {
-    "commit": "482593fb515b35c7856a87123a370767b40df7b2",
+    "commit": "24b0698b70ba61d3190f252c6a158b27d86eee32",
     "commit_note": "last commit that changed anything outside artifacts/",
     "branch": "main",
     "source_tree_dirty": false,
@@ -190,7 +190,7 @@
           "failed": 0
         },
         "artifacts/test-results/gtk-layout.json": {
-          "passed": 47,
+          "passed": 48,
           "failed": 0
         },
         "artifacts/test-results/gtk-motion.json": {
@@ -210,7 +210,7 @@
           "failed": 0
         },
         "artifacts/test-results/inventory-gtk.json": {
-          "passed": 12,
+          "passed": 13,
           "failed": 0
         },
         "artifacts/test-results/mcp-gtk.json": {
@@ -288,7 +288,7 @@
     },
     "unit": {
       "log": "artifacts/test-results/unit.log",
-      "passed": 145,
+      "passed": 146,
       "failed": 0,
       "ignored": 0
     },
@@ -531,7 +531,7 @@
     },
     "artifacts/test-results/gtk-layout.json": {
       "suite": "gtk-layout",
-      "passed": 47,
+      "passed": 48,
       "failed": 0,
       "skipped": 0
     },
@@ -561,7 +561,7 @@
     },
     "artifacts/test-results/inventory-gtk.json": {
       "suite": "inventory-gtk",
-      "passed": 12,
+      "passed": 13,
       "failed": 0,
       "skipped": 0
     },
@@ -585,7 +585,7 @@
     },
     "artifacts/test-results/sales-gtk.json": {
       "suite": "sales-gtk",
-      "passed": 16,
+      "passed": 18,
       "failed": 0,
       "skipped": 0
     },
@@ -880,7 +880,7 @@
   },
   "media": {
     "screenshots": {
-      "count": 139,
+      "count": 151,
       "files": [
         {
           "path": "artifacts/screenshots/a11y/page-dark-1280-100.png",
@@ -1024,8 +1024,8 @@
         },
         {
           "path": "artifacts/screenshots/data/celebration-light.png",
-          "bytes": 65648,
-          "sha256": "9fed4281b7dce087e304f18845f13ac010a9dd10c87349abf973542ebda96a77"
+          "bytes": 65784,
+          "sha256": "9e75ffb4d35d5d337328289bf0c0b97b0664d707f7f6e3e219a316532ee9d26d"
         },
         {
           "path": "artifacts/screenshots/data/chart-bar-dark.png",
@@ -1134,18 +1134,18 @@
         },
         {
           "path": "artifacts/screenshots/design/motion-frames/03-0160ms.png",
-          "bytes": 17858,
-          "sha256": "405084e6270d18e5c4ef81e32462a41d560a090cc823b6eaafc6d34584249b51"
+          "bytes": 18652,
+          "sha256": "7fcfab472f979711d1f1c57b024935c2a84cd177c290137475fd93e9f5272c2a"
         },
         {
           "path": "artifacts/screenshots/design/motion-frames/04-0240ms.png",
-          "bytes": 18155,
-          "sha256": "a2093e8c87d8e5a4477aa1ac0ba0bf9b3e272bf64d0cfe42c3c837b216d16645"
+          "bytes": 19153,
+          "sha256": "450d0eaa702fdf5542fce1415d6198f2df7911511ff8d8024a26f499d906aedd"
         },
         {
           "path": "artifacts/screenshots/design/motion-frames/05-0340ms.png",
-          "bytes": 17854,
-          "sha256": "ad0e0c6c8e48993d34007e29ea12b384c91c48311d77b977e4a6fc190ff2aa27"
+          "bytes": 18472,
+          "sha256": "a6b7c2eb4754dfff4b9aa6b484f015600996003ee2802d338d2daef992d26006"
         },
         {
           "path": "artifacts/screenshots/design/motion-frames/06-0480ms.png",
@@ -1394,68 +1394,128 @@
         },
         {
           "path": "artifacts/screenshots/hero/contact-sheet.png",
-          "bytes": 1100568,
-          "sha256": "bde9b448683b118c309ccd2011bb8ff7b4e1716fb05c76520945c68373e2b476"
+          "bytes": 1102644,
+          "sha256": "08481fb06a960ef604291e9fdc21b9392d6fac521bdda90cca4431352ccf5f08"
         },
         {
           "path": "artifacts/screenshots/hero/inventory-dashboard-dark.png",
-          "bytes": 109637,
-          "sha256": "230e9288461c828430fb774fc79c585a5de6385b3ee3d6b2668901412012e607"
+          "bytes": 117475,
+          "sha256": "7347fb953e39b99c56264b6293fbc0dce29ce169d37684f17b649fcdd8cdd52c"
         },
         {
           "path": "artifacts/screenshots/hero/inventory-dashboard-light.png",
-          "bytes": 108859,
-          "sha256": "91e15af33d7ca9df4c84afe283a15376be0c4bbfe4403e667f8d47ce5e5aa527"
+          "bytes": 116589,
+          "sha256": "5c14b948d383b59d5a0b481fa2380813d705940c0bd5b2533357c995b18e7f08"
         },
         {
           "path": "artifacts/screenshots/hero/ops-board-dark.png",
-          "bytes": 180878,
-          "sha256": "32e63b54ab0250105ef14074b283bf7180e12cf7a3f4dd930975af2e03743b24"
+          "bytes": 180437,
+          "sha256": "656691494ddb58ac761cb15ce1b336b28687508567308409c9508b70488956d5"
         },
         {
           "path": "artifacts/screenshots/hero/ops-board-light.png",
-          "bytes": 178610,
-          "sha256": "5784063cd76b3d47903d132e8c422983a1729aa6286521caa6abfefc5e514bc9"
+          "bytes": 178139,
+          "sha256": "63159d2424eb7cb922cd279a3956442a114eed470afc0464d603d62330eb0018"
         },
         {
           "path": "artifacts/screenshots/hero/sales-dashboard-dark.png",
-          "bytes": 165378,
-          "sha256": "44e45026a8f86de67502548cfa6d6459ee9d830f6927944e44eb779144180ca6"
+          "bytes": 165003,
+          "sha256": "316436d9821084d4b2551e129edb412257676634376ec823f7bd88f0b9659556"
         },
         {
           "path": "artifacts/screenshots/hero/sales-dashboard-light.png",
-          "bytes": 163794,
-          "sha256": "afa885dcaa8891bbe15d79c0e47905fb5d3f570cda7fab925a83b9774adc39f9"
+          "bytes": 163431,
+          "sha256": "6668b38a86f6c18621de68174d01335c7cd61eaec463a97f52bf35353de780ca"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-1480-inventory-dashboard-dark.png",
+          "bytes": 320491,
+          "sha256": "2756cbf1ce6588d5f1b46f069cc042c50a505c6955c32ab4edf165328d5faa30"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-1480-inventory-dashboard-light.png",
+          "bytes": 315519,
+          "sha256": "fc167c9cbe5d99ff8bf9d707fc37b4433a519b2e610ef53cedde6aedf09df2ab"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-1480-ops-board-dark.png",
+          "bytes": 364035,
+          "sha256": "aa3bbf97a885ad16da0c2985d89edbe041b035b1f565e8e7c4c655480d8de066"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-1480-ops-board-light.png",
+          "bytes": 357412,
+          "sha256": "a39575493405c83a1fe3a2b28b2353b6083ac5ddc0b737d354096959f3221535"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-1480-sales-dashboard-dark.png",
+          "bytes": 348953,
+          "sha256": "fde4acd06636260b31b84a52c662e0e254047f8e05e9fad8a90eb1eaaba642ec"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-1480-sales-dashboard-light.png",
+          "bytes": 343761,
+          "sha256": "2e5f46e22169c428ff3dfe22d83ddc2a0bca1d3e627f41fbf016043f2b6af084"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-inspector-inventory-dashboard-dark.png",
+          "bytes": 384544,
+          "sha256": "bf2a7ce7ebaccc09d41b3b5a53cc14e629ebd8a2dc9f734af4bdc2c3b5a4e734"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-inspector-inventory-dashboard-light.png",
+          "bytes": 380125,
+          "sha256": "71a02691863ce547a8108f283504928bbe23ce15dc6f1bbb6f220f001f65cc08"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-inspector-ops-board-dark.png",
+          "bytes": 499537,
+          "sha256": "e19ab71d98c453709d4d4037e87e82478ab3f0a0f44a58ba6795d3faa5377a44"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-inspector-ops-board-light.png",
+          "bytes": 493017,
+          "sha256": "f766e09d860ab8c7ca2cf0bfb8e1f1959bff1bad527868a7ae9cece543d1150a"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-inspector-sales-dashboard-dark.png",
+          "bytes": 444435,
+          "sha256": "6a05279ab060c77f208ae6d6bd960560caf643d9154fe34bb096d7fe802b091f"
+        },
+        {
+          "path": "artifacts/screenshots/hero/workbench-inspector-sales-dashboard-light.png",
+          "bytes": 437916,
+          "sha256": "2898a9c822f7cc7c33e3a7251ccfa401bd6be5427a7a7e521361ebbad6516441"
         },
         {
           "path": "artifacts/screenshots/hero/workbench-inventory-dashboard-dark.png",
-          "bytes": 335832,
-          "sha256": "71dcae1636381f397f1489cd0b81081af2ce60ad03017b13d2e27f4b840bd91e"
+          "bytes": 298515,
+          "sha256": "8956d1daa9d85d0c5aeeae7f476d611490fdf632cd56cfef6349cfbd97d0596c"
         },
         {
           "path": "artifacts/screenshots/hero/workbench-inventory-dashboard-light.png",
-          "bytes": 329690,
-          "sha256": "cfe310e70a2bc8bafc92712f7ba8d975d9ce60bf958076a5fa977c1afb89a135"
+          "bytes": 292309,
+          "sha256": "36aa62d4fb4891553b030a5da55962fb510a0c2c57a61f71b3c48b029137ca7e"
         },
         {
           "path": "artifacts/screenshots/hero/workbench-ops-board-dark.png",
-          "bytes": 413103,
-          "sha256": "11c082f144014b72e95cc4396267f34a56cb86e44ce02868e4b873fa0adbfe01"
+          "bytes": 412884,
+          "sha256": "2dddfcbe24ac4158346f112b5bbfddb3b485e69d9f424cdc1ac0092422b9f8de"
         },
         {
           "path": "artifacts/screenshots/hero/workbench-ops-board-light.png",
-          "bytes": 405785,
-          "sha256": "ad2ceb217ee5247732dae2d6c2da3f8ac18c55b925be8982185da33dc5e417da"
+          "bytes": 406047,
+          "sha256": "b5e23fbca9f97b45d7b21cd3691272ed3db9e61d562954fcb44b0b473a3ef9b5"
         },
         {
           "path": "artifacts/screenshots/hero/workbench-sales-dashboard-dark.png",
-          "bytes": 365069,
-          "sha256": "e9d0dcfdbecb4353c54ac5d69e26f9761a336a1deb553c79b4a96487d148986f"
+          "bytes": 364675,
+          "sha256": "826884584cb33df1fc87a42821ac9ae42f23807a5a250fe3364013adb696dc38"
         },
         {
           "path": "artifacts/screenshots/hero/workbench-sales-dashboard-light.png",
-          "bytes": 357581,
-          "sha256": "00a2e727f6b07f0e0f3f48f19c5901788605a2574178a108fb390c59b1573d90"
+          "bytes": 357989,
+          "sha256": "807177a1c0a48aea1f5d3af7640e1a9451034d3bbb3ea5d9beae79624c1f6e0e"
         },
         {
           "path": "artifacts/screenshots/m0-go-gate.png",
@@ -1464,13 +1524,13 @@
         },
         {
           "path": "artifacts/screenshots/mcp/01-restock-light.png",
-          "bytes": 152966,
-          "sha256": "ac7bce2b848dbbc7f8658ec538b1f9e917bf42d6cee36f29a9409847c89a5eea"
+          "bytes": 152969,
+          "sha256": "8eb3941a3c105d406e8e26b62986f3804700879737f620bd5e7fc97e7ead67fe"
         },
         {
           "path": "artifacts/screenshots/mcp/02-restock-dark.png",
-          "bytes": 154193,
-          "sha256": "3be6e1fee3093ffe274a2f4b685fec029f71b704f3f711d9cc8d36bebee4f5a0"
+          "bytes": 154195,
+          "sha256": "56424974b30773c0414bed7755ac4e315ddb81a0bfcbd645b9343ffc92c11c29"
         },
         {
           "path": "artifacts/screenshots/mcp/03-confirm-dialog.png",
@@ -1479,8 +1539,8 @@
         },
         {
           "path": "artifacts/screenshots/mcp/04-editor-after-confirm-light.png",
-          "bytes": 84123,
-          "sha256": "12e0cf205ae03b82b1e65ad49304103489956e1d18225b710d539c044ab01631"
+          "bytes": 83870,
+          "sha256": "1f5464cb6720040d9e14152f4f5929ff21191eea9e8891ee73d639baf33168fb"
         },
         {
           "path": "artifacts/screenshots/triage/board-dark.png",
@@ -1519,8 +1579,8 @@
         },
         {
           "path": "artifacts/screenshots/triage/workload-light.png",
-          "bytes": 164467,
-          "sha256": "b23d1acefa6793a11857bf6eb7a553cdd8ce1137798c788b5d88edc0b779a044"
+          "bytes": 164367,
+          "sha256": "7b38e19ddf597b1bd2333dd5b3d512ab6af5650c436253fbd0533deecb4b313d"
         },
         {
           "path": "artifacts/screenshots/triage/workload-narrow-light.png",
@@ -1710,81 +1770,93 @@
     "files": [
       {
         "file": "dist/openui-gtk-0.1.0-src.tar.gz",
-        "sha256": "d005609a9f49a0ac740f1643b780470c5c54dd22945f97752b5b5a78198ea379",
+        "sha256": "fcefb0fcdc322b4a1c4305e709db633e5d1c679d8d7c96cd5e328564e64e62fb",
         "verified": true,
-        "bytes": 23203558
+        "bytes": 33105892
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64.tar.gz",
-        "sha256": "8ecad45b9623e0a3c8fde9a68e29692a8cb62ee162201845bef0e43075a3d311",
+        "sha256": "dbfda0ed3633508260309b17d6a0d6e605dbe026ac8dc9e85b4ec5ee0e7eabe7",
         "verified": true,
-        "bytes": 24193171
+        "bytes": 29848171
       },
       {
         "file": "dist/INSTALL.md",
-        "sha256": "c8c2a3b5822ae6c4006ee7e09a3ffa2a1d90c8b3837e2b0d9a0d13f162b47941",
+        "sha256": "fda4bd2236f221a28d1979ee1da9ec25ddfed6f4eef54f2c5249513313bc6e2b",
         "verified": true,
-        "bytes": 4101
+        "bytes": 4382
       },
       {
         "file": "dist/BUILD-INFO.json",
-        "sha256": "8324101298ce75edba138b5eef56a6125d27716a075536e0c2315002e0bb0062",
+        "sha256": "b5599b15fdb524b50a3ff8ae8ae85611ddb59ae17c8ce8a5431decbdcd316f44",
         "verified": true,
-        "bytes": 910
+        "bytes": 940
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/custom-component",
-        "sha256": "a126659fb1438e72d754c2ee51eab1134260677df37ca745f77fdc09cdc9b97a",
+        "sha256": "828b1eb09fb3646839ac94bbe78bcfe993f84b50a7506429649944fdddc72644",
         "verified": true,
-        "bytes": 6992728
+        "bytes": 7072784
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/hello",
-        "sha256": "0c7721bcd04d6557b85a377ce744ee9dc2952e9aad6e91d49c66fab70ce5dc40",
+        "sha256": "d7472b80eb64fc4dd31d9a71478cf7cfcd1d416a29fb3eabc81d45c1d77679f6",
         "verified": true,
-        "bytes": 6952288
+        "bytes": 7031880
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/inventory",
-        "sha256": "af30ac95940c81e8192a74515063a99a2a072424a5503205f05dd582c3c2ada6",
+        "sha256": "dd68dd74c17c09979828a8df0b6e54a6e5fbabb034ce9962e2933c408d7e1564",
         "verified": true,
-        "bytes": 9185632
+        "bytes": 9270112
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/inventory-mcp",
-        "sha256": "ceec5b826fe1952c729abf7c6cfc33357427272543b8637bf7037973cf5a4cd7",
+        "sha256": "e520bf710e705c86ab3855800fa55aee6c5bf67fb8a0dbaf2572184175156872",
         "verified": true,
-        "bytes": 3002096
+        "bytes": 3008880
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-demo",
-        "sha256": "3f00cda98daa955e3b403c0a7eee4b6222cbc4c385f5fbb91a0b4a0d61b19b8c",
+        "sha256": "63d19e66735dcbc353ae79717f133bc39b4ec1311df5e11108caa80716d16896",
         "verified": true,
-        "bytes": 10892256
+        "bytes": 11288168
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/openui-gtk-run",
-        "sha256": "33811ce8f780547541aef5104f137b22e7dbf8ca923d081e977fa3c8778f25e4",
+        "sha256": "e254913efcf0acf8c3c0fe8b1a7f1be521ab9794f536a40f34aa4a912fa6bee2",
         "verified": true,
-        "bytes": 7536824
+        "bytes": 7623832
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/sales",
+        "sha256": "f6422d4118c16689dcf77c5cce041d19d9fb58e462ce32947226dcbf5fbc6fdb",
+        "verified": true,
+        "bytes": 9298200
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/sales-mcp",
+        "sha256": "d436d9916787bd8528a1c60e4e67a9d9747295cf8cf094dcdb68db96bc35dc82",
+        "verified": true,
+        "bytes": 3038704
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/system",
-        "sha256": "a35d383556b4eeea8f696662e8abe29481792c2078664682a59ede9ac52bba9b",
+        "sha256": "ec01286f60d772027687a2405cc7eee2499e1bf96b70fc257b2ab8bb1595328b",
         "verified": true,
-        "bytes": 7167768
+        "bytes": 7247936
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/bin/triage",
-        "sha256": "9f6851016da3e45964537c34c671fe6fee395706ef8db8b27c262ddfa01b0848",
+        "sha256": "51bd340bc9818cd2895e128cffce59038153088d91652b62c742361a905ef8a3",
         "verified": true,
-        "bytes": 9245584
+        "bytes": 9325336
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/INSTALL.md",
-        "sha256": "c8c2a3b5822ae6c4006ee7e09a3ffa2a1d90c8b3837e2b0d9a0d13f162b47941",
+        "sha256": "fda4bd2236f221a28d1979ee1da9ec25ddfed6f4eef54f2c5249513313bc6e2b",
         "verified": true,
-        "bytes": 4101
+        "bytes": 4382
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/LICENSE",
@@ -1799,6 +1871,12 @@
         "bytes": 243
       },
       {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/examples/inventory-dashboard.oui",
+        "sha256": "c726a653a6f5a0e651278980cc3007055fab9b3b46a469a69b813dbae6f1d6bf",
+        "verified": true,
+        "bytes": 2664
+      },
+      {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/examples/inventory-editor.oui",
         "sha256": "c99b3c2d52cafc5abedc04bcaffe3d357f9ef61a42ed796d87c9691c52b23411",
         "verified": true,
@@ -1811,10 +1889,22 @@
         "bytes": 3346
       },
       {
-        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-dashboard.json",
-        "sha256": "c19591e6aa170362e57aaa3119e3558d2ef9a2982d7315ec621636bfcbb74b48",
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/examples/ops-board.oui",
+        "sha256": "b872e0837e451dbb4d638a31c2634ced35a48adf12fbf585ffc1f4e02d801f23",
         "verified": true,
-        "bytes": 6513
+        "bytes": 3528
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/examples/sales-dashboard.oui",
+        "sha256": "16bdd144b41979b839832aa84512fc5d516d4f771af8d009e5cae171090c21d4",
+        "verified": true,
+        "bytes": 2210
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-dashboard.json",
+        "sha256": "32de4106fc1c035227a7dd300f074207369b0a62fce1a58beb8e95a641af409f",
+        "verified": true,
+        "bytes": 13092
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/inventory-editor.json",
@@ -1827,6 +1917,18 @@
         "sha256": "3777fef8ef5051a1b1d3d8655f5686901d6e6d551d517e41c7fcaa545d578f97",
         "verified": true,
         "bytes": 16607
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/ops-board.json",
+        "sha256": "fcdbadb760900f456544728dd13bfa5aea1d5274d6ce3e36a710cd5123d804f6",
+        "verified": true,
+        "bytes": 17446
+      },
+      {
+        "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/sales-dashboard.json",
+        "sha256": "423a997f2a8721ac1d3f6be5cb6a5b3b1a9180a3df218237156c88f636987ece",
+        "verified": true,
+        "bytes": 11172
       },
       {
         "file": "dist/openui-gtk-0.1.0-linux-x86_64/share/openui-gtk/recordings/system-overview.json",
@@ -1872,8 +1974,8 @@
       }
     ],
     "build_info": {
-      "commit": "c7f35114a60a283deb44eabb8616094ff0dbc68b",
-      "built_at": "2026-12-11T23:46:34+00:00",
+      "commit": "862cfc8d68630f723629a4de5d78f5e810a4afd6",
+      "built_at": "2026-12-12T02:18:50+00:00",
       "profile": "release (stripped)",
       "target": "x86_64-unknown-linux-gnu",
       "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
@@ -1881,7 +1983,7 @@
         "gtk4": "4.14.5",
         "libadwaita-1": "1.5.0"
       },
-      "build_seconds": 139,
+      "build_seconds": 117,
       "binaries": [
         "openui-gtk-demo",
         "openui-gtk-run",
@@ -1890,7 +1992,9 @@
         "inventory-mcp",
         "system",
         "custom-component",
-        "triage"
+        "triage",
+        "sales",
+        "sales-mcp"
       ],
       "dynamic_libraries_needed": [
         "ld-linux-x86-64.so.2",
