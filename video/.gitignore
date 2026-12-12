@@ -1,0 +1,5 @@
+node_modules/
+public/footage/
+public/fonts/
+public/props.json
+out/

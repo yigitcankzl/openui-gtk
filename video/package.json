@@ -1,0 +1,17 @@
+{
+  "name": "openui-gtk-story-video",
+  "private": true,
+  "description": "Remotion composition of the openui-gtk story video (scripts/render-story.sh prepares the footage, renders and mixes)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts story"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.2.8",
+    "@fontsource/jetbrains-mono": "5.2.8",
+    "@remotion/cli": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  }
+}
