@@ -7,8 +7,8 @@
 # Output (dist/ is not committed):
 #   openui-gtk-<v>-src.tar.gz             git archive of HEAD (the exact committed sources)
 #   openui-gtk-<v>-linux-x86_64.tar.gz    release binaries: Workbench, the openui-gtk-run runner,
-#                                          the five example hosts and the inventory-mcp demo MCP
-#                                          server, the authored recordings, sample .oui programs,
+#                                          the six example hosts, the inventory-mcp and sales-mcp
+#                                          demo MCP servers, the authored recordings, sample .oui programs,
 #                                          launchers, licenses, INSTALL.md
 #   openui-gtk-<v>-linux-x86_64/          the same tree, unpacked
 #   INSTALL.md, SHA256SUMS, BUILD-INFO.json
@@ -48,9 +48,9 @@ built_from=""
 if [ -f "$dist/BUILD-INFO.json" ]; then
   built_from="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["commit"])' "$dist/BUILD-INFO.json")"
 fi
-bins=(openui-gtk-demo openui-gtk-run hello inventory inventory-mcp system custom-component triage)
+bins=(openui-gtk-demo openui-gtk-run hello inventory inventory-mcp system custom-component triage sales sales-mcp)
 reuse=""
-if [ -z "${FORCE_BUILD:-}" ] && [ -n "$built_from" ] && [ -x "$pkg/bin/openui-gtk-demo" ] && [ -x "$pkg/bin/inventory-mcp" ] \
+if [ -z "${FORCE_BUILD:-}" ] && [ -n "$built_from" ] && [ -x "$pkg/bin/openui-gtk-demo" ] && [ -x "$pkg/bin/sales-mcp" ] \
   && git cat-file -e "$built_from^{commit}" 2>/dev/null \
   && git diff --quiet "$built_from" HEAD -- "${code_paths[@]}"; then
   reuse=1
@@ -59,7 +59,7 @@ fi
 if [ -z "$reuse" ]; then
   echo "==> cargo build --release (jobs $CARGO_BUILD_JOBS)"
   start=$(date +%s)
-  nice -n 10 cargo build --release --locked -p openui-gtk-demo -p openui-gtk-run -p hello -p inventory -p system -p custom-component -p triage --bins
+  nice -n 10 cargo build --release --locked -p openui-gtk-demo -p openui-gtk-run -p hello -p inventory -p system -p custom-component -p triage -p sales --bins
   build_s=$(( $(date +%s) - start ))
   rm -rf "$pkg"
   mkdir -p "$pkg/bin" "$pkg/share/openui-gtk"
@@ -81,7 +81,7 @@ json.dump({
     "rustc": rustc,
     "built_against": {"gtk4": gtk, "libadwaita-1": adw},
     "build_seconds": int(secs),
-    "binaries": ["openui-gtk-demo", "openui-gtk-run", "hello", "inventory", "inventory-mcp", "system", "custom-component", "triage"],
+    "binaries": ["openui-gtk-demo", "openui-gtk-run", "hello", "inventory", "inventory-mcp", "system", "custom-component", "triage", "sales", "sales-mcp"],
     "dynamic_libraries_needed": needed.split(),
 }, open(out, "w"), indent=2)
 open(out, "a").write("\n")
@@ -94,11 +94,12 @@ fi
 rm -rf "$pkg/share/openui-gtk/recordings"
 mkdir -p "$pkg/share/openui-gtk"
 cp -r recordings "$pkg/share/openui-gtk/recordings"
-# Sample program files for the runner: the restock board's and the item editor's final programs,
-# plain OpenUI Lang (try them with --mcp and bin/inventory-mcp, see INSTALL.md).
+# Sample program files for the runner: the restock board's, the item editor's and the stock
+# dashboard's final programs (try them with --mcp and bin/inventory-mcp), and the sales dashboard
+# and incident board (--mcp and bin/sales-mcp), plain OpenUI Lang; see INSTALL.md.
 rm -rf "$pkg/share/openui-gtk/examples"
 mkdir -p "$pkg/share/openui-gtk/examples"
-for id in inventory-restock inventory-editor; do
+for id in inventory-restock inventory-editor inventory-dashboard sales-dashboard ops-board; do
   python3 -I - "recordings/$id.json" "$pkg/share/openui-gtk/examples/$id.oui" <<'PY'
 import json, sys
 rec = json.load(open(sys.argv[1], encoding="utf-8"))

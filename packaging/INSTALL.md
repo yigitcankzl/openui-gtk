@@ -34,6 +34,7 @@ cd openui-gtk-0.1.0-linux-x86_64
 ./bin/system                    # read-only /proc system inspector
 ./bin/custom-component          # host-defined components and a host callback
 ./bin/triage                    # SQLite issue tracker host (destructive close needs confirmation)
+./bin/sales                     # sales dashboard and incident board (Acknowledge writes SQLite)
 ./bin/openui-gtk-run share/openui-gtk/examples/inventory-restock.oui   # an exported program in its own window
 ./bin/inventory-mcp --help                                            # the inventory database as an MCP server
 ```
@@ -52,14 +53,16 @@ server; the runner serves the screen's tools from it (from the unpacked package 
     --mcp "./bin/inventory-mcp --db /tmp/openui-inventory-mcp.sqlite"
 ./bin/openui-gtk-run share/openui-gtk/examples/inventory-editor.oui \
     --mcp "./bin/inventory-mcp --db /tmp/openui-inventory-mcp.sqlite"   # Discontinue asks first
+./bin/openui-gtk-run share/openui-gtk/examples/ops-board.oui \
+    --mcp "./bin/sales-mcp --db /tmp/openui-sales-mcp.sqlite"           # Acknowledge writes
 ```
 
 The database file is created and seeded on first use. Any other stdio MCP server works the
 same way (`--mcp` repeats; `--mcp-allow a,b`, `--mcp-env KEY`, `--mcp-timeout SECS`; see
 docs/QUICKSTART.md, "Export and use").
 
-The inventory and triage demos write synthetic databases to
-`$XDG_DATA_HOME/openui-gtk/inventory-demo.sqlite` and `triage-demo.sqlite` (`--db FILE` for
+The inventory, triage and sales demos write synthetic databases to
+`$XDG_DATA_HOME/openui-gtk/inventory-demo.sqlite`, `triage-demo.sqlite` and `sales-demo.sqlite` (`--db FILE` for
 another file). Live mode in
 the Workbench stays off unless `OPENUI_MODEL`, `OPENAI_BASE_URL` and `OPENAI_API_KEY` are set
 (any OpenAI-compatible endpoint; see docs/EVALS.md).
