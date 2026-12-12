@@ -421,6 +421,26 @@ impl Studio {
         self.refresh();
     }
 
+    /// Named parts of the studio, for the story capture (`--story`) to crop: `left` (driver,
+    /// source and stream status), `source` (the source stream panel), `surface` (the visible
+    /// generated surface), `inspector` and `statusbar`.
+    pub fn regions(&self) -> Vec<(&'static str, gtk::Widget)> {
+        let mut out = vec![("surface", self.center_stack.clone().upcast::<gtk::Widget>())];
+        if let Some(scroll) = self.source_view.parent() {
+            if let Some(left) = scroll.parent() {
+                out.push(("left", left));
+            }
+            out.push(("source", scroll));
+        }
+        if let Some(sidebar) = self.split.sidebar() {
+            out.push(("inspector", sidebar));
+        }
+        if let Some(bar) = self.status.parent() {
+            out.push(("statusbar", bar));
+        }
+        out
+    }
+
     pub fn source_text(&self) -> String {
         self.view.source()
     }

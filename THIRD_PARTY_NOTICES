@@ -39,3 +39,14 @@ Third-party material in this repository
    changes; the font files are not redistributed). The recordings show the system's GTK and
    libadwaita Adwaita style and cursor theme (LGPL-2.1-or-later / CC-BY-SA-3.0), which are not
    redistributed either. The inventory data shown is synthetic (examples/inventory/src/db.rs).
+
+6. Story video (artifacts/demo/openui-gtk-story.mp4, video/)
+   The composition in video/ is rendered with Remotion (remotion.dev; free for individuals under
+   the Remotion license) and React (MIT); none of it is redistributed, node_modules is not
+   committed. Type: Inter and JetBrains Mono (SIL Open Font License 1.1, from @fontsource; the
+   font files are not committed). Voice: generated locally with Kokoro-82M (Apache-2.0) through
+   kokoro-onnx (MIT); the takes in video/vo/*.flac are this project's. Music: "Optomistic Day
+   Mastered (Loopable)" by Pro Sensory, CC0 1.0 (opengameart.org; video/MUSIC.md), downloaded at
+   render time, not committed. The live-site clip (artifacts/demo/live-clip.mp4) is a browser
+   recording of this project's own demo site; the sales data shown is synthetic
+   (examples/sales/src/db.rs).

@@ -7,6 +7,12 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
 
 ### Added
 
+- **Story video** (`artifacts/demo/openui-gtk-story.mp4`, 52.5 s with voice-over and
+  music): `openui-gtk-demo --story EVENTS` drives the Workbench and `openui-gtk-run` through
+  the beats (no captions; JSON events with crop rectangles), `scripts/capture-story.sh` records
+  them at 2x under Xvfb, `video/` holds the Remotion composition, the clip cutter and the mix,
+  `scripts/render-story.sh` does everything in one command. `Studio::regions()` names the
+  studio's parts for cropping.
 - Workbench: `OPENUI_GTK_WORKBENCH_START=<recording id>` (file stem, e.g. `sales-dashboard`)
   plays that recording on launch, for kiosk and live-demo setups.
 - **Native motion** (`motion.rs`, docs/DESIGN.md): widgets created by a render fade in and rise
