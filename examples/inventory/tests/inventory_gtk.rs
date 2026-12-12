@@ -49,6 +49,54 @@ fn button(w: &gtk::Widget, label: &str) -> Option<gtk::Button> {
     descendants::<gtk::Button>(w).into_iter().find(|b| texts(b.upcast_ref()).lines().any(|l| l == label))
 }
 
+/// The widget mounted for statement `id`.
+fn widget_of(view: &OpenUiView, id: &str) -> Option<gtk::Widget> {
+    fn walk(n: &openui_gtk::RenderNode, id: &str) -> Option<String> {
+        if n.statement.as_deref() == Some(id) {
+            return Some(n.key.to_string());
+        }
+        n.children().into_iter().find_map(|c| walk(c.node, id))
+    }
+    view.widget_for_key(&walk(&view.render_tree()?, id)?)
+}
+
+/// Labels under statement `id` that are ellipsized or broken over more than one line, at
+/// every view width from 640 to 1280 px (the hero windows, the Workbench's center panel at
+/// 1480x920 and 1920x1080, and the test window) and at font scales 1.0 and 1.25 (the
+/// desktop's large-text setting). KPI values, delta badges and captions must stay whole.
+fn broken_labels(window: &gtk::Window, view: &OpenUiView, id: &str) -> Vec<String> {
+    let settings = gtk::Settings::default().unwrap();
+    let dpi = settings.gtk_xft_dpi();
+    let (width, height) = window.default_size();
+    let widget = view.widget();
+    let mut out = Vec::new();
+    for scale in [1.0, 1.25] {
+        settings.set_gtk_xft_dpi((96.0 * 1024.0 * scale) as i32);
+        for w in (640..=1280).step_by(20) {
+            window.set_default_size(w, height);
+            pump_until(Duration::from_secs(2), || widget.width() == w);
+            pump_until(Duration::from_millis(30), || false);
+            if widget.width() != w {
+                out.push(format!("the view is {} px, not {w}", widget.width()));
+            }
+            let Some(root) = widget_of(view, id) else {
+                out.push(format!("no statement {id}"));
+                continue;
+            };
+            for l in descendants::<gtk::Label>(&root).iter().filter(|l| l.is_mapped()) {
+                let layout = l.layout();
+                if layout.is_ellipsized() || layout.line_count() > 1 {
+                    out.push(format!("{w} px x{scale}: {:?}", l.text().as_str()));
+                }
+            }
+        }
+    }
+    settings.set_gtk_xft_dpi(dpi);
+    window.set_default_size(width, height);
+    pump_until(Duration::from_secs(2), || widget.width() == width);
+    out
+}
+
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
@@ -252,6 +300,13 @@ fn main() {
         "dashboard: Table and Chart render natively with real DB rows, no diagnostics",
         codes.is_empty() && native("openui-table") && native("openui-chart"),
         format!("diagnostics: {codes:?}"),
+    );
+    pump_until(Duration::from_secs(5), || view.pending_tool_calls() == 0 && !view.render_scheduled());
+    let broken = broken_labels(&window, &view, "kpis");
+    r.check(
+        "dashboard: no KPI value, badge or caption is ellipsized or wrapped at 640-1280 px, font x1 and x1.25",
+        broken.is_empty(),
+        format!("{} broken: {}", broken.len(), broken.iter().take(6).cloned().collect::<Vec<_>>().join("; ")),
     );
     window.destroy();
     drop(view);

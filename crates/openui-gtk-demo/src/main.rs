@@ -69,7 +69,11 @@ fn main() -> gtk::glib::ExitCode {
     }
     if let Some(dir) = arg_value(&args, "--hero-screenshots") {
         let width = arg_value(&args, "--hero-width").and_then(|w| w.parse().ok()).unwrap_or(1014);
-        return shots::hero_shots(Path::new(&dir), &db_path(&args), width);
+        let scale = arg_value(&args, "--hero-font-scale")
+            .and_then(|s| s.parse::<f64>().ok())
+            .filter(|s| (0.5..=3.0).contains(s))
+            .unwrap_or(1.0);
+        return shots::hero_shots(Path::new(&dir), &db_path(&args), width, scale);
     }
     if let Some(dir) = arg_value(&args, "--workbench-screenshots") {
         return shots::run(Path::new(&dir), &db_path(&args));

@@ -74,7 +74,7 @@
     {
       "check": "openui-gtk-run --dump-tree --mcp \"inventory-mcp --db FILE\" FILE.oui: real rows, three tools served, no diagnostics",
       "status": "PASS",
-      "detail": "exit Some(0); (process:3424251): Gtk-CRITICAL **: 04:58:05.155: Unable to connect to the accessibility bus at 'unix:path=/run/user/1000/at-spi/bus_1,guid=7cf86e05d0136bd4b66378766b1978cd': Could not connect: No such file or directory"
+      "detail": "exit Some(0); (process:3602354): Gtk-CRITICAL **: 06:07:14.654: Unable to connect to the accessibility bus at 'unix:path=/run/user/1000/at-spi/bus_1,guid=7cf86e05d0136bd4b66378766b1978cd': Could not connect: No such file or directory"
     },
     {
       "check": "no inventory-mcp process is left running after the runner exits",

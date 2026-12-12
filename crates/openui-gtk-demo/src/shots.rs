@@ -248,22 +248,26 @@ pub const HERO: &[(&str, &str, &str)] = &[
     ("inventory-dashboard", "inventory-dashboard", "summary"),
 ];
 
-/// `--hero-screenshots DIR [--hero-width W]`: each hero program (the authored recording's
-/// program, run against freshly reset demo databases through the real host tools) in its own
-/// window at `W` px (default 1014, the width the Workbench's center panel gives a view on a
-/// 1920x1080 screen), light and
-/// dark, at its natural height; then each one replayed in the Workbench's Recordings tab.
+/// `--hero-screenshots DIR [--hero-width W] [--hero-font-scale S]`: each hero program (the
+/// authored recording's program, run against freshly reset demo databases through the real
+/// host tools) in its own window at `W` px (default 1014, the width the Workbench's center
+/// panel gives a view on a 1920x1080 screen), light and dark, at its natural height; then each
+/// one replayed in the Workbench's Recordings tab (1920x1080 without and with the inspector,
+/// 1480x920). `S` scales every font (1.25 is the desktop's large-text setting).
 /// Animations are off, so every PNG is the settled final frame. Run under Xvfb with `--db`
 /// pointing at a scratch inventory file (the triage and sales stores go next to it), on a
 /// screen wider than 3000 px: Xvfb's pointer starts at the screen's center, which then lies
 /// outside every window, so no chart shows a hover tooltip.
-pub fn hero_shots(dir: &Path, db: &Path, width: i32) -> gtk::glib::ExitCode {
+pub fn hero_shots(dir: &Path, db: &Path, width: i32, font_scale: f64) -> gtk::glib::ExitCode {
     if let Err(e) = adw::init() {
         eprintln!("libadwaita init failed: {e}");
         return gtk::glib::ExitCode::FAILURE;
     }
     if let Some(s) = gtk::Settings::default() {
         s.set_gtk_enable_animations(false);
+        if font_scale != 1.0 {
+            s.set_gtk_xft_dpi((96.0 * 1024.0 * font_scale).round() as i32);
+        }
     }
     let _ = std::fs::create_dir_all(dir);
     let wb = match workbench::build(db) {
@@ -330,25 +334,34 @@ pub fn hero_shots(dir: &Path, db: &Path, width: i32) -> gtk::glib::ExitCode {
     }
     style.set_color_scheme(adw::ColorScheme::Default);
 
-    // The same programs replayed in the Workbench's Recordings tab at 1920x1080, inspector
-    // hidden.
+    // The same programs replayed in the Workbench's Recordings tab: maximized on a 1920x1080
+    // screen with the inspector hidden and shown (the default), and at the 1480x920 default
+    // window size.
     let window = adw::Window::builder().default_width(1920).default_height(1080).content(&wb.root).build();
     window.present();
     pump_until(Duration::from_secs(2), || window.width() > 0);
     wb.stack.set_visible_child_name("recordings");
     wb.set_speed(0.0);
-    wb.set_inspector_visible(false);
-    for (id, stem, ready) in HERO {
-        for (theme, suffix) in [(Theme::Light, "light"), (Theme::Dark, "dark")] {
-            wb.set_theme(theme);
-            wb.play_recording(index_of(&wb, id));
-            pump_until(Duration::from_secs(10), || wb.replay.stream_state() == StreamState::Done);
-            openui_gtk_run::runner::settle(&wb.replay.view, Duration::from_secs(10));
-            pump_until(Duration::from_secs(5), || wb.replay.view.query_status(ready).is_some_and(|s| s.has_result));
-            pump_until(Duration::from_millis(400), || false);
-            println!("{id}: the replayed view is {} px wide", wb.replay.view.widget().width());
-            let name = format!("workbench-{stem}-{suffix}.png");
-            report(&name, save_png(window.upcast_ref(), &dir.join(&name)));
+    for (prefix, (w, h), inspector) in [
+        ("workbench", (1920, 1080), false),
+        ("workbench-inspector", (1920, 1080), true),
+        ("workbench-1480", (1480, 920), true),
+    ] {
+        window.set_default_size(w, h);
+        pump_until(Duration::from_secs(2), || window.width() == w && window.height() == h);
+        wb.set_inspector_visible(inspector);
+        for (id, stem, ready) in HERO {
+            for (theme, suffix) in [(Theme::Light, "light"), (Theme::Dark, "dark")] {
+                wb.set_theme(theme);
+                wb.play_recording(index_of(&wb, id));
+                pump_until(Duration::from_secs(10), || wb.replay.stream_state() == StreamState::Done);
+                openui_gtk_run::runner::settle(&wb.replay.view, Duration::from_secs(10));
+                pump_until(Duration::from_secs(5), || wb.replay.view.query_status(ready).is_some_and(|s| s.has_result));
+                pump_until(Duration::from_millis(400), || false);
+                println!("{prefix} {id}: the replayed view is {} px wide", wb.replay.view.widget().width());
+                let name = format!("{prefix}-{stem}-{suffix}.png");
+                report(&name, save_png(window.upcast_ref(), &dir.join(&name)));
+            }
         }
     }
     window.destroy();

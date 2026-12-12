@@ -120,7 +120,7 @@
     {
       "check": "AT-SPI forms: a failed submit marks the field invalid and links its error text (described-by); nothing is sent",
       "status": "PASS",
-      "detail": "sent=0 full=text:\"Full name\" [\"editable\", \"focusable\", \"sensitive\", \"showing\", \"visible\", \"required\", \"invalid-entry\", \"has-popup\"] {\"labelled-by\": [(\"label\", \"Full name\")], \"described-by\": [(\"label\", \"This field is required\")]} described=Some([\"This field is required\"])"
+      "detail": "sent=0 full=text:\"Full name\" [\"editable\", \"focusable\", \"sensitive\", \"showing\", \"visible\", \"required\", \"invalid-entry\", \"has-popup\"] {\"described-by\": [(\"label\", \"This field is required\")], \"labelled-by\": [(\"label\", \"Full name\")]} described=Some([\"This field is required\"])"
     },
     {
       "check": "Keyboard: Tab reaches every form control once, in reading order (top to bottom, left to right)",

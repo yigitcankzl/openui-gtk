@@ -13,8 +13,9 @@
 //!   or a child that computes `hexpand`), shrinking toward each child's minimum, and child
 //!   widths in px or percent of the content box.
 //! - [`Mode::Grid`]: equal columns (1-12); with `min_child` the column count drops so no
-//!   column is narrower (upstream `repeat(auto-fill, minmax(...))`). Rows take the tallest
-//!   cell; cells stretch.
+//!   column is narrower than `min_child` or than the widest cell's minimum width (upstream
+//!   `repeat(auto-fill, minmax(...))`), and wrapped rows are balanced (4 cells: 4, 2 or 1 per
+//!   row). Rows take the tallest cell; cells stretch.
 //! - [`Mode::Track`]: a horizontal strip of fixed-width items (the Carousel).
 //!
 //! Padding is part of the layout (not CSS) so a prop can set it exactly; CSS borders and
@@ -627,12 +628,18 @@ impl OpenUiLayout {
         if stretch { avail.max(s.min) } else { s.nat.min(avail).max(s.min) }
     }
 
-    fn grid_columns(columns: u32, min_child: Option<f64>, gap: f64, avail: f64) -> usize {
+    /// Columns for `count` cells in `avail` px: `columns`; with `min_child`, as many as fit
+    /// cells no narrower than `min_child` and no narrower than the widest cell's minimum width
+    /// `cell_min` (so no cell is squeezed below its content: a badge ellipsized, a number
+    /// broken over two lines). When the cells wrap, rows are balanced: four cells go 4, 2 or 1
+    /// per row, never 3 + 1.
+    fn grid_columns(columns: u32, min_child: Option<f64>, gap: f64, avail: f64, cell_min: f64, count: usize) -> usize {
         let columns = columns.clamp(1, 12) as usize;
         match min_child {
             Some(m) if m > 0.0 => {
-                let fit = ((avail + gap) / (m + gap)).floor().max(1.0) as usize;
-                fit.min(columns)
+                let m = m.max(cell_min);
+                let fit = (((avail + gap) / (m + gap)).floor().max(1.0) as usize).min(columns);
+                if count > fit { count.div_ceil(count.div_ceil(fit)) } else { fit }
             }
             _ => columns,
         }
@@ -725,7 +732,8 @@ impl OpenUiLayout {
                         let cols = (*columns).clamp(1, 12) as f64;
                         sizes.iter().map(|s| s.nat).fold(0.0, f64::max) * cols + gap * (cols - 1.0)
                     };
-                    let n = Self::grid_columns(*columns, *min_child, *gap, avail);
+                    let cell_min = sizes.iter().map(|s| s.min).fold(0.0, f64::max);
+                    let n = Self::grid_columns(*columns, *min_child, *gap, avail, cell_min, children.len());
                     let col_w = ((avail - gap * (n as f64 - 1.0)) / n as f64).max(0.0);
                     let mut min = 0.0;
                     let mut nat = 0.0;
@@ -880,7 +888,9 @@ impl OpenUiLayout {
                 }
             }
             Mode::Grid { columns, min_child, gap } => {
-                let n = Self::grid_columns(columns, min_child, gap, avail_w);
+                let cell_min =
+                    children.iter().map(|c| measure(c, gtk::Orientation::Horizontal, -1).min).fold(0.0, f64::max);
+                let n = Self::grid_columns(columns, min_child, gap, avail_w, cell_min, children.len());
                 let col_w = ((avail_w - gap * (n as f64 - 1.0)) / n as f64).max(0.0);
                 let mut y = 0.0;
                 for row in children.chunks(n) {
@@ -898,5 +908,27 @@ impl OpenUiLayout {
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::OpenUiLayout;
+
+    #[test]
+    fn grid_columns_respect_cell_minimum_and_balance_rows() {
+        let cols = |avail, cell_min, count| OpenUiLayout::grid_columns(4, Some(220.0), 16.0, avail, cell_min, count);
+        // Four KPI cards: 4 across when they fit, then 2 + 2, never 3 + 1.
+        assert_eq!(cols(960.0, 0.0, 4), 4);
+        assert_eq!(cols(800.0, 0.0, 4), 2);
+        assert_eq!(cols(400.0, 0.0, 4), 1);
+        // A cell whose content needs 240 px keeps every column at least that wide.
+        assert_eq!(cols(960.0, 240.0, 4), 2);
+        // More cells than columns: rows stay even (6 cells: 3 + 3, not 4 + 2).
+        assert_eq!(cols(960.0, 0.0, 6), 3);
+        assert_eq!(cols(960.0, 0.0, 8), 4);
+        // Fewer cells than columns keep the requested column width; no min_child: fixed.
+        assert_eq!(cols(960.0, 0.0, 2), 4);
+        assert_eq!(OpenUiLayout::grid_columns(3, None, 16.0, 100.0, 500.0, 9), 3);
     }
 }

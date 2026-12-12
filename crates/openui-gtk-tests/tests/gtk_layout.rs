@@ -471,6 +471,52 @@ g3 = Text("three")"#,
         format!("rows per width={seen:?}, resized={resized}"),
     );
 
+    // KPI cards squeezed by a large font: four cards of a big value and a delta badge in a
+    // 4-column Grid. No badge may ellipsize short text and no value may break over two lines;
+    // the Grid drops to balanced rows (2 + 2, never 3 + 1) instead.
+    let kpi = |i: usize, value: &str, delta: &str| {
+        format!(
+            "k{i} = Card([Col([Row([Icon(\"dollar-sign\", \"sm\", \"muted\"), Text(\"Revenue\", \"md\", \"muted\", \"medium\")], 2, \"center\"), Title(\"{value}\", \"3xl\"), Row([Badge(\"{delta}\", \"success\", \"trending-up\"), Text(\"vs last year\", \"md\", \"muted\")], 2, \"center\")], 2)], \"outline\", 0, 5)"
+        )
+    };
+    h.set(&format!(
+        "root = Grid([k1, k2, k3, k4], 4, 220, 4)\n{}\n{}\n{}\n{}",
+        kpi(1, "$14.48M", "+19.5%"),
+        kpi(2, "65,377", "+15.5%"),
+        kpi(3, "$221.47", "+3.5%"),
+        kpi(4, "84,529", "+15.9%")
+    ));
+    let settings = gtk::Settings::default().unwrap();
+    let dpi = settings.gtk_xft_dpi();
+    let mut broken = Vec::new();
+    let mut shapes = Vec::new();
+    for scale in [1.0, 1.25] {
+        settings.set_gtk_xft_dpi((96.0 * 1024.0 * scale) as i32);
+        for w in [760, 960, 1014] {
+            h.resize(w);
+            for l in labels_under(&h.view.widget()) {
+                let layout = l.layout();
+                let badge = l.parent().is_some_and(|p| p.has_css_class("openui-badge"));
+                let title = l.has_css_class("openui-title");
+                if (badge && layout.is_ellipsized()) || (title && layout.line_count() > 1) {
+                    broken.push(format!("{w} px x{scale}: {:?}", l.text().as_str()));
+                }
+            }
+            let ys: Vec<i32> =
+                (1..=4).filter_map(|i| h.rect(&format!("@root/children/@k{i}"))).map(|r| r.1.round() as i32).collect();
+            let per_row: Vec<usize> =
+                ys.iter().collect::<BTreeSet<_>>().iter().map(|y| ys.iter().filter(|v| v == y).count()).collect();
+            shapes.push(per_row);
+        }
+    }
+    settings.set_gtk_xft_dpi(dpi);
+    h.resize(800);
+    r.check(
+        "layout: KPI cards under a x1.25 font: badges never ellipsize, values stay on one line, rows stay balanced",
+        broken.is_empty() && shapes.iter().all(|s| s.iter().all(|&n| n == s[0])),
+        format!("broken={broken:?} cards per row={shapes:?}"),
+    );
+
     // Row wrap at a narrow width.
     h.resize(800);
     h.set("root = Row([b1, b2, b3, b4, b5, b6], 2, \"center\", \"start\", true)\nb1 = Badge(\"alpha\")\nb2 = Badge(\"beta\")\nb3 = Badge(\"gamma\")\nb4 = Badge(\"delta\")\nb5 = Badge(\"epsilon\")\nb6 = Badge(\"zeta\")");

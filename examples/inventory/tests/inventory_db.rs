@@ -140,7 +140,7 @@ fn summary_totals_match_items() {
     assert_eq!(s["totals"]["units"], units);
     assert_eq!(s["categories"].as_array().unwrap().len(), 5);
     assert_eq!(s["categories"][0]["category"], "Fasteners");
-    // Hero labels: grouped units, whole dollars, out-of-stock count, the largest category.
+    // Hero labels: grouped units, compact dollars, out-of-stock count, the largest category.
     let grouped = |n: i64| {
         let d = n.to_string();
         d.chars().enumerate().fold(String::new(), |mut o, (i, c)| {
@@ -153,7 +153,9 @@ fn summary_totals_match_items() {
     };
     assert_eq!(s["totals"]["units_label"], grouped(units));
     let cents = s["totals"]["value_label"].as_str().unwrap().replace(['$', ',', '.'], "").parse::<i64>().unwrap();
-    assert_eq!(s["totals"]["value_short"], format!("${}", grouped((cents as f64 / 100.0).round() as i64)));
+    assert_eq!(s["totals"]["value_short"], inventory::db::money_short(cents as f64 / 100.0));
+    assert_eq!(inventory::db::money_short(135_997.36), "$136K");
+    assert_eq!(inventory::db::money_short(2_840_000.0), "$2.8M");
     let out = inv.list_items(&all(), 100).unwrap().iter().filter(|r| r["on_hand"] == 0).count();
     assert_eq!(s["totals"]["out"], out as i64);
     let top = s["categories"].as_array().unwrap().iter().max_by_key(|c| c["units"].as_i64().unwrap()).unwrap();

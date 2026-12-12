@@ -1,6 +1,6 @@
 {
   "suite": "inventory-gtk",
-  "passed": 12,
+  "passed": 13,
   "failed": 0,
   "skipped": 0,
   "gsk_renderer": "cairo",
@@ -64,6 +64,11 @@
       "check": "dashboard: Table and Chart render natively with real DB rows, no diagnostics",
       "status": "PASS",
       "detail": "diagnostics: []"
+    },
+    {
+      "check": "dashboard: no KPI value, badge or caption is ellipsized or wrapped at 640-1280 px, font x1 and x1.25",
+      "status": "PASS",
+      "detail": "0 broken: "
     }
   ]
 }
