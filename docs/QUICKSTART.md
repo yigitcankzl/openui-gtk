@@ -10,7 +10,7 @@ and macOS were not tried.
 sudo apt install build-essential pkg-config libgtk-4-dev libadwaita-1-dev libssl-dev
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh      # Rust >= 1.92
 # optional, for the headless test suites and the demo capture:
-sudo apt install xvfb xauth dbus xdotool ffmpeg python3 at-spi2-core gir1.2-atspi-2.0 python3-gi
+sudo apt install xvfb xauth dbus xdotool x11-xserver-utils ffmpeg python3 at-spi2-core gir1.2-atspi-2.0 python3-gi
 ```
 
 No root? `scripts/check-env.sh` explains a user-level extraction of the -dev packages;

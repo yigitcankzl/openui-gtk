@@ -34,7 +34,7 @@
     {
       "check": "Unicode text typed through the input method is stored exactly",
       "status": "PASS",
-      "detail": "\"Zoë ñandú ✓ 日本 €\" entry=\"Zoë ñandú ✓ 日本 €\""
+      "detail": "\"Zoë ñandú ✓ 日本 €\" entry=\"Zoë ñandú ✓ 日本 €\" keymap=Ok([8, 93, 97, 103, 120, 132, 149])"
     },
     {
       "check": "Select: keyboard opens the popup, Down + Return picks an option",

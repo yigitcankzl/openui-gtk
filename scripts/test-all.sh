@@ -93,7 +93,8 @@ if command -v xvfb-run >/dev/null; then
 else
   echo "==> ${gtk_suites[*]}, the example/Workbench GTK suites and clean-host: SKIPPED (xvfb-run not installed)"
 fi
-run doc cargo doc -p openui-gtk --no-deps --locked
+# Same flags as CI: broken or private intra-doc links are errors.
+run doc env RUSTDOCFLAGS="-D warnings" cargo doc -p openui-gtk --no-deps --locked
 run secret-scan ./scripts/secret-scan.sh --history
 run license-audit python3 -I scripts/license-audit.py
 # Committed results must not carry this machine's paths: repo root -> ".", $HOME -> "~".

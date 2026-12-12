@@ -6,7 +6,8 @@
 #
 # Required: rustc/cargo (stable, >= MSRV 1.92), pkg-config, GTK >= 4.14 development files.
 # Optional: libadwaita >= 1.5 (the `adwaita` feature and the demo), Xvfb + xvfb-run (headless
-# GTK tests), dbus-run-session, xdotool (real X11 key events in tests), ffmpeg (captures).
+# GTK tests), dbus-run-session, xdotool and xmodmap (real X11 key events in tests),
+# ffmpeg (captures).
 #
 # No root access? The GTK/libadwaita -dev packages can be extracted at user level:
 #   mkdir -p ~/.local/gtkdev && cd /tmp && apt-get download libgtk-4-dev libadwaita-1-dev <deps...>
@@ -43,6 +44,7 @@ gtk_pc="${gtk_pc/#$HOME/\~}"
 xvfb_v="$(command -v Xvfb >/dev/null && command -v xvfb-run >/dev/null && echo "$(command -v xvfb-run)" || true)"
 dbus_v="$(command -v dbus-run-session || true)"
 xdotool_v="$(ver xdotool version)"
+xmodmap_v="$(ver xmodmap -version)"
 ffmpeg_v="$(ver ffmpeg -version | cut -d' ' -f1-3)"
 mem_total="$(awk '/MemTotal/ {printf "%.1f GiB", $2/1048576}' /proc/meminfo)"
 mem_avail="$(awk '/MemAvailable/ {printf "%.1f GiB", $2/1048576}' /proc/meminfo)"
@@ -59,6 +61,7 @@ opt "librsvg-2.0 (pkg-config)" "$rsvg_v"
 opt "Xvfb + xvfb-run" "$xvfb_v"
 opt "dbus-run-session" "$dbus_v"
 opt "xdotool" "$xdotool_v"
+opt "xmodmap" "$xmodmap_v"
 opt "ffmpeg" "$ffmpeg_v"
 echo "info     OS: $os, CPUs: $cpus, RAM: $mem_total (available $mem_avail), disk: $disk_free"
 if [ -n "$gtk_v" ] && [ "$(printf '%s\n4.14\n' "$gtk_v" | sort -V | head -n1)" != "4.14" ]; then
