@@ -1,10 +1,8 @@
 # Evaluations
 
-**No live model call was made for this release.** There was no authorization or budget for
-model API calls, so every result below is offline: pinned upstream fixtures, generated
-reference goldens, seeded fuzzing, local mock servers and hand-written (authored) replay
-fixtures. The live path exists and is tested against mock servers; section 3 gives the exact
-commands to evaluate it against real models.
+Sections 1 to 3 are offline: pinned upstream fixtures, generated reference goldens, seeded
+fuzzing, local mock servers and hand-written (authored) replay fixtures. Section 4 is a small
+live run against a real model (4 answers), recorded and replayable.
 
 ## 1. Offline evidence (all reproducible, all in `artifacts/test-results/`)
 
@@ -38,7 +36,7 @@ OpenUI Lang programs cut into chunks with deterministic synthetic timing by
 exercise the same `push` path as live streaming, but they are not evidence of how a model
 writes OpenUI Lang.
 
-## 3. Running live evaluations (not done; exact steps)
+## 3. Running live evaluations (exact steps)
 
 Requirements: an OpenAI-compatible chat completions endpoint with SSE streaming (a hosted API
 or a local server such as llama.cpp's or vLLM's OpenAI-compatible mode) and the Workbench
@@ -52,7 +50,7 @@ export OPENUI_TIMEOUT_SECS=120                  # whole-reply limit
 cargo run --locked -p openui-gtk-demo
 ```
 
-Procedure per model (T6.9, pending):
+Procedure per model (a fuller evaluation than section 4):
 
 1. Live tab → paste each prompt of the six authored recordings (their `"prompt"` fields in
    `recordings/*.json`; the system prompt is generated from the pinned spec plus the host's
@@ -67,3 +65,34 @@ Procedure per model (T6.9, pending):
 
 Nothing in the SDK depends on a specific provider; hosts can feed `OpenUiView::push` from any
 transport.
+
+## 4. Live model recordings
+
+Four answers from a real model, `qwen3-next-80b-instruct` (an OpenAI-compatible endpoint with
+SSE streaming), 2026-12-14. Recorded with `scripts/record-live.sh`, which sources the key from
+an env file only. The script runs `crates/openui-gtk-demo/examples/record_live.rs`, which uses
+the Workbench Live tab's system prompt (generated from the pinned spec plus the host's 25 tool
+descriptors), its streaming client and its recording format. The files are in
+`recordings/live/` with the model id and the prompt; the key and the endpoint are not stored.
+They replay in the Workbench (**Recordings**, labelled "Live recording · <model>"), and each
+one switches the replay to its library.
+
+| Recording | Library | Chunks, bytes, time | Rendered | Diagnostics (as written by the model) |
+| --- | --- | --- | --- | --- |
+| `live-default-coffee-kpis` | OpenUI default | 579, 1,840 B, 3.4 s | 15 widgets | none |
+| `live-default-laptops` | OpenUI default | 453, 1,394 B, 3.1 s | 11 widgets | 1: `Slider` `defaultValue` given as a number, not a list |
+| `live-iui-lisbon-trip` | Intelligent UI | 514, 1,521 B, 4.4 s | 15 widgets | 1: chart `format: "currency"` (not in the spec) |
+| `live-iui-cooking-signup` | Intelligent UI | 317, 1,172 B, 2.0 s | 6 widgets | 7: five `FormControl` (a default-library component, not in Intelligent UI) and two button prop mix-ups |
+
+Every stream ended normally and every program rendered. Diagnostics are the runtime's
+type-mismatch and unknown-component reports: the renderer keeps going with defaults or a
+fallback, and the Workbench shows them on its Problems page. All four answers were produced
+in one run, and none was retried or edited. One model and four prompts is not a benchmark; it
+shows that the live path works end to end with both libraries.
+
+Re-run (prompts in the recording files):
+
+```bash
+scripts/record-live.sh path/to/.env openui-default <id> "<prompt>"   # env: OPENUI_LLM_API_BASE, _API_KEY, _MODEL
+```
+

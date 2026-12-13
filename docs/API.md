@@ -264,7 +264,8 @@ recordings never contain it. `LiveStream::start(config, messages)` runs the HTTP
 on a worker thread with a bounded channel; the host drains it with `try_next()` on the main thread.
 `cancel()` never blocks (it shuts the socket down); `[DONE]`, connect/idle/total timeouts, HTTP
 errors, provider errors, non-SSE responses and disconnects end the stream with a typed event.
-Tested against local mock servers only (`tests/transport_live.rs`).
+Tested against local mock servers (`tests/transport_live.rs`) and used against a real model for
+the recordings in `recordings/live/` (EVALS.md section 4).
 ## M4 additions (streaming, scheduling, instrumentation; additive)
 
 | Item | Meaning |
@@ -391,3 +392,19 @@ use openui_gtk::{Library, OpenUiView, ViewOptions};
 // A dashboard that should not move (e.g. a kiosk), whatever the desktop says:
 let still = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default().with_motion(false));
 ```
+
+## judge-fixes additions (additive)
+
+- `Library::openui_default()`: OpenUI's default component library (`@openuidev/react-ui`
+  0.20.3, 82 components, `specs/openui-default/`) rendered with native widgets
+  (`docs/DEFAULT-LIBRARY.md`). `Library::is_openui_default()`.
+  `Library::openui_default_prompt_options()` gives upstream's `openuiPromptOptions` as
+  `PromptOptions`. `Library::openui_default_examples()` gives the six `(title, program)` pairs.
+  `Library::from_json_str` on a spec with exactly those 82 components picks the same preset.
+- `OpenUiView::set_library(library)` resets the view and renders against another library from
+  then on. Tools and listeners stay; custom components must be registered again.
+  `OpenUiView::library()` returns the current library.
+- `ViewOptions::with_placeholders(bool)` (default off) handles a statement that a list names
+  before it has streamed in. That statement renders as an `OpenUiPending` element
+  (`openui_gtk::PENDING_COMPONENT`, prop `name`), drawn as a sized shimmer block. The real node
+  replaces it under the same key. After `finish()` no placeholder is left.

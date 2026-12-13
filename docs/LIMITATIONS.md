@@ -55,8 +55,9 @@ accessibility gaps in ACCESSIBILITY.md; this page lists them briefly and adds th
 
 ## Evaluation and demo (0.1.0)
 
-- No real model was called. The live SSE transport is tested against local mock servers only;
-  the multi-model evaluation (T6.9) is pending (exact steps in EVALS.md).
+- The live run is small: 4 answers from one real model (`qwen3-next-80b-instruct`), 2 per
+  library, in `recordings/live/` (EVALS.md section 4). The SSE transport's edge cases are
+  tested against local mock servers. A multi-model evaluation (T6.9) is still to do.
 - Every replay, the README GIF and the demo video show **authored fixtures** (hand-written
   programs with synthetic timing), labelled "not model output". They show how the renderer
   streams, not how well a model writes OpenUI Lang.
