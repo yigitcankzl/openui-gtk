@@ -21,6 +21,7 @@ fixture file changes.
 | `specs/openui-1.1/language.md`, `prompt.md`, `overview.md` | `spec/*.md` | OpenUI Lang **1.1** (language.md header) |
 | `tests/fixtures/upstream/1.0/` | `spec/fixtures/1.0/` | 59 case folders (12 with `interactions.json`), unchanged |
 | `specs/intelligent-ui/library.json` | generated from `packages/libraries/intelligent-ui` | `library.toSpec()` at the pin, see below |
+| `specs/openui-default/` | generated from the npm package `@openuidev/react-ui` **0.20.3** | `openuiLibrary.toSpec()`, `openuiPromptOptions`, the six examples and the MIT LICENSE, see below |
 
 Hashes: `tests/fixtures/upstream/SHA256SUMS` (144 files + LICENSE) and `specs/SHA256SUMS`.
 `specs/intelligent-ui/library.json` sha256 = `eb8c71421366003797b163cf38a75ba7cafd583d25f37669de16ecffbe66b219`.
@@ -40,6 +41,18 @@ Counts at the pin (from `cargo run -p openui-gtk-tests --bin spec-inventory`, wr
 `artifacts/coverage.json`): **52 components** (50 + the web-only `YouTube` and `HtmlView`),
 **214 component props**, **59 library functions**, **0 library actions**; the language spec adds
 **14 built-in functions** (section 3.4) and **5 built-in actions** (section 6.3).
+
+### How `specs/openui-default/` was produced
+
+OpenUI's default component library (`openuiLibrary`, 82 components, the library upstream's chat
+uses) ships in the published `@openuidev/react-ui` package, version **0.20.3** (the version at the
+pin). `scripts/gen-default-spec.mjs` (header lists the commands) loads that package and writes
+`library.toSpec()`, `openuiPromptOptions` and the example programs unchanged. Re-running it gives
+byte-identical files. sha256: `library.json` `a7b88441a4917b3fbf1eeec45f6fabf1f2b2d82bbd9e0ab1440500e86a63fcfe`,
+`prompt-options.json` `09aa50647e40f0e50420619c650b4d03170e321bf1b2dd034ecd1ca030ee6695`,
+`examples.json` `b0d0f2bb6eb4305c6087e523847d9ecdc7a5a6af22ad6d64ad65e016f8889e01`. The 11 prompt
+goldens in `tests/fixtures/local/prompts/openui-default/` come from `generateSystemPrompt` over
+this spec (set 11 uses `openuiPromptOptions`). The widget mapping is `docs/DEFAULT-LIBRARY.md`.
 
 ## openui-lang (Rust runtime), vendored with a minimal patch
 

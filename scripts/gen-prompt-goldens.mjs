@@ -6,6 +6,10 @@
 //   node scripts/gen-prompt-goldens.mjs /tmp/promptgen/node_modules/@openuidev/lang-core \
 //     specs/intelligent-ui/library.json tests/fixtures/local/prompts/intelligent-ui
 //
+// An optional fourth argument is a promptOptions JSON file the library ships with (the default
+// library's `openuiPromptOptions`, specs/openui-default/prompt-options.json); it is written as
+// one more set, `11-library-prompt-options`.
+//
 // The first argument is the lang-core package directory or a node_modules directory that
 // contains `@openuidev/lang-core`. The script refuses to run unless the package version is 1.3.0.
 //
@@ -21,7 +25,7 @@ process.env.DO_NOT_TRACK = "1";
 delete process.env.OPENUI_RUNTIME_TELEMETRY_ENABLED;
 
 const EXPECTED_VERSION = "1.3.0";
-const [pkgArg, libraryPath, outDir] = process.argv.slice(2);
+const [pkgArg, libraryPath, outDir, libraryOptionsPath] = process.argv.slice(2);
 if (!pkgArg || !libraryPath || !outDir) {
   console.error("usage: node gen-prompt-goldens.mjs <lang-core dir | node_modules dir> <library.json> <output dir>");
   process.exit(2);
@@ -132,6 +136,10 @@ const OPTION_SETS = {
     "additionalRules": []
   }`),
 };
+
+if (libraryOptionsPath) {
+  OPTION_SETS["11-library-prompt-options"] = JSON.parse(fs.readFileSync(libraryOptionsPath, "utf8"));
+}
 
 fs.mkdirSync(outDir, { recursive: true });
 for (const [name, options] of Object.entries(OPTION_SETS)) {
