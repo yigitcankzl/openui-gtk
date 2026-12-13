@@ -75,6 +75,7 @@ jobs:
           - gtk_stream
           - gtk_security
           - gtk_a11y
+          - gtk_default_library
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y $APT_PACKAGES
