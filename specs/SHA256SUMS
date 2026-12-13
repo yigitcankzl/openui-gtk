@@ -4,3 +4,7 @@ b6bdd2d3d161722fb3f3afc039114cfa9f3236f036e1c98e0853bc3a85f6cd9e  ./intelligent-
 b6bdd2d3d161722fb3f3afc039114cfa9f3236f036e1c98e0853bc3a85f6cd9e  ./openui-1.1/LICENSE
 87fc5f5bc385b8733982b39ef8212a8a4dc40fb91ee6fc7990213355fbaa4e45  ./openui-1.1/overview.md
 3e4a34e6a89046aa32027c7d2051341d4cb5285961ccb2be14e6fec3fabc77ac  ./openui-1.1/prompt.md
+b0d0f2bb6eb4305c6087e523847d9ecdc7a5a6af22ad6d64ad65e016f8889e01  ./openui-default/examples.json
+a7b88441a4917b3fbf1eeec45f6fabf1f2b2d82bbd9e0ab1440500e86a63fcfe  ./openui-default/library.json
+b6bdd2d3d161722fb3f3afc039114cfa9f3236f036e1c98e0853bc3a85f6cd9e  ./openui-default/LICENSE
+09aa50647e40f0e50420619c650b4d03170e321bf1b2dd034ecd1ca030ee6695  ./openui-default/prompt-options.json

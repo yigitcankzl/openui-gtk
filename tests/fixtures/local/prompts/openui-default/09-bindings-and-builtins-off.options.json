@@ -1,0 +1,41 @@
+{
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Current weather for a city",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "units": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial"
+            ]
+          }
+        },
+        "required": [
+          "city"
+        ]
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "hour": {
+              "type": "integer"
+            },
+            "tempC": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "builtinFunctions": false
+}

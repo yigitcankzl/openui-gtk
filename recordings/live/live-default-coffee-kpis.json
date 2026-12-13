@@ -1,0 +1,2358 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "live-default-coffee-kpis",
+  "title": "Show this month's numbers for a small coffee shop: revenue, orders and",
+  "provenance": "live",
+  "model": "qwen3-next-80b-instruct",
+  "prompt": "Show this month's numbers for a small coffee shop: revenue, orders and average ticket as cards, a weekly sales chart, and the top five drinks.",
+  "library": "openui-default",
+  "tools": [
+    "list_items",
+    "get_item",
+    "stock_summary",
+    "recent_movements",
+    "restock_item",
+    "update_item",
+    "discontinue_item",
+    "system_overview",
+    "cpu_usage",
+    "memory",
+    "disks",
+    "processes",
+    "list_issues",
+    "get_issue",
+    "triage_summary",
+    "update_issue",
+    "add_comment",
+    "close_issue",
+    "sales_overview",
+    "top_products",
+    "revenue_by_region",
+    "ops_overview",
+    "service_latency",
+    "list_alerts",
+    "acknowledge_alert"
+  ],
+  "created": "2026-12-13",
+  "end": "done",
+  "notes": null,
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root"
+    },
+    {
+      "t_ms": 0,
+      "text": " ="
+    },
+    {
+      "t_ms": 0,
+      "text": " Stack"
+    },
+    {
+      "t_ms": 0,
+      "text": "(["
+    },
+    {
+      "t_ms": 5,
+      "text": "title"
+    },
+    {
+      "t_ms": 10,
+      "text": ","
+    },
+    {
+      "t_ms": 15,
+      "text": " k"
+    },
+    {
+      "t_ms": 20,
+      "text": "pi"
+    },
+    {
+      "t_ms": 25,
+      "text": "Block"
+    },
+    {
+      "t_ms": 30,
+      "text": ","
+    },
+    {
+      "t_ms": 35,
+      "text": " sales"
+    },
+    {
+      "t_ms": 40,
+      "text": "Chart"
+    },
+    {
+      "t_ms": 45,
+      "text": ","
+    },
+    {
+      "t_ms": 50,
+      "text": " top"
+    },
+    {
+      "t_ms": 55,
+      "text": "Dr"
+    },
+    {
+      "t_ms": 60,
+      "text": "inks"
+    },
+    {
+      "t_ms": 65,
+      "text": "Header"
+    },
+    {
+      "t_ms": 71,
+      "text": ","
+    },
+    {
+      "t_ms": 76,
+      "text": " top"
+    },
+    {
+      "t_ms": 81,
+      "text": "Dr"
+    },
+    {
+      "t_ms": 86,
+      "text": "inks"
+    },
+    {
+      "t_ms": 91,
+      "text": "])\n\n"
+    },
+    {
+      "t_ms": 96,
+      "text": "title"
+    },
+    {
+      "t_ms": 101,
+      "text": " ="
+    },
+    {
+      "t_ms": 106,
+      "text": " Text"
+    },
+    {
+      "t_ms": 111,
+      "text": "Content"
+    },
+    {
+      "t_ms": 116,
+      "text": "(\""
+    },
+    {
+      "t_ms": 121,
+      "text": "Coffee"
+    },
+    {
+      "t_ms": 131,
+      "text": " Shop"
+    },
+    {
+      "t_ms": 131,
+      "text": " Dashboard"
+    },
+    {
+      "t_ms": 137,
+      "text": " —"
+    },
+    {
+      "t_ms": 142,
+      "text": " This"
+    },
+    {
+      "t_ms": 147,
+      "text": " Month"
+    },
+    {
+      "t_ms": 152,
+      "text": "\","
+    },
+    {
+      "t_ms": 157,
+      "text": " \""
+    },
+    {
+      "t_ms": 162,
+      "text": "large"
+    },
+    {
+      "t_ms": 167,
+      "text": "-heavy"
+    },
+    {
+      "t_ms": 172,
+      "text": "\")\n\n"
+    },
+    {
+      "t_ms": 177,
+      "text": "k"
+    },
+    {
+      "t_ms": 182,
+      "text": "pi"
+    },
+    {
+      "t_ms": 187,
+      "text": "Block"
+    },
+    {
+      "t_ms": 192,
+      "text": " ="
+    },
+    {
+      "t_ms": 197,
+      "text": " Sn"
+    },
+    {
+      "t_ms": 203,
+      "text": "ippet"
+    },
+    {
+      "t_ms": 208,
+      "text": "Card"
+    },
+    {
+      "t_ms": 213,
+      "text": "Block"
+    },
+    {
+      "t_ms": 218,
+      "text": "(["
+    },
+    {
+      "t_ms": 223,
+      "text": "re"
+    },
+    {
+      "t_ms": 228,
+      "text": "venue"
+    },
+    {
+      "t_ms": 233,
+      "text": "Card"
+    },
+    {
+      "t_ms": 238,
+      "text": ","
+    },
+    {
+      "t_ms": 243,
+      "text": " orders"
+    },
+    {
+      "t_ms": 248,
+      "text": "Card"
+    },
+    {
+      "t_ms": 253,
+      "text": ","
+    },
+    {
+      "t_ms": 258,
+      "text": " avg"
+    },
+    {
+      "t_ms": 263,
+      "text": "Ticket"
+    },
+    {
+      "t_ms": 269,
+      "text": "Card"
+    },
+    {
+      "t_ms": 274,
+      "text": "])\n\n"
+    },
+    {
+      "t_ms": 279,
+      "text": "re"
+    },
+    {
+      "t_ms": 284,
+      "text": "venue"
+    },
+    {
+      "t_ms": 289,
+      "text": "Card"
+    },
+    {
+      "t_ms": 294,
+      "text": " ="
+    },
+    {
+      "t_ms": 299,
+      "text": " Sn"
+    },
+    {
+      "t_ms": 304,
+      "text": "ippet"
+    },
+    {
+      "t_ms": 309,
+      "text": "Card"
+    },
+    {
+      "t_ms": 314,
+      "text": "Item"
+    },
+    {
+      "t_ms": 319,
+      "text": "(\""
+    },
+    {
+      "t_ms": 324,
+      "text": "re"
+    },
+    {
+      "t_ms": 330,
+      "text": "venue"
+    },
+    {
+      "t_ms": 335,
+      "text": "\","
+    },
+    {
+      "t_ms": 340,
+      "text": " revenue"
+    },
+    {
+      "t_ms": 345,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 350,
+      "text": "Text"
+    },
+    {
+      "t_ms": 355,
+      "text": ","
+    },
+    {
+      "t_ms": 360,
+      "text": " revenue"
+    },
+    {
+      "t_ms": 365,
+      "text": "Bold"
+    },
+    {
+      "t_ms": 370,
+      "text": "Text"
+    },
+    {
+      "t_ms": 375,
+      "text": ")\n"
+    },
+    {
+      "t_ms": 380,
+      "text": "re"
+    },
+    {
+      "t_ms": 385,
+      "text": "venue"
+    },
+    {
+      "t_ms": 390,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 396,
+      "text": "Text"
+    },
+    {
+      "t_ms": 401,
+      "text": " ="
+    },
+    {
+      "t_ms": 406,
+      "text": " Icon"
+    },
+    {
+      "t_ms": 411,
+      "text": "Text"
+    },
+    {
+      "t_ms": 421,
+      "text": "(re"
+    },
+    {
+      "t_ms": 421,
+      "text": "venue"
+    },
+    {
+      "t_ms": 426,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 431,
+      "text": ","
+    },
+    {
+      "t_ms": 436,
+      "text": " \""
+    },
+    {
+      "t_ms": 441,
+      "text": "neutral"
+    },
+    {
+      "t_ms": 446,
+      "text": "\","
+    },
+    {
+      "t_ms": 451,
+      "text": " \""
+    },
+    {
+      "t_ms": 457,
+      "text": "m"
+    },
+    {
+      "t_ms": 462,
+      "text": "\","
+    },
+    {
+      "t_ms": 467,
+      "text": " \""
+    },
+    {
+      "t_ms": 472,
+      "text": "Revenue"
+    },
+    {
+      "t_ms": 477,
+      "text": "\","
+    },
+    {
+      "t_ms": 482,
+      "text": " \""
+    },
+    {
+      "t_ms": 492,
+      "text": "Month"
+    },
+    {
+      "t_ms": 492,
+      "text": " to"
+    },
+    {
+      "t_ms": 497,
+      "text": " date"
+    },
+    {
+      "t_ms": 507,
+      "text": "\","
+    },
+    {
+      "t_ms": 507,
+      "text": " false"
+    },
+    {
+      "t_ms": 512,
+      "text": ","
+    },
+    {
+      "t_ms": 522,
+      "text": " \""
+    },
+    {
+      "t_ms": 528,
+      "text": "horizontal"
+    },
+    {
+      "t_ms": 533,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 538,
+      "text": "re"
+    },
+    {
+      "t_ms": 543,
+      "text": "venue"
+    },
+    {
+      "t_ms": 548,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 553,
+      "text": " ="
+    },
+    {
+      "t_ms": 553,
+      "text": " Icon"
+    },
+    {
+      "t_ms": 563,
+      "text": "(\""
+    },
+    {
+      "t_ms": 568,
+      "text": "circle"
+    },
+    {
+      "t_ms": 568,
+      "text": "-dollar"
+    },
+    {
+      "t_ms": 578,
+      "text": "-sign"
+    },
+    {
+      "t_ms": 578,
+      "text": "\","
+    },
+    {
+      "t_ms": 583,
+      "text": " \""
+    },
+    {
+      "t_ms": 594,
+      "text": "finance"
+    },
+    {
+      "t_ms": 599,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 599,
+      "text": "re"
+    },
+    {
+      "t_ms": 604,
+      "text": "venue"
+    },
+    {
+      "t_ms": 614,
+      "text": "Bold"
+    },
+    {
+      "t_ms": 619,
+      "text": "Text"
+    },
+    {
+      "t_ms": 624,
+      "text": " ="
+    },
+    {
+      "t_ms": 629,
+      "text": " Bold"
+    },
+    {
+      "t_ms": 629,
+      "text": "Text"
+    },
+    {
+      "t_ms": 639,
+      "text": "(\""
+    },
+    {
+      "t_ms": 644,
+      "text": "number"
+    },
+    {
+      "t_ms": 649,
+      "text": "\","
+    },
+    {
+      "t_ms": 655,
+      "text": " \"$"
+    },
+    {
+      "t_ms": 660,
+      "text": "1"
+    },
+    {
+      "t_ms": 665,
+      "text": "2"
+    },
+    {
+      "t_ms": 670,
+      "text": ","
+    },
+    {
+      "t_ms": 675,
+      "text": "4"
+    },
+    {
+      "t_ms": 680,
+      "text": "5"
+    },
+    {
+      "t_ms": 685,
+      "text": "0"
+    },
+    {
+      "t_ms": 690,
+      "text": "\","
+    },
+    {
+      "t_ms": 695,
+      "text": " \"+"
+    },
+    {
+      "t_ms": 700,
+      "text": "1"
+    },
+    {
+      "t_ms": 705,
+      "text": "2"
+    },
+    {
+      "t_ms": 710,
+      "text": "."
+    },
+    {
+      "t_ms": 716,
+      "text": "3"
+    },
+    {
+      "t_ms": 721,
+      "text": "%\","
+    },
+    {
+      "t_ms": 726,
+      "text": " \""
+    },
+    {
+      "t_ms": 731,
+      "text": "metric"
+    },
+    {
+      "t_ms": 736,
+      "text": "\")\n\n"
+    },
+    {
+      "t_ms": 741,
+      "text": "orders"
+    },
+    {
+      "t_ms": 746,
+      "text": "Card"
+    },
+    {
+      "t_ms": 751,
+      "text": " ="
+    },
+    {
+      "t_ms": 756,
+      "text": " Sn"
+    },
+    {
+      "t_ms": 761,
+      "text": "ippet"
+    },
+    {
+      "t_ms": 766,
+      "text": "Card"
+    },
+    {
+      "t_ms": 771,
+      "text": "Item"
+    },
+    {
+      "t_ms": 771,
+      "text": "(\""
+    },
+    {
+      "t_ms": 782,
+      "text": "orders"
+    },
+    {
+      "t_ms": 787,
+      "text": "\","
+    },
+    {
+      "t_ms": 792,
+      "text": " orders"
+    },
+    {
+      "t_ms": 797,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 802,
+      "text": "Text"
+    },
+    {
+      "t_ms": 807,
+      "text": ","
+    },
+    {
+      "t_ms": 812,
+      "text": " orders"
+    },
+    {
+      "t_ms": 817,
+      "text": "Bold"
+    },
+    {
+      "t_ms": 822,
+      "text": "Text"
+    },
+    {
+      "t_ms": 827,
+      "text": ")\n"
+    },
+    {
+      "t_ms": 832,
+      "text": "orders"
+    },
+    {
+      "t_ms": 838,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 843,
+      "text": "Text"
+    },
+    {
+      "t_ms": 848,
+      "text": " ="
+    },
+    {
+      "t_ms": 853,
+      "text": " Icon"
+    },
+    {
+      "t_ms": 858,
+      "text": "Text"
+    },
+    {
+      "t_ms": 863,
+      "text": "("
+    },
+    {
+      "t_ms": 868,
+      "text": "orders"
+    },
+    {
+      "t_ms": 873,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 878,
+      "text": ","
+    },
+    {
+      "t_ms": 883,
+      "text": " \""
+    },
+    {
+      "t_ms": 888,
+      "text": "neutral"
+    },
+    {
+      "t_ms": 893,
+      "text": "\","
+    },
+    {
+      "t_ms": 899,
+      "text": " \""
+    },
+    {
+      "t_ms": 904,
+      "text": "m"
+    },
+    {
+      "t_ms": 909,
+      "text": "\","
+    },
+    {
+      "t_ms": 914,
+      "text": " \""
+    },
+    {
+      "t_ms": 919,
+      "text": "Orders"
+    },
+    {
+      "t_ms": 924,
+      "text": "\","
+    },
+    {
+      "t_ms": 929,
+      "text": " \""
+    },
+    {
+      "t_ms": 934,
+      "text": "This"
+    },
+    {
+      "t_ms": 939,
+      "text": " month"
+    },
+    {
+      "t_ms": 944,
+      "text": "\","
+    },
+    {
+      "t_ms": 949,
+      "text": " false"
+    },
+    {
+      "t_ms": 954,
+      "text": ","
+    },
+    {
+      "t_ms": 960,
+      "text": " \""
+    },
+    {
+      "t_ms": 965,
+      "text": "horizontal"
+    },
+    {
+      "t_ms": 970,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 975,
+      "text": "orders"
+    },
+    {
+      "t_ms": 980,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 985,
+      "text": " ="
+    },
+    {
+      "t_ms": 990,
+      "text": " Icon"
+    },
+    {
+      "t_ms": 995,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1000,
+      "text": "shopping"
+    },
+    {
+      "t_ms": 1005,
+      "text": "-b"
+    },
+    {
+      "t_ms": 1010,
+      "text": "ag"
+    },
+    {
+      "t_ms": 1016,
+      "text": "\","
+    },
+    {
+      "t_ms": 1021,
+      "text": " \""
+    },
+    {
+      "t_ms": 1026,
+      "text": "shopping"
+    },
+    {
+      "t_ms": 1031,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 1036,
+      "text": "orders"
+    },
+    {
+      "t_ms": 1041,
+      "text": "Bold"
+    },
+    {
+      "t_ms": 1046,
+      "text": "Text"
+    },
+    {
+      "t_ms": 1051,
+      "text": " ="
+    },
+    {
+      "t_ms": 1056,
+      "text": " Bold"
+    },
+    {
+      "t_ms": 1061,
+      "text": "Text"
+    },
+    {
+      "t_ms": 1066,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1071,
+      "text": "number"
+    },
+    {
+      "t_ms": 1076,
+      "text": "\","
+    },
+    {
+      "t_ms": 1082,
+      "text": " \""
+    },
+    {
+      "t_ms": 1087,
+      "text": "8"
+    },
+    {
+      "t_ms": 1092,
+      "text": "9"
+    },
+    {
+      "t_ms": 1097,
+      "text": "2"
+    },
+    {
+      "t_ms": 1102,
+      "text": "\","
+    },
+    {
+      "t_ms": 1107,
+      "text": " \"+"
+    },
+    {
+      "t_ms": 1112,
+      "text": "8"
+    },
+    {
+      "t_ms": 1117,
+      "text": "."
+    },
+    {
+      "t_ms": 1122,
+      "text": "7"
+    },
+    {
+      "t_ms": 1127,
+      "text": "%\","
+    },
+    {
+      "t_ms": 1132,
+      "text": " \""
+    },
+    {
+      "t_ms": 1137,
+      "text": "metric"
+    },
+    {
+      "t_ms": 1143,
+      "text": "\")\n\n"
+    },
+    {
+      "t_ms": 1148,
+      "text": "avg"
+    },
+    {
+      "t_ms": 1153,
+      "text": "Ticket"
+    },
+    {
+      "t_ms": 1158,
+      "text": "Card"
+    },
+    {
+      "t_ms": 1163,
+      "text": " ="
+    },
+    {
+      "t_ms": 1168,
+      "text": " Sn"
+    },
+    {
+      "t_ms": 1173,
+      "text": "ippet"
+    },
+    {
+      "t_ms": 1178,
+      "text": "Card"
+    },
+    {
+      "t_ms": 1183,
+      "text": "Item"
+    },
+    {
+      "t_ms": 1188,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1193,
+      "text": "avg"
+    },
+    {
+      "t_ms": 1198,
+      "text": "-ticket"
+    },
+    {
+      "t_ms": 1203,
+      "text": "\","
+    },
+    {
+      "t_ms": 1209,
+      "text": " avg"
+    },
+    {
+      "t_ms": 1214,
+      "text": "Ticket"
+    },
+    {
+      "t_ms": 1219,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 1224,
+      "text": "Text"
+    },
+    {
+      "t_ms": 1229,
+      "text": ","
+    },
+    {
+      "t_ms": 1234,
+      "text": " avg"
+    },
+    {
+      "t_ms": 1239,
+      "text": "Ticket"
+    },
+    {
+      "t_ms": 1244,
+      "text": "Bold"
+    },
+    {
+      "t_ms": 1249,
+      "text": "Text"
+    },
+    {
+      "t_ms": 1254,
+      "text": ")\n"
+    },
+    {
+      "t_ms": 1259,
+      "text": "avg"
+    },
+    {
+      "t_ms": 1264,
+      "text": "Ticket"
+    },
+    {
+      "t_ms": 1269,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 1275,
+      "text": "Text"
+    },
+    {
+      "t_ms": 1280,
+      "text": " ="
+    },
+    {
+      "t_ms": 1285,
+      "text": " Icon"
+    },
+    {
+      "t_ms": 1290,
+      "text": "Text"
+    },
+    {
+      "t_ms": 1295,
+      "text": "(avg"
+    },
+    {
+      "t_ms": 1300,
+      "text": "Ticket"
+    },
+    {
+      "t_ms": 1305,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 1310,
+      "text": ","
+    },
+    {
+      "t_ms": 1315,
+      "text": " \""
+    },
+    {
+      "t_ms": 1320,
+      "text": "neutral"
+    },
+    {
+      "t_ms": 1325,
+      "text": "\","
+    },
+    {
+      "t_ms": 1330,
+      "text": " \""
+    },
+    {
+      "t_ms": 1336,
+      "text": "m"
+    },
+    {
+      "t_ms": 1341,
+      "text": "\","
+    },
+    {
+      "t_ms": 1346,
+      "text": " \""
+    },
+    {
+      "t_ms": 1351,
+      "text": "Avg"
+    },
+    {
+      "t_ms": 1356,
+      "text": " Ticket"
+    },
+    {
+      "t_ms": 1361,
+      "text": "\","
+    },
+    {
+      "t_ms": 1366,
+      "text": " \""
+    },
+    {
+      "t_ms": 1371,
+      "text": "Per"
+    },
+    {
+      "t_ms": 1376,
+      "text": " order"
+    },
+    {
+      "t_ms": 1381,
+      "text": "\","
+    },
+    {
+      "t_ms": 1386,
+      "text": " false"
+    },
+    {
+      "t_ms": 1391,
+      "text": ","
+    },
+    {
+      "t_ms": 1396,
+      "text": " \""
+    },
+    {
+      "t_ms": 1402,
+      "text": "horizontal"
+    },
+    {
+      "t_ms": 1407,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 1412,
+      "text": "avg"
+    },
+    {
+      "t_ms": 1417,
+      "text": "Ticket"
+    },
+    {
+      "t_ms": 1422,
+      "text": "Icon"
+    },
+    {
+      "t_ms": 1427,
+      "text": " ="
+    },
+    {
+      "t_ms": 1437,
+      "text": " Icon"
+    },
+    {
+      "t_ms": 1447,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1447,
+      "text": "coin"
+    },
+    {
+      "t_ms": 1447,
+      "text": "\","
+    },
+    {
+      "t_ms": 1452,
+      "text": " \""
+    },
+    {
+      "t_ms": 1457,
+      "text": "finance"
+    },
+    {
+      "t_ms": 1462,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 1468,
+      "text": "avg"
+    },
+    {
+      "t_ms": 1473,
+      "text": "Ticket"
+    },
+    {
+      "t_ms": 1478,
+      "text": "Bold"
+    },
+    {
+      "t_ms": 1483,
+      "text": "Text"
+    },
+    {
+      "t_ms": 1488,
+      "text": " ="
+    },
+    {
+      "t_ms": 1493,
+      "text": " Bold"
+    },
+    {
+      "t_ms": 1503,
+      "text": "Text"
+    },
+    {
+      "t_ms": 1503,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1513,
+      "text": "number"
+    },
+    {
+      "t_ms": 1513,
+      "text": "\","
+    },
+    {
+      "t_ms": 1518,
+      "text": " \"$"
+    },
+    {
+      "t_ms": 1523,
+      "text": "1"
+    },
+    {
+      "t_ms": 1529,
+      "text": "3"
+    },
+    {
+      "t_ms": 1534,
+      "text": "."
+    },
+    {
+      "t_ms": 1539,
+      "text": "9"
+    },
+    {
+      "t_ms": 1544,
+      "text": "6"
+    },
+    {
+      "t_ms": 1549,
+      "text": "\","
+    },
+    {
+      "t_ms": 1554,
+      "text": " \"+"
+    },
+    {
+      "t_ms": 1559,
+      "text": "3"
+    },
+    {
+      "t_ms": 1564,
+      "text": "."
+    },
+    {
+      "t_ms": 1574,
+      "text": "1"
+    },
+    {
+      "t_ms": 1579,
+      "text": "%\","
+    },
+    {
+      "t_ms": 1584,
+      "text": " \""
+    },
+    {
+      "t_ms": 1590,
+      "text": "metric"
+    },
+    {
+      "t_ms": 1590,
+      "text": "\")\n\n"
+    },
+    {
+      "t_ms": 1600,
+      "text": "sales"
+    },
+    {
+      "t_ms": 1600,
+      "text": "Chart"
+    },
+    {
+      "t_ms": 1610,
+      "text": " ="
+    },
+    {
+      "t_ms": 1610,
+      "text": " Line"
+    },
+    {
+      "t_ms": 1615,
+      "text": "Chart"
+    },
+    {
+      "t_ms": 1620,
+      "text": "("
+    },
+    {
+      "t_ms": 1625,
+      "text": "weeks"
+    },
+    {
+      "t_ms": 1630,
+      "text": ","
+    },
+    {
+      "t_ms": 1640,
+      "text": " ["
+    },
+    {
+      "t_ms": 1640,
+      "text": "series"
+    },
+    {
+      "t_ms": 1650,
+      "text": "This"
+    },
+    {
+      "t_ms": 1650,
+      "text": "Year"
+    },
+    {
+      "t_ms": 1661,
+      "text": "],"
+    },
+    {
+      "t_ms": 1666,
+      "text": " \""
+    },
+    {
+      "t_ms": 1666,
+      "text": "linear"
+    },
+    {
+      "t_ms": 1676,
+      "text": "\","
+    },
+    {
+      "t_ms": 1681,
+      "text": " \""
+    },
+    {
+      "t_ms": 1681,
+      "text": "Week"
+    },
+    {
+      "t_ms": 1691,
+      "text": "\","
+    },
+    {
+      "t_ms": 1696,
+      "text": " \""
+    },
+    {
+      "t_ms": 1701,
+      "text": "Revenue"
+    },
+    {
+      "t_ms": 1706,
+      "text": " ($"
+    },
+    {
+      "t_ms": 1711,
+      "text": ")\","
+    },
+    {
+      "t_ms": 1716,
+      "text": " "
+    },
+    {
+      "t_ms": 1721,
+      "text": "3"
+    },
+    {
+      "t_ms": 1727,
+      "text": "0"
+    },
+    {
+      "t_ms": 1732,
+      "text": "0"
+    },
+    {
+      "t_ms": 1737,
+      "text": ")\n"
+    },
+    {
+      "t_ms": 1742,
+      "text": "weeks"
+    },
+    {
+      "t_ms": 1747,
+      "text": " ="
+    },
+    {
+      "t_ms": 1752,
+      "text": " [\""
+    },
+    {
+      "t_ms": 1757,
+      "text": "W"
+    },
+    {
+      "t_ms": 1762,
+      "text": "1"
+    },
+    {
+      "t_ms": 1767,
+      "text": "\","
+    },
+    {
+      "t_ms": 1772,
+      "text": " \""
+    },
+    {
+      "t_ms": 1777,
+      "text": "W"
+    },
+    {
+      "t_ms": 1782,
+      "text": "2"
+    },
+    {
+      "t_ms": 1788,
+      "text": "\","
+    },
+    {
+      "t_ms": 1793,
+      "text": " \""
+    },
+    {
+      "t_ms": 1793,
+      "text": "W"
+    },
+    {
+      "t_ms": 1803,
+      "text": "3"
+    },
+    {
+      "t_ms": 1803,
+      "text": "\","
+    },
+    {
+      "t_ms": 1808,
+      "text": " \""
+    },
+    {
+      "t_ms": 1818,
+      "text": "W"
+    },
+    {
+      "t_ms": 1818,
+      "text": "4"
+    },
+    {
+      "t_ms": 1828,
+      "text": "\"]\n"
+    },
+    {
+      "t_ms": 1833,
+      "text": "series"
+    },
+    {
+      "t_ms": 1838,
+      "text": "This"
+    },
+    {
+      "t_ms": 1843,
+      "text": "Year"
+    },
+    {
+      "t_ms": 1848,
+      "text": " ="
+    },
+    {
+      "t_ms": 1854,
+      "text": " Series"
+    },
+    {
+      "t_ms": 1859,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1864,
+      "text": "This"
+    },
+    {
+      "t_ms": 1869,
+      "text": " Year"
+    },
+    {
+      "t_ms": 1874,
+      "text": "\","
+    },
+    {
+      "t_ms": 1879,
+      "text": " ["
+    },
+    {
+      "t_ms": 1884,
+      "text": "2"
+    },
+    {
+      "t_ms": 1889,
+      "text": "8"
+    },
+    {
+      "t_ms": 1894,
+      "text": "0"
+    },
+    {
+      "t_ms": 1899,
+      "text": "0"
+    },
+    {
+      "t_ms": 1904,
+      "text": ","
+    },
+    {
+      "t_ms": 1910,
+      "text": " "
+    },
+    {
+      "t_ms": 1915,
+      "text": "3"
+    },
+    {
+      "t_ms": 1920,
+      "text": "1"
+    },
+    {
+      "t_ms": 1925,
+      "text": "0"
+    },
+    {
+      "t_ms": 1930,
+      "text": "0"
+    },
+    {
+      "t_ms": 1935,
+      "text": ","
+    },
+    {
+      "t_ms": 1940,
+      "text": " "
+    },
+    {
+      "t_ms": 1945,
+      "text": "3"
+    },
+    {
+      "t_ms": 1950,
+      "text": "3"
+    },
+    {
+      "t_ms": 1955,
+      "text": "0"
+    },
+    {
+      "t_ms": 1960,
+      "text": "0"
+    },
+    {
+      "t_ms": 1965,
+      "text": ","
+    },
+    {
+      "t_ms": 1971,
+      "text": " "
+    },
+    {
+      "t_ms": 1981,
+      "text": "3"
+    },
+    {
+      "t_ms": 1981,
+      "text": "2"
+    },
+    {
+      "t_ms": 1986,
+      "text": "5"
+    },
+    {
+      "t_ms": 1991,
+      "text": "0"
+    },
+    {
+      "t_ms": 1996,
+      "text": "])\n\n"
+    },
+    {
+      "t_ms": 2001,
+      "text": "top"
+    },
+    {
+      "t_ms": 2006,
+      "text": "Dr"
+    },
+    {
+      "t_ms": 2011,
+      "text": "inks"
+    },
+    {
+      "t_ms": 2016,
+      "text": "Header"
+    },
+    {
+      "t_ms": 2021,
+      "text": " ="
+    },
+    {
+      "t_ms": 2027,
+      "text": " Inline"
+    },
+    {
+      "t_ms": 2032,
+      "text": "Header"
+    },
+    {
+      "t_ms": 2037,
+      "text": "(\""
+    },
+    {
+      "t_ms": 2042,
+      "text": "Top"
+    },
+    {
+      "t_ms": 2047,
+      "text": " "
+    },
+    {
+      "t_ms": 2052,
+      "text": "5"
+    },
+    {
+      "t_ms": 2057,
+      "text": " Drinks"
+    },
+    {
+      "t_ms": 2062,
+      "text": "\","
+    },
+    {
+      "t_ms": 2067,
+      "text": " \""
+    },
+    {
+      "t_ms": 2072,
+      "text": "By"
+    },
+    {
+      "t_ms": 2077,
+      "text": " units"
+    },
+    {
+      "t_ms": 2082,
+      "text": " sold"
+    },
+    {
+      "t_ms": 2088,
+      "text": " this"
+    },
+    {
+      "t_ms": 2093,
+      "text": " month"
+    },
+    {
+      "t_ms": 2098,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 2103,
+      "text": "top"
+    },
+    {
+      "t_ms": 2108,
+      "text": "Dr"
+    },
+    {
+      "t_ms": 2113,
+      "text": "inks"
+    },
+    {
+      "t_ms": 2123,
+      "text": " ="
+    },
+    {
+      "t_ms": 2128,
+      "text": " Entity"
+    },
+    {
+      "t_ms": 2128,
+      "text": "List"
+    },
+    {
+      "t_ms": 2133,
+      "text": "(top"
+    },
+    {
+      "t_ms": 2138,
+      "text": "Dr"
+    },
+    {
+      "t_ms": 2143,
+      "text": "inks"
+    },
+    {
+      "t_ms": 2149,
+      "text": "Rows"
+    },
+    {
+      "t_ms": 2154,
+      "text": ","
+    },
+    {
+      "t_ms": 2159,
+      "text": " \""
+    },
+    {
+      "t_ms": 2164,
+      "text": "default"
+    },
+    {
+      "t_ms": 2169,
+      "text": "\","
+    },
+    {
+      "t_ms": 2174,
+      "text": " top"
+    },
+    {
+      "t_ms": 2179,
+      "text": "Dr"
+    },
+    {
+      "t_ms": 2184,
+      "text": "inks"
+    },
+    {
+      "t_ms": 2189,
+      "text": "Header"
+    },
+    {
+      "t_ms": 2194,
+      "text": "Row"
+    },
+    {
+      "t_ms": 2199,
+      "text": ")\n\n"
+    },
+    {
+      "t_ms": 2204,
+      "text": "top"
+    },
+    {
+      "t_ms": 2210,
+      "text": "Dr"
+    },
+    {
+      "t_ms": 2215,
+      "text": "inks"
+    },
+    {
+      "t_ms": 2220,
+      "text": "Rows"
+    },
+    {
+      "t_ms": 2225,
+      "text": " ="
+    },
+    {
+      "t_ms": 2230,
+      "text": " [\n"
+    },
+    {
+      "t_ms": 2235,
+      "text": " "
+    },
+    {
+      "t_ms": 2240,
+      "text": " {"
+    },
+    {
+      "t_ms": 2245,
+      "text": " left"
+    },
+    {
+      "t_ms": 2250,
+      "text": ":"
+    },
+    {
+      "t_ms": 2255,
+      "text": " \""
+    },
+    {
+      "t_ms": 2260,
+      "text": "Lat"
+    },
+    {
+      "t_ms": 2265,
+      "text": "te"
+    },
+    {
+      "t_ms": 2271,
+      "text": "\","
+    },
+    {
+      "t_ms": 2276,
+      "text": " right"
+    },
+    {
+      "t_ms": 2281,
+      "text": ":"
+    },
+    {
+      "t_ms": 2286,
+      "text": " \""
+    },
+    {
+      "t_ms": 2291,
+      "text": "2"
+    },
+    {
+      "t_ms": 2296,
+      "text": "4"
+    },
+    {
+      "t_ms": 2301,
+      "text": "5"
+    },
+    {
+      "t_ms": 2306,
+      "text": "\","
+    },
+    {
+      "t_ms": 2311,
+      "text": " right"
+    },
+    {
+      "t_ms": 2316,
+      "text": "Variant"
+    },
+    {
+      "t_ms": 2321,
+      "text": ":"
+    },
+    {
+      "t_ms": 2327,
+      "text": " \""
+    },
+    {
+      "t_ms": 2332,
+      "text": "number"
+    },
+    {
+      "t_ms": 2337,
+      "text": "\""
+    },
+    {
+      "t_ms": 2342,
+      "text": " },\n"
+    },
+    {
+      "t_ms": 2347,
+      "text": " "
+    },
+    {
+      "t_ms": 2352,
+      "text": " {"
+    },
+    {
+      "t_ms": 2357,
+      "text": " left"
+    },
+    {
+      "t_ms": 2362,
+      "text": ":"
+    },
+    {
+      "t_ms": 2367,
+      "text": " \""
+    },
+    {
+      "t_ms": 2372,
+      "text": "C"
+    },
+    {
+      "t_ms": 2377,
+      "text": "app"
+    },
+    {
+      "t_ms": 2382,
+      "text": "ucc"
+    },
+    {
+      "t_ms": 2387,
+      "text": "ino"
+    },
+    {
+      "t_ms": 2393,
+      "text": "\","
+    },
+    {
+      "t_ms": 2398,
+      "text": " right"
+    },
+    {
+      "t_ms": 2403,
+      "text": ":"
+    },
+    {
+      "t_ms": 2408,
+      "text": " \""
+    },
+    {
+      "t_ms": 2413,
+      "text": "1"
+    },
+    {
+      "t_ms": 2418,
+      "text": "9"
+    },
+    {
+      "t_ms": 2423,
+      "text": "8"
+    },
+    {
+      "t_ms": 2428,
+      "text": "\","
+    },
+    {
+      "t_ms": 2433,
+      "text": " right"
+    },
+    {
+      "t_ms": 2438,
+      "text": "Variant"
+    },
+    {
+      "t_ms": 2443,
+      "text": ":"
+    },
+    {
+      "t_ms": 2448,
+      "text": " \""
+    },
+    {
+      "t_ms": 2453,
+      "text": "number"
+    },
+    {
+      "t_ms": 2459,
+      "text": "\""
+    },
+    {
+      "t_ms": 2464,
+      "text": " },\n"
+    },
+    {
+      "t_ms": 2469,
+      "text": " "
+    },
+    {
+      "t_ms": 2474,
+      "text": " {"
+    },
+    {
+      "t_ms": 2479,
+      "text": " left"
+    },
+    {
+      "t_ms": 2484,
+      "text": ":"
+    },
+    {
+      "t_ms": 2489,
+      "text": " \""
+    },
+    {
+      "t_ms": 2494,
+      "text": "Cold"
+    },
+    {
+      "t_ms": 2499,
+      "text": " Brew"
+    },
+    {
+      "t_ms": 2504,
+      "text": "\","
+    },
+    {
+      "t_ms": 2509,
+      "text": " right"
+    },
+    {
+      "t_ms": 2514,
+      "text": ":"
+    },
+    {
+      "t_ms": 2519,
+      "text": " \""
+    },
+    {
+      "t_ms": 2525,
+      "text": "1"
+    },
+    {
+      "t_ms": 2530,
+      "text": "7"
+    },
+    {
+      "t_ms": 2535,
+      "text": "6"
+    },
+    {
+      "t_ms": 2540,
+      "text": "\","
+    },
+    {
+      "t_ms": 2545,
+      "text": " right"
+    },
+    {
+      "t_ms": 2550,
+      "text": "Variant"
+    },
+    {
+      "t_ms": 2555,
+      "text": ":"
+    },
+    {
+      "t_ms": 2560,
+      "text": " \""
+    },
+    {
+      "t_ms": 2565,
+      "text": "number"
+    },
+    {
+      "t_ms": 2570,
+      "text": "\""
+    },
+    {
+      "t_ms": 2575,
+      "text": " },\n"
+    },
+    {
+      "t_ms": 2580,
+      "text": " "
+    },
+    {
+      "t_ms": 2585,
+      "text": " {"
+    },
+    {
+      "t_ms": 2591,
+      "text": " left"
+    },
+    {
+      "t_ms": 2596,
+      "text": ":"
+    },
+    {
+      "t_ms": 2601,
+      "text": " \""
+    },
+    {
+      "t_ms": 2606,
+      "text": "Es"
+    },
+    {
+      "t_ms": 2611,
+      "text": "presso"
+    },
+    {
+      "t_ms": 2616,
+      "text": "\","
+    },
+    {
+      "t_ms": 2621,
+      "text": " right"
+    },
+    {
+      "t_ms": 2626,
+      "text": ":"
+    },
+    {
+      "t_ms": 2631,
+      "text": " \""
+    },
+    {
+      "t_ms": 2636,
+      "text": "1"
+    },
+    {
+      "t_ms": 2641,
+      "text": "5"
+    },
+    {
+      "t_ms": 2646,
+      "text": "2"
+    },
+    {
+      "t_ms": 2651,
+      "text": "\","
+    },
+    {
+      "t_ms": 2657,
+      "text": " right"
+    },
+    {
+      "t_ms": 2662,
+      "text": "Variant"
+    },
+    {
+      "t_ms": 2667,
+      "text": ":"
+    },
+    {
+      "t_ms": 2672,
+      "text": " \""
+    },
+    {
+      "t_ms": 2677,
+      "text": "number"
+    },
+    {
+      "t_ms": 2682,
+      "text": "\""
+    },
+    {
+      "t_ms": 2687,
+      "text": " },\n"
+    },
+    {
+      "t_ms": 2692,
+      "text": " "
+    },
+    {
+      "t_ms": 2702,
+      "text": " {"
+    },
+    {
+      "t_ms": 2702,
+      "text": " left"
+    },
+    {
+      "t_ms": 2712,
+      "text": ":"
+    },
+    {
+      "t_ms": 2717,
+      "text": " \""
+    },
+    {
+      "t_ms": 2717,
+      "text": "Match"
+    },
+    {
+      "t_ms": 2723,
+      "text": "a"
+    },
+    {
+      "t_ms": 2728,
+      "text": "\","
+    },
+    {
+      "t_ms": 2733,
+      "text": " right"
+    },
+    {
+      "t_ms": 2738,
+      "text": ":"
+    },
+    {
+      "t_ms": 2743,
+      "text": " \""
+    },
+    {
+      "t_ms": 2748,
+      "text": "1"
+    },
+    {
+      "t_ms": 2753,
+      "text": "3"
+    },
+    {
+      "t_ms": 2763,
+      "text": "4"
+    },
+    {
+      "t_ms": 2763,
+      "text": "\","
+    },
+    {
+      "t_ms": 2773,
+      "text": " right"
+    },
+    {
+      "t_ms": 2778,
+      "text": "Variant"
+    },
+    {
+      "t_ms": 2783,
+      "text": ":"
+    },
+    {
+      "t_ms": 2789,
+      "text": " \""
+    },
+    {
+      "t_ms": 2789,
+      "text": "number"
+    },
+    {
+      "t_ms": 2799,
+      "text": "\""
+    },
+    {
+      "t_ms": 2799,
+      "text": " }\n"
+    },
+    {
+      "t_ms": 2804,
+      "text": "]\n\n"
+    },
+    {
+      "t_ms": 2809,
+      "text": "top"
+    },
+    {
+      "t_ms": 2814,
+      "text": "Dr"
+    },
+    {
+      "t_ms": 2819,
+      "text": "inks"
+    },
+    {
+      "t_ms": 2824,
+      "text": "Header"
+    },
+    {
+      "t_ms": 2829,
+      "text": "Row"
+    },
+    {
+      "t_ms": 2834,
+      "text": " ="
+    },
+    {
+      "t_ms": 2844,
+      "text": " {"
+    },
+    {
+      "t_ms": 2844,
+      "text": " left"
+    },
+    {
+      "t_ms": 2849,
+      "text": ":"
+    },
+    {
+      "t_ms": 2855,
+      "text": " \""
+    },
+    {
+      "t_ms": 2860,
+      "text": "Drink"
+    },
+    {
+      "t_ms": 2865,
+      "text": "\","
+    },
+    {
+      "t_ms": 2870,
+      "text": " right"
+    },
+    {
+      "t_ms": 2875,
+      "text": ":"
+    },
+    {
+      "t_ms": 2880,
+      "text": " \""
+    },
+    {
+      "t_ms": 2885,
+      "text": "Units"
+    },
+    {
+      "t_ms": 2890,
+      "text": " Sold"
+    },
+    {
+      "t_ms": 2895,
+      "text": "\","
+    },
+    {
+      "t_ms": 2900,
+      "text": " right"
+    },
+    {
+      "t_ms": 2910,
+      "text": "Variant"
+    },
+    {
+      "t_ms": 2915,
+      "text": ":"
+    },
+    {
+      "t_ms": 2921,
+      "text": " \""
+    },
+    {
+      "t_ms": 2926,
+      "text": "number"
+    },
+    {
+      "t_ms": 2931,
+      "text": "\""
+    },
+    {
+      "t_ms": 2936,
+      "text": " }"
+    }
+  ],
+  "final_sha256": "d60ea06ab68fe77cdc370379c4a2a016d62afacfdaf2beaa974b94321a9443a9"
+}

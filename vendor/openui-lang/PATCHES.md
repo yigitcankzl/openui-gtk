@@ -64,6 +64,19 @@ The 14 built-in functions (`src/builtins.rs`, `@Each` in `src/eval.rs`) were che
 
 Upstreamable: yes (each item is a behaviour difference from the TypeScript reference).
 
+## 0004-pending-reference-elements.patch (`judge-fixes`)
+
+While a reply streams, a list item that names a statement which has not arrived yet
+(`root = Stack([title, chart])` before `chart = ...`) is dropped, so a renderer cannot hold its
+place. The patch adds `Library::pending: Option<String>`. When it is set, such a reference
+becomes an element of that component with one `name` prop (and the statement name as its
+identity) instead of disappearing; it is still listed in `unresolved`. `None` is the default and
+keeps upstream behaviour byte for byte, so conformance and the differential test are unchanged.
+openui-gtk sets it only for parses of a stream that has not ended, and only when the view opts in
+(`ViewOptions::with_placeholders`); the final parse always uses the unmodified library.
+
+Upstreamable: maybe (it is a renderer convenience, not a spec behaviour).
+
 ## Considered in M4, not applied: incremental streaming parse
 
 Measured with `benches/src/bin/bench-parser.rs` (numbers in `docs/BENCH.md`,

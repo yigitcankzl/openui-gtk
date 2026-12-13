@@ -10,12 +10,12 @@
     {
       "check": "keys: sibling insertion keeps both instances and creates only the new ones",
       "status": "PASS",
-      "detail": "stats=RenderStats { created: 2, updated: 1, reused: 2, replaced: 0, disposed: 0, skipped: 2, parse_us: 571, build_us: 246, apply_us: 638, sequence: 0 }, order=[\"GtkLabel\", \"GtkLabel\", \"GtkBox\", \"GtkBox\"]"
+      "detail": "stats=RenderStats { created: 2, updated: 1, reused: 2, replaced: 0, disposed: 0, skipped: 2, parse_us: 314, build_us: 90, apply_us: 375, sequence: 0 }, order=[\"GtkLabel\", \"GtkLabel\", \"GtkBox\", \"GtkBox\"]"
     },
     {
       "check": "keys: reorder moves the same instances (no create/dispose)",
       "status": "PASS",
-      "detail": "stats=RenderStats { created: 0, updated: 1, reused: 4, replaced: 0, disposed: 0, skipped: 4, parse_us: 553, build_us: 213, apply_us: 151, sequence: 0 }"
+      "detail": "stats=RenderStats { created: 0, updated: 1, reused: 4, replaced: 0, disposed: 0, skipped: 4, parse_us: 435, build_us: 124, apply_us: 140, sequence: 0 }"
     },
     {
       "check": "keys: conditional child appears in place and goes away; siblings keep identity",
@@ -30,17 +30,17 @@
     {
       "check": "keys: root replacement creates a new root and re-homes reused children",
       "status": "PASS",
-      "detail": "stats=RenderStats { created: 1, updated: 0, reused: 2, replaced: 1, disposed: 0, skipped: 2, parse_us: 540, build_us: 154, apply_us: 4498, sequence: 0 }, children attached to new root=true"
+      "detail": "stats=RenderStats { created: 1, updated: 0, reused: 2, replaced: 1, disposed: 0, skipped: 2, parse_us: 383, build_us: 108, apply_us: 2894, sequence: 0 }, children attached to new root=true"
     },
     {
       "check": "keys: type replacement swaps only that widget",
       "status": "PASS",
-      "detail": "stats=RenderStats { created: 1, updated: 1, reused: 1, replaced: 1, disposed: 0, skipped: 1, parse_us: 420, build_us: 109, apply_us: 401, sequence: 0 }"
+      "detail": "stats=RenderStats { created: 1, updated: 1, reused: 1, replaced: 1, disposed: 0, skipped: 1, parse_us: 322, build_us: 77, apply_us: 349, sequence: 0 }"
     },
     {
       "check": "keys: stable text update rebuilds nothing (instance reuse counts)",
       "status": "PASS",
-      "detail": "nodes=11, stats=RenderStats { created: 0, updated: 1, reused: 10, replaced: 0, disposed: 0, skipped: 9, parse_us: 702, build_us: 191, apply_us: 360, sequence: 0 }"
+      "detail": "nodes=11, stats=RenderStats { created: 0, updated: 1, reused: 10, replaced: 0, disposed: 0, skipped: 9, parse_us: 451, build_us: 125, apply_us: 270, sequence: 0 }"
     },
     {
       "check": "keys: streamed text keeps one label instance across chunks",
@@ -50,7 +50,7 @@
     {
       "check": "keys: @Each items use positional keys and update in place",
       "status": "PASS",
-      "detail": "keys=[\"@root\", \"@root/children.0\", \"@root/children.0/items.0\", \"@root/children.0/items.1\", \"@root/children.0/items.2\"], stats=RenderStats { created: 0, updated: 3, reused: 2, replaced: 0, disposed: 0, skipped: 0, parse_us: 393, build_us: 282, apply_us: 204, sequence: 0 }"
+      "detail": "keys=[\"@root\", \"@root/children.0\", \"@root/children.0/items.0\", \"@root/children.0/items.1\", \"@root/children.0/items.2\"], stats=RenderStats { created: 0, updated: 3, reused: 2, replaced: 0, disposed: 0, skipped: 0, parse_us: 305, build_us: 198, apply_us: 227, sequence: 0 }"
     },
     {
       "check": "layout: nested Row/Box/Card fixture: fixed, flex and gaps are exact, nothing overflows",

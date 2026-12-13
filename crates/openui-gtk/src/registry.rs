@@ -231,6 +231,16 @@ impl Registry {
         r
     }
 
+    /// The built-ins for `library`: Intelligent UI's set, with the default library's own
+    /// factories on top when the library is OpenUI's default one.
+    pub(crate) fn for_library(library: &crate::Library) -> Self {
+        let mut r = Self::with_builtins();
+        if library.is_openui_default() {
+            crate::widgets::openui_default::register(&mut r);
+        }
+        r
+    }
+
     pub(crate) fn insert(&mut self, name: &str, factory: Rc<dyn ComponentFactory>) {
         self.map.insert(name.to_string(), factory);
     }

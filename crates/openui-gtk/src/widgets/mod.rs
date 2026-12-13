@@ -15,6 +15,8 @@ mod forms;
 mod inline;
 mod layout;
 pub(crate) mod layout_widget;
+pub(crate) mod openui_default;
+mod pending;
 pub(crate) mod style;
 mod text;
 
@@ -27,6 +29,7 @@ pub(crate) fn register_builtins(r: &mut Registry) {
     text::register(r);
     forms::register(r);
     data::register(r);
+    r.insert(crate::library::PENDING_COMPONENT, Rc::new(pending::PendingFactory));
 }
 
 /// A vertical or horizontal `gtk::Box` holding the node's children in order.

@@ -5,6 +5,28 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
 
 ## [Unreleased]
 
+### Added (judge-fixes)
+
+- **OpenUI's default component library** (`@openuidev/react-ui` 0.20.3, 82 components) on
+  native GTK. `Library::openui_default()`, `Library::openui_default_prompt_options()` and
+  `Library::openui_default_examples()` are new. 82/82 render (68 full, 14 partial); the mapping
+  table is `docs/DEFAULT-LIBRARY.md`. The spec, prompt options and examples are vendored in
+  `specs/openui-default/` (`scripts/gen-default-spec.mjs`), with 11 byte-exact prompt goldens.
+- New Cairo charts: horizontal bar, radar, radial and single stacked bar. Line and area charts
+  now draw linear and step curves as well as monotone.
+- **Streaming placeholders:** `ViewOptions::with_placeholders(true)` draws a sized shimmer block
+  for each statement a list names before it arrives, then the real widget replaces it under the
+  same key. It is opt-in. Vendor patch 0004 adds the runtime part.
+- `OpenUiView::set_library` and `OpenUiView::library`.
+- Workbench: a Live tab library switch (Intelligent UI / OpenUI default) with the matching
+  system prompt. Recordings store their library, and replays switch to it. Placeholders are on.
+- **Live model recordings** in `recordings/`, made with `scripts/record-live.sh`
+  (`crates/openui-gtk-demo/examples/record_live.rs`).
+- New GTK suite `gtk_default_library`. It renders every component and the upstream examples,
+  checks the interactions and placeholders, and writes the screenshots in `docs/shots/default/`.
+- README: an install route with `cargo add --git` and an embed example, which is also a
+  doctest in `lib.rs`.
+
 ### Added
 
 - **Story video** (`artifacts/demo/openui-gtk-story.mp4`, 52.5 s with voice-over and

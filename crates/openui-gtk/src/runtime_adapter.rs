@@ -62,6 +62,9 @@ pub(crate) struct Adapter {
     chunks: u64,
     /// The sequence number the runtime's program reflects.
     parsed_seq: u64,
+    /// Parse a stream that has not ended with the library's `pending` element set (patch
+    /// 0004), so references that have not arrived keep a placeholder in their list.
+    placeholders: bool,
 }
 
 impl Adapter {
@@ -76,7 +79,12 @@ impl Adapter {
             parsed_len: 0,
             chunks: 0,
             parsed_seq: 0,
+            placeholders: false,
         }
+    }
+
+    pub(crate) fn set_placeholders(&mut self, on: bool) {
+        self.placeholders = on;
     }
 
     fn new_runtime(lib: &Library) -> Runtime {
@@ -127,7 +135,8 @@ impl Adapter {
             self.parsed_seq = self.chunks;
             return Vec::new();
         }
-        let parsed = self.stream.push(&self.text[self.parsed_len..], false, &self.lib.inner);
+        let lib = if self.placeholders { &self.lib.streaming_inner } else { &self.lib.inner };
+        let parsed = self.stream.push(&self.text[self.parsed_len..], false, lib);
         self.parsed_len = self.text.len();
         self.parsed_seq = self.chunks;
         self.runtime.set_program(parsed, true)
@@ -142,7 +151,13 @@ impl Adapter {
     /// the stream ended. This avoids a second whole-program build on `finish` (measured in
     /// M4: it was the largest single main-thread stall of the 2,000-statement stress case).
     pub(crate) fn finish(&mut self) -> Vec<Effect> {
-        if self.parsed_len == self.text.len() && self.chunks > 0 && !ends_with_state_ref(&self.text) {
+        // A streaming parse that left placeholders must be redone without them.
+        let placeholders_left = self.placeholders && !self.runtime.parsed().unresolved.is_empty();
+        if self.parsed_len == self.text.len()
+            && self.chunks > 0
+            && !ends_with_state_ref(&self.text)
+            && !placeholders_left
+        {
             self.parsed_seq = self.chunks;
             self.phase = Phase::Complete;
             return self.runtime.stream_ended();

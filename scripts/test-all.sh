@@ -65,7 +65,7 @@ run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked 
 # (limits, policies, seeded fuzz; under an 8 GB address-space cap so a decoder regression
 # fails instead of exhausting RAM) and M5 accessibility (AT-SPI tree over the private D-Bus
 # session, keyboard, contrast, capture matrix into artifacts/screenshots/a11y/).
-gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets gtk_stream gtk_motion gtk_security gtk_a11y)
+gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets gtk_stream gtk_motion gtk_security gtk_a11y gtk_default_library)
 if command -v xvfb-run >/dev/null; then
   session=()
   command -v dbus-run-session >/dev/null && session=(dbus-run-session --)

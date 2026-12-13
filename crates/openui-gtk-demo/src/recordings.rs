@@ -12,6 +12,12 @@ pub fn repo_dir() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../recordings")))
 }
 
+/// Committed live model recordings (`recordings/live/`, made with `scripts/record-live.sh`),
+/// kept apart from the authored fixtures that the export and round-trip suites iterate.
+pub fn live_dir() -> PathBuf {
+    repo_dir().join("live")
+}
+
 /// Where the Live tab saves recordings: `$XDG_DATA_HOME/openui-gtk/recordings`.
 pub fn user_dir() -> PathBuf {
     inventory::db::default_path().parent().map(|p| p.join("recordings")).unwrap_or_else(|| PathBuf::from("recordings"))

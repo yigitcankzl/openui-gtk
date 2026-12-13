@@ -13,6 +13,7 @@ use serde_json::Value;
 /// Golden folder -> LibrarySpec JSON it was generated from (paths relative to the repo root).
 const LIBRARIES: &[(&str, &str)] = &[
     ("intelligent-ui", "specs/intelligent-ui/library.json"),
+    ("openui-default", "specs/openui-default/library.json"),
     ("conformance-1.0", "tests/fixtures/upstream/1.0/library.json"),
     ("synthetic", "tests/fixtures/local/prompts/synthetic/library.json"),
 ];
@@ -85,7 +86,7 @@ fn prompts_match_upstream_goldens_byte_for_byte() {
         }
     }
     assert!(failures.is_empty(), "{} prompt golden(s) differ:\n\n{}", failures.len(), failures.join("\n\n"));
-    assert!(checked >= 21, "only {checked} goldens checked");
+    assert!(checked >= 32, "only {checked} goldens checked");
 }
 
 #[test]

@@ -40,6 +40,12 @@ pub struct ViewOptions {
     /// called [`crate::set_default_motion`]`(false)`). Motion only ever plays when the desktop's
     /// `gtk-enable-animations` setting is on as well. Added after 0.1.0.
     pub motion: bool,
+    /// Pending-reference placeholders: while the reply still streams, a statement that a list
+    /// already names but that has not arrived yet (`root = Stack([title, chart])` before
+    /// `chart = ...`) shows a sized shimmer placeholder in its place, replaced in place when the
+    /// statement arrives. Default `false` (upstream drops such references until they arrive).
+    /// The final parse never has placeholders. Added in `judge-fixes`.
+    pub placeholders: bool,
     /// Benchmark baseline only: dispose every widget and create the whole tree again on each
     /// render (no keyed reuse). Never use it in an application.
     #[doc(hidden)]
@@ -55,6 +61,7 @@ impl Default for ViewOptions {
             rebuild_all: false,
             limits: Limits::default(),
             motion: crate::motion::default_motion(),
+            placeholders: false,
         }
     }
 }
@@ -86,6 +93,12 @@ impl ViewOptions {
     /// See [`ViewOptions::motion`]. `with_motion(false)` renders this view without any motion.
     pub fn with_motion(mut self, on: bool) -> Self {
         self.motion = on;
+        self
+    }
+
+    /// See [`ViewOptions::placeholders`].
+    pub fn with_placeholders(mut self, on: bool) -> Self {
+        self.placeholders = on;
         self
     }
 
@@ -131,6 +144,7 @@ impl OpenUiView {
     pub fn new(library: Library, options: ViewOptions) -> Self {
         let mut adapter = Adapter::new(library);
         adapter.set_max_eval_steps(options.limits.max_eval_steps);
+        adapter.set_placeholders(options.placeholders);
         Self { session: Session::new(adapter, options) }
     }
 
@@ -239,6 +253,25 @@ impl OpenUiView {
         self.session.adapter.borrow_mut().set_max_eval_steps(self.session.options.limits.max_eval_steps);
         self.session.guard.scan.set(SourceScan::default());
         self.session.clear();
+    }
+
+    /// Switches the component library (for example between [`Library::intelligent_ui`] and
+    /// [`Library::openui_default`]): like [`OpenUiView::reset`], then the view renders against
+    /// `library` with that library's factories. Components added with
+    /// [`OpenUiView::register_component`] are dropped; register them again. Tools and event
+    /// listeners stay.
+    pub fn set_library(&self, library: Library) {
+        self.reset();
+        let mut adapter = Adapter::new(library);
+        adapter.set_max_eval_steps(self.session.options.limits.max_eval_steps);
+        adapter.set_placeholders(self.session.options.placeholders);
+        *self.session.registry.borrow_mut() = crate::registry::Registry::for_library(adapter.library());
+        *self.session.adapter.borrow_mut() = adapter;
+    }
+
+    /// The component library this view renders against.
+    pub fn library(&self) -> Library {
+        self.session.adapter.borrow().library().clone()
     }
 
     /// Stops the current stream where it is: what was rendered stays, later chunks are

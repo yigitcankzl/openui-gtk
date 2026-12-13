@@ -20,6 +20,24 @@
 //! // window.set_child(Some(&view.widget()));
 //! ```
 //!
+//! A whole application with OpenUI's default component library (the README's git-dependency
+//! example, compiled by this doctest; `openui_gtk::gtk` is the re-exported `gtk4` crate):
+//!
+//! ```no_run
+//! use openui_gtk::gtk::{self, prelude::*};
+//! use openui_gtk::{Library, OpenUiView, ViewOptions};
+//!
+//! fn main() -> gtk::glib::ExitCode {
+//!     let app = gtk::Application::builder().application_id("org.example.Embed").build();
+//!     app.connect_activate(|app| {
+//!         let view = OpenUiView::new(Library::openui_default(), ViewOptions::default());
+//!         view.set_program(r#"root = Card([CardHeader("Hello"), TextContent("Native GTK.")])"#).unwrap();
+//!         gtk::ApplicationWindow::builder().application(app).child(&view.widget()).build().present();
+//!     });
+//!     app.run()
+//! }
+//! ```
+//!
 //! Pipeline: text chunks → pinned OpenUI Lang runtime (vendored `openui-lang`, see
 //! `UPSTREAM.md`) → keyed [`RenderNode`] tree → [`ComponentFactory`] per component → GTK
 //! widgets. User input flows back through [`NodeHandle`]; `Query`/`Mutation` calls go only to
@@ -60,7 +78,7 @@ pub use effects::{
     ToolPhase, ToolResponder, ViewEvent, sync_tool,
 };
 pub use error::{Error, ErrorKind, Result};
-pub use library::{FunctionImpl, Library};
+pub use library::{FunctionImpl, Library, PENDING_COMPONENT};
 pub use limits::Limits;
 pub use motion::{default_motion, set_default_motion};
 pub use node::{ActionPlan, ChildRef, PropValue, RenderNode, WidgetKey};
@@ -76,6 +94,8 @@ pub use widgets::data::image::{ImageFactory, ImageFetchDone, ImagePolicy};
 /// Test hooks for the data widgets (not a stable API).
 #[doc(hidden)]
 pub use widgets::data::testing as __data_testing;
+#[doc(hidden)]
+pub use widgets::openui_default::testing as __default_testing;
 
 /// Re-export of the `gtk4` crate version this SDK is built against.
 pub use gtk;

@@ -1,0 +1,51 @@
+diff --git a/src/library.rs b/src/library.rs
+index 7ed41a2..ff9b94c 100644
+--- a/src/library.rs
++++ b/src/library.rs
+@@ -55,6 +55,11 @@ pub struct Library {
+     pub calls: IndexMap<String, CallDef>,
+     /// The LibrarySpec as read.
+     pub spec: OJ,
++    /// openui-gtk patch 0004: when set, a reference in a list to a statement that does not
++    /// exist yet becomes an element of this component (one `name` prop) instead of being
++    /// dropped, so a streaming renderer can show a placeholder where it will appear. `None`
++    /// (the default) keeps upstream behaviour.
++    pub pending: Option<String>,
+ }
+ 
+ /// A component's params, in positional order, and its description.
+@@ -224,6 +229,7 @@ impl Library {
+             components,
+             calls,
+             spec: spec.clone(),
++            pending: None,
+         }
+     }
+ 
+diff --git a/src/materialize.rs b/src/materialize.rs
+index ce2fbf8..42fee0e 100644
+--- a/src/materialize.rs
++++ b/src/materialize.rs
+@@ -318,6 +318,22 @@ impl<'a> Ctx<'a> {
+                     if matches!(item, Node::Missing(_)) {
+                         continue;
+                     }
++                    // Patch 0004: a reference that has not arrived yet keeps its place.
++                    if let (Node::Ref(n), Some(pending)) = (item, self.lib.pending.as_ref())
++                        && !self.syms.contains_key(n.as_str())
++                    {
++                        self.unresolved.push(n.clone());
++                        let mut props = Map::new();
++                        props.insert("name".to_string(), Value::Str(n.clone()));
++                        out.push(Value::Element(Box::new(Element {
++                            name: pending.clone(),
++                            props,
++                            statement: Some(n.clone()),
++                            partial: true,
++                            dynamic: false,
++                        })));
++                        continue;
++                    }
+                     let v = self.value(item);
+                     // A component that was dropped, or an unresolved reference, leaves no hole.
+                     if v.is_null() && matches!(item, Node::Call(_) | Node::Ref(_)) {

@@ -9,6 +9,7 @@ pinned openui commit. These are generated local fixtures, not vendored upstream 
 | Folder | LibrarySpec |
 | --- | --- |
 | `intelligent-ui/` | `specs/intelligent-ui/library.json` |
+| `openui-default/` | `specs/openui-default/library.json` (plus set `11-library-prompt-options`: upstream's `openuiPromptOptions`, `specs/openui-default/prompt-options.json`) |
 | `conformance-1.0/` | `tests/fixtures/upstream/1.0/library.json` |
 | `synthetic/` | `synthetic/library.json` (local: groups with duplicate/missing names, no `root`, library actions without `ActionExpression`, an integer-like component key) |
 
@@ -30,6 +31,9 @@ for lib in intelligent-ui:specs/intelligent-ui/library.json \
   node scripts/gen-prompt-goldens.mjs /tmp/promptgen/node_modules/@openuidev/lang-core \
     "${lib#*:}" "tests/fixtures/local/prompts/${lib%%:*}"
 done
+node scripts/gen-prompt-goldens.mjs /tmp/promptgen/node_modules/@openuidev/lang-core \
+  specs/openui-default/library.json tests/fixtures/local/prompts/openui-default \
+  specs/openui-default/prompt-options.json
 ```
 
 Re-running gives byte-identical files. `cargo test -p openui-gtk --test prompt_golden` compares

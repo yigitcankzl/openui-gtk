@@ -983,3 +983,68 @@ scripts/evidence-manifest.py` regenerated, `--check` up to date.
   (`artifacts/demo/live-clip.mp4`, 0.4 MB).
 - **Checks:** `cargo fmt --check` and `cargo clippy -p openui-gtk-demo --all-targets -D warnings`
   clean; `workbench_gtk` 20/20 and `export_gtk` 23/23 pass (re-run on this branch). No SDK code changed. The full `test-all.sh` was not re-run.
+
+## judge-fixes (branch `judge-fixes`, not merged, not pushed)
+
+Decisions and the crates.io steps are in [`NOTES.md`](NOTES.md).
+
+- **Default library:** OpenUI's default library (`@openuidev/react-ui` 0.20.3, vendored in
+  `specs/openui-default/`) renders with native GTK4/libadwaita widgets.
+  - All **82/82** components render: **68 full, 14 partial**. The table in
+    [`docs/DEFAULT-LIBRARY.md`](docs/DEFAULT-LIBRARY.md) gives component → widget and the
+    reason for each partial.
+  - Use it with `Library::openui_default()`. A spec with exactly these 82 names is detected
+    automatically.
+- **Workbench:** the Live tab has a library picker, and the system prompt follows the picked
+  library. Replay switches the studio to each recording's library. Export is disabled on the
+  default library, because exports are Intelligent UI only.
+- **Streaming placeholders:** with `ViewOptions::with_placeholders` (on in the Workbench), a
+  list reference that is not resolved yet renders a sized shimmer (`OpenUiPending`).
+  - Vendor patch 0004 handles the runtime part.
+  - Keys come from the parent, so focus and input state survive re-parses. The test checks
+    this.
+- **Live model:** `scripts/record-live.sh` sources `application/.env` and maps the variable
+  names. The key and endpoint are never printed or stored.
+  - Four answers from `qwen3-next-80b-instruct` were recorded to `recordings/live/`, two per
+    library. All four streamed to Done.
+  - Diagnostics per answer:
+
+    | Answer | Library | Diagnostics |
+    | --- | --- | ---: |
+    | Lisbon trip | Intelligent UI | 1 |
+    | Cooking sign-up | Intelligent UI | 7 |
+    | Laptops | default | 1 |
+    | Coffee KPIs | default | 0 |
+
+  - The answers are kept as the model wrote them. Details are in `docs/EVALS.md` §4.
+- **Install route:** the README has a "Use it in your project" section with
+  `cargo add --git …` and an embed example. The same example is a doctest.
+  - It was also checked as a real git dependency: a throwaway crate built and ran it from
+    `file://…?branch=judge-fixes`.
+  - Not published to crates.io.
+- **Other fixes:**
+  - Line-chart x labels now sit under their points. This was a clamp bug, and it changes the
+    chart screenshots.
+  - Required `Chips` and `OptionCards` now take part in form validation.
+- **Tests:**
+  - New `gtk_default_library` suite under Xvfb: 59/59. It renders all 82 components, runs the
+    6 upstream examples, checks placeholders and focus, and checks the full/partial counts
+    against the table.
+  - `workbench_gtk` has 23/23 (3 new checks).
+  - Default-library prompt goldens are added.
+  - Unit tests and clippy (`-D warnings`) are clean.
+  - The full `scripts/test-all.sh` is green. The first run stopped at clean-host on a full
+    disk; after freeing `target/`, the remaining steps passed: clean-host, rustdoc, secret
+    scan, license audit and sanitize.
+  - CI runs the new suite in the GTK matrix.
+- **Screenshots:** `docs/shots/default/` holds `content.png`, `charts.png`,
+  `form-validation.png`, `kpi-cards.png`, `tabs.png` and `editable-table.png`.
+- **Release:** `dist/openui-gtk-0.1.0-linux-x86_64.tar.gz`, sha256 `86ff3a3e95535c7782861c0cab5e8d876da928afd2a95ff489812011c3d75c4c` (built from 31ebbcc; the old deployed one was `020648a5…a0e`). It includes
+  `share/openui-gtk/recordings/live/`.
+- **Left for the parent session:**
+  1. Copy the tarball to `openui-gtk-demo/`.
+  2. Set `ARG OPENUI_PKG=openui-gtk-0.1.0-linux-x86_64.tar.gz`. The name is the same, so this
+     is likely unchanged.
+  3. Run `sha256sum openui-gtk-0.1.0-linux-x86_64.tar.gz > openui-gtk.sha256`.
+  4. Run `docker compose build && docker compose up -d` on the server.
+  5. After approval, merge `judge-fixes` into `main` and push.

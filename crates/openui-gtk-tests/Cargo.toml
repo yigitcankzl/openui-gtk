@@ -65,3 +65,7 @@ harness = false
 [[test]]
 name = "gtk_motion"
 harness = false
+
+[[test]]
+name = "gtk_default_library"
+harness = false

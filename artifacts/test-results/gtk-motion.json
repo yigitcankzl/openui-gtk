@@ -27,7 +27,7 @@
     {
       "check": "enter: siblings of one render are staggered (earlier sibling always at least as visible)",
       "status": "PASS",
-      "detail": "samples=45"
+      "detail": "samples=43"
     },
     {
       "check": "enter: after settling, opacity is 1 and every widget sits exactly where the motion-off layout puts it",

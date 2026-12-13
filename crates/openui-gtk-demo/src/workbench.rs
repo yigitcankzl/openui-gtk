@@ -54,7 +54,10 @@ pub struct Workbench {
     live_config: Option<LiveConfig>,
     live_prompt: gtk::TextBuffer,
     live_buttons: (gtk::Button, gtk::Button, gtk::Button),
-    system_prompt: String,
+    system_prompt: RefCell<String>,
+    sys_note: gtk::Label,
+    /// The Live tab's library menu ([`libraries`] order).
+    pub library_pick: gtk::DropDown,
     /// `win.export-oui` and `win.export-app` (enabled only while something is rendered).
     pub(crate) export_oui_action: gio::SimpleAction,
     pub(crate) export_app_action: gio::SimpleAction,
@@ -62,7 +65,8 @@ pub struct Workbench {
     pub export_button: gtk::MenuButton,
 }
 
-fn tool_descriptors() -> Vec<ToolDescriptor> {
+/// The host tools the Live tab describes to the model (inventory, system, triage, sales).
+pub fn tool_descriptors() -> Vec<ToolDescriptor> {
     inventory::tool_descriptors()
         .iter()
         .chain(system::tool_descriptors().iter())
@@ -72,9 +76,25 @@ fn tool_descriptors() -> Vec<ToolDescriptor> {
         .collect()
 }
 
-/// The system prompt the Live tab sends: generated from the pinned spec and the host's tools.
+/// The system prompt the Live tab sends: generated from the pinned spec and the host's tools
+/// (for the default library, with upstream's own examples and rules, `openuiPromptOptions`).
 pub fn system_prompt(library: &Library) -> String {
-    generate_system_prompt(library.spec(), &PromptOptions::default().with_tools(tool_descriptors()))
+    let options =
+        if library.is_openui_default() { Library::openui_default_prompt_options() } else { PromptOptions::default() };
+    generate_system_prompt(library.spec(), &options.with_tools(tool_descriptors()))
+}
+
+/// The libraries the Live tab can generate with: (menu label, recording id, library).
+pub fn libraries() -> [(&'static str, &'static str, Library); 2] {
+    [
+        ("Intelligent UI (52 components)", "intelligent-ui", Library::intelligent_ui()),
+        ("OpenUI default (82 components)", "openui-default", Library::openui_default()),
+    ]
+}
+
+/// The library a recording names (`intelligent-ui` when unknown, as before recordings had one).
+pub fn library_for(id: &str) -> Library {
+    libraries().into_iter().find(|l| l.1 == id).map_or_else(Library::intelligent_ui, |l| l.2)
 }
 
 impl Workbench {
@@ -84,8 +104,36 @@ impl Workbench {
     }
 
     /// The system prompt the Live tab sends.
-    pub fn live_system_prompt(&self) -> &str {
-        &self.system_prompt
+    pub fn live_system_prompt(&self) -> String {
+        self.system_prompt.borrow().clone()
+    }
+
+    /// The id (`intelligent-ui` or `openui-default`) of the Live tab's library.
+    pub fn live_library_id(&self) -> &'static str {
+        libraries()[(self.library_pick.selected() as usize).min(1)].1
+    }
+
+    /// Switches the Live tab to library `index` of [`libraries`]: a fresh view, the matching
+    /// system prompt and an example prompt for it.
+    pub fn set_live_library(&self, index: usize) {
+        let Some((_, id, library)) = libraries().into_iter().nth(index) else { return };
+        if self.library_pick.selected() as usize != index {
+            self.library_pick.set_selected(index as u32);
+            return; // The notify handler calls back.
+        }
+        if let Some(mut s) = self.live_stream.take() {
+            s.cancel();
+        }
+        let sys = system_prompt(&library);
+        self.sys_note.set_text(&sys_note_text(&sys, id));
+        self.system_prompt.replace(sys);
+        self.live.view.set_library(library);
+        self.live.reset();
+        self.live_prompt.set_text(if id == "openui-default" {
+            DEFAULT_LIBRARY_PROMPT
+        } else {
+            inventory::PROGRAMS[0].2
+        });
     }
 
     pub fn set_live_prompt(&self, text: &str) {
@@ -144,6 +192,10 @@ impl Workbench {
             old.cancel();
         }
         let rec = entry.recording;
+        let library = library_for(&rec.library);
+        if library.is_openui_default() != self.replay.view.library().is_openui_default() {
+            self.replay.view.set_library(library);
+        }
         let label = match rec.provenance {
             Provenance::Live => format!("Live recording · {}", rec.model.as_deref().unwrap_or("unknown model")),
             Provenance::AuthoredFixture => "Authored fixture · not model output".to_string(),
@@ -280,8 +332,10 @@ impl Workbench {
             old.cancel();
         }
         self.live.begin(&truncate_title(&prompt), Some(&format!("Live · {}", config.model)), None);
-        let stream =
-            LiveStream::start(&config, &[ChatMessage::system(&self.system_prompt), ChatMessage::user(&prompt)]);
+        let stream = LiveStream::start(
+            &config,
+            &[ChatMessage::system(self.system_prompt.borrow().as_str()), ChatMessage::user(&prompt)],
+        );
         self.live_stream.replace(Some(stream));
         self.recorder.replace(Some(Recorder::new()));
         self.last_live.replace(None);
@@ -340,7 +394,8 @@ impl Workbench {
             .map(|s| s.to_string())
             .unwrap_or_default();
         let names = tool_descriptors().into_iter().map(|t| t.name).collect();
-        let recording = rec.finish(&id, &truncate_title(&prompt), model.as_deref(), &prompt, names, &created, end);
+        let mut recording = rec.finish(&id, &truncate_title(&prompt), model.as_deref(), &prompt, names, &created, end);
+        recording.library = self.live_library_id().to_string();
         self.last_live.replace(Some(recording));
         self.live_buttons.2.set_sensitive(true);
     }
@@ -361,7 +416,7 @@ impl Workbench {
     }
 
     pub fn reload_recordings(self: &Rc<Self>) {
-        let entries = recordings::load(&[recordings::repo_dir(), recordings::user_dir()]);
+        let entries = recordings::load(&[recordings::repo_dir(), recordings::live_dir(), recordings::user_dir()]);
         let list = &self.recording_list;
         while let Some(c) = list.first_child() {
             list.remove(&c);
@@ -390,6 +445,17 @@ impl Workbench {
         }
         self.entries.replace(entries);
     }
+}
+
+/// The Live tab's starting prompt for the default library.
+pub const DEFAULT_LIBRARY_PROMPT: &str = "Compare three laptops for a student: a short intro, a table of price, weight and battery, a bar chart of battery life, and a form to pick one with a budget slider.";
+
+fn sys_note_text(sys: &str, library: &str) -> String {
+    format!(
+        "System prompt: {} characters, generated from the pinned {library} spec and {} tool descriptors.",
+        sys.chars().count(),
+        tool_descriptors().len()
+    )
 }
 
 fn truncate_title(s: &str) -> String {
@@ -540,12 +606,19 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
     live_row.append(&live_stop);
     live_row.append(&save);
     live_driver.append(&live_row);
+    let library_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let library_label = gtk::Label::new(Some("Library"));
+    library_label.add_css_class("dim-label");
+    let library_names: Vec<&str> = libraries().iter().map(|l| l.0).collect();
+    let library_pick = gtk::DropDown::from_strings(&library_names);
+    library_pick.set_hexpand(true);
+    library_pick.set_tooltip_text(Some("The component library the model writes for and the view renders"));
+    library_pick.update_property(&[gtk::accessible::Property::Label("Component library")]);
+    library_row.append(&library_label);
+    library_row.append(&library_pick);
+    live_driver.append(&library_row);
     let sys = system_prompt(&library);
-    let sys_note = gtk::Label::new(Some(&format!(
-        "System prompt: {} characters, generated from the pinned spec and {} tool descriptors.",
-        sys.chars().count(),
-        tool_descriptors().len()
-    )));
+    let sys_note = gtk::Label::new(Some(&sys_note_text(&sys, "intelligent-ui")));
     sys_note.set_wrap(true);
     sys_note.set_xalign(0.0);
     sys_note.add_css_class("caption");
@@ -672,7 +745,9 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
         live_config,
         live_prompt,
         live_buttons: (generate.clone(), live_stop, save.clone()),
-        system_prompt: sys,
+        system_prompt: RefCell::new(sys),
+        sys_note: sys_note.clone(),
+        library_pick: library_pick.clone(),
         export_oui_action,
         export_app_action,
         export_button,
@@ -684,6 +759,12 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
     wb.recording_list.connect_row_activated(move |_, row| {
         if let Some(wb) = weak.upgrade() {
             wb.play_recording(row.index().max(0) as usize);
+        }
+    });
+    let weak = Rc::downgrade(&wb);
+    wb.library_pick.connect_selected_notify(move |d| {
+        if let Some(wb) = weak.upgrade() {
+            wb.set_live_library(d.selected() as usize);
         }
     });
     let weak = Rc::downgrade(&wb);

@@ -1,0 +1,1854 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "live-default-laptops",
+  "title": "Compare three laptops for a student: a short intro, a table of price, ",
+  "provenance": "live",
+  "model": "qwen3-next-80b-instruct",
+  "prompt": "Compare three laptops for a student: a short intro, a table of price, weight and battery, a bar chart of battery life, and a form to pick one with a budget slider.",
+  "library": "openui-default",
+  "tools": [
+    "list_items",
+    "get_item",
+    "stock_summary",
+    "recent_movements",
+    "restock_item",
+    "update_item",
+    "discontinue_item",
+    "system_overview",
+    "cpu_usage",
+    "memory",
+    "disks",
+    "processes",
+    "list_issues",
+    "get_issue",
+    "triage_summary",
+    "update_issue",
+    "add_comment",
+    "close_issue",
+    "sales_overview",
+    "top_products",
+    "revenue_by_region",
+    "ops_overview",
+    "service_latency",
+    "list_alerts",
+    "acknowledge_alert"
+  ],
+  "created": "2026-12-13",
+  "end": "done",
+  "notes": null,
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root"
+    },
+    {
+      "t_ms": 0,
+      "text": " ="
+    },
+    {
+      "t_ms": 0,
+      "text": " Stack"
+    },
+    {
+      "t_ms": 0,
+      "text": "(["
+    },
+    {
+      "t_ms": 5,
+      "text": "intro"
+    },
+    {
+      "t_ms": 10,
+      "text": ","
+    },
+    {
+      "t_ms": 15,
+      "text": " table"
+    },
+    {
+      "t_ms": 20,
+      "text": ","
+    },
+    {
+      "t_ms": 25,
+      "text": " chart"
+    },
+    {
+      "t_ms": 30,
+      "text": ","
+    },
+    {
+      "t_ms": 35,
+      "text": " form"
+    },
+    {
+      "t_ms": 40,
+      "text": "],"
+    },
+    {
+      "t_ms": 45,
+      "text": " \""
+    },
+    {
+      "t_ms": 50,
+      "text": "column"
+    },
+    {
+      "t_ms": 55,
+      "text": "\","
+    },
+    {
+      "t_ms": 60,
+      "text": " \""
+    },
+    {
+      "t_ms": 66,
+      "text": "l"
+    },
+    {
+      "t_ms": 71,
+      "text": "\")\n\n"
+    },
+    {
+      "t_ms": 76,
+      "text": "intro"
+    },
+    {
+      "t_ms": 81,
+      "text": " ="
+    },
+    {
+      "t_ms": 86,
+      "text": " Text"
+    },
+    {
+      "t_ms": 91,
+      "text": "Content"
+    },
+    {
+      "t_ms": 96,
+      "text": "(\""
+    },
+    {
+      "t_ms": 101,
+      "text": "Best"
+    },
+    {
+      "t_ms": 106,
+      "text": " L"
+    },
+    {
+      "t_ms": 111,
+      "text": "aptops"
+    },
+    {
+      "t_ms": 116,
+      "text": " for"
+    },
+    {
+      "t_ms": 121,
+      "text": " Students"
+    },
+    {
+      "t_ms": 126,
+      "text": ":"
+    },
+    {
+      "t_ms": 132,
+      "text": " Compare"
+    },
+    {
+      "t_ms": 137,
+      "text": " Top"
+    },
+    {
+      "t_ms": 142,
+      "text": " "
+    },
+    {
+      "t_ms": 147,
+      "text": "3"
+    },
+    {
+      "t_ms": 152,
+      "text": " Models"
+    },
+    {
+      "t_ms": 157,
+      "text": "\","
+    },
+    {
+      "t_ms": 162,
+      "text": " \""
+    },
+    {
+      "t_ms": 167,
+      "text": "large"
+    },
+    {
+      "t_ms": 172,
+      "text": "-heavy"
+    },
+    {
+      "t_ms": 177,
+      "text": "\")\n\n"
+    },
+    {
+      "t_ms": 182,
+      "text": "table"
+    },
+    {
+      "t_ms": 187,
+      "text": " ="
+    },
+    {
+      "t_ms": 192,
+      "text": " Table"
+    },
+    {
+      "t_ms": 198,
+      "text": "(["
+    },
+    {
+      "t_ms": 203,
+      "text": "col"
+    },
+    {
+      "t_ms": 208,
+      "text": "Name"
+    },
+    {
+      "t_ms": 213,
+      "text": ","
+    },
+    {
+      "t_ms": 218,
+      "text": " col"
+    },
+    {
+      "t_ms": 223,
+      "text": "Price"
+    },
+    {
+      "t_ms": 228,
+      "text": ","
+    },
+    {
+      "t_ms": 233,
+      "text": " col"
+    },
+    {
+      "t_ms": 238,
+      "text": "Weight"
+    },
+    {
+      "t_ms": 243,
+      "text": ","
+    },
+    {
+      "t_ms": 248,
+      "text": " col"
+    },
+    {
+      "t_ms": 253,
+      "text": "Battery"
+    },
+    {
+      "t_ms": 258,
+      "text": "])\n"
+    },
+    {
+      "t_ms": 264,
+      "text": "col"
+    },
+    {
+      "t_ms": 269,
+      "text": "Name"
+    },
+    {
+      "t_ms": 274,
+      "text": " ="
+    },
+    {
+      "t_ms": 279,
+      "text": " Col"
+    },
+    {
+      "t_ms": 284,
+      "text": "(\""
+    },
+    {
+      "t_ms": 289,
+      "text": "L"
+    },
+    {
+      "t_ms": 294,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 299,
+      "text": "\","
+    },
+    {
+      "t_ms": 304,
+      "text": " [\""
+    },
+    {
+      "t_ms": 309,
+      "text": "D"
+    },
+    {
+      "t_ms": 324,
+      "text": "ell"
+    },
+    {
+      "t_ms": 324,
+      "text": " Insp"
+    },
+    {
+      "t_ms": 330,
+      "text": "iron"
+    },
+    {
+      "t_ms": 330,
+      "text": " "
+    },
+    {
+      "t_ms": 335,
+      "text": "1"
+    },
+    {
+      "t_ms": 340,
+      "text": "5"
+    },
+    {
+      "t_ms": 345,
+      "text": "\","
+    },
+    {
+      "t_ms": 350,
+      "text": " \""
+    },
+    {
+      "t_ms": 355,
+      "text": "Mac"
+    },
+    {
+      "t_ms": 360,
+      "text": "Book"
+    },
+    {
+      "t_ms": 365,
+      "text": " Air"
+    },
+    {
+      "t_ms": 370,
+      "text": " M"
+    },
+    {
+      "t_ms": 380,
+      "text": "2"
+    },
+    {
+      "t_ms": 380,
+      "text": "\","
+    },
+    {
+      "t_ms": 385,
+      "text": " \""
+    },
+    {
+      "t_ms": 391,
+      "text": "HP"
+    },
+    {
+      "t_ms": 396,
+      "text": " Pavilion"
+    },
+    {
+      "t_ms": 406,
+      "text": " "
+    },
+    {
+      "t_ms": 411,
+      "text": "1"
+    },
+    {
+      "t_ms": 411,
+      "text": "4"
+    },
+    {
+      "t_ms": 416,
+      "text": "\"])\n"
+    },
+    {
+      "t_ms": 426,
+      "text": "col"
+    },
+    {
+      "t_ms": 426,
+      "text": "Price"
+    },
+    {
+      "t_ms": 431,
+      "text": " ="
+    },
+    {
+      "t_ms": 436,
+      "text": " Col"
+    },
+    {
+      "t_ms": 441,
+      "text": "(\""
+    },
+    {
+      "t_ms": 446,
+      "text": "Price"
+    },
+    {
+      "t_ms": 451,
+      "text": "\","
+    },
+    {
+      "t_ms": 457,
+      "text": " [\""
+    },
+    {
+      "t_ms": 467,
+      "text": "$"
+    },
+    {
+      "t_ms": 467,
+      "text": "6"
+    },
+    {
+      "t_ms": 472,
+      "text": "9"
+    },
+    {
+      "t_ms": 477,
+      "text": "9"
+    },
+    {
+      "t_ms": 487,
+      "text": "\","
+    },
+    {
+      "t_ms": 487,
+      "text": " \"$"
+    },
+    {
+      "t_ms": 497,
+      "text": "1"
+    },
+    {
+      "t_ms": 497,
+      "text": ","
+    },
+    {
+      "t_ms": 502,
+      "text": "1"
+    },
+    {
+      "t_ms": 507,
+      "text": "9"
+    },
+    {
+      "t_ms": 517,
+      "text": "9"
+    },
+    {
+      "t_ms": 523,
+      "text": "\","
+    },
+    {
+      "t_ms": 523,
+      "text": " \"$"
+    },
+    {
+      "t_ms": 528,
+      "text": "7"
+    },
+    {
+      "t_ms": 538,
+      "text": "4"
+    },
+    {
+      "t_ms": 538,
+      "text": "9"
+    },
+    {
+      "t_ms": 548,
+      "text": "\"],"
+    },
+    {
+      "t_ms": 553,
+      "text": " \""
+    },
+    {
+      "t_ms": 553,
+      "text": "number"
+    },
+    {
+      "t_ms": 563,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 563,
+      "text": "col"
+    },
+    {
+      "t_ms": 573,
+      "text": "Weight"
+    },
+    {
+      "t_ms": 573,
+      "text": " ="
+    },
+    {
+      "t_ms": 578,
+      "text": " Col"
+    },
+    {
+      "t_ms": 589,
+      "text": "(\""
+    },
+    {
+      "t_ms": 594,
+      "text": "Weight"
+    },
+    {
+      "t_ms": 599,
+      "text": "\","
+    },
+    {
+      "t_ms": 604,
+      "text": " [\""
+    },
+    {
+      "t_ms": 609,
+      "text": "4"
+    },
+    {
+      "t_ms": 614,
+      "text": "."
+    },
+    {
+      "t_ms": 619,
+      "text": "2"
+    },
+    {
+      "t_ms": 624,
+      "text": " lbs"
+    },
+    {
+      "t_ms": 624,
+      "text": "\","
+    },
+    {
+      "t_ms": 629,
+      "text": " \""
+    },
+    {
+      "t_ms": 634,
+      "text": "2"
+    },
+    {
+      "t_ms": 644,
+      "text": "."
+    },
+    {
+      "t_ms": 649,
+      "text": "8"
+    },
+    {
+      "t_ms": 655,
+      "text": " lbs"
+    },
+    {
+      "t_ms": 660,
+      "text": "\","
+    },
+    {
+      "t_ms": 665,
+      "text": " \""
+    },
+    {
+      "t_ms": 670,
+      "text": "3"
+    },
+    {
+      "t_ms": 675,
+      "text": "."
+    },
+    {
+      "t_ms": 680,
+      "text": "3"
+    },
+    {
+      "t_ms": 680,
+      "text": " lbs"
+    },
+    {
+      "t_ms": 690,
+      "text": "\"],"
+    },
+    {
+      "t_ms": 690,
+      "text": " \""
+    },
+    {
+      "t_ms": 700,
+      "text": "number"
+    },
+    {
+      "t_ms": 705,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 711,
+      "text": "col"
+    },
+    {
+      "t_ms": 716,
+      "text": "Battery"
+    },
+    {
+      "t_ms": 721,
+      "text": " ="
+    },
+    {
+      "t_ms": 726,
+      "text": " Col"
+    },
+    {
+      "t_ms": 731,
+      "text": "(\""
+    },
+    {
+      "t_ms": 731,
+      "text": "Battery"
+    },
+    {
+      "t_ms": 736,
+      "text": " Life"
+    },
+    {
+      "t_ms": 741,
+      "text": " ("
+    },
+    {
+      "t_ms": 746,
+      "text": "hrs"
+    },
+    {
+      "t_ms": 751,
+      "text": ")\","
+    },
+    {
+      "t_ms": 761,
+      "text": " ["
+    },
+    {
+      "t_ms": 766,
+      "text": "1"
+    },
+    {
+      "t_ms": 771,
+      "text": "0"
+    },
+    {
+      "t_ms": 777,
+      "text": ","
+    },
+    {
+      "t_ms": 782,
+      "text": " "
+    },
+    {
+      "t_ms": 787,
+      "text": "1"
+    },
+    {
+      "t_ms": 792,
+      "text": "8"
+    },
+    {
+      "t_ms": 797,
+      "text": ","
+    },
+    {
+      "t_ms": 802,
+      "text": " "
+    },
+    {
+      "t_ms": 807,
+      "text": "1"
+    },
+    {
+      "t_ms": 812,
+      "text": "2"
+    },
+    {
+      "t_ms": 817,
+      "text": "],"
+    },
+    {
+      "t_ms": 822,
+      "text": " \""
+    },
+    {
+      "t_ms": 827,
+      "text": "number"
+    },
+    {
+      "t_ms": 833,
+      "text": "\")\n\n"
+    },
+    {
+      "t_ms": 838,
+      "text": "chart"
+    },
+    {
+      "t_ms": 843,
+      "text": " ="
+    },
+    {
+      "t_ms": 848,
+      "text": " Bar"
+    },
+    {
+      "t_ms": 853,
+      "text": "Chart"
+    },
+    {
+      "t_ms": 858,
+      "text": "(labels"
+    },
+    {
+      "t_ms": 863,
+      "text": ","
+    },
+    {
+      "t_ms": 868,
+      "text": " ["
+    },
+    {
+      "t_ms": 873,
+      "text": "battery"
+    },
+    {
+      "t_ms": 878,
+      "text": "Series"
+    },
+    {
+      "t_ms": 883,
+      "text": "],"
+    },
+    {
+      "t_ms": 888,
+      "text": " \""
+    },
+    {
+      "t_ms": 894,
+      "text": "group"
+    },
+    {
+      "t_ms": 899,
+      "text": "ed"
+    },
+    {
+      "t_ms": 904,
+      "text": "\","
+    },
+    {
+      "t_ms": 909,
+      "text": " \""
+    },
+    {
+      "t_ms": 914,
+      "text": "L"
+    },
+    {
+      "t_ms": 919,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 924,
+      "text": "\","
+    },
+    {
+      "t_ms": 929,
+      "text": " \""
+    },
+    {
+      "t_ms": 934,
+      "text": "Battery"
+    },
+    {
+      "t_ms": 939,
+      "text": " Life"
+    },
+    {
+      "t_ms": 944,
+      "text": " ("
+    },
+    {
+      "t_ms": 949,
+      "text": "hours"
+    },
+    {
+      "t_ms": 954,
+      "text": ")\","
+    },
+    {
+      "t_ms": 960,
+      "text": " "
+    },
+    {
+      "t_ms": 965,
+      "text": "3"
+    },
+    {
+      "t_ms": 970,
+      "text": "0"
+    },
+    {
+      "t_ms": 975,
+      "text": "0"
+    },
+    {
+      "t_ms": 980,
+      "text": ")\n"
+    },
+    {
+      "t_ms": 985,
+      "text": "labels"
+    },
+    {
+      "t_ms": 990,
+      "text": " ="
+    },
+    {
+      "t_ms": 995,
+      "text": " [\""
+    },
+    {
+      "t_ms": 1000,
+      "text": "D"
+    },
+    {
+      "t_ms": 1005,
+      "text": "ell"
+    },
+    {
+      "t_ms": 1010,
+      "text": " Insp"
+    },
+    {
+      "t_ms": 1015,
+      "text": "iron"
+    },
+    {
+      "t_ms": 1021,
+      "text": " "
+    },
+    {
+      "t_ms": 1026,
+      "text": "1"
+    },
+    {
+      "t_ms": 1031,
+      "text": "5"
+    },
+    {
+      "t_ms": 1036,
+      "text": "\","
+    },
+    {
+      "t_ms": 1041,
+      "text": " \""
+    },
+    {
+      "t_ms": 1046,
+      "text": "Mac"
+    },
+    {
+      "t_ms": 1051,
+      "text": "Book"
+    },
+    {
+      "t_ms": 1056,
+      "text": " Air"
+    },
+    {
+      "t_ms": 1061,
+      "text": " M"
+    },
+    {
+      "t_ms": 1071,
+      "text": "2"
+    },
+    {
+      "t_ms": 1071,
+      "text": "\","
+    },
+    {
+      "t_ms": 1076,
+      "text": " \""
+    },
+    {
+      "t_ms": 1082,
+      "text": "HP"
+    },
+    {
+      "t_ms": 1087,
+      "text": " Pavilion"
+    },
+    {
+      "t_ms": 1092,
+      "text": " "
+    },
+    {
+      "t_ms": 1097,
+      "text": "1"
+    },
+    {
+      "t_ms": 1102,
+      "text": "4"
+    },
+    {
+      "t_ms": 1107,
+      "text": "\"]\n"
+    },
+    {
+      "t_ms": 1112,
+      "text": "battery"
+    },
+    {
+      "t_ms": 1117,
+      "text": "Series"
+    },
+    {
+      "t_ms": 1122,
+      "text": " ="
+    },
+    {
+      "t_ms": 1127,
+      "text": " Series"
+    },
+    {
+      "t_ms": 1132,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1137,
+      "text": "Battery"
+    },
+    {
+      "t_ms": 1148,
+      "text": " Life"
+    },
+    {
+      "t_ms": 1153,
+      "text": "\","
+    },
+    {
+      "t_ms": 1158,
+      "text": " ["
+    },
+    {
+      "t_ms": 1158,
+      "text": "1"
+    },
+    {
+      "t_ms": 1163,
+      "text": "0"
+    },
+    {
+      "t_ms": 1168,
+      "text": ","
+    },
+    {
+      "t_ms": 1173,
+      "text": " "
+    },
+    {
+      "t_ms": 1178,
+      "text": "1"
+    },
+    {
+      "t_ms": 1183,
+      "text": "8"
+    },
+    {
+      "t_ms": 1188,
+      "text": ","
+    },
+    {
+      "t_ms": 1193,
+      "text": " "
+    },
+    {
+      "t_ms": 1203,
+      "text": "1"
+    },
+    {
+      "t_ms": 1203,
+      "text": "2"
+    },
+    {
+      "t_ms": 1208,
+      "text": "])\n\n"
+    },
+    {
+      "t_ms": 1214,
+      "text": "form"
+    },
+    {
+      "t_ms": 1219,
+      "text": " ="
+    },
+    {
+      "t_ms": 1224,
+      "text": " Form"
+    },
+    {
+      "t_ms": 1229,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1234,
+      "text": "l"
+    },
+    {
+      "t_ms": 1239,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 1244,
+      "text": "-picker"
+    },
+    {
+      "t_ms": 1249,
+      "text": "\","
+    },
+    {
+      "t_ms": 1254,
+      "text": " submit"
+    },
+    {
+      "t_ms": 1275,
+      "text": "Btn"
+    },
+    {
+      "t_ms": 1275,
+      "text": ","
+    },
+    {
+      "t_ms": 1275,
+      "text": " ["
+    },
+    {
+      "t_ms": 1280,
+      "text": "budget"
+    },
+    {
+      "t_ms": 1280,
+      "text": "Field"
+    },
+    {
+      "t_ms": 1290,
+      "text": ","
+    },
+    {
+      "t_ms": 1290,
+      "text": " laptop"
+    },
+    {
+      "t_ms": 1295,
+      "text": "Select"
+    },
+    {
+      "t_ms": 1300,
+      "text": "])\n"
+    },
+    {
+      "t_ms": 1305,
+      "text": "budget"
+    },
+    {
+      "t_ms": 1310,
+      "text": "Field"
+    },
+    {
+      "t_ms": 1315,
+      "text": " ="
+    },
+    {
+      "t_ms": 1320,
+      "text": " FormControl"
+    },
+    {
+      "t_ms": 1325,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1330,
+      "text": "Your"
+    },
+    {
+      "t_ms": 1335,
+      "text": " Budget"
+    },
+    {
+      "t_ms": 1341,
+      "text": "\","
+    },
+    {
+      "t_ms": 1346,
+      "text": " Slider"
+    },
+    {
+      "t_ms": 1351,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1356,
+      "text": "budget"
+    },
+    {
+      "t_ms": 1361,
+      "text": "\","
+    },
+    {
+      "t_ms": 1366,
+      "text": " \""
+    },
+    {
+      "t_ms": 1371,
+      "text": "dis"
+    },
+    {
+      "t_ms": 1376,
+      "text": "crete"
+    },
+    {
+      "t_ms": 1381,
+      "text": "\","
+    },
+    {
+      "t_ms": 1386,
+      "text": " "
+    },
+    {
+      "t_ms": 1391,
+      "text": "5"
+    },
+    {
+      "t_ms": 1396,
+      "text": "0"
+    },
+    {
+      "t_ms": 1401,
+      "text": "0"
+    },
+    {
+      "t_ms": 1407,
+      "text": ","
+    },
+    {
+      "t_ms": 1417,
+      "text": " "
+    },
+    {
+      "t_ms": 1422,
+      "text": "1"
+    },
+    {
+      "t_ms": 1422,
+      "text": "5"
+    },
+    {
+      "t_ms": 1427,
+      "text": "0"
+    },
+    {
+      "t_ms": 1432,
+      "text": "0"
+    },
+    {
+      "t_ms": 1437,
+      "text": ","
+    },
+    {
+      "t_ms": 1447,
+      "text": " "
+    },
+    {
+      "t_ms": 1452,
+      "text": "5"
+    },
+    {
+      "t_ms": 1452,
+      "text": "0"
+    },
+    {
+      "t_ms": 1462,
+      "text": ","
+    },
+    {
+      "t_ms": 1467,
+      "text": " "
+    },
+    {
+      "t_ms": 1473,
+      "text": "8"
+    },
+    {
+      "t_ms": 1473,
+      "text": "0"
+    },
+    {
+      "t_ms": 1478,
+      "text": "0"
+    },
+    {
+      "t_ms": 1483,
+      "text": ","
+    },
+    {
+      "t_ms": 1488,
+      "text": " \""
+    },
+    {
+      "t_ms": 1493,
+      "text": "Set"
+    },
+    {
+      "t_ms": 1498,
+      "text": " your"
+    },
+    {
+      "t_ms": 1503,
+      "text": " budget"
+    },
+    {
+      "t_ms": 1508,
+      "text": " range"
+    },
+    {
+      "t_ms": 1513,
+      "text": "\"),"
+    },
+    {
+      "t_ms": 1518,
+      "text": " \""
+    },
+    {
+      "t_ms": 1523,
+      "text": "Pick"
+    },
+    {
+      "t_ms": 1528,
+      "text": " a"
+    },
+    {
+      "t_ms": 1533,
+      "text": " budget"
+    },
+    {
+      "t_ms": 1539,
+      "text": " to"
+    },
+    {
+      "t_ms": 1544,
+      "text": " see"
+    },
+    {
+      "t_ms": 1549,
+      "text": " what"
+    },
+    {
+      "t_ms": 1554,
+      "text": " fits"
+    },
+    {
+      "t_ms": 1559,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 1564,
+      "text": "l"
+    },
+    {
+      "t_ms": 1569,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 1574,
+      "text": "Select"
+    },
+    {
+      "t_ms": 1579,
+      "text": " ="
+    },
+    {
+      "t_ms": 1584,
+      "text": " FormControl"
+    },
+    {
+      "t_ms": 1589,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1599,
+      "text": "Choose"
+    },
+    {
+      "t_ms": 1604,
+      "text": " Your"
+    },
+    {
+      "t_ms": 1610,
+      "text": " Laptop"
+    },
+    {
+      "t_ms": 1610,
+      "text": "\","
+    },
+    {
+      "t_ms": 1620,
+      "text": " Select"
+    },
+    {
+      "t_ms": 1630,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1630,
+      "text": "selected"
+    },
+    {
+      "t_ms": 1635,
+      "text": "L"
+    },
+    {
+      "t_ms": 1635,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 1640,
+      "text": "\","
+    },
+    {
+      "t_ms": 1645,
+      "text": " laptop"
+    },
+    {
+      "t_ms": 1650,
+      "text": "Options"
+    },
+    {
+      "t_ms": 1660,
+      "text": ","
+    },
+    {
+      "t_ms": 1660,
+      "text": " \""
+    },
+    {
+      "t_ms": 1665,
+      "text": "Select"
+    },
+    {
+      "t_ms": 1671,
+      "text": " a"
+    },
+    {
+      "t_ms": 1681,
+      "text": " laptop"
+    },
+    {
+      "t_ms": 1681,
+      "text": "\","
+    },
+    {
+      "t_ms": 1686,
+      "text": " {"
+    },
+    {
+      "t_ms": 1696,
+      "text": " required"
+    },
+    {
+      "t_ms": 1696,
+      "text": ":"
+    },
+    {
+      "t_ms": 1701,
+      "text": " true"
+    },
+    {
+      "t_ms": 1706,
+      "text": " },"
+    },
+    {
+      "t_ms": 1711,
+      "text": " $"
+    },
+    {
+      "t_ms": 1716,
+      "text": "selected"
+    },
+    {
+      "t_ms": 1721,
+      "text": "L"
+    },
+    {
+      "t_ms": 1731,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 1731,
+      "text": "))\n"
+    },
+    {
+      "t_ms": 1737,
+      "text": "l"
+    },
+    {
+      "t_ms": 1742,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 1747,
+      "text": "Options"
+    },
+    {
+      "t_ms": 1752,
+      "text": " ="
+    },
+    {
+      "t_ms": 1762,
+      "text": " ["
+    },
+    {
+      "t_ms": 1762,
+      "text": "Select"
+    },
+    {
+      "t_ms": 1767,
+      "text": "Item"
+    },
+    {
+      "t_ms": 1772,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1777,
+      "text": "d"
+    },
+    {
+      "t_ms": 1782,
+      "text": "ell"
+    },
+    {
+      "t_ms": 1792,
+      "text": "\","
+    },
+    {
+      "t_ms": 1792,
+      "text": " \""
+    },
+    {
+      "t_ms": 1797,
+      "text": "D"
+    },
+    {
+      "t_ms": 1803,
+      "text": "ell"
+    },
+    {
+      "t_ms": 1808,
+      "text": " Insp"
+    },
+    {
+      "t_ms": 1813,
+      "text": "iron"
+    },
+    {
+      "t_ms": 1818,
+      "text": " "
+    },
+    {
+      "t_ms": 1823,
+      "text": "1"
+    },
+    {
+      "t_ms": 1833,
+      "text": "5"
+    },
+    {
+      "t_ms": 1833,
+      "text": " -"
+    },
+    {
+      "t_ms": 1838,
+      "text": " $"
+    },
+    {
+      "t_ms": 1843,
+      "text": "6"
+    },
+    {
+      "t_ms": 1848,
+      "text": "9"
+    },
+    {
+      "t_ms": 1858,
+      "text": "9"
+    },
+    {
+      "t_ms": 1858,
+      "text": "\"),"
+    },
+    {
+      "t_ms": 1863,
+      "text": " Select"
+    },
+    {
+      "t_ms": 1868,
+      "text": "Item"
+    },
+    {
+      "t_ms": 1874,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1879,
+      "text": "mac"
+    },
+    {
+      "t_ms": 1894,
+      "text": "\","
+    },
+    {
+      "t_ms": 1899,
+      "text": " \""
+    },
+    {
+      "t_ms": 1899,
+      "text": "Mac"
+    },
+    {
+      "t_ms": 1904,
+      "text": "Book"
+    },
+    {
+      "t_ms": 1904,
+      "text": " Air"
+    },
+    {
+      "t_ms": 1914,
+      "text": " M"
+    },
+    {
+      "t_ms": 1914,
+      "text": "2"
+    },
+    {
+      "t_ms": 1919,
+      "text": " -"
+    },
+    {
+      "t_ms": 1924,
+      "text": " $"
+    },
+    {
+      "t_ms": 1929,
+      "text": "1"
+    },
+    {
+      "t_ms": 1939,
+      "text": ","
+    },
+    {
+      "t_ms": 1945,
+      "text": "1"
+    },
+    {
+      "t_ms": 1945,
+      "text": "9"
+    },
+    {
+      "t_ms": 1955,
+      "text": "9"
+    },
+    {
+      "t_ms": 1955,
+      "text": "\"),"
+    },
+    {
+      "t_ms": 1965,
+      "text": " Select"
+    },
+    {
+      "t_ms": 1970,
+      "text": "Item"
+    },
+    {
+      "t_ms": 1975,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1975,
+      "text": "hp"
+    },
+    {
+      "t_ms": 1985,
+      "text": "\","
+    },
+    {
+      "t_ms": 1990,
+      "text": " \""
+    },
+    {
+      "t_ms": 1990,
+      "text": "HP"
+    },
+    {
+      "t_ms": 2000,
+      "text": " Pavilion"
+    },
+    {
+      "t_ms": 2000,
+      "text": " "
+    },
+    {
+      "t_ms": 2011,
+      "text": "1"
+    },
+    {
+      "t_ms": 2016,
+      "text": "4"
+    },
+    {
+      "t_ms": 2021,
+      "text": " -"
+    },
+    {
+      "t_ms": 2026,
+      "text": " $"
+    },
+    {
+      "t_ms": 2026,
+      "text": "7"
+    },
+    {
+      "t_ms": 2036,
+      "text": "4"
+    },
+    {
+      "t_ms": 2051,
+      "text": "9"
+    },
+    {
+      "t_ms": 2051,
+      "text": "\")]\n"
+    },
+    {
+      "t_ms": 2056,
+      "text": "submit"
+    },
+    {
+      "t_ms": 2056,
+      "text": "Btn"
+    },
+    {
+      "t_ms": 2061,
+      "text": " ="
+    },
+    {
+      "t_ms": 2067,
+      "text": " Buttons"
+    },
+    {
+      "t_ms": 2072,
+      "text": "(["
+    },
+    {
+      "t_ms": 2077,
+      "text": "Button"
+    },
+    {
+      "t_ms": 2082,
+      "text": "(\""
+    },
+    {
+      "t_ms": 2087,
+      "text": "Confirm"
+    },
+    {
+      "t_ms": 2092,
+      "text": " Selection"
+    },
+    {
+      "t_ms": 2097,
+      "text": "\","
+    },
+    {
+      "t_ms": 2102,
+      "text": " Action"
+    },
+    {
+      "t_ms": 2107,
+      "text": "(["
+    },
+    {
+      "t_ms": 2107,
+      "text": "@"
+    },
+    {
+      "t_ms": 2112,
+      "text": "Set"
+    },
+    {
+      "t_ms": 2117,
+      "text": "($"
+    },
+    {
+      "t_ms": 2127,
+      "text": "selected"
+    },
+    {
+      "t_ms": 2133,
+      "text": "L"
+    },
+    {
+      "t_ms": 2138,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 2143,
+      "text": ","
+    },
+    {
+      "t_ms": 2148,
+      "text": " $"
+    },
+    {
+      "t_ms": 2153,
+      "text": "selected"
+    },
+    {
+      "t_ms": 2158,
+      "text": "L"
+    },
+    {
+      "t_ms": 2163,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 2168,
+      "text": "),"
+    },
+    {
+      "t_ms": 2173,
+      "text": " @"
+    },
+    {
+      "t_ms": 2178,
+      "text": "To"
+    },
+    {
+      "t_ms": 2183,
+      "text": "Assistant"
+    },
+    {
+      "t_ms": 2188,
+      "text": "(\""
+    },
+    {
+      "t_ms": 2193,
+      "text": "You"
+    },
+    {
+      "t_ms": 2199,
+      "text": " selected"
+    },
+    {
+      "t_ms": 2204,
+      "text": " \""
+    },
+    {
+      "t_ms": 2209,
+      "text": " +"
+    },
+    {
+      "t_ms": 2214,
+      "text": " $"
+    },
+    {
+      "t_ms": 2219,
+      "text": "selected"
+    },
+    {
+      "t_ms": 2224,
+      "text": "L"
+    },
+    {
+      "t_ms": 2229,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 2234,
+      "text": ")]"
+    },
+    {
+      "t_ms": 2239,
+      "text": "),"
+    },
+    {
+      "t_ms": 2244,
+      "text": " \""
+    },
+    {
+      "t_ms": 2249,
+      "text": "primary"
+    },
+    {
+      "t_ms": 2254,
+      "text": "\")"
+    },
+    {
+      "t_ms": 2260,
+      "text": "])\n\n"
+    },
+    {
+      "t_ms": 2265,
+      "text": "$"
+    },
+    {
+      "t_ms": 2270,
+      "text": "selected"
+    },
+    {
+      "t_ms": 2275,
+      "text": "L"
+    },
+    {
+      "t_ms": 2280,
+      "text": "aptop"
+    },
+    {
+      "t_ms": 2285,
+      "text": " ="
+    },
+    {
+      "t_ms": 2290,
+      "text": " \"\""
+    }
+  ],
+  "final_sha256": "ffa8fa57b060f793e06fc8672c1a08f0daa5a1bac0600fadf97eb6f8f7c7e915"
+}

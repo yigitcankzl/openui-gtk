@@ -71,7 +71,17 @@ impl ComponentFactory for InputFactory {
         let entry = gtk::Entry::new();
         entry.set_hexpand(true);
         let numeric = Self::is_number(node);
-        entry.set_input_purpose(if numeric { gtk::InputPurpose::Number } else { gtk::InputPurpose::FreeForm });
+        // `email`, `password` and `url` come from the default library's Input.
+        entry.set_input_purpose(match node.str_prop("type") {
+            _ if numeric => gtk::InputPurpose::Number,
+            Some("email") => gtk::InputPurpose::Email,
+            Some("url") => gtk::InputPurpose::Url,
+            Some("password") => gtk::InputPurpose::Password,
+            _ => gtk::InputPurpose::FreeForm,
+        });
+        if node.str_prop("type") == Some("password") {
+            entry.set_visibility(false);
+        }
         let root: gtk::Widget = field::new(&entry).upcast();
         root.add_css_class("openui-input");
         Self::apply(&root, node);
@@ -117,7 +127,10 @@ impl ComponentFactory for InputFactory {
 
     fn update(&self, widget: &gtk::Widget, old: &RenderNode, new: &RenderNode, _ctx: &NodeContext) -> UpdateOutcome {
         // The number/text mode is captured by the change handler: switching it needs a new widget.
-        if Self::is_number(old) != Self::is_number(new) || Self::entry(widget).is_none() {
+        if Self::is_number(old) != Self::is_number(new)
+            || old.str_prop("type") != new.str_prop("type")
+            || Self::entry(widget).is_none()
+        {
             return UpdateOutcome::Replace;
         }
         Self::apply(widget, new);

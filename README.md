@@ -4,6 +4,12 @@
 
 **Try it live (no install): [openui-gtk.yigitcankzl.dev](https://openui-gtk.yigitcankzl.dev)**, real native GTK4 on Linux, the screen streamed to your browser.
 
+**Two component libraries:** OpenUI's default library, **82/82 components rendered natively**
+(68 full, 14 partial, [mapping table](docs/DEFAULT-LIBRARY.md)), and the Intelligent UI
+library (52). **Real model:** 4 live answers from `qwen3-next-80b-instruct`, 2 per library,
+recorded in [`recordings/live/`](recordings/live/) and replayable in the Workbench
+([results](docs/EVALS.md#4-live-model-recordings)).
+
 **Demo video (52 s, voiceover):** [`artifacts/demo/openui-gtk-story.mp4`](artifacts/demo/openui-gtk-story.mp4) · [YouTube](https://youtu.be/yyW6t0bCe48)
 
 ![An OpenUI Lang program streaming into native GTK4 widgets in the openui-gtk Workbench while the user types into the search field](artifacts/demo/openui-gtk-streaming.gif)
@@ -36,6 +42,7 @@ identity while the program streams in, so what the user is doing is never torn d
 | --- | --- | --- |
 | OpenUI conformance, L1 (parse + evaluate) | **59/59** pinned upstream fixtures | [`conformance-l1.json`](artifacts/test-results/conformance-l1.json) |
 | OpenUI conformance, L2 (interactions) | **12/12** through real GTK widgets, 12/12 on the runtime API | [`conformance-l2-native.json`](artifacts/test-results/conformance-l2-native.json) |
+| Components (OpenUI default library, react-ui 0.20.3) | **82/82 rendered**: 68 full, 14 partial | [`gtk-default-library.json`](artifacts/test-results/gtk-default-library.json), [DEFAULT-LIBRARY](docs/DEFAULT-LIBRARY.md) |
 | Components (pinned Intelligent UI library) | **48 full, 2 partial, 2 missing** of 52 | [`coverage.json`](artifacts/coverage.json), [COVERAGE](docs/COVERAGE.md) |
 | Component props | **206 full, 3 partial, 5 missing** of 214 | same |
 | Library functions | **59/59 implemented** (56 full, 3 partial), 6,986 of 6,989 upstream goldens equal, 0 differ (3 skipped: lone UTF-16 surrogates) | [`functions-goldens.json`](artifacts/test-results/functions-goldens.json) |
@@ -43,7 +50,7 @@ identity while the program streams in, so what the user is doing is never torn d
 | Differential vs upstream lang-core 1.3.0 | 7,474 states, **0 new mismatches** | [`differential-upstream.json`](artifacts/test-results/differential-upstream.json) |
 | Streaming fuzz | **10,153** seeded chunkings, **0 failures**, 93,212 intermediate renders checked | [`stream-fuzz.json`](artifacts/test-results/stream-fuzz.json) |
 | Keyed vs rebuild-all, 200 statements | p95 apply **1.47 ms vs 8.21 ms**; at 60 tokens/s **0 vs 1,207** missed frames | [BENCH](docs/BENCH.md) |
-| GTK suites under Xvfb | **19 suites, 504 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
+| GTK suites under Xvfb | **20 suites, 566 checks, 0 failures** (real widgets; xdotool input; AT-SPI) | [`test-results/`](artifacts/test-results/) |
 
 ## Gallery: hero screens
 
@@ -123,6 +130,33 @@ trees, and generated projects for an inventory and a triage screen build with `c
 --offline` and open a real window ([`export-gtk.json`](artifacts/test-results/export-gtk.json),
 [screenshots](artifacts/screenshots/export/)). Details: [QUICKSTART](docs/QUICKSTART.md#6-export-and-use).
 
+## Use it in your project
+
+Not on crates.io yet; add it as a git dependency (it re-exports `gtk4` as `openui_gtk::gtk`):
+
+```bash
+cargo add --git https://github.com/yigitcankzl/openui-gtk openui-gtk
+```
+
+```rust
+use openui_gtk::gtk::{self, prelude::*};
+use openui_gtk::{Library, OpenUiView, ViewOptions};
+
+fn main() -> gtk::glib::ExitCode {
+    let app = gtk::Application::builder().application_id("org.example.Embed").build();
+    app.connect_activate(|app| {
+        let view = OpenUiView::new(Library::openui_default(), ViewOptions::default());
+        view.set_program(r#"root = Card([CardHeader("Hello"), TextContent("Native GTK.")])"#).unwrap();
+        gtk::ApplicationWindow::builder().application(app).child(&view.widget()).build().present();
+    });
+    app.run()
+}
+```
+
+This exact program is compiled by the crate's doctests (`crates/openui-gtk/src/lib.rs`).
+Use `Library::intelligent_ui()` for the Intelligent UI library; stream model text with
+`view.push(chunk)` and `view.finish()`.
+
 ## Minimal host
 
 [`examples/hello/src/main.rs`](examples/hello/src/main.rs) (34 lines, `cargo run --locked -p hello`):
@@ -197,7 +231,7 @@ decisions with their reasons: [docs/DECISIONS.md](docs/DECISIONS.md).
 | Mode | What it is | Status |
 | --- | --- | --- |
 | **Replay** (default) | `recordings/*.json`: hand-written OpenUI Lang programs cut into chunks with synthetic timing, labelled "Authored fixture · not model output" everywhere they appear. Same `push` path as live. | used for the GIF, the video and the tests |
-| **Live** | Workbench Live tab: OpenAI-compatible SSE (`OPENUI_MODEL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`), system prompt generated from the pinned spec, recordings saved with the model id and without the key | tested against local mock servers only; **no real model was called** ([EVALS](docs/EVALS.md)) |
+| **Live** | Workbench Live tab: OpenAI-compatible SSE (`OPENUI_MODEL`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`), system prompt generated from the pinned spec, recordings saved with the model id and without the key | tested against local mock servers, and run against a real model: 4 answers from `qwen3-next-80b-instruct` (2 per library) streamed in full and rendered, in [`recordings/live/`](recordings/live/) ([EVALS](docs/EVALS.md#4-live-model-recordings)) |
 
 Tests never need a network or a model.
 
@@ -248,7 +282,7 @@ A one-statement edit applies in 0.4-2.4 ms keyed vs 7.5-41 ms rebuilt. Target (<
 
 `./scripts/test-all.sh` (exit 0 on this release): fmt, clippy `-D warnings`, builds, unit and
 doc tests, function and prompt goldens, conformance, differential, fixture hashes, coverage
-ledger check, the MCP client against a scripted fake server, 19 GTK suites under Xvfb (504 checks: 10 SDK suites, the inventory, system, triage, sales and custom-component hosts, the Workbench, the runner, Export and use with generated projects built and run, and `--mcp` against the real inventory-mcp server), a clean-host build of a throwaway host crate, rustdoc,
+ledger check, the MCP client against a scripted fake server, 20 GTK suites under Xvfb (566 checks: 11 SDK suites, the inventory, system, triage, sales and custom-component hosts, the Workbench, the runner, Export and use with generated projects built and run, and `--mcp` against the real inventory-mcp server), a clean-host build of a throwaway host crate, rustdoc,
 secret scan and license audit. `./scripts/fuzz.sh` runs the full stream fuzz. GTK suites run
 real widgets under Xvfb; one suite drives them with real X11 keyboard and mouse events
 (xdotool), another reads the AT-SPI accessibility tree.
@@ -268,10 +302,10 @@ Wayland, other distributions, Windows and macOS have not been tested and are not
 
 One line each; details in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
-- No live model evaluation yet (mock servers only).
+- Live model evaluation is small: 4 recorded answers from one model ([EVALS](docs/EVALS.md#4-live-model-recordings)).
 - Parsing runs on the main thread; very large programs (2,000 statements) flush in 26-97 ms.
 - `YouTube`/`HtmlView` are not rendered (no web view by design); `Math` is a TeX subset.
-- Not on crates.io yet: the vendored runtime carries two patches.
+- Not on crates.io yet (git dependency works; steps in [NOTES](NOTES.md)): the vendored runtime carries four patches.
 - CI workflow written but not run remotely; Orca screen reader session not done.
 
 ## Documentation
