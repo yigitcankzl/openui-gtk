@@ -50,6 +50,9 @@ pub(crate) const INPUTS: &[(&str, &str, &str)] = &[
     ("RadioGroup", "value", "radio-group"),
     ("DatePicker", "value", "date-picker"),
     ("Timer", "seconds", "timer"),
+    // Default library choice controls without a `$binding` param (their rules still apply).
+    ("Chips", "value", "chips"),
+    ("OptionCards", "value", "option-cards"),
 ];
 
 /// Components whose activation runs an action plan.

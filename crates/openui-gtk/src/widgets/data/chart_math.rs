@@ -91,6 +91,29 @@ pub fn rows_of(data: Option<&PropValue>) -> Vec<IndexMap<String, Cell>> {
         .collect()
 }
 
+/// How a line or area joins its points. Intelligent UI charts are always `Monotone`; the
+/// default library's `LineChart`/`AreaChart` `variant` picks one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Curve {
+    /// Monotone cubic (upstream `natural`/`monotone`): smooth, never overshoots.
+    #[default]
+    Monotone,
+    /// Straight segments.
+    Linear,
+    /// Horizontal then vertical steps (step after).
+    Step,
+}
+
+impl Curve {
+    pub fn parse(s: Option<&str>) -> Curve {
+        match s {
+            Some("linear") => Curve::Linear,
+            Some("step") => Curve::Step,
+            _ => Curve::Monotone,
+        }
+    }
+}
+
 /// Everything a chart draws, derived from its props.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ChartModel {
@@ -106,6 +129,7 @@ pub struct ChartModel {
     pub stacked: bool,
     pub percent: bool,
     pub height: Option<f64>,
+    pub curve: Curve,
 }
 
 impl ChartModel {
@@ -166,6 +190,7 @@ impl ChartModel {
             stacked: stacked && matches!(kind, ChartKind::Bar | ChartKind::Area),
             percent,
             height: height.filter(|h| h.is_finite() && *h > 0.0).map(|h| h.min(2_000.0)),
+            curve: Curve::Monotone,
         }
     }
 

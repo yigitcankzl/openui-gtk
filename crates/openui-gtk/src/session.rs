@@ -266,9 +266,10 @@ impl Session {
         crate::theme::apply(container.upcast_ref(), Theme::System);
         let animator = crate::motion::Animator::new(container.upcast_ref(), options.motion);
         crate::instrumentation::session(1);
+        let registry = Registry::for_library(adapter.library());
         Rc::new_cyclic(|weak| Session {
             adapter: RefCell::new(adapter),
-            registry: RefCell::new(Registry::with_builtins()),
+            registry: RefCell::new(registry),
             tools: RefCell::new(HashMap::new()),
             listeners: RefCell::new(Vec::new()),
             next_listener: Cell::new(1),
@@ -1125,6 +1126,9 @@ pub(crate) fn render_tree_for(
             streaming: adapter.phase() == Phase::Streaming,
         };
         bindings::annotate(t, None, &a);
+        if adapter.library().is_openui_default() {
+            crate::widgets::openui_default::normalize(t);
+        }
         dedupe_keys(t, &mut diags);
     }
     (tree, diags)

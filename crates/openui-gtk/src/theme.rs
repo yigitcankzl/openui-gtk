@@ -594,6 +594,7 @@ pub(crate) fn stylesheet() -> String {
         let scope = format!(".openui-view.{}", scheme.class());
         css.push_str(&fill(COMPONENT_CSS, &scope, &p));
         css.push_str(&fill(FORMS_CSS, &scope, &p));
+        css.push_str(&fill(crate::widgets::openui_default::CSS, &scope, &p));
         if matches!(scheme, Scheme::HcLight | Scheme::HcDark) {
             css.push_str(&fill(HC_CSS, &scope, &p));
         }

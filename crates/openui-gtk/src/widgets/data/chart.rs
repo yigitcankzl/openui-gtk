@@ -110,7 +110,7 @@ fn model_of(node: &RenderNode) -> ChartModel {
         }
         _ => None,
     };
-    ChartModel::new(
+    let mut m = ChartModel::new(
         kind,
         &rows,
         node.str_prop("x"),
@@ -118,7 +118,10 @@ fn model_of(node: &RenderNode) -> ChartModel {
         node.str_prop("format") == Some("percent"),
         node.bool_prop("stacked").unwrap_or(false),
         node.f64_prop("height"),
-    )
+    );
+    // Not an Intelligent UI prop: set by the default library's `LineChart`/`AreaChart`.
+    m.curve = cm::Curve::parse(node.str_prop("curve"));
+    m
 }
 
 fn plot_height(m: &ChartModel) -> i32 {
@@ -201,15 +204,30 @@ fn draw(area: &DataArea, cr: &cairo::Context, w: f64, h: f64, st: &ChartState) {
 
 /// Appends the monotone curve through `pts` to the current path (`move_to` the first point
 /// when `start`, else `line_to` it).
-fn curve_through(cr: &cairo::Context, pts: &[(f64, f64)], start: bool) {
+fn curve_through(cr: &cairo::Context, pts: &[(f64, f64)], start: bool, curve: cm::Curve) {
     let Some(first) = pts.first() else { return };
     if start {
         cr.move_to(first.0, first.1);
     } else {
         cr.line_to(first.0, first.1);
     }
-    for [c1, c2, p] in cm::monotone_segments(pts) {
-        cr.curve_to(c1.0, c1.1, c2.0, c2.1, p.0, p.1);
+    match curve {
+        cm::Curve::Monotone => {
+            for [c1, c2, p] in cm::monotone_segments(pts) {
+                cr.curve_to(c1.0, c1.1, c2.0, c2.1, p.0, p.1);
+            }
+        }
+        cm::Curve::Linear => {
+            for p in &pts[1..] {
+                cr.line_to(p.0, p.1);
+            }
+        }
+        cm::Curve::Step => {
+            for w in pts.windows(2) {
+                cr.line_to(w[1].0, w[0].1);
+                cr.line_to(w[1].0, w[1].1);
+            }
+        }
     }
 }
 
@@ -356,8 +374,11 @@ fn draw_cartesian(
         } else {
             set_source(cr, &pal.muted(), 1.0);
         }
-        // Kept inside the drawing, so the first and last labels are never cut.
-        show(cr, l, (center(i) - lw / 2.0).clamp(0.0, (w - lw).max(0.0)), label_y);
+        // Centered under its point or band; the text (not the wider layout box) is kept inside
+        // the drawing, so the first and last labels are never cut nor pushed off their point.
+        let pad = ((lw - text_size(l).0) / 2.0).max(0.0);
+        let x = (center(i) - lw / 2.0).clamp(-pad, (w - lw + pad).max(-pad));
+        show(cr, l, x, label_y);
     }
 
     if let Some(i) = hovered_cat {
@@ -417,9 +438,9 @@ fn draw_cartesian(
                         let top: Vec<(f64, f64)> = run.clone().map(|i| (center(i), ys.map(outer(s, i)))).collect();
                         let bottom: Vec<(f64, f64)> =
                             run.clone().rev().map(|i| (center(i), ys.map(inner(s, i)))).collect();
-                        curve_through(cr, &top, true);
+                        curve_through(cr, &top, true, m.curve);
                         if m.stacked {
-                            curve_through(cr, &bottom, false);
+                            curve_through(cr, &bottom, false, m.curve);
                         } else {
                             for p in &bottom {
                                 cr.line_to(p.0, p.1);
@@ -453,7 +474,7 @@ fn draw_cartesian(
                 for run in runs(series) {
                     cr.new_path();
                     let pts: Vec<(f64, f64)> = run.map(|i| (center(i), ys.map(outer(s, i)))).collect();
-                    curve_through(cr, &pts, true);
+                    curve_through(cr, &pts, true, m.curve);
                     if pts.len() == 1 {
                         cr.new_sub_path();
                         cr.arc(pts[0].0, pts[0].1, 2.5, 0.0, std::f64::consts::TAU);
