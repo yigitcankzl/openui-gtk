@@ -318,6 +318,22 @@ impl<'a> Ctx<'a> {
                     if matches!(item, Node::Missing(_)) {
                         continue;
                     }
+                    // Patch 0004: a reference that has not arrived yet keeps its place.
+                    if let (Node::Ref(n), Some(pending)) = (item, self.lib.pending.as_ref())
+                        && !self.syms.contains_key(n.as_str())
+                    {
+                        self.unresolved.push(n.clone());
+                        let mut props = Map::new();
+                        props.insert("name".to_string(), Value::Str(n.clone()));
+                        out.push(Value::Element(Box::new(Element {
+                            name: pending.clone(),
+                            props,
+                            statement: Some(n.clone()),
+                            partial: true,
+                            dynamic: false,
+                        })));
+                        continue;
+                    }
                     let v = self.value(item);
                     // A component that was dropped, or an unresolved reference, leaves no hole.
                     if v.is_null() && matches!(item, Node::Call(_) | Node::Ref(_)) {

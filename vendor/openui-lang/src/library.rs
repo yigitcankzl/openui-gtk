@@ -55,6 +55,11 @@ pub struct Library {
     pub calls: IndexMap<String, CallDef>,
     /// The LibrarySpec as read.
     pub spec: OJ,
+    /// openui-gtk patch 0004: when set, a reference in a list to a statement that does not
+    /// exist yet becomes an element of this component (one `name` prop) instead of being
+    /// dropped, so a streaming renderer can show a placeholder where it will appear. `None`
+    /// (the default) keeps upstream behaviour.
+    pub pending: Option<String>,
 }
 
 /// A component's params, in positional order, and its description.
@@ -224,6 +229,7 @@ impl Library {
             components,
             calls,
             spec: spec.clone(),
+            pending: None,
         }
     }
 
