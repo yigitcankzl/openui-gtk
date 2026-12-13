@@ -1,6 +1,6 @@
 {
   "suite": "workbench-gtk",
-  "passed": 20,
+  "passed": 23,
   "failed": 0,
   "skipped": 0,
   "gsk_renderer": "cairo",
@@ -10,6 +10,11 @@
       "check": "recordings: every file verifies (format, timing, SHA-256) and is labelled",
       "status": "PASS",
       "detail": "11 files"
+    },
+    {
+      "check": "recordings: live model recordings verify, name their model and library, hold no endpoint",
+      "status": "PASS",
+      "detail": "4 files"
     },
     {
       "check": "recordings: authored fixtures are labelled authored and regenerate byte for byte",
@@ -24,12 +29,12 @@
     {
       "check": "inspector: every tree node's native type is the mounted widget's GType",
       "status": "PASS",
-      "detail": "23 nodes, e.g. Some((\"Row\", Some(\"OpenUiLayout\")))"
+      "detail": "24 nodes, e.g. Some((\"Row\", Some(\"OpenUiLayout\")))"
     },
     {
       "check": "inspector: per-node outcomes add up to the SDK's RenderStats",
       "status": "PASS",
-      "detail": "inspector Totals { renders: 60, created: 23, updated: 145, reused: 600, replaced: 0, disposed: 0, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 23, updated: 145, reused: 600, replaced: 0, disposed: 0, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
+      "detail": "inspector Totals { renders: 52, created: 28, updated: 142, reused: 627, replaced: 4, disposed: 4, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 32, updated: 142, reused: 627, replaced: 4, disposed: 4, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
     },
     {
       "check": "inspector: selecting a node highlights its native widget (and only it)",
@@ -75,6 +80,16 @@
       "check": "reset demo database also restores the triage tracker",
       "status": "PASS",
       "detail": "in_progress"
+    },
+    {
+      "check": "live recordings replay with their own library (default, then Intelligent UI); Export off on default",
+      "status": "PASS",
+      "detail": "true true true"
+    },
+    {
+      "check": "Live tab library switch: default library view and its system prompt, then back",
+      "status": "PASS",
+      "detail": ""
     },
     {
       "check": "cancel stops the replay where it is",
