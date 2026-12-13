@@ -45,6 +45,11 @@ impl Workbench {
         if studio.stream_state() == StreamState::Streaming || studio.view.render_tree().is_none() {
             return None;
         }
+        // ponytail: openui-gtk-run and exported apps render the Intelligent UI library only;
+        // add a library header to `.oui` when they should run default-library programs too.
+        if studio.view.library().is_openui_default() {
+            return None;
+        }
         let program = studio.source_text();
         if program.trim().is_empty() {
             return None;

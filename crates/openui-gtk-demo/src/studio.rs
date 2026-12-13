@@ -122,7 +122,8 @@ impl Studio {
         empty_text: &str,
         register: impl FnOnce(&OpenUiView),
     ) -> Rc<Studio> {
-        let view = OpenUiView::new(library.clone(), ViewOptions::default());
+        // Statements a list names before they arrive show as sized placeholders while streaming.
+        let view = OpenUiView::new(library.clone(), ViewOptions::default().with_placeholders(true));
         register(&view);
         let inspector = Inspector::attach(&view);
 
