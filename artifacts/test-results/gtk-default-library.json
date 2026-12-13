@@ -1,0 +1,321 @@
+{
+  "suite": "gtk-default-library",
+  "display": ":99",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 59,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "components": 82,
+    "rendered": 82,
+    "full": 68,
+    "partial": 14,
+    "mapping": "docs/DEFAULT-LIBRARY.md",
+    "shots": [
+      "docs/shots/default/content.png",
+      "docs/shots/default/charts.png",
+      "docs/shots/default/form-validation.png",
+      "docs/shots/default/kpi-cards.png",
+      "docs/shots/default/tabs.png",
+      "docs/shots/default/editable-table.png"
+    ]
+  },
+  "checks": [
+    {
+      "check": "the vendored spec has 82 components",
+      "status": "PASS",
+      "detail": "82"
+    },
+    {
+      "check": "content: renders without errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Steps shows each StepsItem's title and details",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "EntityList shows header, rows and footer",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Table shows each Col's header and cells",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Callout description is Markdown",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "ListItem action reaches the host",
+      "status": "PASS",
+      "detail": "1"
+    },
+    {
+      "check": "captured docs/shots/default/content.png",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "charts: renders without errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "BarChart draws its Series as chart series",
+      "status": "PASS",
+      "detail": "Some(([\"Jan\", \"Feb\", \"Mar\"], [\"Web\", \"App\"]))"
+    },
+    {
+      "check": "a lone Slice renders its summary",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "ScatterChart plots ScatterSeries points",
+      "status": "PASS",
+      "detail": "Some(([\"1\", \"2\", \"4\"], [\"Trial\"]))"
+    },
+    {
+      "check": "HorizontalBarChart draws its data",
+      "status": "PASS",
+      "detail": "Some(([\"Jan\", \"Feb\", \"Mar\"], [\"Web\", \"App\"], [[10.0, 20.0, 15.0], [5.0, 8.0, 12.0]]))"
+    },
+    {
+      "check": "RadarChart draws its data",
+      "status": "PASS",
+      "detail": "Some(([\"Speed\", \"Power\", \"Range\"], [\"Model A\", \"Model B\"], [[3.0, 4.0, 5.0], [5.0, 2.0, 4.0]]))"
+    },
+    {
+      "check": "RadialChart draws its data",
+      "status": "PASS",
+      "detail": "Some(([\"Done\", \"Open\"], [\"value\"], [[30.0, 70.0]]))"
+    },
+    {
+      "check": "SingleStackedBarChart draws its data",
+      "status": "PASS",
+      "detail": "Some(([\"Rent\", \"Food\", \"Fun\"], [\"value\"], [[1200.0, 400.0, 150.0]]))"
+    },
+    {
+      "check": "axis titles show",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "captured docs/shots/default/charts.png",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "forms: renders without errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Select lists its SelectItems",
+      "status": "PASS",
+      "detail": "2"
+    },
+    {
+      "check": "CheckBoxGroup and RadioGroup show their items",
+      "status": "PASS",
+      "detail": "4 check buttons"
+    },
+    {
+      "check": "SwitchGroup has one switch per SwitchItem",
+      "status": "PASS",
+      "detail": "2"
+    },
+    {
+      "check": "Chips has one toggle per ChipItem",
+      "status": "PASS",
+      "detail": "2"
+    },
+    {
+      "check": "Input type password hides its text",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "defaults are seeded into the form",
+      "status": "PASS",
+      "detail": "{\"signup\":{\"budget\":{\"value\":[40],\"componentType\":\"slider\"},\"extras\":{\"value\":{\"backups\":true,\"support\":false},\"componentType\":\"checkbox-group\"},\"alerts\":{\"value\":{\"email\":true,\"sms\":false},\"componentType\":\"switch-group\"}}}"
+    },
+    {
+      "check": "form send is refused until the required chips are picked, then carries every field",
+      "status": "PASS",
+      "detail": "Some(\"{\\\"signup\\\":{\\\"budget\\\":{\\\"value\\\":[40],\\\"componentType\\\":\\\"slider\\\"},\\\"extras\\\":{\\\"value\\\":{\\\"backups\\\":true,\\\"support\\\":false},\\\"componentType\\\":\\\"checkbox-group\\\"},\\\"alerts\\\":{\\\"value\\\":{\\\"email\\\":true,\\\"sms\\\":false},\\\"componentType\\\":\\\"switch-group\\\"},\\\"name\\\":{\\\"value\\\":\\\"Ada\\\",\\\"componentType\\\":\\\"input\\\"},\\\"tools\\\":{\\\"value\\\":[\\\"figma\\\"],\\\"componentType\\\":\\\"chips\\\"}}}\")"
+    },
+    {
+      "check": "Slider writes a number list",
+      "status": "PASS",
+      "detail": "{\"signup\":{\"budget\":{\"value\":[70],\"componentType\":\"slider\"},\"extras\":{\"value\":{\"backups\":true,\"support\":false},\"componentType\":\"checkbox-group\"},\"alerts\":{\"value\":{\"email\":true,\"sms\":false},\"componentType\":\"switch-group\"},\"name\":{\"value\":\"Ada\",\"componentType\":\"input\"},\"tools\":{\"value\":[\"figma\"],\"componentType\":\"chips\"}}}"
+    },
+    {
+      "check": "layout: renders without errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Tabs has a native tab switcher",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Accordion has one expander per item",
+      "status": "PASS",
+      "detail": "2"
+    },
+    {
+      "check": "OptionCards show OptionCard items with the default picked",
+      "status": "PASS",
+      "detail": "[\"s\"]"
+    },
+    {
+      "check": "card item activation sends the block action with the item context",
+      "status": "PASS",
+      "detail": "Some(\"{\\\"context\\\":\\\"Selected item: {\\\\\\\"itemIndex\\\\\\\":0,\\\\\\\"itemId\\\\\\\":\\\\\\\"c1\\\\\\\",\\\\\\\"itemTitle\\\\\\\":\\\\\\\"Weekly sync\\\\\\\"}\\\"}\")"
+    },
+    {
+      "check": "modal: renders without errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "Modal opens a native modal window",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Modal shows its children",
+      "status": "PASS",
+      "detail": "[\"Inside the modal\"]"
+    },
+    {
+      "check": "Modal closes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "edit: renders without errors",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "EditableTable builds native cells",
+      "status": "PASS",
+      "detail": "2"
+    },
+    {
+      "check": "an edit shows Save Changes",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "Save Changes writes the rows and sends",
+      "status": "PASS",
+      "detail": "{\"roster\":{\"value\":[{\"id\":\"1\",\"values\":[\"Alex Q. Kim\",\"eng\",31]},{\"id\":\"2\",\"values\":[\"Jamie Lee\",\"design\",28]}],\"componentType\":\"editable-table\"}}"
+    },
+    {
+      "check": "every spec component is used by a test page",
+      "status": "PASS",
+      "detail": "[]"
+    },
+    {
+      "check": "82/82 components rendered",
+      "status": "PASS",
+      "detail": "missing: []"
+    },
+    {
+      "check": "example renders: Example 1 — Table (column-oriented)",
+      "status": "PASS",
+      "detail": "3 widgets []"
+    },
+    {
+      "check": "example renders: Example 2 — Bar chart",
+      "status": "PASS",
+      "detail": "3 widgets []"
+    },
+    {
+      "check": "example renders: Example 3 — Form with validation",
+      "status": "PASS",
+      "detail": "14 widgets []"
+    },
+    {
+      "check": "form example: an empty send is refused with field errors",
+      "status": "PASS",
+      "detail": "[\"This field is required\", \"This field is required\", \"This field is required\", \"This field is required\"]"
+    },
+    {
+      "check": "captured docs/shots/default/form-validation.png",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "example renders: Example 4 — Tabs with mixed content",
+      "status": "PASS",
+      "detail": "11 widgets []"
+    },
+    {
+      "check": "captured docs/shots/default/tabs.png",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "example renders: Example 5 — KPI and product cards",
+      "status": "PASS",
+      "detail": "24 widgets []"
+    },
+    {
+      "check": "captured docs/shots/default/kpi-cards.png",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "example renders: Example 6 — Editable table and a selection form",
+      "status": "PASS",
+      "detail": "11 widgets []"
+    },
+    {
+      "check": "captured docs/shots/default/editable-table.png",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "two pending references stream as placeholders",
+      "status": "PASS",
+      "detail": "2"
+    },
+    {
+      "check": "placeholders are replaced by the real widgets",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "the input keeps its widget, text and focus through the stream",
+      "status": "PASS",
+      "detail": "true true \"Ada\""
+    },
+    {
+      "check": "placeholders are opt-in",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "docs/DEFAULT-LIBRARY.md lists every component once",
+      "status": "PASS",
+      "detail": "82 rows"
+    },
+    {
+      "check": "mapping table: 68 full, 14 partial",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}
