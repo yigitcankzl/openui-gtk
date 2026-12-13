@@ -416,7 +416,7 @@ impl Workbench {
     }
 
     pub fn reload_recordings(self: &Rc<Self>) {
-        let entries = recordings::load(&[recordings::repo_dir(), recordings::user_dir()]);
+        let entries = recordings::load(&[recordings::repo_dir(), recordings::live_dir(), recordings::user_dir()]);
         let list = &self.recording_list;
         while let Some(c) = list.first_child() {
             list.remove(&c);

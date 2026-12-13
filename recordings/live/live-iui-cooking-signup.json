@@ -1,0 +1,1310 @@
+{
+  "format": "openui-gtk-recording/1",
+  "id": "live-iui-cooking-signup",
+  "title": "Build a sign-up form for a cooking class: name, email, skill level, pr",
+  "provenance": "live",
+  "model": "qwen3-next-80b-instruct",
+  "prompt": "Build a sign-up form for a cooking class: name, email, skill level, preferred day and a note, with validation.",
+  "library": "intelligent-ui",
+  "tools": [
+    "list_items",
+    "get_item",
+    "stock_summary",
+    "recent_movements",
+    "restock_item",
+    "update_item",
+    "discontinue_item",
+    "system_overview",
+    "cpu_usage",
+    "memory",
+    "disks",
+    "processes",
+    "list_issues",
+    "get_issue",
+    "triage_summary",
+    "update_issue",
+    "add_comment",
+    "close_issue",
+    "sales_overview",
+    "top_products",
+    "revenue_by_region",
+    "ops_overview",
+    "service_latency",
+    "list_alerts",
+    "acknowledge_alert"
+  ],
+  "created": "2026-12-13",
+  "end": "done",
+  "notes": null,
+  "chunks": [
+    {
+      "t_ms": 0,
+      "text": "root"
+    },
+    {
+      "t_ms": 0,
+      "text": " ="
+    },
+    {
+      "t_ms": 0,
+      "text": " Col"
+    },
+    {
+      "t_ms": 0,
+      "text": "([\n"
+    },
+    {
+      "t_ms": 5,
+      "text": " "
+    },
+    {
+      "t_ms": 10,
+      "text": " Title"
+    },
+    {
+      "t_ms": 15,
+      "text": "(\""
+    },
+    {
+      "t_ms": 20,
+      "text": "Sign"
+    },
+    {
+      "t_ms": 25,
+      "text": " Up"
+    },
+    {
+      "t_ms": 30,
+      "text": " for"
+    },
+    {
+      "t_ms": 35,
+      "text": " Cooking"
+    },
+    {
+      "t_ms": 40,
+      "text": " Class"
+    },
+    {
+      "t_ms": 45,
+      "text": "\","
+    },
+    {
+      "t_ms": 50,
+      "text": " \""
+    },
+    {
+      "t_ms": 55,
+      "text": "2"
+    },
+    {
+      "t_ms": 60,
+      "text": "xl"
+    },
+    {
+      "t_ms": 66,
+      "text": "\","
+    },
+    {
+      "t_ms": 71,
+      "text": " \""
+    },
+    {
+      "t_ms": 76,
+      "text": "ink"
+    },
+    {
+      "t_ms": 81,
+      "text": "\"),\n"
+    },
+    {
+      "t_ms": 86,
+      "text": " "
+    },
+    {
+      "t_ms": 91,
+      "text": " Text"
+    },
+    {
+      "t_ms": 96,
+      "text": "(\""
+    },
+    {
+      "t_ms": 96,
+      "text": "Join"
+    },
+    {
+      "t_ms": 106,
+      "text": " our"
+    },
+    {
+      "t_ms": 106,
+      "text": " hands"
+    },
+    {
+      "t_ms": 111,
+      "text": "-on"
+    },
+    {
+      "t_ms": 116,
+      "text": " cooking"
+    },
+    {
+      "t_ms": 126,
+      "text": " class"
+    },
+    {
+      "t_ms": 131,
+      "text": " and"
+    },
+    {
+      "t_ms": 132,
+      "text": " learn"
+    },
+    {
+      "t_ms": 142,
+      "text": " from"
+    },
+    {
+      "t_ms": 142,
+      "text": " professional"
+    },
+    {
+      "t_ms": 147,
+      "text": " chefs"
+    },
+    {
+      "t_ms": 152,
+      "text": ".\","
+    },
+    {
+      "t_ms": 162,
+      "text": " \""
+    },
+    {
+      "t_ms": 167,
+      "text": "md"
+    },
+    {
+      "t_ms": 172,
+      "text": "\","
+    },
+    {
+      "t_ms": 172,
+      "text": " \""
+    },
+    {
+      "t_ms": 177,
+      "text": "m"
+    },
+    {
+      "t_ms": 182,
+      "text": "uted"
+    },
+    {
+      "t_ms": 192,
+      "text": "\"),\n"
+    },
+    {
+      "t_ms": 198,
+      "text": " "
+    },
+    {
+      "t_ms": 203,
+      "text": " Spacer"
+    },
+    {
+      "t_ms": 208,
+      "text": "(),\n"
+    },
+    {
+      "t_ms": 208,
+      "text": " "
+    },
+    {
+      "t_ms": 218,
+      "text": " Form"
+    },
+    {
+      "t_ms": 223,
+      "text": "([\n"
+    },
+    {
+      "t_ms": 223,
+      "text": "   "
+    },
+    {
+      "t_ms": 228,
+      "text": " FormControl"
+    },
+    {
+      "t_ms": 238,
+      "text": "(\""
+    },
+    {
+      "t_ms": 238,
+      "text": "Full"
+    },
+    {
+      "t_ms": 243,
+      "text": " Name"
+    },
+    {
+      "t_ms": 248,
+      "text": "\","
+    },
+    {
+      "t_ms": 258,
+      "text": " Input"
+    },
+    {
+      "t_ms": 264,
+      "text": "($"
+    },
+    {
+      "t_ms": 264,
+      "text": "name"
+    },
+    {
+      "t_ms": 269,
+      "text": ","
+    },
+    {
+      "t_ms": 274,
+      "text": " \""
+    },
+    {
+      "t_ms": 289,
+      "text": "Enter"
+    },
+    {
+      "t_ms": 289,
+      "text": " your"
+    },
+    {
+      "t_ms": 294,
+      "text": " full"
+    },
+    {
+      "t_ms": 294,
+      "text": " name"
+    },
+    {
+      "t_ms": 299,
+      "text": "\","
+    },
+    {
+      "t_ms": 304,
+      "text": " \""
+    },
+    {
+      "t_ms": 309,
+      "text": "text"
+    },
+    {
+      "t_ms": 314,
+      "text": "\","
+    },
+    {
+      "t_ms": 319,
+      "text": " \""
+    },
+    {
+      "t_ms": 324,
+      "text": "What"
+    },
+    {
+      "t_ms": 330,
+      "text": "'s"
+    },
+    {
+      "t_ms": 335,
+      "text": " your"
+    },
+    {
+      "t_ms": 340,
+      "text": " name"
+    },
+    {
+      "t_ms": 345,
+      "text": "?\","
+    },
+    {
+      "t_ms": 350,
+      "text": " {"
+    },
+    {
+      "t_ms": 355,
+      "text": "required"
+    },
+    {
+      "t_ms": 360,
+      "text": ":"
+    },
+    {
+      "t_ms": 365,
+      "text": " true"
+    },
+    {
+      "t_ms": 370,
+      "text": ","
+    },
+    {
+      "t_ms": 375,
+      "text": " minLength"
+    },
+    {
+      "t_ms": 380,
+      "text": ":"
+    },
+    {
+      "t_ms": 385,
+      "text": " "
+    },
+    {
+      "t_ms": 390,
+      "text": "2"
+    },
+    {
+      "t_ms": 396,
+      "text": "}"
+    },
+    {
+      "t_ms": 401,
+      "text": ")),\n"
+    },
+    {
+      "t_ms": 406,
+      "text": "   "
+    },
+    {
+      "t_ms": 411,
+      "text": " FormControl"
+    },
+    {
+      "t_ms": 416,
+      "text": "(\""
+    },
+    {
+      "t_ms": 421,
+      "text": "Email"
+    },
+    {
+      "t_ms": 426,
+      "text": "\","
+    },
+    {
+      "t_ms": 431,
+      "text": " Input"
+    },
+    {
+      "t_ms": 436,
+      "text": "($"
+    },
+    {
+      "t_ms": 441,
+      "text": "email"
+    },
+    {
+      "t_ms": 446,
+      "text": ","
+    },
+    {
+      "t_ms": 451,
+      "text": " \""
+    },
+    {
+      "t_ms": 456,
+      "text": "Enter"
+    },
+    {
+      "t_ms": 462,
+      "text": " your"
+    },
+    {
+      "t_ms": 467,
+      "text": " email"
+    },
+    {
+      "t_ms": 472,
+      "text": "\","
+    },
+    {
+      "t_ms": 477,
+      "text": " \""
+    },
+    {
+      "t_ms": 482,
+      "text": "email"
+    },
+    {
+      "t_ms": 487,
+      "text": "\","
+    },
+    {
+      "t_ms": 492,
+      "text": " \""
+    },
+    {
+      "t_ms": 497,
+      "text": "you"
+    },
+    {
+      "t_ms": 502,
+      "text": "@example"
+    },
+    {
+      "t_ms": 507,
+      "text": ".com"
+    },
+    {
+      "t_ms": 512,
+      "text": "\","
+    },
+    {
+      "t_ms": 517,
+      "text": " {"
+    },
+    {
+      "t_ms": 523,
+      "text": "required"
+    },
+    {
+      "t_ms": 528,
+      "text": ":"
+    },
+    {
+      "t_ms": 533,
+      "text": " true"
+    },
+    {
+      "t_ms": 543,
+      "text": ","
+    },
+    {
+      "t_ms": 543,
+      "text": " email"
+    },
+    {
+      "t_ms": 548,
+      "text": ":"
+    },
+    {
+      "t_ms": 553,
+      "text": " true"
+    },
+    {
+      "t_ms": 558,
+      "text": "}"
+    },
+    {
+      "t_ms": 563,
+      "text": ")),\n"
+    },
+    {
+      "t_ms": 568,
+      "text": "   "
+    },
+    {
+      "t_ms": 573,
+      "text": " FormControl"
+    },
+    {
+      "t_ms": 578,
+      "text": "(\""
+    },
+    {
+      "t_ms": 584,
+      "text": "Skill"
+    },
+    {
+      "t_ms": 589,
+      "text": " Level"
+    },
+    {
+      "t_ms": 594,
+      "text": "\","
+    },
+    {
+      "t_ms": 599,
+      "text": " Select"
+    },
+    {
+      "t_ms": 604,
+      "text": "($"
+    },
+    {
+      "t_ms": 609,
+      "text": "skill"
+    },
+    {
+      "t_ms": 614,
+      "text": "Level"
+    },
+    {
+      "t_ms": 619,
+      "text": ","
+    },
+    {
+      "t_ms": 624,
+      "text": " [\""
+    },
+    {
+      "t_ms": 629,
+      "text": "Begin"
+    },
+    {
+      "t_ms": 634,
+      "text": "ner"
+    },
+    {
+      "t_ms": 639,
+      "text": "\","
+    },
+    {
+      "t_ms": 645,
+      "text": " \""
+    },
+    {
+      "t_ms": 650,
+      "text": "Intermediate"
+    },
+    {
+      "t_ms": 655,
+      "text": "\","
+    },
+    {
+      "t_ms": 655,
+      "text": " \""
+    },
+    {
+      "t_ms": 660,
+      "text": "Advanced"
+    },
+    {
+      "t_ms": 670,
+      "text": "\"],"
+    },
+    {
+      "t_ms": 670,
+      "text": " \""
+    },
+    {
+      "t_ms": 680,
+      "text": "Choose"
+    },
+    {
+      "t_ms": 685,
+      "text": " your"
+    },
+    {
+      "t_ms": 690,
+      "text": " skill"
+    },
+    {
+      "t_ms": 690,
+      "text": " level"
+    },
+    {
+      "t_ms": 695,
+      "text": "\","
+    },
+    {
+      "t_ms": 705,
+      "text": " \""
+    },
+    {
+      "t_ms": 711,
+      "text": "Select"
+    },
+    {
+      "t_ms": 716,
+      "text": " level"
+    },
+    {
+      "t_ms": 721,
+      "text": "\","
+    },
+    {
+      "t_ms": 726,
+      "text": " {"
+    },
+    {
+      "t_ms": 731,
+      "text": "required"
+    },
+    {
+      "t_ms": 736,
+      "text": ":"
+    },
+    {
+      "t_ms": 741,
+      "text": " true"
+    },
+    {
+      "t_ms": 746,
+      "text": "}"
+    },
+    {
+      "t_ms": 751,
+      "text": ")),\n"
+    },
+    {
+      "t_ms": 751,
+      "text": "   "
+    },
+    {
+      "t_ms": 756,
+      "text": " FormControl"
+    },
+    {
+      "t_ms": 761,
+      "text": "(\""
+    },
+    {
+      "t_ms": 767,
+      "text": "Preferred"
+    },
+    {
+      "t_ms": 777,
+      "text": " Day"
+    },
+    {
+      "t_ms": 777,
+      "text": "\","
+    },
+    {
+      "t_ms": 787,
+      "text": " Select"
+    },
+    {
+      "t_ms": 787,
+      "text": "($"
+    },
+    {
+      "t_ms": 792,
+      "text": "day"
+    },
+    {
+      "t_ms": 802,
+      "text": ","
+    },
+    {
+      "t_ms": 807,
+      "text": " [\""
+    },
+    {
+      "t_ms": 807,
+      "text": "Monday"
+    },
+    {
+      "t_ms": 817,
+      "text": "\","
+    },
+    {
+      "t_ms": 817,
+      "text": " \""
+    },
+    {
+      "t_ms": 827,
+      "text": "Tuesday"
+    },
+    {
+      "t_ms": 827,
+      "text": "\","
+    },
+    {
+      "t_ms": 832,
+      "text": " \""
+    },
+    {
+      "t_ms": 838,
+      "text": "Wednesday"
+    },
+    {
+      "t_ms": 843,
+      "text": "\","
+    },
+    {
+      "t_ms": 848,
+      "text": " \""
+    },
+    {
+      "t_ms": 858,
+      "text": "Thursday"
+    },
+    {
+      "t_ms": 863,
+      "text": "\","
+    },
+    {
+      "t_ms": 868,
+      "text": " \""
+    },
+    {
+      "t_ms": 873,
+      "text": "Friday"
+    },
+    {
+      "t_ms": 878,
+      "text": "\","
+    },
+    {
+      "t_ms": 878,
+      "text": " \""
+    },
+    {
+      "t_ms": 883,
+      "text": "Saturday"
+    },
+    {
+      "t_ms": 888,
+      "text": "\","
+    },
+    {
+      "t_ms": 893,
+      "text": " \""
+    },
+    {
+      "t_ms": 898,
+      "text": "Sunday"
+    },
+    {
+      "t_ms": 904,
+      "text": "\"],"
+    },
+    {
+      "t_ms": 914,
+      "text": " \""
+    },
+    {
+      "t_ms": 914,
+      "text": "Choose"
+    },
+    {
+      "t_ms": 924,
+      "text": " your"
+    },
+    {
+      "t_ms": 924,
+      "text": " preferred"
+    },
+    {
+      "t_ms": 934,
+      "text": " day"
+    },
+    {
+      "t_ms": 934,
+      "text": "\","
+    },
+    {
+      "t_ms": 939,
+      "text": " \""
+    },
+    {
+      "t_ms": 949,
+      "text": "Pick"
+    },
+    {
+      "t_ms": 949,
+      "text": " a"
+    },
+    {
+      "t_ms": 954,
+      "text": " day"
+    },
+    {
+      "t_ms": 959,
+      "text": "\","
+    },
+    {
+      "t_ms": 965,
+      "text": " {"
+    },
+    {
+      "t_ms": 970,
+      "text": "required"
+    },
+    {
+      "t_ms": 975,
+      "text": ":"
+    },
+    {
+      "t_ms": 980,
+      "text": " true"
+    },
+    {
+      "t_ms": 985,
+      "text": "}"
+    },
+    {
+      "t_ms": 990,
+      "text": ")),\n"
+    },
+    {
+      "t_ms": 995,
+      "text": "   "
+    },
+    {
+      "t_ms": 1000,
+      "text": " FormControl"
+    },
+    {
+      "t_ms": 1005,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1010,
+      "text": "Additional"
+    },
+    {
+      "t_ms": 1015,
+      "text": " Notes"
+    },
+    {
+      "t_ms": 1020,
+      "text": "\","
+    },
+    {
+      "t_ms": 1026,
+      "text": " TextArea"
+    },
+    {
+      "t_ms": 1031,
+      "text": "($"
+    },
+    {
+      "t_ms": 1036,
+      "text": "note"
+    },
+    {
+      "t_ms": 1041,
+      "text": ","
+    },
+    {
+      "t_ms": 1046,
+      "text": " \""
+    },
+    {
+      "t_ms": 1051,
+      "text": "Any"
+    },
+    {
+      "t_ms": 1056,
+      "text": " dietary"
+    },
+    {
+      "t_ms": 1061,
+      "text": " restrictions"
+    },
+    {
+      "t_ms": 1066,
+      "text": " or"
+    },
+    {
+      "t_ms": 1076,
+      "text": " special"
+    },
+    {
+      "t_ms": 1076,
+      "text": " requests"
+    },
+    {
+      "t_ms": 1081,
+      "text": "?\","
+    },
+    {
+      "t_ms": 1087,
+      "text": " \""
+    },
+    {
+      "t_ms": 1092,
+      "text": "Let"
+    },
+    {
+      "t_ms": 1097,
+      "text": " us"
+    },
+    {
+      "t_ms": 1102,
+      "text": " know"
+    },
+    {
+      "t_ms": 1107,
+      "text": "...\","
+    },
+    {
+      "t_ms": 1112,
+      "text": " "
+    },
+    {
+      "t_ms": 1117,
+      "text": "4"
+    },
+    {
+      "t_ms": 1122,
+      "text": "))\n"
+    },
+    {
+      "t_ms": 1127,
+      "text": " "
+    },
+    {
+      "t_ms": 1137,
+      "text": " ]),\n"
+    },
+    {
+      "t_ms": 1137,
+      "text": " "
+    },
+    {
+      "t_ms": 1142,
+      "text": " Button"
+    },
+    {
+      "t_ms": 1147,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1153,
+      "text": "Register"
+    },
+    {
+      "t_ms": 1158,
+      "text": "\","
+    },
+    {
+      "t_ms": 1163,
+      "text": " Action"
+    },
+    {
+      "t_ms": 1168,
+      "text": "(["
+    },
+    {
+      "t_ms": 1173,
+      "text": "@"
+    },
+    {
+      "t_ms": 1178,
+      "text": "To"
+    },
+    {
+      "t_ms": 1183,
+      "text": "Assistant"
+    },
+    {
+      "t_ms": 1188,
+      "text": "(\""
+    },
+    {
+      "t_ms": 1193,
+      "text": "User"
+    },
+    {
+      "t_ms": 1198,
+      "text": " signed"
+    },
+    {
+      "t_ms": 1203,
+      "text": " up"
+    },
+    {
+      "t_ms": 1208,
+      "text": ":"
+    },
+    {
+      "t_ms": 1214,
+      "text": " \""
+    },
+    {
+      "t_ms": 1219,
+      "text": " +"
+    },
+    {
+      "t_ms": 1224,
+      "text": " $"
+    },
+    {
+      "t_ms": 1229,
+      "text": "name"
+    },
+    {
+      "t_ms": 1234,
+      "text": " +"
+    },
+    {
+      "t_ms": 1239,
+      "text": " \""
+    },
+    {
+      "t_ms": 1244,
+      "text": " (\""
+    },
+    {
+      "t_ms": 1249,
+      "text": " +"
+    },
+    {
+      "t_ms": 1254,
+      "text": " $"
+    },
+    {
+      "t_ms": 1259,
+      "text": "email"
+    },
+    {
+      "t_ms": 1264,
+      "text": " +"
+    },
+    {
+      "t_ms": 1269,
+      "text": " \")"
+    },
+    {
+      "t_ms": 1275,
+      "text": " -"
+    },
+    {
+      "t_ms": 1280,
+      "text": " Skill"
+    },
+    {
+      "t_ms": 1285,
+      "text": ":"
+    },
+    {
+      "t_ms": 1290,
+      "text": " \""
+    },
+    {
+      "t_ms": 1295,
+      "text": " +"
+    },
+    {
+      "t_ms": 1300,
+      "text": " $"
+    },
+    {
+      "t_ms": 1305,
+      "text": "skill"
+    },
+    {
+      "t_ms": 1310,
+      "text": "Level"
+    },
+    {
+      "t_ms": 1315,
+      "text": " +"
+    },
+    {
+      "t_ms": 1320,
+      "text": " \","
+    },
+    {
+      "t_ms": 1325,
+      "text": " Day"
+    },
+    {
+      "t_ms": 1330,
+      "text": ":"
+    },
+    {
+      "t_ms": 1336,
+      "text": " \""
+    },
+    {
+      "t_ms": 1341,
+      "text": " +"
+    },
+    {
+      "t_ms": 1346,
+      "text": " $"
+    },
+    {
+      "t_ms": 1351,
+      "text": "day"
+    },
+    {
+      "t_ms": 1356,
+      "text": " +"
+    },
+    {
+      "t_ms": 1361,
+      "text": " \","
+    },
+    {
+      "t_ms": 1366,
+      "text": " Note"
+    },
+    {
+      "t_ms": 1371,
+      "text": ":"
+    },
+    {
+      "t_ms": 1376,
+      "text": " \""
+    },
+    {
+      "t_ms": 1381,
+      "text": " +"
+    },
+    {
+      "t_ms": 1386,
+      "text": " @"
+    },
+    {
+      "t_ms": 1391,
+      "text": "Default"
+    },
+    {
+      "t_ms": 1397,
+      "text": "($"
+    },
+    {
+      "t_ms": 1402,
+      "text": "note"
+    },
+    {
+      "t_ms": 1407,
+      "text": ","
+    },
+    {
+      "t_ms": 1412,
+      "text": " \"\""
+    },
+    {
+      "t_ms": 1417,
+      "text": "))"
+    },
+    {
+      "t_ms": 1422,
+      "text": "]),"
+    },
+    {
+      "t_ms": 1427,
+      "text": " \""
+    },
+    {
+      "t_ms": 1432,
+      "text": "primary"
+    },
+    {
+      "t_ms": 1437,
+      "text": "\","
+    },
+    {
+      "t_ms": 1442,
+      "text": " \""
+    },
+    {
+      "t_ms": 1447,
+      "text": "lg"
+    },
+    {
+      "t_ms": 1452,
+      "text": "\")\n"
+    },
+    {
+      "t_ms": 1457,
+      "text": "])\n\n"
+    },
+    {
+      "t_ms": 1463,
+      "text": "$"
+    },
+    {
+      "t_ms": 1468,
+      "text": "skill"
+    },
+    {
+      "t_ms": 1473,
+      "text": "Level"
+    },
+    {
+      "t_ms": 1478,
+      "text": " ="
+    },
+    {
+      "t_ms": 1483,
+      "text": " \""
+    },
+    {
+      "t_ms": 1488,
+      "text": "Begin"
+    },
+    {
+      "t_ms": 1493,
+      "text": "ner"
+    },
+    {
+      "t_ms": 1498,
+      "text": "\"\n"
+    },
+    {
+      "t_ms": 1503,
+      "text": "$"
+    },
+    {
+      "t_ms": 1508,
+      "text": "day"
+    },
+    {
+      "t_ms": 1513,
+      "text": " ="
+    },
+    {
+      "t_ms": 1518,
+      "text": " \""
+    },
+    {
+      "t_ms": 1523,
+      "text": "Saturday"
+    },
+    {
+      "t_ms": 1529,
+      "text": "\"\n"
+    },
+    {
+      "t_ms": 1534,
+      "text": "$name"
+    },
+    {
+      "t_ms": 1539,
+      "text": " ="
+    },
+    {
+      "t_ms": 1544,
+      "text": " \"\"\n"
+    },
+    {
+      "t_ms": 1549,
+      "text": "$email"
+    },
+    {
+      "t_ms": 1554,
+      "text": " ="
+    },
+    {
+      "t_ms": 1559,
+      "text": " \"\"\n"
+    },
+    {
+      "t_ms": 1564,
+      "text": "$"
+    },
+    {
+      "t_ms": 1569,
+      "text": "note"
+    },
+    {
+      "t_ms": 1574,
+      "text": " ="
+    },
+    {
+      "t_ms": 1579,
+      "text": " \"\""
+    }
+  ],
+  "final_sha256": "15972619070bbcbcbb9d37515c67720be55858ea36a026279c0b780f290fb926"
+}

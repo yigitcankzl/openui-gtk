@@ -110,6 +110,24 @@ fn main() {
         entries.len() == authored.len() && entries.iter().all(|e| e.recording.verify().is_ok()),
         format!("{} files", entries.len()),
     );
+    // Live model recordings (recordings/live/): verified, labelled live with a model id, both
+    // libraries present, no key or endpoint in the file.
+    let live = recordings::load(&[recordings::live_dir()]);
+    r.check(
+        "recordings: live model recordings verify, name their model and library, hold no endpoint",
+        live.len() >= 4
+            && live.iter().all(|e| {
+                let text = std::fs::read_to_string(&e.path).unwrap_or_default();
+                e.recording.verify().is_ok()
+                    && e.recording.provenance == Provenance::Live
+                    && e.recording.model.as_deref().is_some_and(|m| !m.is_empty())
+                    && !text.contains("http://")
+                    && !text.contains("https://")
+            })
+            && live.iter().filter(|e| e.recording.library == "openui-default").count() >= 2
+            && live.iter().filter(|e| e.recording.library == "intelligent-ui").count() >= 2,
+        format!("{} files", live.len()),
+    );
     r.check(
         "recordings: authored fixtures are labelled authored and regenerate byte for byte",
         authored.iter().all(|a| {
@@ -287,6 +305,45 @@ fn main() {
         "reset demo database also restores the triage tracker",
         wb.triage.borrow().status("ISS-110").unwrap() == seeded,
         seeded,
+    );
+
+    // A default-library live recording replays against the default library (the replay
+    // studio switches), with Export off; then an Intelligent UI one switches back.
+    let pick = |lib: &str| {
+        wb.entries
+            .borrow()
+            .iter()
+            .position(|e| e.recording.library == lib && e.recording.provenance == Provenance::Live)
+    };
+    if let (Some(d), Some(i)) = (pick("openui-default"), pick("intelligent-ui")) {
+        wb.set_speed(0.0);
+        wb.play_recording(d);
+        pump_until(Duration::from_secs(30), || wb.replay.stream_state() == StreamState::Done);
+        let on_default = wb.replay.view.library().is_openui_default() && wb.replay.view.mounted_count() > 3;
+        let export_off = !wb.export_enabled();
+        wb.play_recording(i);
+        pump_until(Duration::from_secs(30), || wb.replay.stream_state() == StreamState::Done);
+        let back = !wb.replay.view.library().is_openui_default() && wb.replay.view.mounted_count() > 3;
+        r.check(
+            "live recordings replay with their own library (default, then Intelligent UI); Export off on default",
+            on_default && export_off && back,
+            format!("{on_default} {export_off} {back}"),
+        );
+    } else {
+        r.check("live recordings of both libraries are listed", false, "");
+    }
+    // The Live tab's library switch swaps the system prompt.
+    let iui_prompt = wb.live_system_prompt();
+    wb.set_live_library(1);
+    let default_prompt = wb.live_system_prompt();
+    let switched = wb.live.view.library().is_openui_default()
+        && default_prompt != iui_prompt
+        && default_prompt.contains("SnippetCardBlock");
+    wb.set_live_library(0);
+    r.check(
+        "Live tab library switch: default library view and its system prompt, then back",
+        switched && wb.live_system_prompt() == iui_prompt && !wb.live.view.library().is_openui_default(),
+        "",
     );
 
     // Cancel mid-stream.

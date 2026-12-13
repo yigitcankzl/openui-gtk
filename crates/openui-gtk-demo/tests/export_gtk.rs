@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 
 use adw::prelude::*;
 use openui_gtk::ToolKind;
+use openui_gtk::transport::Provenance;
 use openui_gtk_demo::studio::StreamState;
 use openui_gtk_demo::{export, pump_until, workbench};
 use openui_gtk_run::app::{self, AppOptions, SdkDependency};
@@ -128,11 +129,20 @@ fn main() {
     );
 
     // 2. Round trip for every recording.
-    let ids: Vec<String> = wb.entries.borrow().iter().map(|e| e.recording.id.clone()).collect();
+    // The authored fixtures (live recordings in recordings/live/ are model output; the
+    // default-library ones have Export off, checked below).
+    let ids: Vec<String> = wb
+        .entries
+        .borrow()
+        .iter()
+        .filter(|e| e.recording.provenance == Provenance::AuthoredFixture)
+        .map(|e| e.recording.id.clone())
+        .collect();
     let mut references = std::collections::HashMap::new();
     let (mut equal, mut exact, mut headers, mut runner_ok, mut enabled) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    for (i, id) in ids.iter().enumerate() {
+    for id in ids.iter() {
+        let i = wb.entries.borrow().iter().position(|e| &e.recording.id == id).unwrap();
         let rec = wb.entries.borrow()[i].recording.clone();
         wb.set_speed(0.0);
         wb.play_recording(i);
