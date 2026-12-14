@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenUI GTK Workbench
+Comment=Stream OpenUI Lang interfaces into native GTK4 widgets
+Exec=openui-gtk-demo
+Icon=dev.openui.gtk.Workbench
+Categories=Development;GTK;
+Terminal=false

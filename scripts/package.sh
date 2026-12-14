@@ -30,7 +30,7 @@ arch="$(uname -m)"
 dist="$root/dist"
 pkg="$dist/$name-linux-x86_64"
 head="$(git rev-parse HEAD)"
-code_paths=(Cargo.toml Cargo.lock rust-toolchain.toml crates examples vendor benches specs recordings)
+code_paths=(Cargo.toml Cargo.lock rust-toolchain.toml crates examples benches specs recordings)
 mkdir -p "$dist"
 
 if [ -n "$(git status --porcelain -- "${code_paths[@]}")" ]; then
