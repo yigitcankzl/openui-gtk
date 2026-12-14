@@ -35,6 +35,18 @@ mkdir -p "$appdir/usr/share/doc/openui-gtk"
 cp LICENSE THIRD_PARTY_NOTICES "$appdir/usr/share/doc/openui-gtk/"
 install -m 644 packaging/appimage/AppRun.sh "$appdir/apprun-hooks/openui-recordings.sh"
 
+# With the user-level -dev extraction (scripts/env.sh), pkg-config reports its prefix, which has
+# headers but not the runtime module and data folders the plugin copies. Give the plugin the
+# same .pc files with the system prefix the runtime packages are installed under.
+gtkdev="$HOME/.local/gtkdev/usr"
+if [ -d "$gtkdev" ] && case ":${PKG_CONFIG_PATH:-}:" in *"$gtkdev"*) true;; *) false;; esac; then
+  mkdir -p "$work/pkgconfig"
+  for pc in "$gtkdev"/lib/x86_64-linux-gnu/pkgconfig/*.pc "$gtkdev"/share/pkgconfig/*.pc; do
+    [ -f "$pc" ] && sed "s#$gtkdev#/usr#g" "$pc" >"$work/pkgconfig/$(basename "$pc")"
+  done
+  export PKG_CONFIG_PATH="$work/pkgconfig:$PKG_CONFIG_PATH"
+fi
+
 # The GTK plugin is found on PATH as linuxdeploy-plugin-gtk; it bundles GTK 4 (DEPLOY_GTK_VERSION),
 # its modules, schemas and the Adwaita icon theme, and adds its own AppRun hook.
 mkdir -p "$work/bin"

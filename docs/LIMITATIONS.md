@@ -25,7 +25,9 @@ accessibility gaps in ACCESSIBILITY.md; this page lists them briefly and adds th
 - `openui-gtk-lang` is a fork of `openui-lang` 0.1.1 with four patches
   (`crates/openui-gtk-lang/PATCHES.md`); it follows upstream by hand.
 - The AppImage bundles GTK 4.14 / libadwaita 1.5 from Ubuntu 24.04 and needs glibc 2.39 or
-  newer. It was started on this machine under Xvfb with a clean environment only.
+  newer. It was started on this machine under Xvfb with a clean environment only
+  (`scripts/appimage-smoke.sh`), not on another distribution. It runs GTK on X11 (XWayland
+  on a Wayland desktop), as the linuxdeploy GTK plugin sets.
 
 ## CI
 

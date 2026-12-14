@@ -1,5 +1,8 @@
 # Status
 
+> **Newest: renderer-v2 (0.2.0 prepared, not published):** see
+> ["renderer-v2"](#renderer-v2-020-branch-renderer-v2-not-merged-not-pushed) at the end of this file.
+
 > **Release candidate 0.1.0:** see ["0.1.0 release candidate (M7)"](#010-release-candidate-m7) at the
 > end of this file. It supersedes the older "Specification coverage", "Measured performance",
 > "Known limitations" and "Next actions" sections below, which are kept as history.
@@ -1048,3 +1051,29 @@ Decisions and the crates.io steps are in [`NOTES.md`](NOTES.md).
   3. Run `sha256sum openui-gtk-0.1.0-linux-x86_64.tar.gz > openui-gtk.sha256`.
   4. Run `docker compose build && docker compose up -d` on the server.
   5. After approval, merge `judge-fixes` into `main` and push.
+
+## renderer-v2 (0.2.0, branch `renderer-v2`, not merged, not pushed)
+
+From `main` 906d278. Decisions in [`NOTES.md`](NOTES.md), release notes in
+[`docs/RELEASE-0.2.0.md`](docs/RELEASE-0.2.0.md). Nothing was pushed, published or deployed.
+
+| Item | State | Evidence |
+| --- | --- | --- |
+| Placeholders on by default (`ViewOptions::default()`, runtime adapter) | done | `gtk_default_library`, `gtk_proof`, `artifacts/screenshots/placeholders/` (restock board and 4 live recordings, mid-stream and end; the 2 Intelligent UI answers are inline and show none) |
+| `openui-gtk-lang` 0.2.0 crate (wenod's MIT fork, attribution kept) + crates.io metadata | done; `cargo publish --workspace --dry-run --locked` passes for both, in order | see "Publish" below |
+| README install line `cargo add openui-gtk` (git fallback kept) | done | README |
+| AppImage of the Workbench (linuxdeploy + GTK plugin, user-local tools) | see "Package" below | `scripts/appimage.sh` |
+| macOS CI job (Homebrew gtk4 + libadwaita; build, unit, goldens, conformance, differentials) | **written, untested until pushed** | `.github/workflows/ci.yml` job `macos` |
+| Windows | not supported; MSYS2 never tried | `docs/LIMITATIONS.md` |
+| Every-prefix differential | **112,256 states**, 112,184 equal, 72 known (2 entries), **0 new** (was 7,474) | `differential-prefixes.json` |
+| Frame cost 200 / 900 / 2,000 statements | 900: p50 11-29 ms, p95 64-75 ms (charts p95 115 ms) | `artifacts/benchmarks/frame-cost.{json,md}`, docs/BENCH.md |
+| AT-SPI names and roles | **59/59** focusable controls named, 18/18 images and charts; fixed 7 unnamed control kinds | `gtk-proof.json` |
+| Typing survives a one-character stream (real X11 keys) | pass: same widget, text, caret 12, focus, 54 re-renders | `gtk-proof.json`, `artifacts/screenshots/proof/typing-mid-stream.png` |
+| Live model on the hosted demo | files ready, **off by default**, server untouched | `packaging/demo-live/` (gate: 6 tests; Workbench: 4 checks) |
+| README first screen | GIF, one-line install, 5 proof numbers; long version in docs/OVERVIEW.md | README |
+
+**Tests (2026-12-14):** `./scripts/test-all.sh` exit 0 (each step through the shared job
+slots): fmt, clippy `-D warnings`, builds, unit (153), doc tests, goldens, conformance,
+differential, every-prefix differential, demo gate, **22 GTK suites with 606 checks, 0
+failures**, clean-host, rustdoc, secret scan, license audit. The frame-cost bench ran
+separately (`scripts/frame-cost.sh`).
