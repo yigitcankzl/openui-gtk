@@ -1,4 +1,4 @@
-# Installing openui-gtk 0.1.0 (Linux x86_64)
+# Installing openui-gtk 0.2.0 (Linux x86_64)
 
 Two ways: the prebuilt binary package or the source tarball. Both are local files from
 `./scripts/package.sh`; checksums are in `SHA256SUMS` (`sha256sum -c SHA256SUMS`).
@@ -14,6 +14,20 @@ Two ways: the prebuilt binary package or the source tarball. Both are local file
 
 Wayland sessions, other distributions, Windows and macOS were not tested.
 
+## AppImage (the Workbench, one file)
+
+`openui-gtk-0.2.0-x86_64.AppImage` bundles GTK 4.14, libadwaita 1.5 and their data (built with
+linuxdeploy and its GTK plugin on Ubuntu 24.04). It needs glibc 2.39 or newer and nothing else:
+
+```bash
+chmod +x openui-gtk-0.2.0-x86_64.AppImage
+./openui-gtk-0.2.0-x86_64.AppImage                  # needs FUSE 2 (libfuse2), or:
+./openui-gtk-0.2.0-x86_64.AppImage --appimage-extract-and-run
+```
+
+Gallery, Recordings and the live recordings work offline. Live mode reads the same
+`OPENUI_MODEL`, `OPENAI_BASE_URL` and `OPENAI_API_KEY` as the package.
+
 ## Prebuilt binaries
 
 Runtime libraries (Ubuntu 24.04 package names), the exact `NEEDED` list is in `BUILD-INFO.json`:
@@ -26,8 +40,8 @@ sudo apt install libgtk-4-1 libadwaita-1-0 libssl3t64
 the binaries.)
 
 ```bash
-tar xzf openui-gtk-0.1.0-linux-x86_64.tar.gz
-cd openui-gtk-0.1.0-linux-x86_64
+tar xzf openui-gtk-0.2.0-linux-x86_64.tar.gz
+cd openui-gtk-0.2.0-linux-x86_64
 ./openui-gtk-workbench          # the Workbench: Gallery / Live / Recordings, works offline
 ./bin/hello                     # the 34-line minimum host
 ./bin/inventory                 # standalone SQLite inventory host
@@ -77,7 +91,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh   # or any Rust >
 ```
 
 ```bash
-tar xzf openui-gtk-0.1.0-src.tar.gz && cd openui-gtk-0.1.0
+tar xzf openui-gtk-0.2.0-src.tar.gz && cd openui-gtk-0.2.0
 ./scripts/check-env.sh
 cargo run --locked -p openui-gtk-demo
 ```

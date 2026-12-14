@@ -5,11 +5,34 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
 
 ## [Unreleased]
 
-### Changed (renderer-v2)
+## [0.2.0] (prepared 2026-12-14, not published; notes in docs/RELEASE-0.2.0.md)
+
+### Changed
 
 - **Placeholders are on by default.** `ViewOptions::default()` now shows a sized shimmer
   placeholder for every statement a list names before it arrives (`with_placeholders(false)`
   restores the old behaviour).
+- The patched parser is now its own crate, **`openui-gtk-lang`** 0.2.0 (a fork of wenod's MIT
+  `openui-lang` 0.1.1 with four patches), in `crates/openui-gtk-lang`. The Library specs moved
+  into `crates/openui-gtk/specs/` (symlinked from `specs/`). Both crates pass
+  `cargo publish --workspace --dry-run`.
+- Accessibility: single sliders, chips and option cards, accordion items, and the inner toggle
+  of dropdowns, date pickers and popovers now carry an accessible name.
+
+### Added
+
+- **Every-prefix differential test** (`differential_prefixes`): 156 programs streamed one
+  character at a time and parsed fresh at every prefix, against hashed upstream summaries
+  (112,256 states).
+- **Frame-cost benchmark** at 200, 900 and 2,000 statements (`scripts/frame-cost.sh`).
+- GTK suite `gtk_proof`: AT-SPI names for every focusable control of the default-library
+  pages, and real X11 typing into a field while the rest of the form streams in.
+- **AppImage** of the Workbench (`scripts/appimage.sh`, linuxdeploy + GTK plugin).
+- CI: a macOS job (Homebrew GTK 4) for the headless suites; the release job runs the publish
+  dry run.
+- Hosted demo: an optional live-model gate with per-visitor, daily and size limits
+  (`packaging/demo-live/`); the Workbench shows the allowance and offers recorded answers at
+  the limit (`OPENUI_QUOTA_URL`).
 
 ### Added (judge-fixes)
 
@@ -22,7 +45,7 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
   now draw linear and step curves as well as monotone.
 - **Streaming placeholders:** `ViewOptions::with_placeholders(true)` draws a sized shimmer block
   for each statement a list names before it arrives, then the real widget replaces it under the
-  same key. It is opt-in. Vendor patch 0004 adds the runtime part.
+  same key. Opt-in at first, on by default in 0.2.0. Patch 0004 adds the runtime part.
 - `OpenUiView::set_library` and `OpenUiView::library`.
 - Workbench: a Live tab library switch (Intelligent UI / OpenUI default) with the matching
   system prompt. Recordings store their library, and replays switch to it. Placeholders are on.

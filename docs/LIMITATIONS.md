@@ -1,32 +1,35 @@
 # Limitations
 
-Known limits of openui-gtk as of 0.1.0 (release candidate), in one place. Security limits are in SECURITY.md,
+Known limits of openui-gtk as of 0.2.0 (prepared, not published), in one place. Security limits are in SECURITY.md,
 accessibility gaps in ACCESSIBILITY.md; this page lists them briefly and adds the rest.
 
 ## Platform
 
 - GTK 4.14 / libadwaita 1.5 are the newest feature levels used (Ubuntu 24.04). Newer GTK
   features (accessible column headers, `GtkAccessibleText`) are not used.
-- Tested on Linux/X11 (Xvfb) with the Cairo renderer. Wayland, the GL/Vulkan renderers,
-  Windows and macOS were not tested.
+- Tested on Linux/X11 (Xvfb) with the Cairo renderer. Wayland and the GL/Vulkan renderers
+  were not tested.
+- macOS: a CI job (macOS 14, Homebrew `gtk4` + `libadwaita`) builds and runs the headless
+  suites, but it has **not run yet** (no push). Nothing was tried on a Mac.
+- Windows: **not supported**. GTK 4 through MSYS2 might build; it was never tried.
 - Hosts should put the view in a `gtk::ScrolledWindow`. A view taller than 32767 px in a plain
   X11 window makes the X server fail (`BadAlloc`); the security suite hit this with 7600
   widgets.
 
 ## Packaging
 
-- `cargo package -p openui-gtk --list` lists 64 files. Publishing to crates.io is **blocked**:
-  - `openui-lang` is vendored and patched (`crates/openui-gtk-lang/PATCHES.md`); the packaged
-    manifest points at `openui-lang = "0.1.1"` on crates.io, which lacks the patches, so the
-    package verify build fails (`set_functions`, `set_max_steps`, `runtime::Functions` not
-    found). The patches would have to be upstreamed or the fork published under another name.
-  - The pinned Intelligent UI LibrarySpec is included from `specs/` outside the crate
-    directory, so the packaged crate cannot find it. It would need to move into the crate.
-- The clean-host check (`scripts/clean-host-smoke.sh`) therefore uses a path dependency.
+- Both crates (`openui-gtk-lang` 0.2.0, then `openui-gtk` 0.2.0) pass
+  `cargo publish --workspace --dry-run --locked` (package and verify build) but are **not
+  published**: that needs the owner's crates.io token. Until then the git dependency is the
+  install route.
+- `openui-gtk-lang` is a fork of `openui-lang` 0.1.1 with four patches
+  (`crates/openui-gtk-lang/PATCHES.md`); it follows upstream by hand.
+- The AppImage bundles GTK 4.14 / libadwaita 1.5 from Ubuntu 24.04 and needs glibc 2.39 or
+  newer. It was started on this machine under Xvfb with a clean environment only.
 
 ## CI
 
-- `.github/workflows/ci.yml` has **not run remotely**: the repository has no remote. Its
+- `.github/workflows/ci.yml` has **not run remotely** for 0.2.0 (nothing pushed yet). Its
   commands were run locally (STATUS.md has the results), except `cargo-deny` (not installed)
   and the MSRV 1.92 toolchain. The release build ran locally in 0.1.0 through
   `scripts/package.sh`.

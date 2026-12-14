@@ -1,6 +1,6 @@
-# Notes: judge-fixes
+# Notes
 
-Decisions made on the `judge-fixes` branch (what and why), and steps left for a maintainer.
+Decisions (what and why) per branch, and steps left for a maintainer. Newest: renderer-v2 (0.2.0).
 
 ## Decisions
 
@@ -64,24 +64,47 @@ Decisions made on the `judge-fixes` branch (what and why), and steps left for a 
   answer that uses the default library's `FormControl`. Re-rolling until the diagnostics came
   out clean would make the result less honest.
 
-## crates.io (not published; steps for later)
+## renderer-v2 (0.2.0) decisions
 
-The crate is installable today as a git dependency
-(`cargo add --git https://github.com/yigitcankzl/openui-gtk openui-gtk`). To publish:
+- **Placeholders on by default** (`ViewOptions::default()`, the runtime adapter). The earlier
+  reason for opt-in (tests comparing intermediate trees) is handled by the tests asking for
+  `with_placeholders(false)` where they compare against upstream. `finish()` still reparses, so
+  final trees never hold a placeholder.
+- **The fork is a crate, renamed by dependency, not by lib name.** The workspace dependency
+  `openui-lang = { package = "openui-gtk-lang", ... }` keeps the `openui_lang::` paths, so no
+  source file changed its imports; users of the published crate never name it.
+  wenod's MIT licence, authorship and README stay in the crate (`LICENSE-openui`,
+  `README-upstream.md`).
+- **Specs moved into `crates/openui-gtk/specs/`** so `cargo package` includes them;
+  `specs/` at the root keeps symlinks, so paths in docs, scripts and `SHA256SUMS` still work.
+- **The every-prefix reference is hashed.** Full summaries for ~100k states would be hundreds
+  of MB; `upstream-prefixes.json` stores the first 12 hex digits of sha256 of the normalized
+  tree and state JSON, run-length encoded. A mismatch names the case, phase and index; rerun
+  `scripts/diff-upstream.cjs` on that case for the full text.
+- **Two state families per program:** the stream fed one character at a time (every
+  intermediate state) and a fresh batch parse of every prefix. Both are counted.
+- **Builds ran with debug info off** (`CARGO_PROFILE_DEV_DEBUG=0`) and through the shared
+  heavy-job slots, to keep `target/` small on a shared disk.
+- **Live model on the demo goes through a gate**, not a key in the slots. The gate tells
+  slots from Caddy by Docker DNS addresses, not headers; the visitor IP comes from Caddy
+  (`X-Real-IP`) via `/api/claim`. A spoofed claim can only move answers between visitors'
+  counters; the global daily cap still bounds the cost. Off unless `GATE_ENABLED=1`.
+- **The demo overlay lives in this repo** (`packaging/demo-live/`) because `openui-gtk-demo/`
+  is not a git repository.
+- **Frame cost measures the update, not the paint.** Xvfb has no vsync; the table reports the
+  time from `push` to the reconciled tree (p50/p95) and the GTK apply part separately.
 
-1. `crates/openui-gtk-lang` is a path dependency. Publish it first under a free name (for example
-   `openui-lang-gtk-vendored`, MIT, with `PATCHES.md`). Then give `crates/openui-gtk/Cargo.toml`
-   a version for it:
-   `openui-lang = { package = "openui-lang-gtk-vendored", version = "0.1.1", path = "../../crates/openui-gtk-lang" }`.
-2. `specs/` is included with `include_str!("../../../specs/...")`, which is outside the crate
-   directory, so `cargo package` would leave it out. Copy `specs/intelligent-ui` and
-   `specs/openui-default` into `crates/openui-gtk/specs/` (and point the include paths there),
-   or add a `build.rs` that copies them.
-3. Check `cargo package -p openui-gtk --list`: the specs, `LICENSE` and the Lucide table must
-   be listed. `cargo publish -p openui-gtk --dry-run` must pass.
-4. `cargo login` with a crates.io token (owner's account), then `cargo publish -p
-   openui-lang-gtk-vendored` and `cargo publish -p openui-gtk`.
-5. Update the README install line to `cargo add openui-gtk`.
+## crates.io (prepared; publish needs the owner's token)
+
+```bash
+cargo publish --workspace --dry-run --locked     # passes: packages and verify-builds both
+cargo login                                      # owner's crates.io token
+cargo publish -p openui-gtk-lang --locked        # first: openui-gtk depends on it
+cargo publish -p openui-gtk --locked
+```
+
+After that the README's `cargo add openui-gtk` works as written; the git route stays as a
+fallback.
 
 ## Left for the parent session
 
