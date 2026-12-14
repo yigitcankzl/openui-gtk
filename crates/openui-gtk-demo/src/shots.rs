@@ -433,3 +433,134 @@ fn save_framed(view: &gtk::Widget, path: &Path, height: i32, (mx, my): (i32, i32
     let texture = gtk::gdk::MemoryTexture::new(ow, oh, gtk::gdk::MemoryFormat::B8g8r8a8Premultiplied, &bytes, ostride);
     texture.save_to_png(path).map_err(|e| e.to_string())
 }
+
+/// Placeholders on the live mounted widgets of a view (sized shimmer blocks for statements a
+/// list names before they arrive).
+fn pending_count(view: &openui_gtk::OpenUiView) -> usize {
+    fn walk(n: &openui_gtk::RenderNode, view: &openui_gtk::OpenUiView) -> usize {
+        let me = usize::from(
+            n.component == openui_gtk::PENDING_COMPONENT && view.widget_for_key(&n.key.to_string()).is_some(),
+        );
+        me + n.children().iter().map(|c| walk(c.node, view)).sum::<usize>()
+    }
+    view.render_tree().map_or(0, |t| walk(&t, view))
+}
+
+/// `--placeholder-shots DIR`: plays the authored restock board and the four live-model
+/// recordings in the real Workbench (default options: placeholders on), pauses after a fifth
+/// of the stream at a moment with placeholders on screen (half way if the program never shows
+/// one), saves the window, then plays to the end and checks that none is left. Writes
+/// `DIR/report.json`.
+pub fn placeholder_shots(dir: &Path, db: &Path) -> gtk::glib::ExitCode {
+    if let Err(e) = adw::init() {
+        eprintln!("libadwaita init failed: {e}");
+        return gtk::glib::ExitCode::FAILURE;
+    }
+    let _ = std::fs::create_dir_all(dir);
+    let wb = match workbench::build(db) {
+        Ok(wb) => wb,
+        Err(e) => {
+            eprintln!("{e}");
+            return gtk::glib::ExitCode::FAILURE;
+        }
+    };
+    let window = adw::Window::builder().default_width(1480).default_height(920).content(&wb.root).build();
+    window.present();
+    pump_until(Duration::from_secs(2), || window.width() > 0);
+    wb.set_theme(Theme::Light);
+    wb.stack.set_visible_child_name("recordings");
+    let mut report = Vec::new();
+    let mut ok = true;
+    for id in [
+        "inventory-restock",
+        "live-default-coffee-kpis",
+        "live-default-laptops",
+        "live-iui-cooking-signup",
+        "live-iui-lisbon-trip",
+    ] {
+        let Some(index) = wb.entries.borrow().iter().position(|e| e.recording.id == id) else {
+            eprintln!("{id}: not in the recordings list");
+            ok = false;
+            continue;
+        };
+        wb.set_speed(1.0);
+        wb.play_recording(index);
+        let total = wb.player.borrow().as_ref().map_or(1, |p| p.recording().chunks.len()).max(1);
+        let progress = || wb.player.borrow().as_ref().map_or(total, |p| p.position());
+        let finished = || wb.player.borrow().as_ref().is_none_or(|p| p.state() == PlayerState::Finished);
+        // Pause where placeholders are on screen after a fifth of the stream; if none are left
+        // once paused (they were replaced in between), play on and try again. Programs written
+        // inline (no statement referenced before it is defined) never show one: shot at half way.
+        let mut seen = 0usize;
+        let mut at = None;
+        let mut in_shot = 0usize;
+        loop {
+            pump_until(Duration::from_secs(120), || {
+                if finished() {
+                    return true;
+                }
+                let n = pending_count(&wb.replay.view);
+                seen = seen.max(n);
+                n > 0 && progress() * 5 >= total
+            });
+            if finished() {
+                break;
+            }
+            wb.toggle_pause();
+            pump_until(Duration::from_millis(300), || false);
+            in_shot = pending_count(&wb.replay.view);
+            if in_shot > 0 {
+                at = Some(progress());
+                break;
+            }
+            wb.toggle_pause();
+        }
+        let shot = format!("{id}-midstream.png");
+        let mut saved = false;
+        if at.is_none() {
+            // Replay from the start and stop half way for the inline case.
+            wb.set_speed(1.0);
+            wb.play_recording(index);
+            pump_until(Duration::from_secs(120), || finished() || progress() * 2 >= total);
+            if !finished() {
+                wb.toggle_pause();
+                pump_until(Duration::from_millis(300), || false);
+                at = Some(progress());
+            }
+        }
+        if at.is_some() {
+            match save_png(window.upcast_ref(), &dir.join(&shot)) {
+                Ok(()) => saved = true,
+                Err(e) => eprintln!("{shot}: {e}"),
+            }
+            wb.toggle_pause();
+        }
+        wb.set_speed(0.0);
+        pump_until(Duration::from_secs(60), finished);
+        pump_until(Duration::from_secs(10), || wb.replay.stream_state() == StreamState::Done);
+        pump_until(Duration::from_millis(300), || false);
+        let left = pending_count(&wb.replay.view);
+        let end = format!("{id}-end.png");
+        let _ = save_png(window.upcast_ref(), &dir.join(&end));
+        let pass = saved && left == 0;
+        ok &= pass;
+        println!(
+            "{} {id}: {in_shot} placeholders in the mid-stream shot (chunk {:?} of {total}), up to {seen} during the \
+             stream, {left} left at the end",
+            if pass { "PASS" } else { "FAIL" },
+            at
+        );
+        report.push(serde_json::json!({
+            "recording": id, "chunks": total, "pausedAtChunk": at, "placeholdersInShot": in_shot,
+            "maxPlaceholders": seen, "placeholdersAtEnd": left, "midstream": saved.then_some(shot), "end": end,
+            "pass": pass,
+        }));
+    }
+    let doc = serde_json::json!({
+        "what": "placeholders (on by default) in the real Workbench, mid-stream and at the end",
+        "options": "ViewOptions::default()",
+        "recordings": report,
+    });
+    let _ = std::fs::write(dir.join("report.json"), serde_json::to_string_pretty(&doc).unwrap_or_default() + "\n");
+    if ok { gtk::glib::ExitCode::SUCCESS } else { gtk::glib::ExitCode::FAILURE }
+}

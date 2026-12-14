@@ -58,6 +58,20 @@ Screenshots of the whole matrix are in `artifacts/screenshots/a11y/`
   and embed notes (raised to AA). High contrast gets full-strength placeholders and accent
   buttons.
 
+## Default library over AT-SPI (0.2.0, `gtk_proof`)
+
+`crates/openui-gtk-tests/tests/gtk_proof.rs` renders the five default-library pages
+(content, charts, forms, layout, editable table) with `ViewOptions::default()` and reads the
+accessibility bus with `scripts/atspi-dump.py`, as a screen reader would. Every focusable,
+showing node with a control role (buttons, toggles, check boxes, radios, text fields,
+sliders, tabs, links, table cells) must have a name or a labelled-by relation: **59/59**.
+Images and charts must be named: **18/18**. Focusable containers GTK adds (scrolled windows,
+row boxes) are counted in `gtk-proof.json` but not judged.
+
+Found and fixed by this check: a single `Slider`, `Chips` and option cards, `Accordion`
+items, and the inner toggle button that takes focus in a dropdown (`Select` inside a
+`FormControl`), a `DatePicker` and a `Popover` had no name.
+
 ## Known limitations
 
 - **Table headers.** GTK 4.14's `GtkColumnView` exposes header cells as `filler` children of a

@@ -43,6 +43,18 @@ const SAVE: &str = "@root/children/@save";
 const STATUS: &str = "@root/children/@status";
 const EXTRA: &str = "@root/children/@extra";
 
+/// The statement under `key` is mounted as its real widget, not as a streaming placeholder
+/// (placeholders are on by default since 0.2.0 and take the key before the statement arrives).
+fn real_widget(view: &OpenUiView, key: &str) -> bool {
+    fn find(n: &openui_gtk::RenderNode, key: &str) -> Option<bool> {
+        if n.key.to_string() == key {
+            return Some(n.component != openui_gtk::PENDING_COMPONENT);
+        }
+        n.children().iter().find_map(|c| find(c.node, key))
+    }
+    view.widget_for_key(key).is_some() && view.render_tree().and_then(|t| find(&t, key)).unwrap_or(false)
+}
+
 /// Runs the main loop until nothing is pending.
 fn pump() {
     // Streamed text renders at the frame cadence (M4 scheduler): also wait until no render
@@ -241,7 +253,7 @@ fn main() {
         format!("$name = {:?}", state.get("$name")),
     );
     entry.set_position(2);
-    let before_extra = view.widget_for_key(EXTRA).is_some();
+    let before_extra = real_widget(&view, EXTRA);
 
     // Check 3: a later chunk adds a sibling.
     for chunk in split(TAIL, 9, 6) {
@@ -254,8 +266,8 @@ fn main() {
         .is_some_and(|f| f.is_ancestor(&entry_ptr) || f == entry_ptr.clone().upcast::<gtk::Widget>());
     r.check(
         "later sibling chunk: same GtkEntry instance",
-        same && !before_extra && view.widget_for_key(EXTRA).is_some(),
-        format!("same={same}, sibling before={before_extra}, after={}", view.widget_for_key(EXTRA).is_some()),
+        same && !before_extra && real_widget(&view, EXTRA),
+        format!("same={same}, sibling before={before_extra}, after={}", real_widget(&view, EXTRA)),
     );
     r.check("later sibling chunk: text kept", entry_ptr.text() == "bolts", format!("text={:?}", entry_ptr.text()));
     r.check("later sibling chunk: caret kept", entry_ptr.position() == 2, format!("position={}", entry_ptr.position()));

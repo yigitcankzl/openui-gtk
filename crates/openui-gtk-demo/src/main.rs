@@ -76,6 +76,9 @@ fn main() -> gtk::glib::ExitCode {
             .unwrap_or(1.0);
         return shots::hero_shots(Path::new(&dir), &db_path(&args), width, scale);
     }
+    if let Some(dir) = arg_value(&args, "--placeholder-shots") {
+        return shots::placeholder_shots(Path::new(&dir), &db_path(&args));
+    }
     if let Some(dir) = arg_value(&args, "--workbench-screenshots") {
         return shots::run(Path::new(&dir), &db_path(&args));
     }

@@ -158,7 +158,7 @@ impl ComponentFactory for FormControlFactory {
         // The input's accessible label is the control's label.
         for c in children {
             c.widget.update_relation(&[gtk::accessible::Relation::LabelledBy(&[p.label.upcast_ref()])]);
-            label_popup_buttons(&c.widget, &p.label);
+            label_popup_buttons(c.widget, &p.label);
         }
     }
 }

@@ -1,0 +1,61 @@
+{
+  "what": "placeholders (on by default) in the real Workbench, mid-stream and at the end",
+  "options": "ViewOptions::default()",
+  "recordings": [
+    {
+      "recording": "inventory-restock",
+      "chunks": 248,
+      "pausedAtChunk": 50,
+      "placeholdersInShot": 2,
+      "maxPlaceholders": 4,
+      "placeholdersAtEnd": 0,
+      "midstream": "inventory-restock-midstream.png",
+      "end": "inventory-restock-end.png",
+      "pass": true
+    },
+    {
+      "recording": "live-default-coffee-kpis",
+      "chunks": 579,
+      "pausedAtChunk": 116,
+      "placeholdersInShot": 5,
+      "maxPlaceholders": 6,
+      "placeholdersAtEnd": 0,
+      "midstream": "live-default-coffee-kpis-midstream.png",
+      "end": "live-default-coffee-kpis-end.png",
+      "pass": true
+    },
+    {
+      "recording": "live-default-laptops",
+      "chunks": 453,
+      "pausedAtChunk": 91,
+      "placeholdersInShot": 2,
+      "maxPlaceholders": 4,
+      "placeholdersAtEnd": 0,
+      "midstream": "live-default-laptops-midstream.png",
+      "end": "live-default-laptops-end.png",
+      "pass": true
+    },
+    {
+      "recording": "live-iui-cooking-signup",
+      "chunks": 317,
+      "pausedAtChunk": 159,
+      "placeholdersInShot": 0,
+      "maxPlaceholders": 1,
+      "placeholdersAtEnd": 0,
+      "midstream": "live-iui-cooking-signup-midstream.png",
+      "end": "live-iui-cooking-signup-end.png",
+      "pass": true
+    },
+    {
+      "recording": "live-iui-lisbon-trip",
+      "chunks": 514,
+      "pausedAtChunk": 257,
+      "placeholdersInShot": 0,
+      "maxPlaceholders": 1,
+      "placeholdersAtEnd": 0,
+      "midstream": "live-iui-lisbon-trip-midstream.png",
+      "end": "live-iui-lisbon-trip-end.png",
+      "pass": true
+    }
+  ]
+}
