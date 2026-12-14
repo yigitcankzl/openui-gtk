@@ -404,7 +404,7 @@ let still = OpenUiView::new(Library::intelligent_ui(), ViewOptions::default().wi
 - `OpenUiView::set_library(library)` resets the view and renders against another library from
   then on. Tools and listeners stay; custom components must be registered again.
   `OpenUiView::library()` returns the current library.
-- `ViewOptions::with_placeholders(bool)` (default off) handles a statement that a list names
+- `ViewOptions::with_placeholders(bool)` (default on since 0.2.0; `false` gives upstream's behaviour of dropping the reference) handles a statement that a list names
   before it has streamed in. That statement renders as an `OpenUiPending` element
   (`openui_gtk::PENDING_COMPONENT`, prop `name`), drawn as a sized shimmer block. The real node
   replaces it under the same key. After `finish()` no placeholder is left.

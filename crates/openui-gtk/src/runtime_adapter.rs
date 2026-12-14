@@ -63,7 +63,8 @@ pub(crate) struct Adapter {
     /// The sequence number the runtime's program reflects.
     parsed_seq: u64,
     /// Parse a stream that has not ended with the library's `pending` element set (patch
-    /// 0004), so references that have not arrived keep a placeholder in their list.
+    /// 0004), so references that have not arrived keep a placeholder in their list. On by
+    /// default (0.2.0), like `ViewOptions::placeholders`.
     placeholders: bool,
 }
 
@@ -79,7 +80,7 @@ impl Adapter {
             parsed_len: 0,
             chunks: 0,
             parsed_seq: 0,
-            placeholders: false,
+            placeholders: true,
         }
     }
 

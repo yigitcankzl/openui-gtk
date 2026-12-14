@@ -114,9 +114,10 @@ card clicks, modal and placeholders. It reads its full/partial counts from this 
 
 ## Streaming placeholders
 
-`ViewOptions::with_placeholders(true)` (on in the Workbench) works with both libraries. When a
+Placeholders are on by default (`ViewOptions::placeholders`, since 0.2.0) and work with both libraries. When a
 list names a statement that has not arrived yet, a sized shimmer block (`OpenUiPending`) is
 drawn. Its height is guessed from the name: `chart` gets a chart's height, `title` a line, and
 so on. The real widget then takes its place under the same key. Widgets around it are not
-rebuilt, so text, focus and selection survive every re-parse. The option is off by default,
-which leaves existing hosts unchanged. Vendor patch 0004 adds the runtime part.
+rebuilt, so text, focus and selection survive every re-parse. `with_placeholders(false)` gives
+upstream's behaviour back (the reference is dropped until it arrives). Vendor patch 0004
+adds the runtime part.

@@ -43,8 +43,9 @@ pub struct ViewOptions {
     /// Pending-reference placeholders: while the reply still streams, a statement that a list
     /// already names but that has not arrived yet (`root = Stack([title, chart])` before
     /// `chart = ...`) shows a sized shimmer placeholder in its place, replaced in place when the
-    /// statement arrives. Default `false` (upstream drops such references until they arrive).
-    /// The final parse never has placeholders. Added in `judge-fixes`.
+    /// statement arrives. Default `true` since 0.2.0 (upstream drops such references until they
+    /// arrive; `with_placeholders(false)` gives that behaviour back). The final parse never has
+    /// placeholders. Added in `judge-fixes`.
     pub placeholders: bool,
     /// Benchmark baseline only: dispose every widget and create the whole tree again on each
     /// render (no keyed reuse). Never use it in an application.
@@ -61,7 +62,7 @@ impl Default for ViewOptions {
             rebuild_all: false,
             limits: Limits::default(),
             motion: crate::motion::default_motion(),
-            placeholders: false,
+            placeholders: true,
         }
     }
 }

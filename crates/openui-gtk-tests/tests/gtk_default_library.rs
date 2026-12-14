@@ -545,7 +545,7 @@ fn edit_checks(r: &mut Report, scene: &Scene) {
 /// focused input keeps its widget and focus through the re-parses.
 fn placeholder_checks(r: &mut Report, window: &gtk::Window) {
     let src = "root = Stack([name, chart, notes], \"column\", \"m\")\nname = Input(\"name\", \"Your name\")\nchart = BarChart([\"A\", \"B\"], [Series(\"x\", [1, 2])])\nnotes = TextContent(\"All done.\")\n";
-    let scene = Scene::new(window, "", ViewOptions::default().with_placeholders(true));
+    let scene = Scene::new(window, "", ViewOptions::default());
     let pending_seen = Rc::new(RefCell::new(0usize));
     let cut = src.find("chart =").unwrap();
     for ch in src[..cut].chars() {
@@ -588,9 +588,10 @@ fn placeholder_checks(r: &mut Report, window: &gtk::Window) {
         same && focused && text == "Ada",
         format!("{same} {focused} {text:?}"),
     );
-    // Without the option, the same stream shows no placeholder (the default is unchanged).
-    let plain = Scene::new(window, "", ViewOptions::default());
+    // Placeholders are on by default (0.2.0); `with_placeholders(false)` gives upstream's
+    // behaviour back: the same stream shows no placeholder.
+    let plain = Scene::new(window, "", ViewOptions::default().with_placeholders(false));
     plain.view.push(&src[..cut]).unwrap();
     pump();
-    r.check("placeholders are opt-in", placeholders(&plain) == 0, "");
+    r.check("placeholders can be turned off", placeholders(&plain) == 0, "");
 }

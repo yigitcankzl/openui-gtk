@@ -5,6 +5,12 @@ SemVer (0.x: the public API in docs/API.md may still change with a decision entr
 
 ## [Unreleased]
 
+### Changed (renderer-v2)
+
+- **Placeholders are on by default.** `ViewOptions::default()` now shows a sized shimmer
+  placeholder for every statement a list names before it arrives (`with_placeholders(false)`
+  restores the old behaviour).
+
 ### Added (judge-fixes)
 
 - **OpenUI's default component library** (`@openuidev/react-ui` 0.20.3, 82 components) on
