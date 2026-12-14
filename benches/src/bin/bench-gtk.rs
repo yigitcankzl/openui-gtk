@@ -11,6 +11,11 @@
 //!
 //! After the stream ends, one statement is edited (`apply_patch`) and that render is timed
 //! too (`edit_*`). Each case has one warmup run and `--repeats` measured runs.
+//!
+//! `--frame-cost` instead measures the cost of one update (one render: the parse of the text
+//! since the last render, the tree build and every GTK call) at 200, 900 and 2,000 statements,
+//! keyed (as shipped, placeholders on), burst replay; it writes `frame-cost.{json,md}`
+//! (`scripts/frame-cost.sh`).
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -244,6 +249,10 @@ fn main() {
     win.present();
     settle_main();
 
+    if args.iter().any(|a| a == "--frame-cost") {
+        frame_cost(&win, repeats, out_dir.as_deref());
+        return;
+    }
     let mut cases: Vec<(Workload, &str)> = Vec::new();
     for n in [20, 200, 2000] {
         cases.push((flat(n), "burst"));
@@ -354,5 +363,65 @@ fn main() {
         }
         std::fs::write(format!("{dir}/gtk-replay.csv"), csv).unwrap();
         eprintln!("wrote {dir}/gtk-replay.json and .csv");
+    }
+}
+
+/// The frame-cost table: per-update flush p50/p95 at 200, 900 and 2,000 statements.
+fn frame_cost(win: &gtk::Window, repeats: usize, out_dir: Option<&str>) {
+    let mut rows = Vec::new();
+    for n in [200, 900, 2000] {
+        // `form` is built from 9-statement blocks.
+        for w in [flat(n), nested(n), form(n / 9 * 9), table_like(n), chart_like(n)] {
+            let _warmup = replay(win, &w, false, "burst");
+            let runs: Vec<Run> = (0..repeats).map(|_| replay(win, &w, false, "burst")).collect();
+            let row = summarize(&w, "burst", false, &runs);
+            eprintln!(
+                "{:<16} nodes {:>6}  flush p50 {:>8} p95 {:>8}  apply p95 {:>8}  renders {:>6}",
+                w.name,
+                row["widgets_per_run"]["mounted_at_end"],
+                row["flush_ms"]["p50"],
+                row["flush_ms"]["p95"],
+                row["apply_ms"]["p95"],
+                row["renders_per_run"],
+            );
+            rows.push(row);
+        }
+    }
+    let report = json!({
+        "bench": "frame-cost",
+        "label": std::env::var("BENCH_DISPLAY_LABEL").unwrap_or_else(|_| "real GTK window; display not labelled".into()),
+        "machine": machine_info(),
+        "commit": std::env::var("BENCH_COMMIT").ok(),
+        "gtk": format!("{}.{}.{}", gtk::major_version(), gtk::minor_version(), gtk::micro_version()),
+        "warmup_runs": 1,
+        "repeats": repeats,
+        "replay": "burst: 64-byte chunks every 1 ms; keyed SDK as shipped (ViewOptions::default(), placeholders on)",
+        "definitions": {
+            "update_ms": "one render: the runtime parse of the text since the last render + render tree build + reconcile with every GTK call (flush_ms in gtk-replay.json)",
+            "nodes": "widgets mounted at the end (one per rendered OpenUI node)",
+        },
+        "results": rows,
+    });
+    let mut md = String::from(
+        "| Workload | Statements | Nodes mounted | Updates per stream | Update p50 | Update p95 | GTK apply p95 |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n",
+    );
+    for r in report["results"].as_array().unwrap() {
+        md.push_str(&format!(
+            "| {} | {} | {} | {} | {:.2} ms | {:.2} ms | {:.2} ms |\n",
+            r["shape"].as_str().unwrap_or(""),
+            r["statements"],
+            r["widgets_per_run"]["mounted_at_end"].as_f64().unwrap_or(0.0).round(),
+            r["renders_per_run"].as_f64().unwrap_or(0.0).round(),
+            r["flush_ms"]["p50"].as_f64().unwrap_or(f64::NAN),
+            r["flush_ms"]["p95"].as_f64().unwrap_or(f64::NAN),
+            r["apply_ms"]["p95"].as_f64().unwrap_or(f64::NAN),
+        ));
+    }
+    print!("{md}");
+    if let Some(dir) = out_dir {
+        std::fs::create_dir_all(dir).unwrap();
+        std::fs::write(format!("{dir}/frame-cost.json"), serde_json::to_string_pretty(&report).unwrap()).unwrap();
+        std::fs::write(format!("{dir}/frame-cost.md"), md).unwrap();
+        eprintln!("wrote {dir}/frame-cost.json and .md");
     }
 }
