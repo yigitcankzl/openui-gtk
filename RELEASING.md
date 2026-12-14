@@ -30,6 +30,14 @@ deleted after a build.
 Smoke-test the unpacked binaries on a machine with only the runtime packages
 (`libgtk-4-1 libadwaita-1-0 libssl3t64`): `./openui-gtk-workbench`, `./bin/hello`.
 
+AppImage of the Workbench (user-local linuxdeploy + GTK plugin in `~/.local/tools/linuxdeploy`,
+see the script header), then its clean-environment start under Xvfb:
+
+```bash
+./scripts/appimage.sh          # dist/openui-gtk-<v>-x86_64.AppImage, SHA256SUMS rewritten
+./scripts/appimage-smoke.sh    # screenshot run exits 0, plain start stays up
+```
+
 ## 3. Evidence and media
 
 ```bash

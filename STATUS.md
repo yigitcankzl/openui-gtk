@@ -1077,3 +1077,19 @@ slots): fmt, clippy `-D warnings`, builds, unit (153), doc tests, goldens, confo
 differential, every-prefix differential, demo gate, **22 GTK suites with 606 checks, 0
 failures**, clean-host, rustdoc, secret scan, license audit. The frame-cost bench ran
 separately (`scripts/frame-cost.sh`).
+
+**Package (local, `dist/`, not uploaded; built from 626a723):**
+
+| File | Size | sha256 |
+| --- | ---: | --- |
+| `openui-gtk-0.2.0-x86_64.AppImage` | 43.1 MB | `14c3302bb1d627e702cde233b01952dd70a259792df665b9718b6b24f6b71409` |
+| `openui-gtk-0.2.0-linux-x86_64.tar.gz` | 31.4 MB | `149d741c72b7d1b153d923d4ee8368649077dd783ccf5acc6985b9c6a3533167` |
+| `openui-gtk-0.2.0-src.tar.gz` | 56.5 MB | `b8d178bbd349b393a812caa69db4bb6fcbf1d3493e8120b9ac30323df6885094` |
+
+The AppImage started under Xvfb with only `HOME` and `PATH` set (`scripts/appimage-smoke.sh`):
+the Workbench screenshot run exited 0 and a plain start stayed up. The model key is in none of
+the three files (grep of the unpacked tarballs and the extracted AppImage).
+
+**Publish dry run:** `cargo publish --workspace --dry-run --locked` packaged
+`openui-gtk-lang` (34 files) and `openui-gtk` (94 files), verify-built both and stopped before
+upload. Both names are free on crates.io (sparse index 404, 2026-12-14).
