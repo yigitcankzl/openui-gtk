@@ -37,7 +37,6 @@ rust-version = "1.92"
 license = "MIT"
 authors = ["Yigitcan Kizil <kizilyigit33@gmail.com>"]
 repository = "https://github.com/yigitcankzl/openui-gtk"
-homepage = "https://github.com/yigitcankzl/openui-gtk"
 
 [workspace.dependencies]
 # GTK 4.14 / libadwaita 1.5 are the minimum supported system versions (Ubuntu 24.04).

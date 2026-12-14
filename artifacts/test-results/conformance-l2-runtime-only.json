@@ -1,7 +1,7 @@
 {
   "suite": "conformance-l2-runtime-only",
   "fixtures": "tests/fixtures/upstream/1.0",
-  "runtime": "vendor/openui-lang (openui-lang 0.1.1 + openui-gtk.1 patch)",
+  "runtime": "crates/openui-gtk-lang (openui-gtk-lang 0.2.0: openui-lang 0.1.1 + patches)",
   "total": 12,
   "passed": 12,
   "failed": 0,

@@ -36,7 +36,7 @@
     "typing": {
       "typed": "Grace Hopper",
       "chunks": 1098,
-      "rendersWhileTyping": 54,
+      "rendersWhileTyping": 58,
       "maxPlaceholders": 2,
       "sameWidget": true,
       "focus": true,
@@ -47,17 +47,17 @@
     {
       "check": "typing survives the stream (real X11 keys, one-character chunks)",
       "status": "PASS",
-      "detail": "same widget true, focus true, text \"Grace Hopper\", caret 12, 54 renders while typing"
+      "detail": "same widget true, focus true, text \"Grace Hopper\", caret 12, 58 renders while typing"
     },
     {
       "check": "the stream re-rendered the page while the keys arrived",
       "status": "PASS",
-      "detail": "54 renders"
+      "detail": "58 renders"
     },
     {
       "check": "later statements streamed in as placeholders, all replaced at the end",
       "status": "PASS",
-      "detail": "up to 2 placeholders at once; 18 widgets when typing began"
+      "detail": "up to 2 placeholders at once; 17 widgets when typing began"
     },
     {
       "check": "mid-stream screenshot saved",

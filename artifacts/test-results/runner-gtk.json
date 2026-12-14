@@ -43,7 +43,7 @@
     {
       "check": "openui-gtk-run --desktop writes a launcher into $XDG_DATA_HOME/applications only (quoted Exec)",
       "status": "PASS",
-      "detail": "[Desktop Entry]\nType=Application\nVersion=1.5\nName=Stock \"screen\"\nComment=OpenUI Lang screen rendered by openui-gtk-run\nExec=\"./target/debug/openui-gtk-run\" \"/tmp/openui-runner-gtk-641122/stock screen.oui\"\nIcon=applications-graphics\nTerminal=false\nCategories=Utility;\n"
+      "detail": "[Desktop Entry]\nType=Application\nVersion=1.5\nName=Stock \"screen\"\nComment=OpenUI Lang screen rendered by openui-gtk-run\nExec=\"./target/debug/openui-gtk-run\" \"/tmp/openui-runner-gtk-977993/stock screen.oui\"\nIcon=applications-graphics\nTerminal=false\nCategories=Utility;\n"
     },
     {
       "check": "bad arguments and unreadable files exit with code 2 and a message",

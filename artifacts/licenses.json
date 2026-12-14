@@ -106,7 +106,7 @@
   },
   {
    "name": "custom-component",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
@@ -426,7 +426,7 @@
   },
   {
    "name": "hello",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
@@ -546,7 +546,7 @@
   },
   {
    "name": "inventory",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
@@ -666,15 +666,15 @@
   },
   {
    "name": "openui-gtk",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
-   "repository": "",
+   "repository": "https://github.com/yigitcankzl/openui-gtk",
    "allowed": true
   },
   {
    "name": "openui-gtk-bench",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
@@ -682,15 +682,23 @@
   },
   {
    "name": "openui-gtk-demo",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
    "allowed": true
   },
   {
+   "name": "openui-gtk-lang",
+   "version": "0.2.0",
+   "license": "MIT",
+   "workspace": true,
+   "repository": "https://github.com/yigitcankzl/openui-gtk",
+   "allowed": true
+  },
+  {
    "name": "openui-gtk-run",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
@@ -698,18 +706,10 @@
   },
   {
    "name": "openui-gtk-tests",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
-   "allowed": true
-  },
-  {
-   "name": "openui-lang",
-   "version": "0.1.1+openui-gtk.1",
-   "license": "MIT",
-   "workspace": true,
-   "repository": "https://github.com/wenod/openui-lang",
    "allowed": true
   },
   {
@@ -850,7 +850,7 @@
   },
   {
    "name": "sales",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
@@ -970,7 +970,7 @@
   },
   {
    "name": "system",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",
@@ -1050,7 +1050,7 @@
   },
   {
    "name": "triage",
-   "version": "0.1.0",
+   "version": "0.2.0",
    "license": "MIT",
    "workspace": true,
    "repository": "",

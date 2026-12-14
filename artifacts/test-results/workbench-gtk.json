@@ -1,6 +1,6 @@
 {
   "suite": "workbench-gtk",
-  "passed": 23,
+  "passed": 27,
   "failed": 0,
   "skipped": 0,
   "gsk_renderer": "cairo",
@@ -34,7 +34,7 @@
     {
       "check": "inspector: per-node outcomes add up to the SDK's RenderStats",
       "status": "PASS",
-      "detail": "inspector Totals { renders: 52, created: 28, updated: 142, reused: 627, replaced: 4, disposed: 4, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 32, updated: 142, reused: 627, replaced: 4, disposed: 4, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
+      "detail": "inspector Totals { renders: 56, created: 28, updated: 155, reused: 676, replaced: 7, disposed: 4, tool_calls: 0, tool_failures: 0 } vs sdk RenderStats { created: 35, updated: 155, reused: 676, replaced: 7, disposed: 4, skipped: 0, parse_us: 0, build_us: 0, apply_us: 0, sequence: 0 }"
     },
     {
       "check": "inspector: selecting a node highlights its native widget (and only it)",
@@ -118,6 +118,26 @@
     },
     {
       "check": "live: saved recording appears in the Recordings list",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "demo gate: the Live tab shows the live answers left",
+      "status": "PASS",
+      "detail": "Live answers left: 1 of 5 this hour for you, 150 of 200 today for everyone."
+    },
+    {
+      "check": "demo gate: a 429 shows why and the quota line says the hour is used",
+      "status": "PASS",
+      "detail": "\"Hourly limit reached: 0 of 5 live answers left for you. More in 37 min; recorded answers are in Recordings.\" / \"Live model: your 5 answers this hour are used (more in 37 min). Recorded answers are in Recordings.\""
+    },
+    {
+      "check": "demo gate: \"Open recorded answers\" opens Recordings on a live-model recording",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "check": "demo gate: with nothing left, Generate does not call the model again",
       "status": "PASS",
       "detail": ""
     }

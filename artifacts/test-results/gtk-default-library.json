@@ -303,7 +303,7 @@
       "detail": "true true \"Ada\""
     },
     {
-      "check": "placeholders are opt-in",
+      "check": "placeholders can be turned off",
       "status": "PASS",
       "detail": ""
     },
