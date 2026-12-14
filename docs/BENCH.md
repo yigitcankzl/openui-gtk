@@ -142,6 +142,45 @@ Replay `60tps`: 4-byte chunks (about one token) every 16.67 ms; at most 2 repeat
   stress case for the budget, not a realistic chart (`Chart` in M3 takes the list once).
 - RSS stays under 300 MiB for the whole GTK run (one process, all workloads in sequence).
 
+## Frame cost (0.2.0)
+
+`./scripts/frame-cost.sh` (release build, `bench-gtk --frame-cost --repeats 3`): each program is
+streamed in 64-byte chunks into a real GTK window with the SDK as shipped
+(`ViewOptions::default()`, placeholders on, keyed reconciler). An **update** is one render: the
+runtime parse of the text so far, the render tree, and the reconcile with every GTK call it
+makes. *GTK apply* is the reconcile part alone. Headless Xvfb, GSK Cairo, no compositor or
+vsync, inside a 3-CPU cgroup on a shared machine (load 5-8); raw numbers in
+[`artifacts/benchmarks/frame-cost.json`](../artifacts/benchmarks/frame-cost.json).
+
+| Workload | Statements | Nodes mounted | Updates per stream | Update p50 | Update p95 | GTK apply p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| flat | 200 | 200 | 6 | 3.38 ms | 25.84 ms | 25.38 ms |
+| nested | 200 | 200 | 4 | 4.08 ms | 19.43 ms | 18.95 ms |
+| form | 196 | 132 | 5 | 12.48 ms | 22.00 ms | 20.54 ms |
+| table-like | 200 | 996 | 6 | 8.95 ms | 28.88 ms | 28.00 ms |
+| chart-like | 200 | 794 | 10 | 21.17 ms | 34.76 ms | 22.14 ms |
+| flat | 900 | 900 | 13 | 11.32 ms | 74.55 ms | 72.52 ms |
+| nested | 900 | 900 | 6 | 20.25 ms | 67.08 ms | 59.91 ms |
+| form | 898 | 600 | 8 | 29.37 ms | 63.83 ms | 57.82 ms |
+| table-like | 900 | 4496 | 18 | 27.09 ms | 63.69 ms | 61.23 ms |
+| chart-like | 900 | 874 | 12 | 80.72 ms | 114.59 ms | 59.00 ms |
+| flat | 2000 | 2000 | 18 | 24.93 ms | 99.40 ms | 95.34 ms |
+| nested | 2000 | 2000 | 10 | 38.10 ms | 116.36 ms | 109.27 ms |
+| form | 1996 | 1332 | 11 | 55.83 ms | 79.36 ms | 70.12 ms |
+| table-like | 2000 | 9996 | 10 | 91.08 ms | 167.19 ms | 106.05 ms |
+| chart-like | 2000 | 398 | 19 | 96.88 ms | 134.07 ms | 114.64 ms |
+
+Reading it:
+
+- **At 900 statements the median update is 11-29 ms** for flat, nested, form and table-like
+  programs (table-like mounts 4,496 widgets), and p95 is 64-75 ms. Chart-like is the slowest
+  (p50 81 ms, p95 115 ms): every chart redraws its Cairo path when its series grows.
+- At 200 statements the median is 3-21 ms; at 2,000 it is 25-97 ms. The parse of the whole
+  text per render grows with the program (see "Findings"); the frame scheduler runs at most
+  one render per frame, but a 100 ms render still delays input by that much at 2,000.
+- For comparison, the Qt renderer's README reports about 100 ms per update at 900 nodes; the
+  machines differ, so this is context, not a benchmark against it.
+
 ## Release candidate re-run (0.1.0)
 
 Same benches, same method, re-run on the release candidate (commit `651913d`, after the merge of

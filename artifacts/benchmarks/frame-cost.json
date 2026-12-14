@@ -1,0 +1,1376 @@
+{
+  "bench": "frame-cost",
+  "label": "headless: Xvfb (no compositor, no vsync), GSK cairo",
+  "machine": {
+    "cpu": "AMD Ryzen 9 7940HS with Radeon 780M Graphics",
+    "logical_cpus": 3,
+    "mem_total_kib": "15528932",
+    "kernel": "7.0.0-44-generic",
+    "loadavg": "8.35 5.85 5.18 4/2348 2161571",
+    "commit": "5ab0ee3-dirty",
+    "profile": "release",
+    "display": "headless: Xvfb (no compositor, no vsync), GSK cairo",
+    "gsk_renderer": "cairo"
+  },
+  "commit": "5ab0ee3-dirty",
+  "gtk": "4.14.5",
+  "warmup_runs": 1,
+  "repeats": 3,
+  "replay": "burst: 64-byte chunks every 1 ms; keyed SDK as shipped (ViewOptions::default(), placeholders on)",
+  "definitions": {
+    "update_ms": "one render: the runtime parse of the text since the last render + render tree build + reconcile with every GTK call (flush_ms in gtk-replay.json)",
+    "nodes": "widgets mounted at the end (one per rendered OpenUI node)"
+  },
+  "results": [
+    {
+      "workload": "flat-200",
+      "shape": "flat",
+      "statements": 200,
+      "bytes": 10257,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 6.0,
+      "apply_ms": {
+        "n": 18,
+        "p50": 2.303,
+        "p95": 25.379,
+        "p99": 25.379,
+        "max": 25.379,
+        "mean": 5.879
+      },
+      "flush_ms": {
+        "n": 18,
+        "p50": 3.382,
+        "p95": 25.84,
+        "p99": 25.84,
+        "max": 25.84,
+        "mean": 6.727
+      },
+      "parse_ms": {
+        "n": 18,
+        "p50": 0.757,
+        "p95": 2.164,
+        "p99": 2.164,
+        "max": 2.164,
+        "mean": 0.848
+      },
+      "flushes_over_16_7ms": 3,
+      "frame_gap_ms": {
+        "n": 25,
+        "p50": 16.667,
+        "p95": 33.334,
+        "p99": 50.001,
+        "max": 50.001,
+        "mean": 22.0
+      },
+      "missed_frames": 8,
+      "first_useful_widget_ms": 1.625,
+      "total_settle_ms": 193.413,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 1.376,
+        "p95": 2.164,
+        "p99": 2.164,
+        "max": 2.164,
+        "mean": 1.582
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 2.303,
+        "p95": 2.748,
+        "p99": 2.748,
+        "max": 2.748,
+        "mean": 1.961
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.58,
+        "p95": 0.691,
+        "p99": 0.691,
+        "max": 0.691,
+        "mean": 0.576
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 2.184,
+        "p95": 2.28,
+        "p99": 2.28,
+        "max": 2.28,
+        "mean": 2.057
+      },
+      "widgets_per_run": {
+        "created": 398.0,
+        "updated": 268.3333333333333,
+        "destroyed": 198.0,
+        "reused": 346.6666666666667,
+        "skipped": 346.6666666666667,
+        "child_moves": 397.0,
+        "mounted_at_end": 200.0
+      },
+      "cpu_ms_per_run": 123.333,
+      "rss_kib_after": 161480,
+      "rss_hwm_kib": 162184
+    },
+    {
+      "workload": "nested-200",
+      "shape": "nested",
+      "statements": 200,
+      "bytes": 7292,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 4.0,
+      "apply_ms": {
+        "n": 12,
+        "p50": 2.845,
+        "p95": 18.953,
+        "p99": 18.953,
+        "max": 18.953,
+        "mean": 6.371
+      },
+      "flush_ms": {
+        "n": 12,
+        "p50": 4.076,
+        "p95": 19.429,
+        "p99": 19.429,
+        "max": 19.429,
+        "mean": 7.301
+      },
+      "parse_ms": {
+        "n": 12,
+        "p50": 0.66,
+        "p95": 2.55,
+        "p99": 2.55,
+        "max": 2.55,
+        "mean": 0.931
+      },
+      "flushes_over_16_7ms": 3,
+      "frame_gap_ms": {
+        "n": 20,
+        "p50": 16.667,
+        "p95": 50.001,
+        "p99": 50.001,
+        "max": 50.001,
+        "mean": 25.834
+      },
+      "missed_frames": 11,
+      "first_useful_widget_ms": 0.964,
+      "total_settle_ms": 186.892,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 1.575,
+        "p95": 2.55,
+        "p99": 2.55,
+        "max": 2.55,
+        "mean": 1.771
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 2.889,
+        "p95": 3.939,
+        "p99": 3.939,
+        "max": 3.939,
+        "mean": 3.206
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 0.651,
+        "p95": 0.676,
+        "p99": 0.676,
+        "max": 0.676,
+        "mean": 0.652
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 2.387,
+        "p95": 4.133,
+        "p99": 4.133,
+        "max": 4.133,
+        "mean": 2.887
+      },
+      "widgets_per_run": {
+        "created": 355.6666666666667,
+        "updated": 171.33333333333334,
+        "destroyed": 155.66666666666666,
+        "reused": 80.0,
+        "skipped": 74.0,
+        "child_moves": 354.6666666666667,
+        "mounted_at_end": 200.0
+      },
+      "cpu_ms_per_run": 136.667,
+      "rss_kib_after": 175240,
+      "rss_hwm_kib": 177276
+    },
+    {
+      "workload": "form-196",
+      "shape": "form",
+      "statements": 196,
+      "bytes": 6111,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 5.0,
+      "apply_ms": {
+        "n": 15,
+        "p50": 11.421,
+        "p95": 20.536,
+        "p99": 20.536,
+        "max": 20.536,
+        "mean": 9.517
+      },
+      "flush_ms": {
+        "n": 15,
+        "p50": 12.481,
+        "p95": 21.995,
+        "p99": 21.995,
+        "max": 21.995,
+        "mean": 10.242
+      },
+      "parse_ms": {
+        "n": 15,
+        "p50": 0.783,
+        "p95": 1.51,
+        "p99": 1.51,
+        "max": 1.51,
+        "mean": 0.725
+      },
+      "flushes_over_16_7ms": 3,
+      "frame_gap_ms": {
+        "n": 44,
+        "p50": 16.667,
+        "p95": 33.334,
+        "p99": 33.334,
+        "max": 33.334,
+        "mean": 19.697
+      },
+      "missed_frames": 8,
+      "first_useful_widget_ms": 1.827,
+      "total_settle_ms": 260.102,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 0.003,
+        "p95": 1.51,
+        "p99": 1.51,
+        "max": 1.51,
+        "mean": 0.505
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 1.492,
+        "p95": 1.493,
+        "p99": 1.493,
+        "max": 1.493,
+        "mean": 1.288
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 1.084,
+        "p95": 1.259,
+        "p99": 1.259,
+        "max": 1.259,
+        "mean": 1.079
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 2.479,
+        "p95": 2.69,
+        "p99": 2.69,
+        "max": 2.69,
+        "mean": 2.528
+      },
+      "widgets_per_run": {
+        "created": 223.33333333333334,
+        "updated": 152.66666666666666,
+        "destroyed": 91.33333333333333,
+        "reused": 165.33333333333334,
+        "skipped": 164.0,
+        "child_moves": 222.33333333333334,
+        "mounted_at_end": 132.0
+      },
+      "cpu_ms_per_run": 193.333,
+      "rss_kib_after": 176024,
+      "rss_hwm_kib": 186268
+    },
+    {
+      "workload": "table-like-200",
+      "shape": "table-like",
+      "statements": 200,
+      "bytes": 20562,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 6.0,
+      "apply_ms": {
+        "n": 18,
+        "p50": 5.523,
+        "p95": 28.004,
+        "p99": 28.004,
+        "max": 28.004,
+        "mean": 9.26
+      },
+      "flush_ms": {
+        "n": 18,
+        "p50": 8.953,
+        "p95": 28.88,
+        "p99": 28.88,
+        "max": 28.88,
+        "mean": 11.48
+      },
+      "parse_ms": {
+        "n": 18,
+        "p50": 2.081,
+        "p95": 5.053,
+        "p99": 5.053,
+        "max": 5.053,
+        "mean": 2.22
+      },
+      "flushes_over_16_7ms": 4,
+      "frame_gap_ms": {
+        "n": 69,
+        "p50": 33.334,
+        "p95": 50.001,
+        "p99": 66.668,
+        "max": 66.668,
+        "mean": 27.537
+      },
+      "missed_frames": 45,
+      "first_useful_widget_ms": 1.812,
+      "total_settle_ms": 624.213,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 3.905,
+        "p95": 5.053,
+        "p99": 5.053,
+        "max": 5.053,
+        "mean": 4.121
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 9.102,
+        "p95": 17.179,
+        "p99": 17.179,
+        "max": 17.179,
+        "mean": 11.761
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 2.964,
+        "p95": 3.527,
+        "p99": 3.527,
+        "max": 3.527,
+        "mean": 2.956
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 8.812,
+        "p95": 9.324,
+        "p99": 9.324,
+        "max": 9.324,
+        "mean": 8.72
+      },
+      "widgets_per_run": {
+        "created": 1195.6666666666667,
+        "updated": 610.6666666666666,
+        "destroyed": 199.66666666666666,
+        "reused": 1135.3333333333333,
+        "skipped": 1135.0,
+        "child_moves": 1194.6666666666667,
+        "mounted_at_end": 996.0
+      },
+      "cpu_ms_per_run": 520.0,
+      "rss_kib_after": 181164,
+      "rss_hwm_kib": 186268
+    },
+    {
+      "workload": "chart-like-200",
+      "shape": "chart-like",
+      "statements": 200,
+      "bytes": 21375,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 9.667,
+      "apply_ms": {
+        "n": 29,
+        "p50": 11.403,
+        "p95": 22.145,
+        "p99": 22.369,
+        "max": 22.369,
+        "mean": 11.607
+      },
+      "flush_ms": {
+        "n": 29,
+        "p50": 21.172,
+        "p95": 34.763,
+        "p99": 35.207,
+        "max": 35.207,
+        "mean": 18.956
+      },
+      "parse_ms": {
+        "n": 29,
+        "p50": 7.757,
+        "p95": 14.896,
+        "p99": 16.174,
+        "max": 16.174,
+        "mean": 7.349
+      },
+      "flushes_over_16_7ms": 17,
+      "frame_gap_ms": {
+        "n": 51,
+        "p50": 16.667,
+        "p95": 66.668,
+        "p99": 66.668,
+        "max": 66.668,
+        "mean": 27.452
+      },
+      "missed_frames": 33,
+      "first_useful_widget_ms": 0.998,
+      "total_settle_ms": 439.49,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 13.933,
+        "p95": 14.896,
+        "p99": 14.896,
+        "max": 14.896,
+        "mean": 13.967
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 15.607,
+        "p95": 15.967,
+        "p99": 15.967,
+        "max": 15.967,
+        "mean": 15.328
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 15.771,
+        "p95": 16.246,
+        "p99": 16.246,
+        "max": 16.246,
+        "mean": 15.883
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 32.584,
+        "p95": 33.539,
+        "p99": 33.539,
+        "max": 33.539,
+        "mean": 32.273
+      },
+      "widgets_per_run": {
+        "created": 994.0,
+        "updated": 1528.0,
+        "destroyed": 200.0,
+        "reused": 1904.0,
+        "skipped": 1902.6666666666667,
+        "child_moves": 993.0,
+        "mounted_at_end": 794.0
+      },
+      "cpu_ms_per_run": 340.0,
+      "rss_kib_after": 198124,
+      "rss_hwm_kib": 200232
+    },
+    {
+      "workload": "flat-900",
+      "shape": "flat",
+      "statements": 900,
+      "bytes": 47352,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 12.667,
+      "apply_ms": {
+        "n": 38,
+        "p50": 6.726,
+        "p95": 72.515,
+        "p99": 73.308,
+        "max": 73.308,
+        "mean": 13.881
+      },
+      "flush_ms": {
+        "n": 38,
+        "p50": 11.325,
+        "p95": 74.545,
+        "p99": 75.192,
+        "max": 75.192,
+        "mean": 17.525
+      },
+      "parse_ms": {
+        "n": 38,
+        "p50": 3.481,
+        "p95": 7.7,
+        "p99": 8.685,
+        "max": 8.685,
+        "mean": 3.644
+      },
+      "flushes_over_16_7ms": 8,
+      "frame_gap_ms": {
+        "n": 77,
+        "p50": 16.667,
+        "p95": 83.335,
+        "p99": 100.002,
+        "max": 100.002,
+        "mean": 31.386
+      },
+      "missed_frames": 68,
+      "first_useful_widget_ms": 1.843,
+      "total_settle_ms": 793.272,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 6.299,
+        "p95": 6.474,
+        "p99": 6.474,
+        "max": 6.474,
+        "mean": 5.982
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 5.645,
+        "p95": 6.152,
+        "p99": 6.152,
+        "max": 6.152,
+        "mean": 5.577
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 3.688,
+        "p95": 5.643,
+        "p99": 5.643,
+        "max": 5.643,
+        "mean": 4.017
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 10.806,
+        "p95": 14.927,
+        "p99": 14.927,
+        "max": 14.927,
+        "mean": 11.904
+      },
+      "widgets_per_run": {
+        "created": 1800.6666666666667,
+        "updated": 2136.6666666666665,
+        "destroyed": 900.6666666666666,
+        "reused": 5974.0,
+        "skipped": 5974.0,
+        "child_moves": 1799.6666666666667,
+        "mounted_at_end": 900.0
+      },
+      "cpu_ms_per_run": 626.667,
+      "rss_kib_after": 189120,
+      "rss_hwm_kib": 200232
+    },
+    {
+      "workload": "nested-900",
+      "shape": "nested",
+      "statements": 900,
+      "bytes": 33788,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 6.333,
+      "apply_ms": {
+        "n": 19,
+        "p50": 16.59,
+        "p95": 59.912,
+        "p99": 59.912,
+        "max": 59.912,
+        "mean": 22.644
+      },
+      "flush_ms": {
+        "n": 19,
+        "p50": 20.246,
+        "p95": 67.076,
+        "p99": 67.076,
+        "max": 67.076,
+        "mean": 26.912
+      },
+      "parse_ms": {
+        "n": 19,
+        "p50": 3.26,
+        "p95": 10.666,
+        "p99": 10.666,
+        "max": 10.666,
+        "mean": 4.268
+      },
+      "flushes_over_16_7ms": 14,
+      "frame_gap_ms": {
+        "n": 56,
+        "p50": 33.334,
+        "p95": 116.669,
+        "p99": 133.336,
+        "max": 133.336,
+        "mean": 42.858
+      },
+      "missed_frames": 88,
+      "first_useful_widget_ms": 1.105,
+      "total_settle_ms": 795.802,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 10.462,
+        "p95": 10.666,
+        "p99": 10.666,
+        "max": 10.666,
+        "mean": 9.609
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 8.039,
+        "p95": 15.125,
+        "p99": 15.125,
+        "max": 15.125,
+        "mean": 10.214
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 1.906,
+        "p95": 4.626,
+        "p99": 4.626,
+        "max": 4.626,
+        "mean": 2.777
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 10.623,
+        "p95": 19.364,
+        "p99": 19.364,
+        "max": 19.364,
+        "mean": 13.249
+      },
+      "widgets_per_run": {
+        "created": 1754.3333333333333,
+        "updated": 1075.3333333333333,
+        "destroyed": 854.3333333333334,
+        "reused": 945.0,
+        "skipped": 899.3333333333334,
+        "child_moves": 1753.3333333333333,
+        "mounted_at_end": 900.0
+      },
+      "cpu_ms_per_run": 670.0,
+      "rss_kib_after": 196552,
+      "rss_hwm_kib": 202476
+    },
+    {
+      "workload": "form-898",
+      "shape": "form",
+      "statements": 898,
+      "bytes": 29675,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 8.0,
+      "apply_ms": {
+        "n": 24,
+        "p50": 25.662,
+        "p95": 57.817,
+        "p99": 57.827,
+        "max": 57.827,
+        "mean": 26.179
+      },
+      "flush_ms": {
+        "n": 24,
+        "p50": 29.371,
+        "p95": 63.833,
+        "p99": 66.363,
+        "max": 66.363,
+        "mean": 29.265
+      },
+      "parse_ms": {
+        "n": 24,
+        "p50": 2.717,
+        "p95": 6.196,
+        "p99": 8.546,
+        "max": 8.546,
+        "mean": 3.085
+      },
+      "flushes_over_16_7ms": 21,
+      "frame_gap_ms": {
+        "n": 53,
+        "p50": 16.667,
+        "p95": 83.335,
+        "p99": 100.002,
+        "max": 100.002,
+        "mean": 33.963
+      },
+      "missed_frames": 55,
+      "first_useful_widget_ms": 1.711,
+      "total_settle_ms": 574.207,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 6.106,
+        "p95": 8.546,
+        "p99": 8.546,
+        "max": 8.546,
+        "mean": 6.468
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 25.662,
+        "p95": 57.817,
+        "p99": 57.817,
+        "max": 57.817,
+        "mean": 31.771
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 4.758,
+        "p95": 5.07,
+        "p99": 5.07,
+        "max": 5.07,
+        "mean": 4.549
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 12.152,
+        "p95": 14.709,
+        "p99": 14.709,
+        "max": 14.709,
+        "mean": 12.583
+      },
+      "widgets_per_run": {
+        "created": 1092.0,
+        "updated": 552.0,
+        "destroyed": 492.0,
+        "reused": 2034.3333333333333,
+        "skipped": 2032.3333333333333,
+        "child_moves": 1091.0,
+        "mounted_at_end": 600.0
+      },
+      "cpu_ms_per_run": 453.333,
+      "rss_kib_after": 212356,
+      "rss_hwm_kib": 217752
+    },
+    {
+      "workload": "table-like-900",
+      "shape": "table-like",
+      "statements": 900,
+      "bytes": 93600,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 18.0,
+      "apply_ms": {
+        "n": 54,
+        "p50": 14.533,
+        "p95": 61.225,
+        "p99": 66.397,
+        "max": 66.397,
+        "mean": 18.544
+      },
+      "flush_ms": {
+        "n": 54,
+        "p50": 27.09,
+        "p95": 63.691,
+        "p99": 68.172,
+        "max": 68.172,
+        "mean": 29.829
+      },
+      "parse_ms": {
+        "n": 54,
+        "p50": 10.469,
+        "p95": 26.346,
+        "p99": 28.13,
+        "max": 28.13,
+        "mean": 11.285
+      },
+      "flushes_over_16_7ms": 47,
+      "frame_gap_ms": {
+        "n": 177,
+        "p50": 16.667,
+        "p95": 83.335,
+        "p99": 133.336,
+        "max": 133.336,
+        "mean": 34.652
+      },
+      "missed_frames": 191,
+      "first_useful_widget_ms": 1.569,
+      "total_settle_ms": 1677.942,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 25.698,
+        "p95": 28.13,
+        "p99": 28.13,
+        "max": 28.13,
+        "mean": 25.943
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 20.785,
+        "p95": 21.013,
+        "p99": 21.013,
+        "max": 21.013,
+        "mean": 20.714
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 20.727,
+        "p95": 22.009,
+        "p99": 22.009,
+        "max": 22.009,
+        "mean": 20.876
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 54.838,
+        "p95": 63.342,
+        "p99": 63.342,
+        "max": 63.342,
+        "mean": 57.381
+      },
+      "widgets_per_run": {
+        "created": 5399.0,
+        "updated": 7801.666666666667,
+        "destroyed": 903.0,
+        "reused": 34275.333333333336,
+        "skipped": 34274.333333333336,
+        "child_moves": 5398.0,
+        "mounted_at_end": 4496.0
+      },
+      "cpu_ms_per_run": 1483.333,
+      "rss_kib_after": 232280,
+      "rss_hwm_kib": 234656
+    },
+    {
+      "workload": "chart-like-900",
+      "shape": "chart-like",
+      "statements": 900,
+      "bytes": 98346,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 12.333,
+      "apply_ms": {
+        "n": 37,
+        "p50": 44.801,
+        "p95": 58.996,
+        "p99": 59.359,
+        "max": 59.359,
+        "mean": 40.718
+      },
+      "flush_ms": {
+        "n": 37,
+        "p50": 80.724,
+        "p95": 114.595,
+        "p99": 114.756,
+        "max": 114.756,
+        "mean": 69.875
+      },
+      "parse_ms": {
+        "n": 37,
+        "p50": 36.298,
+        "p95": 57.796,
+        "p99": 68.906,
+        "max": 68.906,
+        "mean": 29.157
+      },
+      "flushes_over_16_7ms": 34,
+      "frame_gap_ms": {
+        "n": 143,
+        "p50": 16.667,
+        "p95": 116.669,
+        "p99": 150.003,
+        "max": 166.67,
+        "mean": 37.18
+      },
+      "missed_frames": 176,
+      "first_useful_widget_ms": 1.021,
+      "total_settle_ms": 1687.783,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 37.01,
+        "p95": 40.436,
+        "p99": 40.436,
+        "max": 40.436,
+        "mean": 38.117
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 44.223,
+        "p95": 47.363,
+        "p99": 47.363,
+        "max": 47.363,
+        "mean": 45.135
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 44.142,
+        "p95": 44.194,
+        "p99": 44.194,
+        "max": 44.194,
+        "mean": 44.027
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 89.729,
+        "p95": 98.488,
+        "p99": 98.488,
+        "max": 98.488,
+        "mean": 92.132
+      },
+      "widgets_per_run": {
+        "created": 1772.6666666666667,
+        "updated": 1056.6666666666667,
+        "destroyed": 898.6666666666666,
+        "reused": 9434.333333333334,
+        "skipped": 9432.666666666666,
+        "child_moves": 1771.6666666666667,
+        "mounted_at_end": 874.0
+      },
+      "cpu_ms_per_run": 1373.333,
+      "rss_kib_after": 313552,
+      "rss_hwm_kib": 317648
+    },
+    {
+      "workload": "flat-2000",
+      "shape": "flat",
+      "statements": 2000,
+      "bytes": 108113,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 17.667,
+      "apply_ms": {
+        "n": 53,
+        "p50": 13.085,
+        "p95": 95.341,
+        "p99": 108.765,
+        "max": 108.765,
+        "mean": 23.892
+      },
+      "flush_ms": {
+        "n": 53,
+        "p50": 24.929,
+        "p95": 99.396,
+        "p99": 111.644,
+        "max": 111.644,
+        "mean": 31.776
+      },
+      "parse_ms": {
+        "n": 53,
+        "p50": 7.894,
+        "p95": 15.576,
+        "p99": 16.734,
+        "max": 16.734,
+        "mean": 7.884
+      },
+      "flushes_over_16_7ms": 49,
+      "frame_gap_ms": {
+        "n": 139,
+        "p50": 33.334,
+        "p95": 100.002,
+        "p99": 150.003,
+        "max": 150.003,
+        "mean": 39.329
+      },
+      "missed_frames": 189,
+      "first_useful_widget_ms": 1.773,
+      "total_settle_ms": 1790.891,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 14.141,
+        "p95": 16.734,
+        "p99": 16.734,
+        "max": 16.734,
+        "mean": 14.783
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 13.085,
+        "p95": 13.231,
+        "p99": 13.231,
+        "max": 13.231,
+        "mean": 12.963
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 7.098,
+        "p95": 7.334,
+        "p99": 7.334,
+        "max": 7.334,
+        "mean": 6.894
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 28.641,
+        "p95": 29.693,
+        "p99": 29.693,
+        "max": 29.693,
+        "mean": 28.354
+      },
+      "widgets_per_run": {
+        "created": 4000.6666666666665,
+        "updated": 7323.666666666667,
+        "destroyed": 2000.6666666666667,
+        "reused": 19506.666666666668,
+        "skipped": 19506.666666666668,
+        "child_moves": 3999.6666666666665,
+        "mounted_at_end": 2000.0
+      },
+      "cpu_ms_per_run": 1543.333,
+      "rss_kib_after": 229044,
+      "rss_hwm_kib": 317648
+    },
+    {
+      "workload": "nested-2000",
+      "shape": "nested",
+      "statements": 2000,
+      "bytes": 78315,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 10.333,
+      "apply_ms": {
+        "n": 31,
+        "p50": 19.975,
+        "p95": 109.266,
+        "p99": 109.408,
+        "max": 109.408,
+        "mean": 31.951
+      },
+      "flush_ms": {
+        "n": 31,
+        "p50": 38.103,
+        "p95": 116.357,
+        "p99": 117.501,
+        "max": 117.501,
+        "mean": 42.534
+      },
+      "parse_ms": {
+        "n": 31,
+        "p50": 11.417,
+        "p95": 21.47,
+        "p99": 23.397,
+        "max": 23.397,
+        "mean": 10.583
+      },
+      "flushes_over_16_7ms": 28,
+      "frame_gap_ms": {
+        "n": 97,
+        "p50": 16.667,
+        "p95": 166.67,
+        "p99": 183.337,
+        "max": 183.337,
+        "mean": 47.939
+      },
+      "missed_frames": 182,
+      "first_useful_widget_ms": 0.94,
+      "total_settle_ms": 1479.28,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 19.652,
+        "p95": 20.332,
+        "p99": 20.332,
+        "max": 20.332,
+        "mean": 19.759
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 9.833,
+        "p95": 13.055,
+        "p99": 13.055,
+        "max": 13.055,
+        "mean": 10.681
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 5.849,
+        "p95": 12.413,
+        "p99": 12.413,
+        "max": 12.413,
+        "mean": 7.725
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 29.227,
+        "p95": 44.79,
+        "p99": 44.79,
+        "max": 44.79,
+        "mean": 34.046
+      },
+      "widgets_per_run": {
+        "created": 3980.3333333333335,
+        "updated": 4709.666666666667,
+        "destroyed": 1980.3333333333333,
+        "reused": 5967.666666666667,
+        "skipped": 5862.666666666667,
+        "child_moves": 3979.3333333333335,
+        "mounted_at_end": 2000.0
+      },
+      "cpu_ms_per_run": 1270.0,
+      "rss_kib_after": 231352,
+      "rss_hwm_kib": 317648
+    },
+    {
+      "workload": "form-1996",
+      "shape": "form",
+      "statements": 1996,
+      "bytes": 67007,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 10.667,
+      "apply_ms": {
+        "n": 32,
+        "p50": 49.723,
+        "p95": 70.12,
+        "p99": 77.199,
+        "max": 77.199,
+        "mean": 45.948
+      },
+      "flush_ms": {
+        "n": 32,
+        "p50": 55.834,
+        "p95": 79.363,
+        "p99": 90.762,
+        "max": 90.762,
+        "mean": 52.202
+      },
+      "parse_ms": {
+        "n": 32,
+        "p50": 5.68,
+        "p95": 14.368,
+        "p99": 15.031,
+        "max": 15.031,
+        "mean": 6.254
+      },
+      "flushes_over_16_7ms": 29,
+      "frame_gap_ms": {
+        "n": 131,
+        "p50": 16.667,
+        "p95": 116.669,
+        "p99": 133.336,
+        "max": 150.003,
+        "mean": 36.006
+      },
+      "missed_frames": 152,
+      "first_useful_widget_ms": 1.669,
+      "total_settle_ms": 1413.077,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 13.814,
+        "p95": 14.368,
+        "p99": 14.368,
+        "max": 14.368,
+        "mean": 13.915
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 57.808,
+        "p95": 77.199,
+        "p99": 77.199,
+        "max": 77.199,
+        "mean": 60.697
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 11.714,
+        "p95": 12.324,
+        "p99": 12.324,
+        "max": 12.324,
+        "mean": 11.487
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 32.702,
+        "p95": 35.117,
+        "p99": 35.117,
+        "max": 35.117,
+        "mean": 33.037
+      },
+      "widgets_per_run": {
+        "created": 2441.6666666666665,
+        "updated": 2334.0,
+        "destroyed": 1109.6666666666667,
+        "reused": 6045.333333333333,
+        "skipped": 6042.0,
+        "child_moves": 2440.6666666666665,
+        "mounted_at_end": 1332.0
+      },
+      "cpu_ms_per_run": 1193.333,
+      "rss_kib_after": 257124,
+      "rss_hwm_kib": 317648
+    },
+    {
+      "workload": "table-like-2000",
+      "shape": "table-like",
+      "statements": 2000,
+      "bytes": 210448,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 10.333,
+      "apply_ms": {
+        "n": 31,
+        "p50": 58.813,
+        "p95": 106.048,
+        "p99": 117.608,
+        "max": 117.608,
+        "mean": 59.979
+      },
+      "flush_ms": {
+        "n": 31,
+        "p50": 91.083,
+        "p95": 167.189,
+        "p99": 172.928,
+        "max": 172.928,
+        "mean": 84.475
+      },
+      "parse_ms": {
+        "n": 31,
+        "p50": 19.469,
+        "p95": 71.25,
+        "p99": 87.142,
+        "max": 87.142,
+        "mean": 24.496
+      },
+      "flushes_over_16_7ms": 28,
+      "frame_gap_ms": {
+        "n": 337,
+        "p50": 33.334,
+        "p95": 166.67,
+        "p99": 316.673,
+        "max": 350.007,
+        "mean": 42.879
+      },
+      "missed_frames": 530,
+      "first_useful_widget_ms": 1.523,
+      "total_settle_ms": 4333.486,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 70.459,
+        "p95": 71.25,
+        "p99": 71.25,
+        "max": 71.25,
+        "mean": 66.996
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 88.192,
+        "p95": 96.73,
+        "p99": 96.73,
+        "max": 96.73,
+        "mean": 86.385
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 46.438,
+        "p95": 72.472,
+        "p99": 72.472,
+        "max": 72.472,
+        "mean": 54.14
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 135.427,
+        "p95": 184.721,
+        "p99": 184.721,
+        "max": 184.721,
+        "mean": 149.087
+      },
+      "widgets_per_run": {
+        "created": 11997.666666666666,
+        "updated": 7896.0,
+        "destroyed": 2001.6666666666667,
+        "reused": 26209.666666666668,
+        "skipped": 26209.0,
+        "child_moves": 11996.666666666666,
+        "mounted_at_end": 9996.0
+      },
+      "cpu_ms_per_run": 3893.333,
+      "rss_kib_after": 311712,
+      "rss_hwm_kib": 317648
+    },
+    {
+      "workload": "chart-like-2000",
+      "shape": "chart-like",
+      "statements": 2000,
+      "bytes": 223278,
+      "mode": "keyed",
+      "replay": "burst",
+      "runs": 3,
+      "renders_per_run": 18.667,
+      "apply_ms": {
+        "n": 56,
+        "p50": 50.874,
+        "p95": 114.642,
+        "p99": 142.891,
+        "max": 142.891,
+        "mean": 56.718
+      },
+      "flush_ms": {
+        "n": 56,
+        "p50": 96.88,
+        "p95": 134.072,
+        "p99": 165.634,
+        "max": 165.634,
+        "mean": 94.135
+      },
+      "parse_ms": {
+        "n": 56,
+        "p50": 44.921,
+        "p95": 59.405,
+        "p99": 63.991,
+        "max": 63.991,
+        "mean": 37.418
+      },
+      "flushes_over_16_7ms": 53,
+      "frame_gap_ms": {
+        "n": 276,
+        "p50": 16.667,
+        "p95": 150.003,
+        "p99": 166.67,
+        "max": 216.671,
+        "mean": 41.003
+      },
+      "missed_frames": 403,
+      "first_useful_widget_ms": 1.128,
+      "total_settle_ms": 3625.281,
+      "finish_runtime_ms": {
+        "n": 3,
+        "p50": 48.576,
+        "p95": 48.864,
+        "p99": 48.864,
+        "max": 48.864,
+        "mean": 47.522
+      },
+      "finish_apply_ms": {
+        "n": 3,
+        "p50": 43.267,
+        "p95": 44.134,
+        "p99": 44.134,
+        "max": 44.134,
+        "mean": 43.022
+      },
+      "edit_apply_ms": {
+        "n": 3,
+        "p50": 45.406,
+        "p95": 45.729,
+        "p99": 45.729,
+        "max": 45.729,
+        "mean": 44.253
+      },
+      "edit_flush_ms": {
+        "n": 3,
+        "p50": 135.331,
+        "p95": 142.815,
+        "p99": 142.815,
+        "max": 142.815,
+        "mean": 137.721
+      },
+      "widgets_per_run": {
+        "created": 2397.6666666666665,
+        "updated": 1475.0,
+        "destroyed": 1999.6666666666667,
+        "reused": 17809.666666666668,
+        "skipped": 17809.666666666668,
+        "child_moves": 2396.6666666666665,
+        "mounted_at_end": 398.0
+      },
+      "cpu_ms_per_run": 3096.667,
+      "rss_kib_after": 333148,
+      "rss_hwm_kib": 338712
+    }
+  ]
+}
