@@ -89,11 +89,26 @@ pub(super) fn apply(
     p.error.set_visible(error.is_some());
     css::toggle_class(a11y, "error", error.is_some());
 
-    match label {
-        Some(_) => a11y.update_relation(&[gtk::accessible::Relation::LabelledBy(&[p.label.upcast_ref()])]),
-        None => {
-            if let Some(ph) = node.str_prop("placeholder").filter(|s| !s.is_empty()) {
-                a11y.update_property(&[gtk::accessible::Property::Label(ph)]);
+    // GtkDropDown and GtkMenuButton take focus on an inner toggle button; name that one too.
+    let inner = (a11y.is::<gtk::DropDown>() || a11y.is::<gtk::MenuButton>())
+        .then(|| {
+            let mut c = a11y.first_child();
+            while let Some(w) = c {
+                if w.is::<gtk::ToggleButton>() {
+                    return Some(w);
+                }
+                c = w.next_sibling();
+            }
+            None
+        })
+        .flatten();
+    for target in std::iter::once(a11y).chain(inner.as_ref()) {
+        match label {
+            Some(_) => target.update_relation(&[gtk::accessible::Relation::LabelledBy(&[p.label.upcast_ref()])]),
+            None => {
+                if let Some(ph) = node.str_prop("placeholder").filter(|s| !s.is_empty()) {
+                    target.update_property(&[gtk::accessible::Property::Label(ph)]);
+                }
             }
         }
     }

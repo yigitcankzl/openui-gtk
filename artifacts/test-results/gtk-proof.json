@@ -1,0 +1,98 @@
+{
+  "suite": "gtk-proof",
+  "display": ":99",
+  "gsk_renderer": "cairo",
+  "gtk_runtime_version": "4.14.5",
+  "passed": 10,
+  "failed": 0,
+  "skipped": 0,
+  "extra": {
+    "library": "openui-default (react-ui 0.20.3)",
+    "options": "ViewOptions::default() (placeholders on)",
+    "atspi": {
+      "focusableControls": 59,
+      "named": 59,
+      "roles": {
+        "check box": 4,
+        "page tab": 2,
+        "push button": 8,
+        "radio button": 2,
+        "slider": 1,
+        "table cell": 22,
+        "text": 7,
+        "toggle button": 13
+      },
+      "focusableContainersNotJudged": {
+        "image": 5,
+        "list": 1,
+        "panel": 6,
+        "scroll pane": 12,
+        "table row": 3
+      },
+      "imagesAndCharts": 18,
+      "imagesAndChartsNamed": 18,
+      "unnamed": []
+    },
+    "typing": {
+      "typed": "Grace Hopper",
+      "chunks": 1098,
+      "rendersWhileTyping": 54,
+      "maxPlaceholders": 2,
+      "sameWidget": true,
+      "focus": true,
+      "caret": 12
+    }
+  },
+  "checks": [
+    {
+      "check": "typing survives the stream (real X11 keys, one-character chunks)",
+      "status": "PASS",
+      "detail": "same widget true, focus true, text \"Grace Hopper\", caret 12, 54 renders while typing"
+    },
+    {
+      "check": "the stream re-rendered the page while the keys arrived",
+      "status": "PASS",
+      "detail": "54 renders"
+    },
+    {
+      "check": "later statements streamed in as placeholders, all replaced at the end",
+      "status": "PASS",
+      "detail": "up to 2 placeholders at once; 18 widgets when typing began"
+    },
+    {
+      "check": "mid-stream screenshot saved",
+      "status": "PASS",
+      "detail": "artifacts/screenshots/proof/typing-mid-stream.png"
+    },
+    {
+      "check": "AT-SPI content: 5/5 focusable controls have a name",
+      "status": "PASS",
+      "detail": "190 nodes, 11 control-role nodes"
+    },
+    {
+      "check": "AT-SPI charts: 20/20 focusable controls have a name",
+      "status": "PASS",
+      "detail": "132 nodes, 20 control-role nodes"
+    },
+    {
+      "check": "AT-SPI forms: 19/19 focusable controls have a name",
+      "status": "PASS",
+      "detail": "140 nodes, 21 control-role nodes"
+    },
+    {
+      "check": "AT-SPI layout: 9/9 focusable controls have a name",
+      "status": "PASS",
+      "detail": "140 nodes, 9 control-role nodes"
+    },
+    {
+      "check": "AT-SPI editable-table: 6/6 focusable controls have a name",
+      "status": "PASS",
+      "detail": "34 nodes, 8 control-role nodes"
+    },
+    {
+      "check": "AT-SPI: images and charts expose a name (18/18)",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

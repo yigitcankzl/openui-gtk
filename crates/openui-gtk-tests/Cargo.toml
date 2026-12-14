@@ -69,3 +69,7 @@ harness = false
 [[test]]
 name = "gtk_default_library"
 harness = false
+
+[[test]]
+name = "gtk_proof"
+harness = false

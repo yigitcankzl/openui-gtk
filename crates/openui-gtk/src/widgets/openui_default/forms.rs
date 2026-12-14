@@ -158,7 +158,25 @@ impl ComponentFactory for FormControlFactory {
         // The input's accessible label is the control's label.
         for c in children {
             c.widget.update_relation(&[gtk::accessible::Relation::LabelledBy(&[p.label.upcast_ref()])]);
+            label_popup_buttons(&c.widget, &p.label);
         }
+    }
+}
+
+/// A dropdown or menu button inside a form control takes focus on its inner toggle button;
+/// both get the control's label, or a screen reader would announce an unnamed button.
+fn label_popup_buttons(w: &gtk::Widget, label: &gtk::Label) {
+    let popup = w.is::<gtk::DropDown>() || w.is::<gtk::MenuButton>();
+    let mut c = w.first_child();
+    while let Some(child) = c {
+        if popup && child.is::<gtk::ToggleButton>() {
+            child.update_relation(&[gtk::accessible::Relation::LabelledBy(&[label.upcast_ref()])]);
+        }
+        label_popup_buttons(&child, label);
+        c = child.next_sibling();
+    }
+    if popup {
+        w.update_relation(&[gtk::accessible::Relation::LabelledBy(&[label.upcast_ref()])]);
     }
 }
 
@@ -227,7 +245,13 @@ impl SliderFactory {
         p.label.set_visible(label.is_some());
         let values = slider_values(node, p.shape.0);
         p.readout.set_text(&readout(&values));
-        for (s, v) in Self::scales(p).iter().zip(&values) {
+        let scales = Self::scales(p);
+        if let [one] = scales.as_slice() {
+            // A lone scale is named by the slider's label (a range's two say From / To).
+            let name = label.clone().unwrap_or_else(|| crate::bindings::form_name(node));
+            one.update_property(&[gtk::accessible::Property::Label(&name)]);
+        }
+        for (s, v) in scales.iter().zip(&values) {
             if (s.value() - v).abs() > f64::EPSILON {
                 s.set_value(*v);
             }
@@ -597,6 +621,8 @@ impl ComponentFactory for ChoiceFactory {
                 inner.append(&l);
             }
             tb.set_child(Some(&inner));
+            // A button with a box child gets no name from its content in GTK 4.14.
+            tb.update_property(&[gtk::accessible::Property::Label(&title)]);
             tb.set_active(defaults.contains(&value));
             tb.set_sensitive(m.get("disabled").and_then(PropValue::as_bool) != Some(true));
             let h = ctx.handle().clone();

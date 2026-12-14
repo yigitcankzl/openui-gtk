@@ -24,10 +24,14 @@ export GSK_RENDERER="${GSK_RENDERER:-cairo}"
 export OPENUI_REPO_ROOT="$root"
 out="$root/artifacts/test-results"
 mkdir -p "$out"
+# TEST_LOCK=/path/file: each step takes that flock(1) lock, so a shared machine can interleave
+# other heavy jobs between steps.
+lock=()
+[ -n "${TEST_LOCK:-}" ] && lock=(flock "$TEST_LOCK")
 run() { # name, command...
   local name="$1"; shift
   echo "==> $name: $*"
-  if nice -n 10 "$@" >"$out/$name.log" 2>&1; then echo "    ok"; else echo "    FAILED (see artifacts/test-results/$name.log)"; tail -n 30 "$out/$name.log"; exit 1; fi
+  if "${lock[@]}" nice -n 10 "$@" >"$out/$name.log" 2>&1; then echo "    ok"; else echo "    FAILED (see artifacts/test-results/$name.log)"; tail -n 30 "$out/$name.log"; exit 1; fi
 }
 run fmt cargo fmt --all --check
 run clippy cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
@@ -54,9 +58,13 @@ run mcp-protocol cargo test -p openui-gtk-run --test mcp_protocol --locked
 run stream-fixtures cargo test -p openui-gtk --lib --locked stream_fuzz::stream_fixture_expectations
 run conformance cargo test -p openui-gtk-tests --test conformance --locked
 run differential cargo test -p openui-gtk-tests --test differential --locked
+# Every prefix of every corpus program (fixtures, gallery, local streaming, recordings) against
+# the hashed upstream reference: about 110k states.
+run differential-prefixes cargo test -p openui-gtk-tests --test differential_prefixes --locked
 run bench-workloads cargo test -p openui-gtk-bench --locked
 run fixture-hashes cargo test -p openui-gtk-tests --test fixture_hashes --locked
 run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check
+run demo-gate python3 -I packaging/demo-live/gate/test_gate.py
 # GTK suites: the GO gate, the M1 layout suite, native L2 (real widgets), forms (signal level),
 # the xdotool walkthrough (real X11 input), the forms gallery screenshots, the M3 data,
 # media and drawing widgets (with screenshots), the M4 streaming suite (scheduler,
@@ -65,7 +73,7 @@ run coverage-ledger cargo run -p openui-gtk-tests --bin spec-inventory --locked 
 # (limits, policies, seeded fuzz; under an 8 GB address-space cap so a decoder regression
 # fails instead of exhausting RAM) and M5 accessibility (AT-SPI tree over the private D-Bus
 # session, keyboard, contrast, capture matrix into artifacts/screenshots/a11y/).
-gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets gtk_stream gtk_motion gtk_security gtk_a11y gtk_default_library)
+gtk_suites=(gtk_go_gate gtk_layout gtk_l2_native gtk_forms gtk_walkthrough gtk_forms_gallery gtk_data_widgets gtk_stream gtk_motion gtk_security gtk_a11y gtk_default_library gtk_proof)
 if command -v xvfb-run >/dev/null; then
   session=()
   command -v dbus-run-session >/dev/null && session=(dbus-run-session --)

@@ -53,6 +53,7 @@ jobs:
       - run: cargo test -p system --lib --locked
       - run: cargo test -p openui-gtk-tests --test conformance --locked
       - run: cargo test -p openui-gtk-tests --test differential --locked
+      - run: cargo test -p openui-gtk-tests --test differential_prefixes --locked
       - run: cargo test -p openui-gtk-bench --locked
       - run: cargo test -p openui-gtk-tests --test fixture_hashes --locked
       - run: cargo run -p openui-gtk-tests --bin spec-inventory --locked -- --check
@@ -76,6 +77,7 @@ jobs:
           - gtk_security
           - gtk_a11y
           - gtk_default_library
+          - gtk_proof
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y $APT_PACKAGES
@@ -125,7 +127,7 @@ jobs:
       - run: cargo build -p openui-gtk --features adwaita,live --locked
       - run: cargo test -p openui-gtk --features live --lib --locked
       - run: cargo test -p openui-gtk --test functions_golden --test prompt_golden --locked
-      - run: cargo test -p openui-gtk-tests --test conformance --test differential --locked
+      - run: cargo test -p openui-gtk-tests --test conformance --test differential --test differential_prefixes --locked
       - run: cargo build -p openui-gtk-demo --locked
 
   msrv:

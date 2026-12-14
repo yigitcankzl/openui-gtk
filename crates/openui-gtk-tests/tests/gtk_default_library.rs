@@ -22,87 +22,9 @@ use openui_gtk::__default_testing as dt;
 use openui_gtk::{HostEvent, Library, OpenUiView, RenderNode, ViewEvent, ViewOptions};
 use serde_json::json;
 
-const CONTENT: &str = r#"root = Stack([card, more], "column", "l")
-card = Card([hdr, tc, md, call, tcall, code, ih, sep, tags, ents, tbl, steps], "card", "column", "m")
-hdr = CardHeader("Quarterly review", "Q3 2026, all regions")
-tc = TextContent("Revenue grew in every region this quarter.", "large")
-md = MarkDownRenderer("**Bold** words, a list:\n\n- one\n- two", "sunk")
-call = Callout("info", "Heads up", "The report is a *draft*.")
-tcall = TextCallout("success", "Checks passed", "All 71 conformance fixtures are green.")
-code = CodeBlock("rust", "fn main() {\n    println!(\"hi\");\n}")
-ih = InlineHeader("Team", "Who works on it")
-sep = Separator()
-tags = TagBlock(["alpha", "beta", "stable"], "md")
-ents = EntityList([{left: "Seats", right: "12", rightVariant: "number"}, {left: "Plan", right: "Team"}], "default", {left: "Item", right: "Value"}, {left: "Total", right: "12"})
-tbl = Table([Col("Language", ["Rust", "Go"]), Col("Users (M)", [3.7, 5.2], "number"), Col("State", [Tag("stable", null, "sm", "success"), Tag("beta")])])
-steps = Steps([StepsItem("Install", "Run `cargo add`."), StepsItem("Embed", "Call **set_program**.")])
-more = Stack([lb, txt, btxt, it, imt, imtl, mii, mis, tag, img, imgb, gal, ico], "column", "m")
-lb = ListBlock([ListItem("Ada Lovelace", "Engineer", null, "Open", @ToAssistant("Open Ada")), ListItem("Grace Hopper", "Admiral")], "number")
-txt = Text("number", "1,204", "+3.4%", "metric", "md")
-btxt = BoldText("text", "Pro plan", "per month")
-it = IconText(Icon("users"), "info", "m", "Members", "12 active")
-imt = ImageText("https://example.invalid/a.png", "Avatar", "Ada", "Engineer")
-imtl = ImageTextLarge("https://example.invalid/b.png", "Cover", "Big title", "A subtitle")
-mii = MetricIndicatorInline("$12k", "MRR", {direction: "up", value: 12})
-mis = MetricIndicatorWithStrikethrough("$9", "per seat", "$12", {direction: "down", value: 25})
-tag = Tag("New", Icon("star"), "sm", "info")
-img = Image("A photo", "https://example.invalid/c.png")
-imgb = ImageBlock("https://example.invalid/d.png", "Banner")
-gal = ImageGallery([{src: "https://example.invalid/e.png", alt: "E"}, {src: "https://example.invalid/f.png", alt: "F", details: "The F one"}])
-ico = Icon("star")
-"#;
-
-const CHARTS: &str = r#"root = Stack([bar, line, area, radar, hbar, pie, radial, ssb, scatter, sl], "column", "l")
-labels = ["Jan", "Feb", "Mar"]
-sa = Series("Web", [10, 20, 15])
-sb = Series("App", [5, 8, 12])
-bar = BarChart(labels, [sa, sb], "stacked", "Month", "Users")
-line = LineChart(labels, [sa], "step")
-area = AreaChart(labels, [sa, sb], "linear")
-radar = RadarChart(["Speed", "Power", "Range"], [Series("Model A", [3, 4, 5]), Series("Model B", [5, 2, 4])])
-hbar = HorizontalBarChart(labels, [sa, sb], "grouped", "Users", "Month")
-pie = PieChart(["Direct", "Search"], [30, 70], "donut", "semiCircular")
-radial = RadialChart(["Done", "Open"], [30, 70])
-ssb = SingleStackedBarChart(["Rent", "Food", "Fun"], [1200, 400, 150])
-sl = Slice("Email", 20)
-scatter = ScatterChart([ScatterSeries("Trial", [Point(1, 2), Point(2, 3, 4), Point(4, 1)])], "Dose", "Effect")
-"#;
-
-const FORMS: &str = r#"root = Stack([form], "column", "l")
-form = Form("signup", btns, [f1, f2, f3, f4, f5, f6, f7, f8, f9, f10])
-f1 = FormControl("Name", Input("name", "Your name", "text", {required: true, minLength: 2}))
-f2 = FormControl("Password", Input("password", "Secret", "password"))
-f3 = FormControl("About", TextArea("about", "A sentence", 3))
-f4 = FormControl("Country", Select("country", [SelectItem("us", "United States"), SelectItem("de", "Germany")], "Select..."))
-f5 = FormControl("Start", DatePicker("start"))
-f6 = FormControl("Budget", Slider("budget", "discrete", 0, 100, 10, [40], "Budget"))
-f7 = FormControl("Extras", CheckBoxGroup("extras", [CheckBoxItem("Backups", "Daily", "backups", true), CheckBoxItem("Support", "24/7", "support")]))
-f8 = FormControl("Plan", RadioGroup("plan", [RadioItem("Free", "For one", "free"), RadioItem("Team", "For many", "team")], "team"))
-f9 = FormControl("Alerts", SwitchGroup("alerts", [SwitchItem("Email", "Weekly digest", "email", true), SwitchItem("SMS", "Only urgent", "sms")], "card"))
-f10 = FormControl("Tools", Chips("tools", "multiple", [ChipItem("figma", "Figma", Icon("figma")), ChipItem("slack", "Slack")], {required: true}), "Pick any")
-btns = Buttons([Button("Create", @ToAssistant("Create"), "primary"), Button("Cancel", @ToAssistant("Cancel"), "secondary"), IconButton("more", Icon("ellipsis"), @ToAssistant("More"), "tertiary")], "row")
-lbl = Label("unused")
-"#;
-
-const LAYOUT: &str = r#"root = Stack([tabs, acc, car, lab, cards], "column", "l")
-tabs = Tabs([TabItem("a", "First", [TextContent("First tab")]), TabItem("b", "Second", [TextContent("Second tab")])])
-acc = Accordion([AccordionItem("x", "Shipping", [TextContent("Two days.")]), AccordionItem("y", "Returns", [TextContent("Thirty days.")])])
-car = Carousel([[TextContent("Slide one")], [TextContent("Slide two")]], "card")
-lab = Label("A plain label")
-cards = Stack([snip, ctx, vis, ovw, comp, opt], "column", "m")
-snip = SnippetCardBlock([SnippetCardItem("rev", IconText(Icon("circle-dollar-sign"), "neutral", "m", "Revenue", "Month to date"), BoldText("number", "$48,200", "+8.1%", "metric"))])
-comp = CompositeCardBlock([CompositeCardItem("w", IconText(Icon("package"), "neutral", "m", "Widget Pro", "Best seller", true), [MetricIndicatorInline("2,410 units", "Sold", {direction: "up", value: 12})], {price: BoldText("text", "$29.00"), button: Button("View", @ToAssistant("View Widget Pro"), "secondary")})], "carousel")
-ctx = ContextCardBlock([ContextCardItem("c1", "Weekly sync", "Mondays at 10", "gray"), ContextCardItem("c2", Tag("Urgent", null, "sm", "danger"), "Fix the build")], "grid", true, @ToAssistant("Open card"))
-vis = VisualCardBlock([VisualCardItem(BoldText("text", "Lisbon"), "lis", "https://example.invalid/l.png", Tag("Trip"))], "carousel")
-ovw = OverviewCardBlock([OverviewCardItem("o1", Text("text", "Orders"), MetricIndicatorInline("1,024", "this week", {direction: "up", value: 5}))])
-opt = OptionCards("size", "single", [OptionCard("s", "Small", "1 seat", Icon("user")), OptionCard("l", "Large", "10 seats", Image("Team", "https://example.invalid/t.png"))], null, "s")
-"#;
-
-const MODAL: &str = r#"root = Stack([Modal("Details", null, [TextContent("Inside the modal")], "md")])
-"#;
-
-const EDIT: &str = r#"root = EditableTable("roster", [{type: "text", key: "name", header: "Name"}, {type: "select", key: "role", header: "Role", options: [{value: "eng", label: "Engineering"}, {value: "design", label: "Design"}]}, {type: "number", key: "age", header: "Age"}], [{id: "1", values: ["Alex Kim", "eng", 31]}, {id: "2", values: ["Jamie Lee", "design", 28]}])
-"#;
+#[path = "common/default_pages.rs"]
+mod default_pages;
+use default_pages::*;
 
 /// The default library's component names, from the vendored spec.
 fn spec_components() -> Vec<String> {

@@ -357,7 +357,9 @@ impl ComponentFactory for AccordionFactory {
                     e
                 }
             };
-            e.set_label(Some(titles.get(i).map_or("", String::as_str)));
+            let title = titles.get(i).map_or("", String::as_str);
+            e.set_label(Some(title));
+            e.update_property(&[gtk::accessible::Property::Label(title)]);
             next.push((p.clone(), e));
         }
         for (w, e) in &old {

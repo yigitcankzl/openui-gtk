@@ -76,6 +76,13 @@ impl DatePickerFactory {
             p.button.update_property(&[gtk::accessible::Property::Label("Date")]);
         }
         p.button.update_property(&[gtk::accessible::Property::Description(&shown)]);
+        // The focusable part of a GtkMenuButton is its inner toggle button; name it as well.
+        if let Some(inner) = p.button.first_child() {
+            inner.update_property(&[
+                gtk::accessible::Property::Label(label.as_deref().unwrap_or("Date")),
+                gtk::accessible::Property::Description(&shown),
+            ]);
+        }
     }
 }
 

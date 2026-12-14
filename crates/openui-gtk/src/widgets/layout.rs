@@ -566,6 +566,9 @@ impl PopoverFactory {
         st.content_text.set_text(content.as_deref().unwrap_or(""));
         let name = trigger.filter(|t| !t.trim().is_empty()).unwrap_or_else(|| "Show details".into());
         st.button.update_property(&[gtk::accessible::Property::Label(&name)]);
+        if let Some(inner) = st.button.first_child() {
+            inner.update_property(&[gtk::accessible::Property::Label(&name)]); // the focusable part
+        }
     }
 }
 
