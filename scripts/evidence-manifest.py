@@ -104,7 +104,7 @@ def lock_version(name):
 
 
 def runtime_info():
-    patches = open(path("vendor", "openui-lang", "PATCHES.md")).read()
+    patches = open(path("crates", "openui-gtk-lang", "PATCHES.md")).read()
     return {
         "parser_runtime": "crates/openui-gtk-lang (openui-gtk-lang 0.2.0: openui-lang 0.1.1 with additive patches)",
         "vendor_patches": re.findall(r"^#+\s*(\d{4}[^\n]*)", patches, re.M),
@@ -120,9 +120,9 @@ CARGO_RESULT = re.compile(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) fai
 TEST_ALL_STEPS = [
     "fmt", "clippy", "build-gtk-only", "build-adwaita", "build-live", "build-workspace", "unit", "doctest",
     "functions-goldens", "prompt-goldens", "transport-live", "inventory-db", "triage-db", "system-unit", "export-unit", "mcp-protocol", "stream-fixtures",
-    "conformance", "differential", "bench-workloads", "fixture-hashes", "coverage-ledger", "gtk-go-gate",
+    "conformance", "differential", "differential-prefixes", "bench-workloads", "fixture-hashes", "coverage-ledger", "gtk-go-gate",
     "gtk-layout", "gtk-l2-native", "gtk-forms", "gtk-walkthrough", "gtk-forms-gallery", "gtk-data-widgets",
-    "gtk-stream", "gtk-security", "gtk-a11y", "inventory_gtk", "system_gtk", "custom_gtk", "workbench_gtk", "runner_gtk", "export_gtk", "mcp_gtk", "triage_gtk",
+    "gtk-stream", "gtk-security", "gtk-a11y", "gtk-default-library", "gtk-proof", "inventory_gtk", "system_gtk", "custom_gtk", "workbench_gtk", "runner_gtk", "export_gtk", "mcp_gtk", "triage_gtk",
     "clean-host", "doc", "secret-scan", "license-audit",
 ]
 
@@ -260,6 +260,15 @@ def dist_info():
     return {"built": True, "files": files, "build_info": json.load(open(meta)) if os.path.exists(meta) else None}
 
 
+def frame_cost(statements):
+    """p50/p95 update (flush) ms per workload of about `statements` statements."""
+    out = {}
+    for r in load("artifacts", "benchmarks", "frame-cost.json")["results"]:
+        if abs(r["statements"] - statements) <= 4:
+            out[r["shape"]] = {"p50": r["flush_ms"]["p50"], "p95": r["flush_ms"]["p95"]}
+    return out
+
+
 def headline(cov, tests, bench):
     l1 = load("artifacts", "test-results", "conformance-l1.json")
     l2rt = load("artifacts", "test-results", "conformance-l2-runtime-only.json")
@@ -288,6 +297,11 @@ def headline(cov, tests, bench):
         "stream_fuzz": {"value": {"runs": fuzz["runs"], "failures": fuzz["failures"], "renders_checked": fuzz["renders_checked"]},
                         "source": "artifacts/test-results/stream-fuzz.json"},
         "differential": {"value": diff, "source": "artifacts/test-results/differential-upstream.json"},
+        "differential_every_prefix": {"value": load("artifacts", "test-results", "differential-prefixes.json")["totals"],
+                                      "source": "artifacts/test-results/differential-prefixes.json"},
+        "frame_cost_900": {"value": frame_cost(900), "source": "artifacts/benchmarks/frame-cost.json"},
+        "atspi_and_typing": {"value": {k: load("artifacts", "test-results", "gtk-proof.json")["extra"][k] for k in ("atspi", "typing")},
+                             "source": "artifacts/test-results/gtk-proof.json"},
         "gtk_suites": {"value": {k: {"passed": v.get("passed"), "failed": v.get("failed")} for k, v in gtk_suites.items()},
                        "source": "artifacts/test-results/*.json"},
         "bench_flat200_burst_p95_apply_ms": {"value": {"keyed": g["flat-200/keyed/burst"]["apply_p95_ms"],

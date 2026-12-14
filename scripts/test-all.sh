@@ -24,10 +24,9 @@ export GSK_RENDERER="${GSK_RENDERER:-cairo}"
 export OPENUI_REPO_ROOT="$root"
 out="$root/artifacts/test-results"
 mkdir -p "$out"
-# TEST_LOCK=/path/file: each step takes that flock(1) lock, so a shared machine can interleave
-# other heavy jobs between steps.
-lock=()
-[ -n "${TEST_LOCK:-}" ] && lock=(flock "$TEST_LOCK")
+# TEST_WRAP="cmd args": each step runs as `cmd args STEP...` (for example a job-slot or flock
+# wrapper), so a shared machine can interleave other heavy jobs between steps.
+read -r -a lock <<<"${TEST_WRAP:-}"
 run() { # name, command...
   local name="$1"; shift
   echo "==> $name: $*"
