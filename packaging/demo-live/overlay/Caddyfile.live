@@ -1,0 +1,65 @@
+# Caddyfile with the live-model gate routes (packaging/demo-live). Same as Caddyfile otherwise.
+{
+	admin off
+}
+
+# DEMO_SITE: a domain (automatic HTTPS), or ":80" for plain HTTP locally.
+{$DEMO_SITE::80} {
+	encode gzip
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+	}
+
+	# Slot state: rendered per request from the busy files each slot writes.
+	handle /status.json {
+		root * /srv
+		rewrite * /site/status.json
+		templates {
+			mime application/json
+		}
+		header Cache-Control no-store
+		file_server
+	}
+
+	# Live-model gate (docker-compose.live.yml). The gate trusts X-Real-IP only from this
+	# proxy; /api/claim binds a slot to its visitor, /api/quota is today's allowance.
+	@gateapi path /api/claim /api/quota
+	handle @gateapi {
+		reverse_proxy gate:8088 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	@noslash path /s1 /s2 /s3
+	redir @noslash {path}/ 308
+
+	# No directory listings from websockify's static server.
+	@listing path_regexp ^/s[123]/.+/$
+	handle @listing {
+		respond 404
+	}
+
+	handle_path /s1/* {
+		reverse_proxy s1:6080
+	}
+	handle_path /s2/* {
+		reverse_proxy s2:6080
+	}
+	handle_path /s3/* {
+		reverse_proxy s3:6080
+	}
+
+	handle {
+		root * /srv/site
+		file_server
+	}
+
+	# A slot container is restarting (it resets after every viewer).
+	handle_errors 502 503 504 {
+		header Content-Type "text/html; charset=utf-8"
+		respond `<!doctype html><meta http-equiv="refresh" content="3"><body style="background:#1e1e1e;color:#deddda;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">This slot is resetting to a fresh app. Retrying...</body>` 503
+	}
+}

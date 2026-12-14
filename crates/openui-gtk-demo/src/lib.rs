@@ -11,6 +11,7 @@ use gtk::prelude::*;
 pub mod chrome;
 pub mod export;
 pub mod gallery;
+pub mod quota;
 pub mod recordings;
 pub mod shots;
 pub mod story;

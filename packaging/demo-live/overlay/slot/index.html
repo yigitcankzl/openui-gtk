@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openui-gtk live demo</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: auto; background: #1e1e1e; color: #deddda;
+    font: 14px/1.4 Cantarell, "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 6px 14px;
+    background: #2a2a2a; border-bottom: 1px solid #3a3a3a; flex: none; }
+  header b { color: #fff; font-weight: 600; }
+  #state { color: #9a9996; }
+  #state.ok { color: #8ff0a4; }
+  header .sp { flex: 1; }
+  header a { color: #99c1f1; text-decoration: none; }
+  #screen { flex: none; position: relative; width: 100vw; height: calc(100vh - 33px); }
+  #msg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    flex-direction: column; gap: 14px; text-align: center; background: #1e1e1e; }
+  #msg.show { display: flex; }
+  #msg a { background: #3584e4; color: #fff; padding: 9px 18px; border-radius: 8px; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <b>openui-gtk</b><span id="slot"></span><span id="state">connecting...</span>
+  <span class="sp"></span>
+  <span>Resets when you leave or after 15 min idle.</span>
+  <a href="../">Leave</a>
+</header>
+<div id="screen"><div id="msg"><div id="msgtext"></div><a href="../">Back to the lobby</a></div></div>
+<script type="module">
+import RFB from './core/rfb.js';
+
+const slot = location.pathname.split('/').filter(Boolean)[0] || '';
+document.getElementById('slot').textContent = slot ? '· ' + slot : '';
+const state = document.getElementById('state');
+const show = (text) => {
+  document.getElementById('msgtext').textContent = text;
+  document.getElementById('msg').classList.add('show');
+  state.textContent = 'disconnected'; state.className = '';
+};
+
+let connected = false;
+async function start() {
+  // Status is advisory (the server refuses a second viewer anyway); wait out a reset.
+  for (let i = 0; i < 20; i++) {
+    let st = 'free';
+    try { st = (await (await fetch('../status.json', { cache: 'no-store' })).json())[slot]; } catch (e) {}
+    if (st === 'busy') { show('This slot is in use. Pick a free one.'); return; }
+    if (st === 'free') break;
+    state.textContent = 'slot is resetting, one moment...';
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+
+  const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host
+    + location.pathname.replace(/[^/]*$/, '') + 'websockify';
+  const screen = document.getElementById('screen');
+
+  // The remote desktop follows the browser window 1:1 (clamped). On HiDPI
+  // screens it is rendered at 2x device pixels and GTK switches to scale 2
+  // (watch.py keys on an even width >= 2048; normal viewers get an odd width).
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(v)));
+  let want = { w: 1280, h: 800 }, hidpi = false;
+  function layout() {
+    const w = clamp(innerWidth, 1024, 2560);
+    const h = clamp(innerHeight - document.querySelector('header').offsetHeight, 700, 1600);
+    hidpi = devicePixelRatio >= 1.5 && w * 2 <= 3840 && h * 2 <= 2400;
+    screen.style.width = w + 'px';
+    screen.style.height = h + 'px';
+    want = hidpi ? { w: w * 2, h: h * 2 } : { w: w % 2 ? w : w - 1, h };
+  }
+  layout();
+
+  // Lossless updates: drop the JPEG quality pseudo-encodings (and the
+  // clipboard capability; the server has clipboard off anyway).
+  const sendEncodings = RFB.messages.clientEncodings;
+  RFB.messages.clientEncodings = (sock, encs) => sendEncodings(sock,
+    encs.filter((e) => (e < -32 || e > -23) && e !== 0xc0a1e5ce));
+
+  const rfb = new RFB(screen, url, { shared: false });
+  rfb.viewOnly = false;
+  rfb.focusOnClick = true;
+  rfb.compressionLevel = 2;
+  rfb.scaleViewport = hidpi;
+  // Ask the server for `want` (device pixels) instead of the CSS box size.
+  const proto = Object.getPrototypeOf(rfb);
+  rfb._requestRemoteResize = function () {
+    this._screenSize = () => want;
+    try { proto._requestRemoteResize.call(this); } finally { delete this._screenSize; }
+  };
+  rfb.resizeSession = true;
+  addEventListener('resize', () => { layout(); rfb.scaleViewport = hidpi; });
+
+  rfb.addEventListener('connect', () => {
+    connected = true; state.textContent = 'connected'; state.className = 'ok'; rfb.focus();
+    // Live model (when the demo runs it): the gate counts this slot's answers against this
+    // visitor's allowance. Caddy adds the visitor's address; nothing else is sent.
+    fetch('../api/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slot }) }).catch(() => {});
+  });
+  rfb.addEventListener('disconnect', () => show(connected
+    ? 'Session ended. This slot is resetting to a fresh app.'
+    : 'This slot is in use or restarting. Pick another one or try again in a few seconds.'));
+  document.querySelector('header a').addEventListener('click', () => rfb.disconnect());
+}
+start();
+</script>
+</body>
+</html>

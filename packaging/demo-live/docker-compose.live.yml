@@ -1,0 +1,52 @@
+# Live model for the hosted demo, OFF unless started with this file and GATE_ENABLED=1.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.live.yml up -d --build
+#
+# Adds the gate (holds the model key, enforces the limits, see gate/gate.py), points the slots'
+# Workbench at it (the slots still have no internet and no key) and swaps in the Caddyfile with
+# the /api routes. Settings come from .env (limits, model) and gate.env (the key; chmod 600).
+x-live-slot: &live-slot
+  environment:
+    IDLE_MINUTES: ${IDLE_MINUTES:-15}
+    # Live mode in the Workbench: on only when the gate is switched on.
+    OPENUI_MODEL: ${GATE_MODEL_LABEL:-}
+    OPENAI_BASE_URL: http://gate:8088/v1
+    OPENUI_QUOTA_URL: http://gate:8088/v1/quota
+    OPENUI_TIMEOUT_SECS: "90"
+
+services:
+  s1: *live-slot
+  s2: *live-slot
+  s3: *live-slot
+
+  gate:
+    build: ./gate
+    image: openui-gtk-demo-gate:0.2.0
+    restart: always
+    init: true
+    read_only: true
+    user: "10002:10002"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 96m
+    cpus: 0.5
+    env_file: [gate.env]
+    environment:
+      GATE_ENABLED: ${GATE_ENABLED:-0}
+      GATE_PER_IP_HOUR: ${GATE_PER_IP_HOUR:-5}
+      GATE_PER_DAY: ${GATE_PER_DAY:-200}
+      GATE_MAX_PROMPT: ${GATE_MAX_PROMPT:-1200}
+      GATE_MAX_TOKENS: ${GATE_MAX_TOKENS:-4000}
+    volumes: ["gate_state:/state"]
+    tmpfs: [/tmp]
+    # slots: reachable by the Workbench and Caddy; public: the only way out to the model API.
+    networks: [slots, public]
+
+  caddy:
+    volumes:
+      - ./Caddyfile.live:/etc/caddy/Caddyfile:ro
+    depends_on: [s1, s2, s3, gate]
+
+volumes:
+  gate_state: {}

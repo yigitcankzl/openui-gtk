@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openui-gtk live demo</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; background: #1e1e1e; color: #deddda;
+    font: 16px/1.5 Cantarell, "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; align-items: center; justify-content: center; }
+  main { max-width: 680px; padding: 48px 24px; }
+  h1 { color: #fff; font-size: 34px; margin: 0 0 8px; letter-spacing: -0.5px; }
+  .lead { font-size: 18px; color: #c0bfbc; margin: 0 0 32px; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+  .slot { display: block; padding: 18px; border-radius: 12px; background: #303030;
+    border: 1px solid #3d3d3d; color: #fff; text-decoration: none; transition: background .15s; }
+  .slot:hover { background: #383838; }
+  .slot .name { font-weight: 700; font-size: 18px; }
+  .slot .st { font-size: 14px; margin-top: 4px; display: flex; align-items: center; gap: 7px; }
+  .slot .st::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #77767b; }
+  .slot.free .st { color: #8ff0a4; } .slot.free .st::before { background: #33d17a; }
+  .slot.free { border-color: #3584e4; }
+  .slot.busy, .slot.starting, .slot.unknown { opacity: .55; pointer-events: none; }
+  .slot.busy .st { color: #f6d32d; } .slot.busy .st::before { background: #f5c211; }
+  ul { padding-left: 20px; color: #c0bfbc; margin: 0 0 28px; }
+  .links a { color: #99c1f1; margin-right: 20px; text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  @media (max-width: 560px) { .slots { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>openui-gtk live demo</h1>
+  <p class="lead">Real native GTK4 widgets on Linux, the screen streamed to your browser.</p>
+
+  <div class="slots">
+    <a class="slot" id="s1" href="s1/"><div class="name">Slot 1</div><div class="st">checking...</div></a>
+    <a class="slot" id="s2" href="s2/"><div class="name">Slot 2</div><div class="st">checking...</div></a>
+    <a class="slot" id="s3" href="s3/"><div class="name">Slot 3</div><div class="st">checking...</div></a>
+  </div>
+
+  <ul>
+    <li>One person per slot. The slot resets to a fresh app when you leave or after 15 min idle.</li>
+    <li>Works best on a desktop browser with a mouse and keyboard.</li>
+    <li>Runs offline: Gallery and Recordings replay authored programs into real GTK widgets.</li>
+    <li id="live" hidden></li>
+  </ul>
+
+  <p class="links"><a id="repo" href="#">GitHub repository</a><a id="video" href="#">Demo video</a></p>
+</main>
+<script>
+  // Edit these two links.
+  const REPO_URL = 'https://github.com/yigitcankzl/openui-gtk';
+  const VIDEO_URL = 'https://youtu.be/yyW6t0bCe48';
+  // ponytail: links stay hidden until the real URLs are filled in
+  for (const [id, url] of [['repo', REPO_URL], ['video', VIDEO_URL]]) {
+    const a = document.getElementById(id);
+    if (url.startsWith('http')) a.href = url; else a.hidden = true;
+  }
+
+  async function refresh() {
+    let s = {};
+    try { s = await (await fetch('status.json', { cache: 'no-store' })).json(); } catch (e) {}
+    for (const id of ['s1', 's2', 's3']) {
+      const el = document.getElementById(id);
+      const st = s[id] || 'unknown';
+      el.className = 'slot ' + st;
+      el.querySelector('.st').textContent = st === 'free' ? 'free, open' : st === 'busy' ? 'in use'
+        : st === 'starting' ? 'resetting...' : 'unavailable';
+    }
+  }
+  refresh();
+  setInterval(refresh, 3000);
+
+  // Live model: shown only when the gate runs and is switched on.
+  (async () => {
+    try {
+      const q = await (await fetch('api/quota', { cache: 'no-store' })).json();
+      if (!q.enabled) return;
+      const li = document.getElementById('live');
+      li.textContent = `Live model on: type a prompt in the Live tab. ${q.perVisitorHour} answers per visitor per hour; `
+        + `${q.dayLeft} of ${q.dayLimit} left today for everyone. Recorded answers from the same model are in Recordings.`;
+      li.hidden = false;
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>

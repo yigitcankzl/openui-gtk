@@ -12,12 +12,14 @@ use inventory::{Inventory, SharedInventory};
 use openui_gtk::prompt::{PromptOptions, ToolDescriptor, generate_system_prompt};
 use openui_gtk::transport::{
     ChatMessage, LiveConfig, LiveStream, PlayerState, Provenance, Recorder, ReplayPlayer, StreamEnd, StreamEvent,
+    TransportErrorKind,
 };
 use openui_gtk::{Library, OpenUiView, Theme};
 use sales::{SharedStore, Store};
 use triage::{SharedTracker, Tracker};
 
 use crate::gallery;
+use crate::quota::{self, Quota};
 use crate::recordings::{self, Entry};
 use crate::studio::{StreamState, Studio, confirm_with_dialog};
 
@@ -63,6 +65,13 @@ pub struct Workbench {
     pub(crate) export_app_action: gio::SimpleAction,
     /// The header bar's Export menu button.
     pub export_button: gtk::MenuButton,
+    /// Hosted demo only (`OPENUI_QUOTA_URL`): the gate's quota endpoint, the Live tab's line
+    /// with what is left, and the box that offers recorded answers when nothing is.
+    pub quota_url: Option<String>,
+    pub quota_label: gtk::Label,
+    pub limit_box: gtk::Box,
+    pub limit_label: gtk::Label,
+    pub last_quota: RefCell<Option<Quota>>,
 }
 
 /// The host tools the Live tab describes to the model (inventory, system, triage, sales).
@@ -328,6 +337,12 @@ impl Workbench {
         if prompt.trim().is_empty() {
             return;
         }
+        if let Some(q) = self.last_quota.borrow().as_ref()
+            && !q.has_room()
+        {
+            self.show_limit(&q.text());
+            return;
+        }
         if let Some(mut old) = self.live_stream.take() {
             old.cancel();
         }
@@ -355,13 +370,22 @@ impl Workbench {
                 }
                 let end = match &event {
                     StreamEvent::Done => Some(StreamEnd::Done),
-                    StreamEvent::Error(_) => Some(StreamEnd::Error),
+                    StreamEvent::Error(e) => {
+                        // The demo gate answers 429 when the visitor's or the day's allowance
+                        // is used up; its message says which.
+                        let gated = wb.quota_url.is_some() && e.kind == TransportErrorKind::Http(503);
+                        if e.kind == TransportErrorKind::Http(429) || gated {
+                            wb.show_limit(&e.message);
+                        }
+                        Some(StreamEnd::Error)
+                    }
                     _ => None,
                 };
                 wb.live.feed(event);
                 if let Some(end) = end {
                     wb.live_stream.take();
                     wb.finish_recording(end);
+                    wb.refresh_quota();
                     return glib::ControlFlow::Break;
                 }
             }
@@ -370,6 +394,58 @@ impl Workbench {
             }
             glib::ControlFlow::Continue
         });
+    }
+
+    /// Shows the limit box: why live answers stopped, and the way to the recorded ones.
+    pub fn show_limit(&self, why: &str) {
+        self.limit_label.set_text(why);
+        self.limit_box.set_visible(true);
+    }
+
+    /// Asks the gate what is left (on a worker thread) and updates the Live tab. Nothing
+    /// happens without `OPENUI_QUOTA_URL`.
+    pub fn refresh_quota(self: &Rc<Self>) {
+        let Some(url) = self.quota_url.clone() else { return };
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(quota::fetch(&url));
+        });
+        let weak = Rc::downgrade(self);
+        glib::timeout_add_local(Duration::from_millis(50), move || {
+            let Some(wb) = weak.upgrade() else { return glib::ControlFlow::Break };
+            match rx.try_recv() {
+                Ok(Ok(q)) => {
+                    wb.quota_label.set_text(&q.text());
+                    wb.quota_label.set_visible(true);
+                    if q.has_room() {
+                        wb.limit_box.set_visible(false);
+                    } else if !wb.limit_box.is_visible() {
+                        // Keep the gate's own message when a 429 already opened the box.
+                        wb.show_limit(&q.text());
+                    }
+                    wb.last_quota.replace(Some(q));
+                    glib::ControlFlow::Break
+                }
+                Ok(Err(e)) => {
+                    wb.quota_label.set_text(&format!("Live answers left: unknown ({e})"));
+                    wb.quota_label.set_visible(true);
+                    glib::ControlFlow::Break
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => glib::ControlFlow::Continue,
+                Err(_) => glib::ControlFlow::Break,
+            }
+        });
+    }
+
+    /// Opens the Recordings tab on the first live-model recording.
+    pub fn open_recorded_answers(self: &Rc<Self>) {
+        self.stack.set_visible_child_name("recordings");
+        let first_live = self.entries.borrow().iter().position(|e| e.recording.provenance == Provenance::Live);
+        if let Some(i) = first_live
+            && let Some(row) = self.recording_list.row_at_index(i as i32)
+        {
+            self.recording_list.select_row(Some(&row));
+        }
     }
 
     fn finish_recording(&self, end: StreamEnd) {
@@ -582,6 +658,32 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
         }
     }
     live_driver.append(&endpoint);
+    // Hosted demo: what is left of the live allowance, and recorded answers when it is used up.
+    let quota_url = quota::url_from_env();
+    let quota_label = gtk::Label::new(None);
+    quota_label.set_xalign(0.0);
+    quota_label.set_wrap(true);
+    quota_label.add_css_class("caption");
+    quota_label.set_visible(false);
+    live_driver.append(&quota_label);
+    let limit_box = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    limit_box.add_css_class("card");
+    limit_box.set_visible(false);
+    let limit_label = gtk::Label::new(None);
+    limit_label.set_xalign(0.0);
+    limit_label.set_wrap(true);
+    limit_label.set_margin_top(8);
+    limit_label.set_margin_start(10);
+    limit_label.set_margin_end(10);
+    let recorded = gtk::Button::with_label("Open recorded answers");
+    recorded.set_tooltip_text(Some("Answers the same model gave earlier, replayed with their recorded timing"));
+    recorded.set_margin_start(10);
+    recorded.set_margin_end(10);
+    recorded.set_margin_bottom(8);
+    recorded.set_halign(gtk::Align::Start);
+    limit_box.append(&limit_label);
+    limit_box.append(&recorded);
+    live_driver.append(&limit_box);
     let live_prompt = gtk::TextBuffer::new(None);
     live_prompt.set_text(inventory::PROGRAMS[0].2);
     let prompt_view = gtk::TextView::with_buffer(&live_prompt);
@@ -751,9 +853,21 @@ pub fn build(db_path: &Path) -> Result<Rc<Workbench>, String> {
         export_oui_action,
         export_app_action,
         export_button,
+        quota_url,
+        quota_label,
+        limit_box,
+        limit_label,
+        last_quota: RefCell::new(None),
     });
     wb.reload_recordings();
     install_actions(&wb);
+    wb.refresh_quota();
+    let weak = Rc::downgrade(&wb);
+    recorded.connect_clicked(move |_| {
+        if let Some(wb) = weak.upgrade() {
+            wb.open_recorded_answers();
+        }
+    });
 
     let weak = Rc::downgrade(&wb);
     wb.recording_list.connect_row_activated(move |_, row| {

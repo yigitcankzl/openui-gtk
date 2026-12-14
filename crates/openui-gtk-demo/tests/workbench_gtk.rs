@@ -83,6 +83,48 @@ fn mock_server() -> (String, Arc<Mutex<String>>) {
     (base, request)
 }
 
+/// A mock of the hosted demo's gate (`packaging/demo-live/gate.py`): `GET /v1/quota` answers
+/// one answer left, then none; `POST /v1/chat/completions` answers 429 as the gate does when
+/// the visitor's hourly allowance is used up.
+fn mock_gate() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}/v1", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        let mut used = false;
+        for stream in listener.incoming().flatten() {
+            let mut reader = BufReader::new(stream.try_clone().unwrap());
+            let mut first = String::new();
+            let _ = reader.read_line(&mut first);
+            let mut len = 0;
+            loop {
+                let mut line = String::new();
+                if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                    break;
+                }
+                if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                    len = v.trim().parse().unwrap_or(0);
+                }
+            }
+            let mut body = vec![0; len];
+            let _ = reader.read_exact(&mut body);
+            let (status, text) = if first.starts_with("GET /v1/quota") {
+                let left = if used { 0 } else { 1 };
+                let reset = if used { 37 } else { 0 };
+                ("200 OK", json!({"enabled": true, "hourLeft": left, "hourLimit": 5, "dayLeft": 150, "dayLimit": 200, "resetMinutes": reset}).to_string())
+            } else {
+                used = true;
+                ("429 Too Many Requests", json!({"error": {"message": "Hourly limit reached: 0 of 5 live answers left for you. More in 37 min; recorded answers are in Recordings.", "type": "rate_limit"}}).to_string())
+            };
+            let mut out = stream;
+            let _ = out.write_all(
+                format!("HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}", text.len())
+                    .as_bytes(),
+            );
+        }
+    });
+    base
+}
+
 fn main() {
     if std::env::var_os("GSK_RENDERER").is_none() {
         unsafe { std::env::set_var("GSK_RENDERER", "cairo") };
@@ -409,6 +451,62 @@ fn main() {
         "",
     );
 
+    window.destroy();
+    drop(wb);
+
+    // Hosted demo limits: a second Workbench behind a mock gate. The quota line shows what is
+    // left; a 429 shows why live answers stopped and offers the recorded ones.
+    let gate = mock_gate();
+    unsafe {
+        std::env::set_var("OPENAI_BASE_URL", &gate);
+        std::env::remove_var("OPENAI_API_KEY");
+        std::env::set_var("OPENUI_QUOTA_URL", format!("{gate}/quota"));
+    }
+    let wb = workbench::build(&db).expect("workbench behind the gate");
+    let window = adw::Window::builder().default_width(1480).default_height(920).content(&wb.root).build();
+    window.present();
+    let shown = pump_until(Duration::from_secs(5), || wb.quota_label.is_visible());
+    r.check(
+        "demo gate: the Live tab shows the live answers left",
+        shown && wb.quota_label.text() == "Live answers left: 1 of 5 this hour for you, 150 of 200 today for everyone.",
+        wb.quota_label.text().to_string(),
+    );
+    wb.stack.set_visible_child_name("live");
+    wb.set_live_prompt("Show a greeting card.");
+    wb.generate();
+    let limited = pump_until(Duration::from_secs(10), || wb.limit_box.is_visible());
+    pump_until(Duration::from_secs(5), || wb.quota_label.text().contains("used"));
+    r.check(
+        "demo gate: a 429 shows why and the quota line says the hour is used",
+        limited
+            && wb.limit_label.text().contains("Hourly limit reached")
+            && wb.quota_label.text().contains("more in 37 min"),
+        format!("{:?} / {:?}", wb.limit_label.text(), wb.quota_label.text()),
+    );
+    wb.open_recorded_answers();
+    pump_until(Duration::from_millis(300), || false);
+    let selected_live = wb
+        .recording_list
+        .selected_row()
+        .and_then(|row| {
+            wb.entries.borrow().get(row.index() as usize).map(|e| e.recording.provenance == Provenance::Live)
+        })
+        .unwrap_or(false);
+    r.check(
+        "demo gate: \"Open recorded answers\" opens Recordings on a live-model recording",
+        wb.stack.visible_child_name().as_deref() == Some("recordings") && selected_live,
+        "",
+    );
+    let before = wb.live.view.source().len();
+    wb.stack.set_visible_child_name("live");
+    wb.generate();
+    pump_until(Duration::from_millis(300), || false);
+    r.check(
+        "demo gate: with nothing left, Generate does not call the model again",
+        wb.limit_box.is_visible() && wb.live.view.source().len() == before,
+        "",
+    );
+    unsafe { std::env::remove_var("OPENUI_QUOTA_URL") };
     window.destroy();
     drop(wb);
     for file in [db.clone(), workbench::triage_path(&db), workbench::sales_path(&db)] {
