@@ -1,0 +1,17 @@
+{
+  "note": "Known differences between the Rust runtime and the upstream reference in the every-prefix differential test (crates/openui-gtk-tests/tests/differential_prefixes.rs). Each entry: case (id or prefix*), phase (stream, end, prefix or *), field (tree or state), one-line reason. The test fails on any difference not listed here and reports entries that no longer occur.",
+  "mismatches": [
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "field": "state",
+      "reason": "Same streaming-model difference as in known-mismatches.json: while the text reads '$items = Query', the reference summary is the per-parse stateDeclarations (a fresh store each state), while the Rust runtime keeps one store across chunks and, like upstream's own store.initialize ('keys are never deleted'), keeps the key until the stream ends."
+    },
+    {
+      "case": "fixtures/state/001-store-auto-declare",
+      "phase": "stream",
+      "field": "state",
+      "reason": "Same streaming-model difference, one state long: at '...Text($name =' the reference's per-parse stateDeclarations briefly drop the auto-declared $name (the '=' makes the expression incomplete); the Rust runtime keeps the declared key, as upstream's store.initialize does. One character later both have $name: null again."
+    }
+  ]
+}

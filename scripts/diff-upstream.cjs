@@ -5,7 +5,8 @@
 // crates/openui-gtk-tests/tests/differential.rs. Run it through scripts/diff-upstream.sh, which
 // clones and builds upstream first:
 //
-//   node scripts/diff-upstream.cjs <openui checkout> tests/fixtures/local/differential/upstream-canonical.json
+//   node scripts/diff-upstream.cjs <openui checkout> tests/fixtures/local/differential/upstream-canonical.json \
+//     [tests/fixtures/local/differential/upstream-prefixes.json]
 //
 // The summary code (summarize, summarizeAction, evaluateResult) is copied from upstream's own
 // conformance runner, packages/lang-core/src/__tests__/conformance.test.ts, with two changes:
@@ -39,9 +40,9 @@ const path = require("path");
 const fs = require("fs");
 const { createRequire } = require("module");
 
-const [root, outFile] = process.argv.slice(2);
+const [root, outFile, prefixFile] = process.argv.slice(2);
 if (!root || !outFile) {
-  console.error("usage: node diff-upstream.cjs <openui checkout> <output json>");
+  console.error("usage: node diff-upstream.cjs <openui checkout> <output json> [<every-prefix output json>]");
   process.exit(2);
 }
 process.env.TZ = "America/New_York";
@@ -88,9 +89,17 @@ const {
 
 /** The fixture library, built exactly like upstream's conformance runner builds it. */
 function fixtureLibrary() {
-  const spec = JSON.parse(fs.readFileSync(path.join(repo, "tests/fixtures/upstream/1.0/library.json"), "utf8"));
+  return specLibrary("fixture", "tests/fixtures/upstream/1.0/library.json", {
+    Upper: ({ text }) => String(text ?? "").toUpperCase(),
+  });
+}
+
+/** A library built from a LibrarySpec JSON the way upstream's conformance runner builds its
+ * fixture library (props in schema order, `$binding` props reactive). OpenUI's default library
+ * (react-ui 0.20.3) has no functions, so its spec is enough. */
+function specLibrary(name, specPath, FUNCTIONS) {
+  const spec = JSON.parse(fs.readFileSync(path.join(repo, specPath), "utf8"));
   const schema = spec.schema;
-  const FUNCTIONS = { Upper: ({ text }) => String(text ?? "").toUpperCase() };
   const library = {
     ...createLibrary({
       components: Object.entries(spec.components).map(([name, { signature, description }]) => {
@@ -109,7 +118,7 @@ function fixtureLibrary() {
   const functions = Object.fromEntries(
     Object.entries(spec.schema.functions ?? {}).map(([name, f]) => [name, { ...f, fn: FUNCTIONS[name] }]),
   );
-  return { name: "fixture", rootName: spec.root, schema, library, functions };
+  return { name, rootName: spec.root, schema, library, functions };
 }
 
 /** The Intelligent UI library at the pin, with its own function implementations. */
@@ -427,3 +436,136 @@ fs.writeFileSync(
 console.log(
   `${cases.length} programs, ${header.counts.splits} splits, ${states} stream states, ${table.length} distinct summaries, ${fs.statSync(outFile).size} bytes`,
 );
+
+// ---- every prefix (third argument) ----------------------------------------------------------
+//
+// tests/fixtures/local/differential/upstream-prefixes.json: every program of the fixtures, the
+// gallery, the local streaming fixtures (the stream fuzz corpus) and every recording
+// (recordings/*.json, recordings/live/*.json), checked at every prefix:
+//   stream  one streaming parser fed one code point at a time (complete=false), a state after
+//           every code point, then push("", true)
+//   prefix  a fresh batch parse of every prefix (a reply cut off at that character)
+// The summaries are too many to store (about 110k states), so each state stores two hashes of a
+// normalized canonical form: `t` for root, errors, unresolved, orphans and incomplete, `s` for
+// state (kept apart so the one known state-only difference stays classifiable). Normalization:
+// object keys sorted; numbers written as JS Number#toString (-0 as 0); errors reduced to
+// source, code, statementId, component, path (absent and "" path as null) and sorted;
+// unresolved and orphans sorted and deduplicated. Hash: the first 12 hex digits of SHA-256 of
+// the UTF-8 text. Runs of equal hashes are stored once as "hash*count". The Rust side is
+// crates/openui-gtk-tests/tests/differential_prefixes.rs.
+if (prefixFile) {
+  const crypto = require("crypto");
+  const canon = (v) => {
+    if (v === null || v === undefined) return "null";
+    if (typeof v === "boolean") return v ? "true" : "false";
+    if (typeof v === "number") return Number.isFinite(v) ? (Object.is(v, -0) ? "0" : String(v)) : "null";
+    if (typeof v === "string") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+    const keys = Object.keys(v).filter((k) => v[k] !== undefined).sort();
+    return "{" + keys.map((k) => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+  };
+  const h = (text) => crypto.createHash("sha256").update(text, "utf8").digest("hex").slice(0, 12);
+  const sortedSet = (a) => [...new Set((a ?? []).map(String))].sort();
+  const pair = (sum) => {
+    const errors = (sum.errors ?? [])
+      .map((e) => {
+        const o = {};
+        for (const k of ["source", "code", "statementId", "component", "path"]) o[k] = e[k] ?? null;
+        if (o.path === "") o.path = null;
+        return canon(o);
+      })
+      .sort();
+    const tree = canon({
+      root: sum.root ?? null,
+      incomplete: sum.incomplete ?? null,
+      unresolved: sortedSet(sum.unresolved),
+      orphans: sortedSet(sum.orphans),
+    });
+    return [h(tree.slice(0, -1) + ',"errors":[' + errors.join(",") + "]}"), h(canon(sum.state ?? {}))];
+  };
+  const rle = (hashes) => {
+    const out = [];
+    for (let i = 0; i < hashes.length; ) {
+      let j = i;
+      while (j < hashes.length && hashes[j] === hashes[i]) j++;
+      out.push(j - i === 1 ? hashes[i] : `${hashes[i]}*${j - i}`);
+      i = j;
+    }
+    return out;
+  };
+  libs["openui-default"] = specLibrary("openui-default", "specs/openui-default/library.json", {});
+  const local = fs
+    .readdirSync(path.join(repo, "tests/fixtures/local/streaming"))
+    .filter((f) => f.endsWith(".oui"))
+    .sort()
+    .map((f) => ({
+      id: `local/${f}`,
+      group: "local",
+      library: "intelligent-ui",
+      program: fs.readFileSync(path.join(repo, "tests/fixtures/local/streaming", f), "utf8"),
+    }));
+  const recs = [];
+  for (const sub of ["recordings", "recordings/live"]) {
+    for (const f of fs.readdirSync(path.join(repo, sub)).filter((f) => f.endsWith(".json")).sort()) {
+      const r = JSON.parse(fs.readFileSync(path.join(repo, sub, f), "utf8"));
+      recs.push({ id: `${sub}/${f}`, group: sub === "recordings" ? "recordings" : "live", library: r.library, program: r.chunks.map((c) => c.text).join("") });
+    }
+  }
+  const pcorpus = [...corpus.map((p) => ({ id: p.id, group: p.group, library: p.library, program: p.program })), ...local, ...recs];
+  const pcases = [];
+  const totals = { programs: 0, codePoints: 0, streamStates: 0, endStates: 0, prefixStates: 0 };
+  for (const p of pcorpus) {
+    const lib = libs[p.library];
+    if (!lib) throw new Error(`${p.id}: unknown library ${p.library}`);
+    const evaluateResult = summarizer(lib);
+    const cps = Array.from(p.program);
+    const parser = createStreamingParser(lib.schema, lib.rootName);
+    if (process.env.PREFIX_DUMP) {
+      // PREFIX_DUMP=<case id>: print the unhashed stream states of one case, write nothing.
+      if (p.id !== process.env.PREFIX_DUMP) continue;
+      cps.forEach((c, i) => {
+        const sum = evaluateResult(parser.push(c, false));
+        console.log(`${i + 1} state ${canon(sum.state ?? {})} unresolved ${JSON.stringify(sum.unresolved ?? [])}`);
+      });
+      process.exit(0);
+    }
+    const stream = cps.map((c) => pair(evaluateResult(parser.push(c, false))));
+    const end = pair(evaluateResult(parser.push("", true)));
+    const prefix = [];
+    for (let i = 1; i <= cps.length; i++) {
+      prefix.push(pair(evaluateResult(createParser(lib.schema, lib.rootName).parse(cps.slice(0, i).join("")))));
+    }
+    pcases.push({
+      id: p.id,
+      group: p.group,
+      library: p.library,
+      program: p.program,
+      codePoints: cps.length,
+      streamT: rle(stream.map((x) => x[0])),
+      streamS: rle(stream.map((x) => x[1])),
+      end,
+      prefixT: rle(prefix.map((x) => x[0])),
+      prefixS: rle(prefix.map((x) => x[1])),
+    });
+    totals.programs++;
+    totals.codePoints += cps.length;
+    totals.streamStates += stream.length;
+    totals.endStates++;
+    totals.prefixStates += prefix.length;
+  }
+  totals.states = totals.streamStates + totals.endStates + totals.prefixStates;
+  const pheader = {
+    generator: "scripts/diff-upstream.cjs (third argument)",
+    upstream: header.upstream,
+    environment: header.environment,
+    libraries: { ...header.libraries, "openui-default": "specs/openui-default/library.json (built like the fixture library)" },
+    hash: "sha256 of the normalized canonical summary, first 12 hex digits; t = tree, errors, unresolved, orphans, incomplete; s = state",
+    upstreamWarnings: warnings,
+    counts: totals,
+  };
+  fs.writeFileSync(
+    prefixFile,
+    `{\n"header": ${JSON.stringify(pheader)},\n"cases": [\n${pcases.map((c) => JSON.stringify(c)).join(",\n")}\n]\n}\n`,
+  );
+  console.log(`every prefix: ${totals.programs} programs, ${totals.codePoints} code points, ${totals.states} states, ${fs.statSync(prefixFile).size} bytes`);
+}

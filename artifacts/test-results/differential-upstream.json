@@ -14,7 +14,7 @@
     "clockMs": 1797024645123,
     "random": 0.5
   },
-  "runtime": "vendor/openui-lang (openui-lang 0.1.1 + openui-gtk patch)",
+  "runtime": "crates/openui-gtk-lang (openui-gtk-lang 0.2.0: openui-lang 0.1.1 + patches)",
   "totals": {
     "programs": 129,
     "states": 7474,

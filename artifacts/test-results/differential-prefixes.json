@@ -1,0 +1,736 @@
+{
+  "suite": "differential-prefixes",
+  "reference": "tests/fixtures/local/differential/upstream-prefixes.json",
+  "knownMismatches": "tests/fixtures/local/differential/known-mismatches-prefixes.json",
+  "upstream": {
+    "repo": "https://github.com/thesysdev/openui",
+    "commit": "1d57534909714a1006ad5614444a6bfb3532dc1d",
+    "package": "@openuidev/lang-core 1.3.0",
+    "node": "v24.22.2",
+    "icu": "78.3"
+  },
+  "environment": {
+    "timeZone": "America/New_York",
+    "clockMs": 1797024645123,
+    "random": 0.5
+  },
+  "runtime": "crates/openui-gtk-lang (openui-gtk-lang 0.2.0: openui-lang 0.1.1 + patches)",
+  "totals": {
+    "programs": 156,
+    "codePoints": 56050,
+    "states": 112256,
+    "equal": 112184,
+    "differ": 72,
+    "differKnown": 72,
+    "newDifferences": 0
+  },
+  "groups": {
+    "fixtures": {
+      "programs": 58,
+      "codePoints": 6068,
+      "states": 12194,
+      "equal": 12122,
+      "differ": 72,
+      "differKnown": 72
+    },
+    "gallery": {
+      "programs": 71,
+      "codePoints": 12558,
+      "states": 25187,
+      "equal": 25187,
+      "differ": 0,
+      "differKnown": 0
+    },
+    "live": {
+      "programs": 4,
+      "codePoints": 5916,
+      "states": 11836,
+      "equal": 11836,
+      "differ": 0,
+      "differKnown": 0
+    },
+    "local": {
+      "programs": 12,
+      "codePoints": 1533,
+      "states": 3078,
+      "equal": 3078,
+      "differ": 0,
+      "differKnown": 0
+    },
+    "recordings": {
+      "programs": 11,
+      "codePoints": 29975,
+      "states": 59961,
+      "equal": 59961,
+      "differ": 0,
+      "differKnown": 0
+    }
+  },
+  "staleKnownMismatches": [],
+  "differences": [
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 14,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 15,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 16,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 17,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 18,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 19,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 20,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 21,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 22,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 23,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 24,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 25,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 26,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 27,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 28,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 29,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 30,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 31,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 32,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 33,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 34,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 35,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 36,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 37,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 38,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 39,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 40,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 41,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 42,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 43,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 44,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 45,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 46,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 47,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 48,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 49,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 50,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 51,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 52,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 53,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 54,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 55,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 56,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 57,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 58,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 59,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 60,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 61,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 62,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 63,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 64,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 65,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 66,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 67,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 68,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 69,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 70,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 71,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 72,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 73,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 74,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 75,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 76,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 77,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 78,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 79,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 80,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 81,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 82,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 83,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "codePoint": 84,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    },
+    {
+      "case": "fixtures/state/001-store-auto-declare",
+      "phase": "stream",
+      "codePoint": 34,
+      "fields": [
+        "state"
+      ],
+      "known": true
+    }
+  ],
+  "knownReasons": [
+    {
+      "case": "fixtures/evaluation/012-kind-query-dollar-name",
+      "phase": "stream",
+      "field": "state",
+      "states": 71,
+      "reason": "Same streaming-model difference as in known-mismatches.json: while the text reads '$items = Query', the reference summary is the per-parse stateDeclarations (a fresh store each state), while the Rust runtime keeps one store across chunks and, like upstream's own store.initialize ('keys are never deleted'), keeps the key until the stream ends."
+    },
+    {
+      "case": "fixtures/state/001-store-auto-declare",
+      "phase": "stream",
+      "field": "state",
+      "states": 1,
+      "reason": "Same streaming-model difference, one state long: at '...Text($name =' the reference's per-parse stateDeclarations briefly drop the auto-declared $name (the '=' makes the expression incomplete); the Rust runtime keeps the declared key, as upstream's store.initialize does. One character later both have $name: null again."
+    }
+  ]
+}
