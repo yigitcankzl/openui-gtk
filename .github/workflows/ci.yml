@@ -112,6 +112,22 @@ jobs:
           # 1600 px tall: the triage suite captures full pages (up to ~1500 px).
           dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1600x24" cargo test -p "${pt%%:*}" --test "${pt#*:}" --locked
 
+  macos:
+    # macOS 14 (Apple silicon) with Homebrew's GTK 4 and libadwaita: builds the SDK and runs the
+    # headless suites (unit tests with the stream fuzz, goldens, conformance, differential).
+    # The GTK widget suites need an X server and stay on Linux. Untested until pushed: this
+    # job was written without a Mac (STATUS.md).
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install gtk4 libadwaita pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build -p openui-gtk --features adwaita,live --locked
+      - run: cargo test -p openui-gtk --features live --lib --locked
+      - run: cargo test -p openui-gtk --test functions_golden --test prompt_golden --locked
+      - run: cargo test -p openui-gtk-tests --test conformance --test differential --locked
+      - run: cargo build -p openui-gtk-demo --locked
+
   msrv:
     runs-on: ubuntu-24.04
     steps:
@@ -129,9 +145,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build -p openui-gtk --release --locked
       - run: cargo package -p openui-gtk --list --allow-dirty
-      # Publishing is blocked (patched vendored openui-lang, spec outside the crate; see
-      # docs/LIMITATIONS.md), so the tarball is built without the verify build.
-      - run: cargo package -p openui-gtk --no-verify --allow-dirty
+      # Both crates package and verify-build in publish order (openui-gtk-lang, then
+      # openui-gtk) against a local copy of the registry; nothing is uploaded.
+      - run: cargo publish --workspace --dry-run --locked
       - run: dbus-run-session -- xvfb-run -a ./scripts/clean-host-smoke.sh
 
   deny:
