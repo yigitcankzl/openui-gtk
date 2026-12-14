@@ -6,8 +6,15 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-keywords = ["openui", "gtk", "gtk4", "generative-ui", "renderer"]
+repository.workspace = true
+homepage.workspace = true
+documentation = "https://docs.rs/openui-gtk"
+readme = "README.md"
+keywords = ["openui", "gtk4", "generative-ui", "llm", "streaming"]
 categories = ["gui"]
+# The specs the library embeds live in specs/ inside this crate; tests read repository files
+# and are left out of the package.
+include = ["src/**", "specs/**", "README.md", "LICENSE", "Cargo.toml"]
 
 [features]
 default = []

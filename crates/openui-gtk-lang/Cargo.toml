@@ -1,0 +1,32 @@
+[package]
+name = "openui-gtk-lang"
+version = "0.2.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT"
+authors = ["Vinod Ponmanadiyil (openui-lang)", "Yigitcan Kizil <kizilyigit33@gmail.com> (patches)"]
+description = "OpenUI Lang parser, streaming parser, evaluator and runtime for openui-gtk: a patched fork of wenod's openui-lang 0.1.1 (MIT), itself a port of OpenUI's @openuidev/lang-core."
+repository = "https://github.com/yigitcankzl/openui-gtk"
+homepage = "https://github.com/yigitcankzl/openui-gtk/tree/main/crates/openui-gtk-lang"
+documentation = "https://docs.rs/openui-gtk-lang"
+readme = "README.md"
+keywords = ["openui", "generative-ui", "llm", "parser", "streaming"]
+categories = ["parser-implementations", "gui"]
+include = ["src/**", "patches/**", "README.md", "README-upstream.md", "PATCHES.md", "LICENSE", "LICENSE-openui", "Cargo.toml"]
+
+# Fork of https://github.com/wenod/openui-lang 0.1.1 (commit ae21983, MIT, Copyright (c) 2026
+# Vinod Ponmanadiyil; LICENSE), a port of OpenUI's `@openuidev/lang-core` (MIT, Copyright
+# Thesys Inc.; LICENSE-openui). The four patches are listed in PATCHES.md. openui-gtk depends on
+# it under the name `openui-lang` (workspace Cargo.toml), so its code reads `openui_lang::`.
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# Without `preserve_order`: positional order is read with `ordered::OJ`, so this crate never
+# changes key order for the binaries that link it.
+serde_json = "1"
+indexmap = "2"
+regex = "1"
+url = "2"
+# `@Sort` compares text with locale collation (spec §3.4: ECMAScript `localeCompare`); the root
+# locale, so every reader sorts the same.
+icu_collator = "2"

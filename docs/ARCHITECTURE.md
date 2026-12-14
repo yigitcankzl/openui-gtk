@@ -18,7 +18,7 @@ evaluated as OpenUI Lang, never as Rust, CSS or shell.
                            session.rs ── frame scheduler: one flush per view, paced to the
                                 │        frame clock while streaming, backpressure at 64 KiB
                                 ▼
-                     runtime_adapter.rs ─▶ vendor/openui-lang (pinned OpenUI Lang 1.1 parser,
+                     runtime_adapter.rs ─▶ crates/openui-gtk-lang (pinned OpenUI Lang 1.1 parser,
                                 │          evaluator, state store, Query/Mutation runtime;
                                 │          + functions/ : the 59 Intelligent UI functions)
                                 ▼
@@ -64,7 +64,7 @@ recording format, OpenAI-compatible SSE client on a worker thread).
 | Path | Role |
 | --- | --- |
 | `crates/openui-gtk` | the SDK (library crate; features `adwaita`, `live`) |
-| `vendor/openui-lang` | vendored openui-lang 0.1.1 (MIT, unofficial Rust port of `@openuidev/lang-core`) with two additive patches (`PATCHES.md`): pluggable library functions and an evaluation step budget |
+| `crates/openui-gtk-lang` | vendored openui-lang 0.1.1 (MIT, unofficial Rust port of `@openuidev/lang-core`) with two additive patches (`PATCHES.md`): pluggable library functions and an evaluation step budget |
 | `crates/openui-gtk-demo` | the Workbench (libadwaita app): Gallery, Live, Recordings, inspector, Export menu; `--tour` drives it for the demo video, `--replay ID --export-oui/--export-app` exports headless |
 | `crates/openui-gtk-run` | Export and use: the `.oui` program file, the `openui-gtk-run` runner (public SDK only) and the template-based "Export as Rust app" generator; used by the Workbench's Export menu |
 | `crates/openui-gtk-tests` | conformance, differential and GTK test suites, `spec-inventory` (coverage ledger) |

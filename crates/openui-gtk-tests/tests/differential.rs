@@ -539,7 +539,7 @@ fn rust_runtime_matches_upstream_reference() {
         "knownMismatches": "tests/fixtures/local/differential/known-mismatches.json",
         "upstream": header["upstream"],
         "environment": header["environment"],
-        "runtime": "vendor/openui-lang (openui-lang 0.1.1 + openui-gtk patch)",
+        "runtime": "crates/openui-gtk-lang (openui-gtk-lang 0.2.0: openui-lang 0.1.1 + patches)",
         "totals": {
             "programs": cases.len(),
             "states": total(|t| t.states),

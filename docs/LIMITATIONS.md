@@ -16,7 +16,7 @@ accessibility gaps in ACCESSIBILITY.md; this page lists them briefly and adds th
 ## Packaging
 
 - `cargo package -p openui-gtk --list` lists 64 files. Publishing to crates.io is **blocked**:
-  - `openui-lang` is vendored and patched (`vendor/openui-lang/PATCHES.md`); the packaged
+  - `openui-lang` is vendored and patched (`crates/openui-gtk-lang/PATCHES.md`); the packaged
     manifest points at `openui-lang = "0.1.1"` on crates.io, which lacks the patches, so the
     package verify build fails (`set_functions`, `set_max_steps`, `runtime::Functions` not
     found). The patches would have to be upstreamed or the fork published under another name.

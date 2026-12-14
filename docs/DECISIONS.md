@@ -51,7 +51,7 @@ Candidates examined from source (crates.io sources, 2026-12-11):
 | `openui` 0.1.0 (voxell-tech) | MIT/Apache-2.0 | "Milestone 1": 53/59 fixtures by its own report; no editing, validation, forms, action execution, query scheduling | rejected: missing runtime |
 | `genui-lang` 0.2.0 | MIT | Parser/validator/evaluator + prompt generator; "nothing runs": no query/mutation/action runtime | rejected as runtime; its prompt generator is a candidate for the prompt task |
 
-What `openui-lang` 0.1.1 provides, checked in the source (`vendor/openui-lang/src`):
+What `openui-lang` 0.1.1 provides, checked in the source (`crates/openui-gtk-lang/src`):
 - `Stream::push(chunk, complete, lib) -> Parsed`: completed statements are parsed once and
   kept; the pending tail is auto-closed and re-parsed. Note for M4: every push re-runs
   `prepare()` over the whole buffer and `build()` over all statements (O(n) per chunk); to be
@@ -85,8 +85,8 @@ whose `function()` always fails, so a running page cannot call library functions
 would make all 59 Intelligent UI functions unusable in a rendered view. Result files:
 `artifacts/evaluation/openui-lang-0.1.1-unpatched-*.json`, `artifacts/test-results/conformance-*.json`.
 
-Decision: **vendor** `openui-lang` 0.1.1 at `vendor/openui-lang` with the single additive patch
-`Runtime::set_functions` (`vendor/openui-lang/PATCHES.md`; about 25 added lines, nothing removed). Reuse everything else
+Decision: **vendor** `openui-lang` 0.1.1 at `crates/openui-gtk-lang` with the single additive patch
+`Runtime::set_functions` (`crates/openui-gtk-lang/PATCHES.md`; about 25 added lines, nothing removed). Reuse everything else
 unchanged. The SDK only touches it through `runtime_adapter.rs`, so swapping to a future
 upstream release that has the hook (or to the fork) is a one-file change. Pinned via the path
 dependency and the committed `Cargo.lock`.
@@ -420,3 +420,28 @@ rendering. A `rebuild_all` option exists only as the benchmark baseline.
 - **Generated Rust apps** only get a README paragraph pointing at `openui-gtk-run --mcp`: an
   MCP client inside every exported project would add a dependency on the unpublished runner
   crate.
+
+## D-025 The patched parser becomes our own crate, `openui-gtk-lang` (0.2.0)
+
+Context: `openui-gtk` could not go to crates.io. Its parser/runtime is wenod's `openui-lang`
+0.1.1 with four additive patches (`crates/openui-gtk-lang/PATCHES.md`); a published crate
+cannot depend on a path, and crates.io's `openui-lang` 0.1.1 lacks the patches. The embedded
+library specs also lived outside the crate directory.
+
+Decision:
+- The fork moves from `vendor/openui-lang` to `crates/openui-gtk-lang` and is renamed
+  `openui-gtk-lang` 0.2.0. wenod's MIT `LICENSE`, Thesys' `LICENSE-openui`, the original README
+  (`README-upstream.md`), the patch files and `PATCHES.md` ship inside the crate; its README and
+  `Cargo.toml` name the original author and repository first.
+- The workspace depends on it as `openui-lang = { package = "openui-gtk-lang", ... }`, so no
+  source line changes (`openui_lang::` everywhere) and a later switch back to upstream (if the
+  patches are merged there) is a one-line change.
+- The four spec files `openui-gtk` embeds move into `crates/openui-gtk/specs/`; `specs/intelligent-ui`
+  and `specs/openui-default` stay as symlinks, so scripts, hashes and docs keep their paths.
+- Both crates are versioned 0.2.0 with the workspace. Publish order: `openui-gtk-lang`, then
+  `openui-gtk` (`cargo publish --workspace --dry-run` checks both together; RELEASING.md).
+- Not published from here: publishing needs the owner's crates.io account (NOTES.md).
+
+Rejected: upstreaming the patches first (not in our control before the deadline); publishing
+the fork under the original name (not ours to take); `[lib] name = "openui_lang"` on the fork
+(two crates.io crates would then share one library name, which confuses readers of docs.rs).

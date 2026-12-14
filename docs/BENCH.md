@@ -138,7 +138,7 @@ Replay `60tps`: 4-byte chunks (about one token) every 16.67 ms; at most 2 repeat
   GTK stress test).
 - **chart-like-2000 renders 99 of 1,998 bars**: every bar inlines the 1,998-value data list,
   so materialization hits the runtime's size budget (`MAX_SIZE` 200,000 nodes in
-  `vendor/openui-lang/src/materialize.rs`). Its numbers measure a truncated tree; it is a
+  `crates/openui-gtk-lang/src/materialize.rs`). Its numbers measure a truncated tree; it is a
   stress case for the budget, not a realistic chart (`Chart` in M3 takes the list once).
 - RSS stays under 300 MiB for the whole GTK run (one process, all workloads in sequence).
 

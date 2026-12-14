@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "custom-component"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "openui-gtk",
@@ -580,7 +580,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "hello"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "openui-gtk",
@@ -754,7 +754,7 @@ dependencies = [
 
 [[package]]
 name = "inventory"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "openui-gtk",
@@ -917,13 +917,13 @@ dependencies = [
 
 [[package]]
 name = "openui-gtk"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "indexmap",
  "libadwaita",
  "native-tls",
- "openui-lang",
+ "openui-gtk-lang",
  "pangocairo",
  "pulldown-cmark",
  "regex",
@@ -933,18 +933,18 @@ dependencies = [
 
 [[package]]
 name = "openui-gtk-bench"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "indexmap",
  "openui-gtk",
- "openui-lang",
+ "openui-gtk-lang",
  "serde_json",
 ]
 
 [[package]]
 name = "openui-gtk-demo"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "inventory",
@@ -958,8 +958,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "openui-gtk-lang"
+version = "0.2.0"
+dependencies = [
+ "icu_collator",
+ "indexmap",
+ "regex",
+ "serde",
+ "serde_json",
+ "url",
+]
+
+[[package]]
 name = "openui-gtk-run"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "futures-channel",
  "gtk4",
@@ -970,26 +982,14 @@ dependencies = [
 
 [[package]]
 name = "openui-gtk-tests"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "libadwaita",
  "openui-gtk",
- "openui-lang",
+ "openui-gtk-lang",
  "serde_json",
  "sha2",
-]
-
-[[package]]
-name = "openui-lang"
-version = "0.1.1+openui-gtk.1"
-dependencies = [
- "icu_collator",
- "indexmap",
- "regex",
- "serde",
- "serde_json",
- "url",
 ]
 
 [[package]]
@@ -1189,7 +1189,7 @@ dependencies = [
 
 [[package]]
 name = "sales"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "openui-gtk",
@@ -1366,7 +1366,7 @@ dependencies = [
 
 [[package]]
 name = "system"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "libc",
@@ -1503,7 +1503,7 @@ checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "triage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "gtk4",
  "openui-gtk",

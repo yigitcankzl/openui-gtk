@@ -63,7 +63,7 @@
   runtime-only both.
 - Workspace: `crates/openui-gtk` (SDK), `crates/openui-gtk-tests` (runners, GO gate,
   `spec-inventory`), `crates/openui-gtk-demo` (placeholder adw window), `examples/hello`,
-  `vendor/openui-lang`. gtk4 0.11.5 (`v4_14`), libadwaita 0.9.2 (`v1_5`, optional `adwaita`
+  `crates/openui-gtk-lang`. gtk4 0.11.5 (`v4_14`), libadwaita 0.9.2 (`v1_5`, optional `adwaita`
   feature). MSRV 1.92 declared.
 - Public API and registry contract frozen: `docs/API.md`.
 - Vertical slice: streamed Card/Title/Input/Button/Text, real GtkEntry typing → bound state,
@@ -189,7 +189,7 @@ license audit. `triage_gtk` runs on a 1600x1600 Xvfb screen (full-page screensho
   fewest children (LIS), renames colliding keys with a `renderer-key-collision` warning,
   never reuses a disposed widget; Timer sources stop on replacement and drop (D-016).
 - No vendor patch: measured, the parser's cost is the whole-program `build` (D-014,
-  `vendor/openui-lang/PATCHES.md`).
+  `crates/openui-gtk-lang/PATCHES.md`).
 - Instrumentation: `instrumentation::counters()` (live sessions, scheduled renders, wake
   timers, Timer sources, child moves); `RenderStats` gains `skipped`, parse/build/apply µs and
   the stream sequence.
@@ -528,7 +528,7 @@ Local only: nothing pushed. T8.1 and T8.7 done; T8.2-T8.6 not started.
   evaluator in Node and writes 1,172 goldens (`tests/fixtures/local/builtins/`): empty, null,
   mixed types, NaN, negative zero, every `@Filter` operator, `@Sort` stability and mixed keys,
   nested `@Each`, seeded lists up to 1,567 items. 58 differed; vendor patch 0003
-  (`vendor/openui-lang/PATCHES.md`) fixes them (JS property access in field paths, V8 TimSort
+  (`crates/openui-gtk-lang/PATCHES.md`) fixes them (JS property access in field paths, V8 TimSort
   port, `Math.min/max/round` signed zero, sums from +0, integers above 2^53 as JSON integers,
   `@Each` with an empty name). 1,172 of 1,172 match; all 14 ledgered full.
 - **Library functions**: a port of V8's date parser (`functions/v8_date.rs`) replaces the ISO +

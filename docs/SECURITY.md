@@ -118,7 +118,7 @@ with `ErrorKind::LimitExceeded`.
 | Image fetch time (`with_timeout`) | 10 s | image error text | fetch abandoned |
 
 The evaluation budget needed a patch to the vendored runtime
-(`vendor/openui-lang/PATCHES.md`, 0002). The source scan is incremental: streaming a program
+(`crates/openui-gtk-lang/PATCHES.md`, 0002). The source scan is incremental: streaming a program
 one byte at a time costs the same as pushing it at once.
 
 ## URLs, files and images

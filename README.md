@@ -132,7 +132,13 @@ trees, and generated projects for an inventory and a triage screen build with `c
 
 ## Use it in your project
 
-Not on crates.io yet; add it as a git dependency (it re-exports `gtk4` as `openui_gtk::gtk`):
+```bash
+cargo add openui-gtk
+```
+
+The crate (it re-exports `gtk4` as `openui_gtk::gtk`) and its parser crate `openui-gtk-lang` pass
+`cargo publish --dry-run` and are about to be published (RELEASING.md). Until `cargo add
+openui-gtk` finds them on crates.io, use the git route:
 
 ```bash
 cargo add --git https://github.com/yigitcankzl/openui-gtk openui-gtk
@@ -325,7 +331,7 @@ MIT ([LICENSE](LICENSE)). Third-party material and licenses: [THIRD_PARTY_NOTICE
   conformance fixtures and Intelligent UI LibrarySpec this renderer implements.
 - [openui-lang](https://github.com/wenod/openui-lang) by Vinod Ponmanadiyil (MIT): the Rust
   port of `@openuidev/lang-core` vendored here as the parser/runtime, with two additive
-  patches ([PATCHES](vendor/openui-lang/PATCHES.md)).
+  patches ([PATCHES](crates/openui-gtk-lang/PATCHES.md)).
 - [gtk4-rs and libadwaita-rs](https://gtk-rs.org) (MIT), GTK, libadwaita, Cairo and Pango.
 - [Lucide](https://lucide.dev) icons 0.575 (ISC), [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark) (MIT).
 

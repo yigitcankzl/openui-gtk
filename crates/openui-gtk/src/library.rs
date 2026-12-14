@@ -8,14 +8,14 @@ use crate::error::{Error, ErrorKind, Result};
 use crate::runtime_adapter;
 
 /// The pinned Intelligent UI `LibrarySpec` (see `UPSTREAM.md`).
-const INTELLIGENT_UI_SPEC: &str = include_str!("../../../specs/intelligent-ui/library.json");
+const INTELLIGENT_UI_SPEC: &str = include_str!("../specs/intelligent-ui/library.json");
 /// OpenUI's default component library: `openuiLibrary.toSpec()` from `@openuidev/react-ui`
 /// 0.20.3 (82 components; see `UPSTREAM.md`).
-const OPENUI_DEFAULT_SPEC: &str = include_str!("../../../specs/openui-default/library.json");
+const OPENUI_DEFAULT_SPEC: &str = include_str!("../specs/openui-default/library.json");
 /// The prompt options upstream uses with the default library (`openuiPromptOptions`).
-const OPENUI_DEFAULT_PROMPT_OPTIONS: &str = include_str!("../../../specs/openui-default/prompt-options.json");
+const OPENUI_DEFAULT_PROMPT_OPTIONS: &str = include_str!("../specs/openui-default/prompt-options.json");
 /// Upstream's six example programs for the default library (`openuiExamples`).
-const OPENUI_DEFAULT_EXAMPLES: &str = include_str!("../../../specs/openui-default/examples.json");
+const OPENUI_DEFAULT_EXAMPLES: &str = include_str!("../specs/openui-default/examples.json");
 
 /// The component a streaming view shows where a referenced statement has not arrived yet (see
 /// [`crate::ViewOptions::with_placeholders`]). Not part of any library spec or prompt.

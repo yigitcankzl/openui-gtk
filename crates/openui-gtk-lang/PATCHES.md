@@ -1,12 +1,13 @@
-# openui-gtk patches to openui-lang 0.1.1
+# openui-gtk-lang: patches to openui-lang 0.1.1
 
 Base: `openui-lang` 0.1.1 from crates.io, identical to https://github.com/wenod/openui-lang at
 commit `ae21983c2754a44d7ef02f576227cadeedf58559` (2026-12-03). MIT; the ported Thesys code is
-under `LICENSE-openui`. Vendored files: `src/`, `LICENSE`, `LICENSE-openui`, `README.md`,
-`rustfmt.toml`, and `Cargo.toml` (the crate's original `Cargo.toml.orig`, with `publish = false`
-and the version suffix `+openui-gtk.1`). The crate's tests and its fixture copy are not vendored.
+under `LICENSE-openui`. Files taken over: `src/`, `LICENSE`, `LICENSE-openui`, `README.md` (now
+`README-upstream.md`), `rustfmt.toml`, and `Cargo.toml` (the crate's original `Cargo.toml.orig`;
+since 0.2.0 renamed to `openui-gtk-lang` with its own version and metadata). The crate's tests
+and its fixture copy are not included.
 
-Reproduce: `diff -ru <crates.io openui-lang-0.1.1>/src vendor/openui-lang/src` gives exactly the
+Reproduce: `diff -ru <crates.io openui-lang-0.1.1>/src crates/openui-gtk-lang/src` gives exactly the
 patches below.
 
 ## 0001-runtime-library-functions.patch
@@ -35,7 +36,7 @@ is unchanged (`MAX_STEPS`), so behaviour without `set_max_steps` is identical. E
 outside `Runtime` (`parse.rs` constant folding, `check.rs`) keep `MAX_STEPS`.
 
 Used by `openui-gtk`'s `Limits::max_eval_steps` (configurable per view). The patch file applies on top
-of 0001 (`patch -p1` in `vendor/openui-lang`). Upstreamable: yes.
+of 0001 (`patch -p1` in `crates/openui-gtk-lang`). Upstreamable: yes.
 
 ## 0003-builtins-match-upstream.patch (M8, `feat/m8`)
 

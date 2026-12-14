@@ -69,10 +69,10 @@ Decisions made on the `judge-fixes` branch (what and why), and steps left for a 
 The crate is installable today as a git dependency
 (`cargo add --git https://github.com/yigitcankzl/openui-gtk openui-gtk`). To publish:
 
-1. `vendor/openui-lang` is a path dependency. Publish it first under a free name (for example
+1. `crates/openui-gtk-lang` is a path dependency. Publish it first under a free name (for example
    `openui-lang-gtk-vendored`, MIT, with `PATCHES.md`). Then give `crates/openui-gtk/Cargo.toml`
    a version for it:
-   `openui-lang = { package = "openui-lang-gtk-vendored", version = "0.1.1", path = "../../vendor/openui-lang" }`.
+   `openui-lang = { package = "openui-lang-gtk-vendored", version = "0.1.1", path = "../../crates/openui-gtk-lang" }`.
 2. `specs/` is included with `include_str!("../../../specs/...")`, which is outside the crate
    directory, so `cargo package` would leave it out. Copy `specs/intelligent-ui` and
    `specs/openui-default` into `crates/openui-gtk/specs/` (and point the include paths there),

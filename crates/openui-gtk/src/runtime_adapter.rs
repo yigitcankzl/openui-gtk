@@ -147,7 +147,7 @@ impl Adapter {
     ///
     /// Incremental finalize: when everything was parsed already and the text does not end
     /// in a `$name` (the only thing the vendored `Stream` parses differently once the stream
-    /// is complete, see `trailing_state` in `vendor/openui-lang/src/stream.rs`), the final
+    /// is complete, see `trailing_state` in `crates/openui-gtk-lang/src/stream.rs`), the final
     /// parse would equal the last one, so the runtime keeps its program and only learns that
     /// the stream ended. This avoids a second whole-program build on `finish` (measured in
     /// M4: it was the largest single main-thread stall of the 2,000-statement stress case).

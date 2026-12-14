@@ -22,7 +22,7 @@ LibrarySpec). A status is `full` only when the tests named in the ledger cover i
 
 The 14 language built-in functions (`@Count`, `@First`, `@Last`, `@Sum`, `@Avg`, `@Min`, `@Max`,
 `@Filter`, `@Sort`, `@Round`, `@Abs`, `@Floor`, `@Ceil`, `@Each`) are implemented by the vendored
-runtime (`vendor/openui-lang/src/builtins.rs`) and checked against 1,172 goldens generated from the
+runtime (`crates/openui-gtk-lang/src/builtins.rs`) and checked against 1,172 goldens generated from the
 pinned upstream evaluator (`scripts/gen-builtin-goldens.cjs`, `tests/fixtures/local/builtins/`,
 run by `crates/openui-gtk/tests/functions_golden.rs::builtin_goldens_match_the_upstream_evaluator`):
 empty, null and mixed-type lists, NaN and negative zero, every `@Filter` operator, `@Sort` on mixed

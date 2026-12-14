@@ -54,19 +54,23 @@ byte-identical files. sha256: `library.json` `a7b88441a4917b3fbf1eeec45f6fabf1f2
 goldens in `tests/fixtures/local/prompts/openui-default/` come from `generateSystemPrompt` over
 this spec (set 11 uses `openuiPromptOptions`). The widget mapping is `docs/DEFAULT-LIBRARY.md`.
 
-## openui-lang (Rust runtime), vendored with a minimal patch
+## openui-lang (Rust runtime), forked as `openui-gtk-lang`
 
 - Crate: https://crates.io/crates/openui-lang/0.1.1 (unofficial Rust port of
   `@openuidev/lang-core` 1.2.0 by wenod; not affiliated with Thesys)
 - Repository: https://github.com/wenod/openui-lang, commit
   `ae21983c2754a44d7ef02f576227cadeedf58559` (2026-12-03, tag-equivalent of 0.1.1; the crate's
   `.cargo_vcs_info.json` names the same commit and its `src/` is identical to the repository's)
-- License: MIT (`vendor/openui-lang/LICENSE`), plus Thesys' MIT license for the ported code
-  (`vendor/openui-lang/LICENSE-openui`)
-- Vendored at `vendor/openui-lang/` (sources, licenses, README; the crate's own tests and its
-  copy of the fixtures are not vendored: this project runs its own runner on the pinned fixtures).
-- Patches: see `vendor/openui-lang/PATCHES.md`. Version string `0.1.1+openui-gtk.1`.
-- Why vendored instead of a crates.io dependency: `docs/DECISIONS.md` (D-003).
+- License: MIT (`crates/openui-gtk-lang/LICENSE`), plus Thesys' MIT license for the ported code
+  (`crates/openui-gtk-lang/LICENSE-openui`)
+- Forked at `crates/openui-gtk-lang/` (sources, licenses, the original README as
+  `README-upstream.md`; the crate's own tests and its copy of the fixtures are not included: this
+  project runs its own runner on the pinned fixtures). Until 0.1.0 it lived at
+  `vendor/openui-lang` as `0.1.1+openui-gtk.1`; since 0.2.0 it is its own publishable crate,
+  `openui-gtk-lang` 0.2.0 (D-025), so `openui-gtk` can go to crates.io. openui-gtk depends on it
+  under the name `openui-lang`, so the code still reads `openui_lang::`.
+- Patches: see `crates/openui-gtk-lang/PATCHES.md`.
+- Why a fork instead of the crates.io dependency: `docs/DECISIONS.md` (D-003, D-025).
 
 ## Library function goldens (generated, local)
 

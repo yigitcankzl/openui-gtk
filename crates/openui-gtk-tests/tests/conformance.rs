@@ -24,7 +24,7 @@ fn write_result(name: &str, results: &[CaseResult], total: usize) {
     let doc = json!({
         "suite": name,
         "fixtures": "tests/fixtures/upstream/1.0",
-        "runtime": "vendor/openui-lang (openui-lang 0.1.1 + openui-gtk.1 patch)",
+        "runtime": "crates/openui-gtk-lang (openui-gtk-lang 0.2.0: openui-lang 0.1.1 + patches)",
         "total": total,
         "passed": passed,
         "failed": total - passed,

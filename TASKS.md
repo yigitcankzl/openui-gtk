@@ -15,7 +15,7 @@ named in the evidence column. Milestones follow plan section 10; details follow 
 | T0.5 | Generate coverage.json from the pinned spec (real counts, not 50/59) | passed | `artifacts/coverage.json`: 52 components, 214 props, 59 library functions, 0 library actions, 14 built-in functions, 5 built-in actions, 3 reserved forms; all `missing` |
 | T0.6 | Evaluate openui-lang 0.1.1 and alternatives (license, deps, Stream/Runtime/merge/deliver/Effect, builtins, state/effects, identity/provenance) | passed | DECISIONS D-003 |
 | T0.7 | Run the pinned fixtures against the port with our own runner | passed | unpatched 57/59 L1, 12/12 L2; patched 59/59, 12/12 (`artifacts/evaluation/`, `artifacts/test-results/`) |
-| T0.8 | Decide reuse vs vendor/fork; pin version and lockfile; keep attribution and patch notes | passed | `vendor/openui-lang/PATCHES.md`, `Cargo.lock` |
+| T0.8 | Decide reuse vs vendor/fork; pin version and lockfile; keep attribution and patch notes | passed | `crates/openui-gtk-lang/PATCHES.md`, `Cargo.lock` |
 | T0.9 | rust-toolchain.toml (stable) and MSRV in Cargo metadata | partial | MSRV 1.92 declared; not yet built with 1.92 itself (only 1.100.1) |
 | T0.10 | Record `pkg-config --modversion gtk4 libadwaita-1`; build GTK-only and `adwaita` separately | passed | GTK 4.14.5 / libadwaita 1.5.0; `test-all.sh` steps build-gtk-only, build-adwaita |
 | T0.11 | `scripts/check-env.sh`, install instructions (incl. no-sudo extraction), headless test wrapper | passed | `scripts/check-env.sh`, `scripts/env.sh`, `scripts/test-all.sh` |

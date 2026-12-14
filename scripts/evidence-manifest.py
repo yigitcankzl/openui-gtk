@@ -106,7 +106,7 @@ def lock_version(name):
 def runtime_info():
     patches = open(path("vendor", "openui-lang", "PATCHES.md")).read()
     return {
-        "parser_runtime": "vendor/openui-lang (openui-lang 0.1.1, vendored with additive patches)",
+        "parser_runtime": "crates/openui-gtk-lang (openui-gtk-lang 0.2.0: openui-lang 0.1.1 with additive patches)",
         "vendor_patches": re.findall(r"^#+\s*(\d{4}[^\n]*)", patches, re.M),
         "crates": {n: lock_version(n) for n in ("gtk4", "libadwaita", "pulldown-cmark", "pangocairo", "rusqlite")},
         "rustc": run("rustc", "--version"),

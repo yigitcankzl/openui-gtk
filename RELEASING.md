@@ -43,12 +43,19 @@ over 20 MB stay out of git (upload them; link from the README).
 ## 4. Publish (needs the maintainer's accounts)
 
 1. Update `CHANGELOG.md` (date, version) and the workspace `version` in `Cargo.toml`.
-2. `git tag -a v0.1.0 -m "openui-gtk 0.1.0"`; push the branch and the tag.
-3. Create a GitHub release from the tag; attach the two tarballs, `INSTALL.md` and
-   `SHA256SUMS` from `dist/`.
-4. crates.io: **blocked** for now. The vendored, patched `openui-lang` has to be upstreamed or
-   published under another name, and the pinned LibrarySpec has to move inside the crate
-   (docs/LIMITATIONS.md). Check with `cargo package -p openui-gtk --locked`.
+2. `git tag -a v0.2.0 -m "openui-gtk 0.2.0"`; push the branch and the tag.
+3. Create a GitHub release from the tag; attach the tarballs, the AppImage, `INSTALL.md` and
+   `SHA256SUMS` from `dist/`, with `docs/RELEASE-0.2.0.md` as the notes.
+4. crates.io (0.2.0 on): two crates, in this order. The parser crate first, because
+   `openui-gtk` depends on it by version:
+   ```bash
+   source scripts/env.sh
+   cargo publish --workspace --dry-run --locked     # packages and verify-builds both, in order
+   cargo login                                      # the maintainer's crates.io token
+   cargo publish -p openui-gtk-lang --locked
+   cargo publish -p openui-gtk --locked             # after the index shows openui-gtk-lang 0.2.0
+   ```
+   Then switch the README's install line to `cargo add openui-gtk` only (drop the git route).
 5. Flatpak: `packaging/flatpak/dev.openui.gtk.Workbench.yml` builds locally with network access
    (untested). A Flathub submission needs vendored crate sources (flatpak-cargo-generator),
    a desktop file, AppStream metainfo and icons.

@@ -3,17 +3,19 @@ Third-party material in this repository
 
 1. OpenUI specification, conformance fixtures and Intelligent UI LibrarySpec
    Source: https://github.com/thesysdev/openui (commit pinned in UPSTREAM.md)
-   Files:  specs/openui-1.1/, specs/intelligent-ui/library.json, tests/fixtures/upstream/
+   Files:  specs/openui-1.1/, crates/openui-gtk/specs/ (also linked as specs/intelligent-ui,
+           specs/openui-default), tests/fixtures/upstream/
    License: MIT, Copyright (c) 2011-2024 Thesys Inc.
-   Full text: specs/openui-1.1/LICENSE, specs/intelligent-ui/LICENSE,
+   Full text: specs/openui-1.1/LICENSE, crates/openui-gtk/specs/*/LICENSE,
               tests/fixtures/upstream/LICENSE
 
-2. openui-lang 0.1.1 (unofficial Rust port of @openuidev/lang-core), vendored and patched
+2. openui-lang 0.1.1 (unofficial Rust port of @openuidev/lang-core) by Vinod Ponmanadiyil,
+   forked and patched as the crate openui-gtk-lang
    Source: https://github.com/wenod/openui-lang (commit pinned in UPSTREAM.md)
-   Files:  vendor/openui-lang/
-   License: MIT (vendor/openui-lang/LICENSE); the ported OpenUI code is MIT,
-            Copyright Thesys Inc. (vendor/openui-lang/LICENSE-openui)
-   Changes: vendor/openui-lang/PATCHES.md
+   Files:  crates/openui-gtk-lang/
+   License: MIT (crates/openui-gtk-lang/LICENSE); the ported OpenUI code is MIT,
+            Copyright Thesys Inc. (crates/openui-gtk-lang/LICENSE-openui)
+   Changes: crates/openui-gtk-lang/PATCHES.md
 
 3. Rust crates from crates.io (not vendored; exact versions in Cargo.lock), including
    gtk4-rs / libadwaita-rs / pangocairo (MIT), pulldown-cmark (MIT), serde_json, indexmap, regex,
